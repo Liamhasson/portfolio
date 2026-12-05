@@ -190,6 +190,30 @@
   [data-world="orbit"] .sol.is-stacked .sol-phone { display: block; grid-column: 2; grid-row: 1 / span 3; height: calc(var(--u) * 620); }
 }
 
+/* ------------------------------ 5 character (character.tsx) ------------------------------ */
+/* the board's 1440 × 2250 frame in flow: the comic at 330, the moods at 960, live Orbit at 1650. The comic's frames and
+   lettering box are the light ink on the ink ground (#171a2e, the board's --ink, O5 / R1); the lettering is Caveat. */
+[data-world="orbit"] .character { --ground: #171a2e; padding: calc(var(--u) * 112) 0 calc(var(--u) * 40); }
+[data-world="orbit"] .chr-head .title { grid-column: 1 / 7; }
+[data-world="orbit"] .chr-head .display { grid-column: 7 / 13; margin-top: calc(var(--u) * 14); }
+[data-world="orbit"] .comic { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 20); margin: calc(var(--u) * 150) calc(var(--u) * 72) 0; padding: 0; }
+[data-world="orbit"] .panel { position: relative; height: calc(var(--u) * 520); border-radius: calc(var(--u) * 10); background: var(--panel); overflow: hidden; }
+[data-world="orbit"] .panel::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 calc(var(--u) * 3) var(--ink); pointer-events: none; }
+[data-world="orbit"] .panel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+[data-world="orbit"] .panel .say { position: absolute; z-index: 1; left: calc(var(--u) * 22); top: calc(var(--u) * 20); margin: 0; padding: calc(var(--u) * 8) calc(var(--u) * 16) calc(var(--u) * 6); background: var(--ink); color: var(--ground); border-radius: calc(var(--u) * 4); font: 600 calc(var(--u) * 32)/1.05 var(--or-hand), cursive; max-width: calc(100% - var(--u) * 44); }
+[data-world="orbit"] .moods { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 2); margin: calc(var(--u) * 110) calc(var(--u) * 72) 0; padding: 0; background: var(--line); border-radius: calc(var(--u) * 20); overflow: hidden; }
+[data-world="orbit"] .mood { position: relative; height: calc(var(--u) * 210); background: var(--ground); }
+[data-world="orbit"] .mood img { position: absolute; left: 50%; top: calc(var(--u) * 4); height: calc(var(--u) * 176); width: auto; transform: translateX(-50%); }
+[data-world="orbit"] .mood-name { position: absolute; left: calc(var(--u) * 16); bottom: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+/* live Orbit: until the page comes near, the frame holds him calm (his own render); the embed lays out at 760 × 700 and
+   is scaled to the frame (character.tsx sets --live-k), so every button row shows (R9) */
+[data-world="orbit"] .live { position: relative; height: calc(var(--u) * 560); margin-top: calc(var(--u) * 56); }
+[data-world="orbit"] .live .label { grid-column: 1 / 6; margin-top: calc(var(--u) * 80); }
+[data-world="orbit"] .live .cap6 { grid-column: 1 / 6; }
+[data-world="orbit"] .live-frame { position: absolute; left: calc(var(--u) * 760); top: 0; width: calc(var(--u) * 608); height: calc(var(--u) * 560); border-radius: calc(var(--u) * 20); overflow: hidden; background: var(--night) url(/case-studies/orbit/poses/calm.png) 50% 30% / 34% auto no-repeat; }
+[data-world="orbit"] .live-frame::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--line); pointer-events: none; }
+[data-world="orbit"] .live-frame iframe { position: absolute; left: 0; top: 0; width: 760px; height: 700px; border: 0; background: var(--night); transform: scale(var(--live-k, 1)); transform-origin: 0 0; }
+
 /* ------------------------------ phones and tablets (< 1100px): the board's phone frames ------------------------------ */
 @container (max-width: 1099px) {
   [data-world="orbit"] .g12 { grid-template-columns: minmax(0, 1fr); padding: 0 calc(var(--u) * 16); }
@@ -253,4 +277,18 @@
   [data-world="orbit"] .nl-title { font-size: calc(var(--u) * 48); margin-top: calc(var(--u) * 24); }
   [data-world="orbit"] .nl-line { margin-top: calc(var(--u) * 16); }
   [data-world="orbit"] .nl-frame { position: relative; left: auto; top: auto; width: 100%; height: calc(var(--u) * 240); margin-top: calc(var(--u) * 28); }
+  /* Character: the comic stacks, the moods turn 3 × 4, live Orbit fills the width at its own phone layout (unscaled) */
+  [data-world="orbit"] .character { padding: calc(var(--u) * 64) 0; }
+  [data-world="orbit"] .chr-head .display { margin-top: calc(var(--u) * 16); }
+  [data-world="orbit"] .comic { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 16); margin: calc(var(--u) * 32) calc(var(--u) * 16) 0; }
+  [data-world="orbit"] .panel { height: auto; aspect-ratio: 900 / 1125; }
+  [data-world="orbit"] .panel .say { font-size: calc(var(--u) * 24); left: calc(var(--u) * 16); top: calc(var(--u) * 16); max-width: calc(100% - var(--u) * 32); }
+  [data-world="orbit"] .moods { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: calc(var(--u) * 48) calc(var(--u) * 16) 0; border-radius: calc(var(--u) * 16); }
+  [data-world="orbit"] .mood { height: calc(var(--u) * 150); }
+  [data-world="orbit"] .mood img { height: calc(var(--u) * 116); }
+  [data-world="orbit"] .mood-name { left: calc(var(--u) * 10); bottom: calc(var(--u) * 10); }
+  [data-world="orbit"] .live { height: auto; margin-top: calc(var(--u) * 8); }
+  [data-world="orbit"] .live .label { margin-top: calc(var(--u) * 48); }
+  [data-world="orbit"] .live-frame { position: relative; left: auto; top: auto; width: auto; height: min(calc(var(--u) * 640), 82svh); margin: calc(var(--u) * 20) calc(var(--u) * 16) 0; }
+  [data-world="orbit"] .live-frame iframe { width: 100%; height: 100%; transform: none; }
 }
