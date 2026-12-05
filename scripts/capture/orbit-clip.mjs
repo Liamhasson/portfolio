@@ -11,6 +11,7 @@
 import { chromium } from "playwright";
 import fs from "node:fs";
 import { spawnSync } from "node:child_process";
+import { assertPinned } from "./orbit-pin.mjs";
 
 const PREVIEW = "https://orbit-git-studio-learning-app-liamhasson-2414s-projects.vercel.app";
 const FPS = 30;
@@ -76,7 +77,7 @@ const start = (page) => page.getByRole("button", { name: "Start" }).first().clic
 const RIGHT = { q1: /Almost all of it/, q2: /Angles, Saxons and Jutes/, q3: /Unite under King Alfred/, q4: /He was killed, and William won/, q5: /His nobles/ };
 
 // ---- the loops: each says what to play, and which marks make its stretches ---------------------------------------
-// run(ctx) -> { segments: [[from, to], ...] (mark names), poster: seconds into the finished loop, rects? }
+// run(ctx) -> { segments: [[from, to], ...] (mark names), poster: seconds into the finished loop (or "end"), speed? (1 = the app's own pace; every loop uses 1), rects? }
 const SPECS = {
   swell: {
     dir: LOOPS,
@@ -131,14 +132,14 @@ const SPECS = {
       await start(page);
       await p.tap(/Boudicca/, 500);
       await p.waitLine(/In AD 43/);            // the AD 43 board starts to draw
-      await sleep(1400);                       // the guess screen has slid away and faded; the first strokes are down
+      await sleep(2200);                       // the guess screen has faded and the first lines are down: the cleanest stretch starts here
       await rec.begin();
       rec.mark("a");
       await p.waitBubble(/^Next$/);            // the drawing and its line are done
-      await sleep(500);
+      await sleep(400);
       rec.mark("b");
-      // drawn at the app's pace this is 8 s: played at 1.25x so the loop stays under 8 s
-      return { segments: [["a", "b"]], poster: 5.6, speed: 1.25 };
+      // the app's own pace (1.0x): about 7.2 s of drawing, so with the 0.6 s closing fade the loop is under 8 s
+      return { segments: [["a", "b"]], poster: "end" };
     },
   },
 
@@ -299,33 +300,37 @@ async function recordOne(browser, id) {
   fs.rmSync(scratch, { recursive: true, force: true });
   fs.mkdirSync(scratch, { recursive: true });
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
-  const page = await ctx.newPage();
-  const cdp = await ctx.newCDPSession(page);
   const frames = [];   // { t (browser clock, s), file }
   let lag = Infinity;  // smallest (arrival - browser stamp): how late the browser clock runs behind ours
-  let recording = false;
   const marks = {};
-  cdp.on("Page.screencastFrame", async (f) => {
-    if (recording) {
-      const arrived = Date.now() / 1000;
-      lag = Math.min(lag, arrived - f.metadata.timestamp);
-      const file = `f${String(frames.length + 1).padStart(5, "0")}.jpg`;
-      frames.push({ t: f.metadata.timestamp, file });
-      fs.writeFileSync(`${scratch}/${file}`, Buffer.from(f.data, "base64"));
-    }
-    await cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
-  });
-  const rec = {
-    async begin() { recording = true; await cdp.send("Page.startScreencast", { format: "jpeg", quality: 95, maxWidth: 780, maxHeight: 1688, everyNthFrame: 1 }); },
-    mark(name) { marks[name] = Date.now() / 1000; },
-  };
+  let result, endAt;
   const files = {};
-  const result = await spec.run({ page, p: player(page), rec, files });
-  await sleep(150);
-  await cdp.send("Page.stopScreencast").catch(() => {});
-  recording = false;
-  const endAt = Date.now() / 1000;
-  await ctx.close();
+  try {
+    const page = await ctx.newPage();
+    const cdp = await ctx.newCDPSession(page);
+    let recording = false;
+    cdp.on("Page.screencastFrame", async (f) => {
+      if (recording) {
+        const arrived = Date.now() / 1000;
+        lag = Math.min(lag, arrived - f.metadata.timestamp);
+        const file = `f${String(frames.length + 1).padStart(5, "0")}.jpg`;
+        frames.push({ t: f.metadata.timestamp, file });
+        fs.writeFileSync(`${scratch}/${file}`, Buffer.from(f.data, "base64"));
+      }
+      await cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
+    });
+    const rec = {
+      async begin() { recording = true; await cdp.send("Page.startScreencast", { format: "jpeg", quality: 95, maxWidth: 780, maxHeight: 1688, everyNthFrame: 1 }); },
+      mark(name) { marks[name] = Date.now() / 1000; },
+    };
+    result = await spec.run({ page, p: player(page), rec, files });
+    await sleep(150);
+    await cdp.send("Page.stopScreencast").catch(() => {});
+    recording = false;
+    endAt = Date.now() / 1000;
+  } finally {
+    await ctx.close().catch(() => {});
+  }
   if (frames.length < 10) throw new Error(`${id}: only ${frames.length} frames`);
 
   // the screencast only sends a frame when something changes: give each frame its real duration
@@ -363,35 +368,47 @@ function assemble(scratch, segs, speed = 1) {
     parts.push(`[${last}][s${i}]xfade=transition=fade:duration=${XFADE}:offset=${(len - XFADE).toFixed(4)}[x${i}]`);
     len = len + lens[i] - XFADE; last = `x${i}`;
   }
-  // close the loop: the last frame holds, then fades into the first frame (a still of frame 0)
+  // close the loop: the last frame holds, then fades into the first frame (a still of frame 0). The fade is one frame
+  // shorter than the still so its final frame is the first picture exactly (xfade never quite reaches 100% on its last frame).
   const n = Math.round(TAIL * FPS);
+  const fade = ((n - 1) / FPS).toFixed(4);
   parts.push(`[${last}]split[m1][m2]`);
   parts.push(`[m1]tpad=stop_mode=clone:stop_duration=${TAIL},fps=${FPS},settb=1/${FPS}[mh]`);
   parts.push(`[m2]trim=end_frame=1,setpts=PTS-STARTPTS,loop=loop=${n}:size=1,trim=end_frame=${n},setpts=PTS-STARTPTS,fps=${FPS},settb=1/${FPS}[f0]`);
-  parts.push(`[mh][f0]xfade=transition=fade:duration=${TAIL}:offset=${len.toFixed(4)}[out]`);
+  parts.push(`[mh][f0]xfade=transition=fade:duration=${fade}:offset=${len.toFixed(4)}[out]`);
   ff(["-i", `${scratch}/master.mp4`, "-filter_complex", parts.join(";"), "-map", "[out]", "-c:v", "libx264", "-crf", "8", "-preset", "veryfast", "-pix_fmt", "yuv420p", `${scratch}/loop.mp4`]);
   return len + TAIL;
 }
 
 async function main() {
   const arg = process.argv[2];
-  const ids = arg === "all" ? Object.keys(SPECS) : [arg];
-  if (!arg || ids.some((i) => !SPECS[i])) { console.error("usage: node scripts/capture/orbit-clip.mjs <" + Object.keys(SPECS).join("|") + "|all>"); process.exit(1); }
+  if (!arg || (arg !== "all" && !SPECS[arg])) { console.error(`usage: node scripts/capture/orbit-clip.mjs <${Object.keys(SPECS).join("|")}|all>`); process.exit(1); }
+  if (arg === "all") {
+    // one process per loop: one Chrome each, so a failed loop cannot leave a hung browser for the next
+    for (const id of Object.keys(SPECS)) {
+      const r = spawnSync(process.execPath, [process.argv[1], id], { stdio: "inherit" });
+      if (r.status !== 0) { console.error(`${id} failed`); process.exit(1); }
+    }
+    return;
+  }
+  await assertPinned(PREVIEW);
+  const spec = SPECS[arg];
   const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-angle=metal", "--ignore-gpu-blocklist", "--force-device-scale-factor=2"] });
-  for (const id of ids) {
-    const spec = SPECS[id];
-    const { scratch, segs, poster, speed, files } = await recordOne(browser, id);
+  try {
+    const { scratch, segs, poster, speed, files } = await recordOne(browser, arg);
     const dur = assemble(scratch, segs, speed);
-    const name = spec.name ?? id;
+    const posterAt = poster === "end" ? +(dur - TAIL - 0.2).toFixed(2) : poster;   // "end": the last still moment before the closing fade
+    const name = spec.name ?? arg;
     fs.mkdirSync(spec.dir, { recursive: true });
     const out = `${spec.dir}/${name}`;
-    const r = spawnSync("bash", ["scripts/encode-video.sh", `${scratch}/loop.mp4`, out, "780", String(poster), "0"], { encoding: "utf8" });
+    const r = spawnSync("bash", ["scripts/encode-video.sh", `${scratch}/loop.mp4`, out, "780", String(posterAt), "0"], { encoding: "utf8" });
     if (r.status !== 0) throw new Error(r.stderr);
     if (spec.webm === false) fs.rmSync(`${out}.webm`, { force: true });
     if (spec.dir === LOOPS) fs.writeFileSync(`${out}.rects.json`, JSON.stringify(files.rects ?? [], null, 2) + "\n");
-    console.log(id, "loop", dur.toFixed(2), "s ->", out);
+    console.log(arg, "loop", dur.toFixed(2), "s ->", out);
     process.stdout.write(r.stdout);
+  } finally {
+    await browser.close().catch(() => {});
   }
-  await browser.close();
 }
-await main();
+main().catch((e) => { console.error(e); process.exit(1); });
