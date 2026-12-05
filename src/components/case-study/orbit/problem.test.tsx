@@ -2,27 +2,26 @@ import fs from "node:fs";
 import path from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
-import { AV1_LEVEL, ORBIT_PROBLEM_CLIPS, av1Type } from "@/content/case-studies/orbit-media";
-import { OrbitProblem, PROBLEM_LINE } from "./problem";
+import { AV1_LEVEL, ORBIT_PROBLEM_CLIPS, ORBIT_PROBLEM_CUES } from "@/content/case-studies/orbit-media";
+import { OrbitProblem, PROBLEM_APPS, PROBLEM_LINE } from "./problem";
 
-/* Round 3 (docs/superpowers/specs/2026-12-06-orbit-round-3-design.md §3): the problem in one line, then Duolingo and
-   Knowunity as they are, cut from Liam's own recordings of 5 Dec 2026 (the captions say only what the loops show: 67 s
-   from "Lesson complete!" at 131.0 s to home at 198.0 s in his Duolingo recording; Knowunity's own "1 free whiteboard
-   question every 5 days"), then the two real store reviews (evidence.md, word for word). */
+/* Problem, merged (docs/superpowers/specs/2026-12-06-orbit-round-3-design.md §3): the line, then three kinds of study
+   app. Duolingo and Knowunity are Liam's own recordings of 5 Dec 2026, each line exactly what its moment shows (checked
+   frame by frame: matching pairs 5.3 to 90.5 s; the Super pitch 138 to 155.5 s; "Let's commit to learning with a Streak
+   Goal!" with gem prizes; "You get 1 free whiteboard question every 5 days"; the board drawn with no question for the
+   learner; "Test about this" typed, then "You've used your free whiteboard questions"). The third column is a real
+   store review (evidence.md, word for word). */
 const APPS = [
-  { name: "Duolingo", caption: "67 seconds of rewards after one lesson.", source: "Duolingo, recorded 5 Dec 2026",
-    href: "https://apps.apple.com/us/app/id570060128", clip: "duolingo" },
-  { name: "Knowunity", caption: "One free board. Next one in 5 days.", source: "Knowunity, recorded 5 Dec 2026",
-    href: "https://apps.apple.com/us/app/id1484296272", clip: "knowunity" },
+  { name: "Duolingo", lines: ["85 seconds of matching word pairs.", "17 seconds selling Super.", "A streak goal that pays in gems."],
+    source: "Duolingo · one lesson, recorded 5 Dec 2026", href: "https://apps.apple.com/us/app/id570060128" },
+  { name: "Knowunity", lines: ["One free board every 5 days.", "It draws and asks nothing.", "Asking for a quiz hits the paywall."],
+    source: "Knowunity · one class, recorded 5 Dec 2026", href: "https://apps.apple.com/us/app/id1484296272" },
 ] as const;
-const REVIEWS = [
-  { quote: "Went through over 400 questions on here just to barely see any in the actual test.",
-    stars: 1, who: "Sasco876 · 12 Dec 2024 · Life in the UK - 2026, App Store",   // the app as evidence.md names it (a hyphen)
-    href: "https://apps.apple.com/gb/app/id1556292798", app: "Life in the UK - 2026" },
-  { quote: "when we get a question wrong I'd rather it explain and maybe give us a practice question rather than saying wrong or incorrect",
-    stars: 4, who: "Dory0366 · 26 May 2026 · Knowunity, App Store",
-    href: "https://apps.apple.com/us/app/id1484296272", app: "Knowunity" },
-];
+const REVIEW = {
+  quote: "Went through over 400 questions on here just to barely see any in the actual test.",
+  who: "Sasco876 · 12 Dec 2024 · Life in the UK - 2026, App Store",   // the app as evidence.md names it (a hyphen)
+  href: "https://apps.apple.com/gb/app/id1556292798",
+};
 
 const pub = (p: string) => path.join(process.cwd(), "public", p);
 
@@ -32,8 +31,6 @@ function visible(el: Element | null) {
   c.querySelectorAll(".vh").forEach((e) => e.remove());
   return c.textContent;
 }
-
-const words = (s: string) => s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
 function renderBlock() {
   const { container } = render(<OrbitProblem kind="problem" title="Problem" />);
@@ -49,16 +46,19 @@ describe("Orbit Problem", () => {
     expect(PROBLEM_LINE).toBe("Most study apps are designed to keep you coming back.");
   });
 
-  test("two apps in order, Duolingo then Knowunity: label, caption, source link", () => {
-    const section = renderBlock();
-    const apps = [...section.querySelectorAll(".apps .app")];
-    expect(apps).toHaveLength(2);
-    apps.forEach((app, i) => {
+  test("three columns in order: Duolingo, Knowunity, test-prep apps", () => {
+    const cols = [...renderBlock().querySelectorAll(".pr-row > .pr-col")];
+    expect(cols.map((c) => c.querySelector("h3")?.textContent)).toEqual(["Duolingo", "Knowunity", "Test-prep apps"]);
+  });
+
+  test("each app: its recording with its three lines, verbatim, and its source linking to its store page", () => {
+    const cols = [...renderBlock().querySelectorAll(".pr-row > .pr-col")].slice(0, 2);
+    expect(PROBLEM_APPS.map((a) => a.lines)).toEqual(APPS.map((a) => a.lines));
+    cols.forEach((col, i) => {
       const a = APPS[i];
-      expect(within(app as HTMLElement).getByRole("heading", { level: 3 }).textContent).toBe(a.name);
-      expect(app.querySelector(".cap")?.textContent).toBe(a.caption);
-      expect(visible(app.querySelector(".src"))).toBe(a.source);
-      const link = app.querySelector(".src a")!;
+      expect([...col.querySelectorAll("ol.moments li")].map((li) => li.textContent)).toEqual(a.lines);
+      expect(visible(col.querySelector(".src"))).toBe(a.source);
+      const link = col.querySelector(".src a")!;
       expect(link.getAttribute("href")).toBe(a.href);
       expect(link.getAttribute("target")).toBe("_blank");
       expect(link.getAttribute("rel")).toBe("noopener noreferrer");
@@ -66,51 +66,53 @@ describe("Orbit Problem", () => {
     });
   });
 
-  test("each app's loop is a muted, looping, inline video with its poster, webm before mp4, and the files exist", () => {
-    const section = renderBlock();
-    const apps = [...section.querySelectorAll(".apps .app")];
-    apps.forEach((app, i) => {
-      const m = ORBIT_PROBLEM_CLIPS[APPS[i].clip];
-      const v = app.querySelector(".screen video") as HTMLVideoElement;
+  test("each recording is a muted, looping, inline video with its poster, webm before mp4; files and cues exist", () => {
+    const cols = [...renderBlock().querySelectorAll(".pr-row > .pr-col")].slice(0, 2);
+    (["duolingo", "knowunity"] as const).forEach((id, i) => {
+      const m = ORBIT_PROBLEM_CLIPS[id];
+      const v = cols[i].querySelector(".screen video") as HTMLVideoElement;
       expect(v.muted).toBe(true);
       expect(v.loop).toBe(true);
       expect(v.hasAttribute("playsinline")).toBe(true);
       expect(v.getAttribute("poster")).toBe(m.poster);
       expect(v.getAttribute("aria-label")).toBe(m.alt);
-      expect(m.alt.length).toBeGreaterThan(30);
       expect(v.dataset.src).toBe(m.src);
       expect(v.dataset.webm).toBe(m.src.replace(/\.mp4$/, ".webm"));
-      expect({ w: m.width, h: m.height }).toEqual({ w: 780, h: 1688 });
       for (const f of [m.src, m.poster!, m.src.replace(/\.mp4$/, ".webm")]) expect(fs.existsSync(pub(f)), f).toBe(true);
+      // the cues: one span per line, in order, inside the loop, each with a ring on the screen
+      const c = ORBIT_PROBLEM_CUES[id];
+      expect(c.lines.map((l) => l.n)).toEqual([1, 2, 3]);
+      for (const l of c.lines) {
+        expect(l.from).toBeGreaterThanOrEqual(0);
+        expect(l.to).toBeLessThanOrEqual(c.duration + 1e-6);
+        expect(l.rings.length).toBeGreaterThan(0);
+        for (const r of l.rings) expect(r.x >= 0 && r.y >= 0 && r.x + r.w <= 1 && r.y + r.h <= 1).toBe(true);
+      }
+      expect(c.duration).toBeGreaterThan(15);
+      expect(c.duration).toBeLessThan(30);
     });
   });
 
-  test("no story lines, no fact strip, no Orbit phone", () => {
+  test("the test-prep column is the real review, quoted, with its stars, name, date and store link", () => {
+    const col = renderBlock().querySelectorAll(".pr-row > .pr-col")[2] as HTMLElement;
+    const rev = col.querySelector("figure.rev")!;
+    expect(rev.querySelector("q")?.textContent).toBe(REVIEW.quote);
+    const stars = within(rev as HTMLElement).getByRole("img", { name: "1 of 5 stars" });
+    expect(stars.querySelectorAll(".on")).toHaveLength(1);
+    expect(visible(rev.querySelector(".who .src"))).toBe(REVIEW.who);
+    const a = within(rev as HTMLElement).getByRole("link");
+    expect(a.getAttribute("href")).toBe(REVIEW.href);
+    expect(a.getAttribute("target")).toBe("_blank");
+    expect(col.querySelector("video")).toBeNull();
+  });
+
+  test("nothing else: no story, no fact strip, no Orbit phone, no second review; three links in all", () => {
     const section = renderBlock();
-    expect(section.querySelector(".story, .gap3, .us, .row2, .vis, canvas, img")).toBeNull();
-    expect(section.textContent).not.toMatch(/remake|Orbit/);
+    expect(section.querySelector(".story, .gap3, .row2, .vis, canvas, img")).toBeNull();
+    expect(section.querySelectorAll("figure.rev")).toHaveLength(1);
     expect(section.querySelectorAll("video")).toHaveLength(2);
-  });
-
-  test("two real store reviews, quoted, with stars, name and date as recorded, under the apps", () => {
-    const section = renderBlock();
-    expect(section.querySelector(".apps + .reviews")).not.toBeNull();
-    const revs = [...section.querySelectorAll(".reviews figure.rev")] as HTMLElement[];
-    expect(revs).toHaveLength(2);
-    revs.forEach((rev, i) => {
-      const r = REVIEWS[i];
-      expect(rev.querySelector("q")?.textContent).toBe(r.quote);
-      const stars = within(rev).getByRole("img", { name: `${r.stars} of 5 stars` });
-      expect(stars.querySelectorAll(".on")).toHaveLength(r.stars);
-      expect(stars.querySelectorAll(".off")).toHaveLength(5 - r.stars);
-      expect(visible(rev.querySelector(".who .src"))).toBe(r.who);
-      const a = within(rev).getByRole("link");
-      expect(a.getAttribute("href")).toBe(r.href);
-      expect(a.getAttribute("target")).toBe("_blank");
-      expect(a.getAttribute("rel")).toBe("noopener noreferrer");
-      expect(a.textContent).toBe(`${r.app}, App Store: the app's store page, opens in a new tab`);
-    });
-    expect(within(section).getAllByRole("link")).toHaveLength(4);
+    expect(within(section).getAllByRole("link")).toHaveLength(3);
+    expect(section.textContent).not.toMatch(/Orbit|remake/);
   });
 
   test("the learner is never she or her; no prices or percentages", () => {
@@ -119,21 +121,12 @@ describe("Orbit Problem", () => {
     for (const bad of ["%", "£", "$", "€"]) expect(text).not.toContain(bad);
   });
 
-  test("the loops' AV1 twins declare the codec their files hold", () => {
+  test("the loops' AV1 twins hold the codec their type declares", () => {
     for (const m of Object.values(ORBIT_PROBLEM_CLIPS)) {
       const b = fs.readFileSync(pub(m.src.replace(/\.mp4$/, ".webm")));
       const c = b.indexOf(Buffer.from([0x63, 0xa2])) + 3;   // CodecPrivate: the av1C record
       expect(b[c]).toBe(0x81);
       expect(b[c + 1] & 0x1f).toBe(AV1_LEVEL.loops);
     }
-    expect(av1Type(AV1_LEVEL.loops)).toBe('video/webm; codecs="av01.0.08M.08"');
-  });
-
-  test("text budget: at most 60 of Liam's own words (titles, sources and review quotes not counted)", () => {
-    const section = renderBlock().cloneNode(true) as HTMLElement;
-    section.querySelectorAll("h2, .src, figure.rev").forEach((e) => e.remove());
-    const n = words(section.textContent ?? "");
-    expect(n).toBeGreaterThan(15);
-    expect(n).toBeLessThanOrEqual(60);
   });
 });

@@ -1,4 +1,6 @@
 import type { Media } from "@/lib/case-studies/types";
+import duolingoCues from "../../../public/case-studies/orbit/problem/duolingo.cues.json";
+import knowunityCues from "../../../public/case-studies/orbit/problem/knowunity.cues.json";
 
 /** Orbit's recorded moments, from the public preview at the snapshot's commit (scripts/capture/orbit-clip.mjs). */
 export type LoopId = "swell" | "guess" | "board" | "ask" | "explain" | "teach";
@@ -41,15 +43,17 @@ export const av1Type = (level: number) => `video/webm; codecs="av01.0.${String(l
 /** The app loops (780 x 1688): level 4.0 (seq_level_idx 8). Problem's baked phone (1476 x 1668): level 5.0 (12). */
 export const AV1_LEVEL = { loops: 8, problem: 12 } as const;
 
-/** Problem's two loops (round 3), cut from Liam's own screen recordings of 5 Dec 2026 (the raw files stay on his Mac):
- *  the status bar cropped off, the rest the app's whole screen. */
+/** Problem's two competitor loops (round 3, merged), re-cut from Liam's own screen recordings of 5 Dec 2026 by
+ *  scripts/capture/orbit-competitor-cuts.mjs (the raw files stay on his Mac): fast between moments, slower on each; the
+ *  status bar cropped off, the rest the app's whole screen. Their cues say when each line's moment plays. */
 const clip = (id: "duolingo" | "knowunity", alt: string): Media => ({
   src: `${BASE}/problem/${id}.mp4`, poster: `${BASE}/problem/${id}.jpg`, alt, ...SCREEN,
 });
 export const ORBIT_PROBLEM_CLIPS: Record<"duolingo" | "knowunity", Media> = {
-  duolingo: clip("duolingo", "Duolingo after one lesson, sped up: Lesson complete, XP, an ad for Super, a free trial, the streak, gems, a quest, a chest and a promo, then home."),
-  knowunity: clip("knowunity", "Knowunity: a notice of 1 free whiteboard question every 5 days, the board drawing a history class, then a paywall saying the free questions are used, with Upgrade to Pro and a 4-day countdown."),
+  duolingo: clip("duolingo", "One Duolingo lesson, sped up between moments: matching word pairs, Lesson complete, a pitch for Super with a free trial, a streak goal with gem prizes, a widget, a chest and a promo, then home."),
+  knowunity: clip("knowunity", "One Knowunity class, sped up between moments: a notice of 1 free whiteboard question every 5 days, the board drawing England's history, a follow-up asking for a test, then a paywall with Upgrade to Pro and a countdown."),
 };
+export const ORBIT_PROBLEM_CUES = { duolingo: duolingoCues, knowunity: knowunityCues };
 
 /** Today at rest, nothing tapped (orbit-clip.mjs today): the source of Problem's loop, not shown on its own. */
 export const ORBIT_TODAY_LOOP: Media = {

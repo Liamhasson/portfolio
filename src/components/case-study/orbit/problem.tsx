@@ -1,24 +1,25 @@
 import { useId } from "react";
-import { LazyVideo } from "@/components/case-study/lazy-video";
-import { AV1_LEVEL, ORBIT_PROBLEM_CLIPS, av1Type } from "@/content/case-studies/orbit-media";
+import { ORBIT_PROBLEM_CLIPS, ORBIT_PROBLEM_CUES } from "@/content/case-studies/orbit-media";
+import { ProblemClip } from "./problem-clip";
 
-/* Problem, round 3 (docs/superpowers/specs/2026-12-06-orbit-round-3-design.md §3): the problem in one line (Liam, 5 Dec),
-   then Duolingo and Knowunity as they are, two loops cut from Liam's own screen recordings of 5 Dec 2026, side by side,
-   then two real store reviews. The captions say only what the loops show: Duolingo's 67 seconds run from "Lesson
-   complete!" (131.0 s into his recording) to home (198.0 s); Knowunity's free board every 5 days is its own notice. The
-   reviews come from the researcher's evidence.md (products/orbit/work/researcher/), word for word, with their stars,
-   names and dates as recorded. Each outside source is a link to it. */
+/* Problem, merged (docs/superpowers/specs/2026-12-06-orbit-round-3-design.md §3): the problem in one line (Liam, 5 Dec),
+   then three kinds of study app side by side. Duolingo and Knowunity are one lesson and one class each, recorded by
+   Liam on 5 Dec 2026, re-cut to slow down on three moments each; every line says only what its moment shows (checked
+   frame by frame on 6 Dec). Test-prep apps are a real store review, from the researcher's evidence.md
+   (products/orbit/work/researcher/), word for word, with its stars, name and date as recorded. Each source is a link. */
 
 export const PROBLEM_LINE = "Most study apps are designed to keep you coming back.";
 
-type App = { id: keyof typeof ORBIT_PROBLEM_CLIPS; name: string; caption: string; source: string; href: string };
+type App = { id: keyof typeof ORBIT_PROBLEM_CLIPS; name: string; lines: readonly [string, string, string]; source: string; href: string };
 
 /** `href`: the app's page on the App Store (a screen recording has no link of its own). */
 export const PROBLEM_APPS: readonly App[] = [
-  { id: "duolingo", name: "Duolingo", caption: "67 seconds of rewards after one lesson.",
-    source: "Duolingo, recorded 5 Dec 2026", href: "https://apps.apple.com/us/app/id570060128" },
-  { id: "knowunity", name: "Knowunity", caption: "One free board. Next one in 5 days.",
-    source: "Knowunity, recorded 5 Dec 2026", href: "https://apps.apple.com/us/app/id1484296272" },
+  { id: "duolingo", name: "Duolingo",
+    lines: ["85 seconds of matching word pairs.", "17 seconds selling Super.", "A streak goal that pays in gems."],
+    source: "Duolingo · one lesson, recorded 5 Dec 2026", href: "https://apps.apple.com/us/app/id570060128" },
+  { id: "knowunity", name: "Knowunity",
+    lines: ["One free board every 5 days.", "It draws and asks nothing.", "Asking for a quiz hits the paywall."],
+    source: "Knowunity · one class, recorded 5 Dec 2026", href: "https://apps.apple.com/us/app/id1484296272" },
 ];
 
 /** `href`: the app's page on the store. The App Store has no link to one review, so the link says where it goes: the
@@ -30,9 +31,6 @@ export const PROBLEM_REVIEWS: readonly Review[] = [
   { quote: "Went through over 400 questions on here just to barely see any in the actual test.",
     stars: 1, name: "Sasco876", date: "12 Dec 2024", app: "Life in the UK - 2026", store: "App Store",   // as evidence.md names the app
     href: "https://apps.apple.com/gb/app/id1556292798" },
-  { quote: "when we get a question wrong I'd rather it explain and maybe give us a practice question rather than saying wrong or incorrect",
-    stars: 4, name: "Dory0366", date: "26 May 2026", app: "Knowunity", store: "App Store",
-    href: "https://apps.apple.com/us/app/id1484296272" },
 ];
 
 /** A source, opening in a new tab; the words after the visible ones are for screen readers only (.vh). */
@@ -59,6 +57,7 @@ function Stars({ n }: { n: number }) {
 
 export function OrbitProblem({ kind, title }: { kind: "problem"; title: string }) {
   const id = useId();
+  const r = PROBLEM_REVIEWS[0];
   return (
     <section aria-labelledby={id} data-block={kind} className="f problem">
       <div className="g12">
@@ -66,26 +65,16 @@ export function OrbitProblem({ kind, title }: { kind: "problem"; title: string }
         <p className="display">{PROBLEM_LINE}</p>
       </div>
       <div className="pr-row">
-      <div className="apps">
-        {PROBLEM_APPS.map((a) => {
-          const m = ORBIT_PROBLEM_CLIPS[a.id];
-          return (
-            <figure key={a.id} className="app">
-              <div className="screen">
-                <LazyVideo src={m.src} webm={m.src.replace(/\.mp4$/, ".webm")} webmType={av1Type(AV1_LEVEL.loops)} poster={m.poster!} label={m.alt} />
-              </div>
-              <figcaption>
-                <h3 className="label">{a.name}</h3>
-                <p className="cap">{a.caption}</p>
-                <p className="src"><SourceLink href={a.href} note=": the app's store page, opens in a new tab">{a.source}</SourceLink></p>
-              </figcaption>
-            </figure>
-          );
-        })}
-      </div>
-      <div className="reviews">
-        {PROBLEM_REVIEWS.map((r) => (
-          <figure key={r.name} className="rev">
+        {PROBLEM_APPS.map((a) => (
+          <div key={a.id} className="pr-col app">
+            <h3 className="label">{a.name}</h3>
+            <ProblemClip media={ORBIT_PROBLEM_CLIPS[a.id]} cues={ORBIT_PROBLEM_CUES[a.id]} lines={a.lines} />
+            <p className="src"><SourceLink href={a.href} note=": the app's store page, opens in a new tab">{a.source}</SourceLink></p>
+          </div>
+        ))}
+        <div className="pr-col bank">
+          <h3 className="label">Test-prep apps</h3>
+          <figure className="rev">
             <blockquote><q>{r.quote}</q></blockquote>
             <figcaption className="who">
               <Stars n={r.stars} />
@@ -95,8 +84,7 @@ export function OrbitProblem({ kind, title }: { kind: "problem"; title: string }
               </span>
             </figcaption>
           </figure>
-        ))}
-      </div>
+        </div>
       </div>
     </section>
   );

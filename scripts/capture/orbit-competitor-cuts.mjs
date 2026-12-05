@@ -1,0 +1,109 @@
+// Problem's two competitor loops (docs/superpowers/specs/2026-12-06-orbit-round-3-design.md §3), re-cut from Liam's own
+// screen recordings of 5 Dec 2026. The raw files stay on his Mac: their paths are arguments, never in the repo.
+// Each loop runs straight through its recording with the speed changing: fast between moments, slower on each moment
+// (its line on the page lights while it plays). The status bar is cropped off; the rest is the app's whole screen.
+// Writes <id>.mp4 (H.264), <id>.webm (AV1), <id>.jpg (poster) and <id>.cues.json into public/case-studies/orbit/problem.
+// Usage: node scripts/capture/orbit-competitor-cuts.mjs <duolingo recording> <knowunity recording>
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+
+const OUT = "public/case-studies/orbit/problem";
+const SCRATCH = "test-results/orbit-competitor-cuts";
+const FPS = 30;
+// the recordings are 1284 x 2778: the status bar off the top, the home indicator's strip off the bottom, then 780 wide
+const FRAME = `crop=1218:2637:33:141,scale=780:1688:flags=lanczos,setsar=1,fps=${FPS},format=yuv420p`;
+
+/** [from, to] seconds of the recording, its speed, the line it shows (if any), and where on the screen to ring it
+ *  if not the line's own place. `ring`: where on the screen each line's moment is, as [x, y, w, h] in fractions of the
+ *  780 x 1688 frame. `poster`: the line whose middle is the poster. */
+const CUTS = {
+  duolingo: {
+    segs: [
+      [2, 20, 9],
+      [20, 23.5, 1, 1],          // matching word pairs (they run 4 to 92 s)
+      [23.5, 138, 20],           // the rest of the lesson, Lesson complete, "I really missed you!"
+      [138, 155.5, 4, 2],        // the Super pitch: two screens, 17 seconds
+      [155.5, 169.5, 7],         // the streak
+      [169.5, 173.8, 1, 3],      // "Let's commit to learning with a Streak Goal!", gems for each length
+      [173.8, 199, 8],           // the widget, a quest, a chest, the Pokémon promo
+      [199, 200.6, 1],           // home
+    ],
+    ring: { 1: [0.01, 0.245, 0.98, 0.5], 2: [0.04, 0.08, 0.92, 0.17], 3: [0.03, 0.52, 0.94, 0.41] },
+    poster: 2,
+  },
+  knowunity: {
+    segs: [
+      [34.5, 38.8, 1, 1],        // "You get 1 free whiteboard question every 5 days"
+      [38.8, 56, 8],             // the request typed, Knowie thinking
+      [56, 150, 12, 2],          // the board drawing England's history: no question for the learner
+      [150, 161.5, 8],
+      [161.5, 166, 2, 3, [0.01, 0.53, 0.98, 0.07]],   // a follow-up typed: "Test about this" (ringed in its field)
+      [166, 171.5, 1, 3],        // "You've used your free whiteboard questions", Upgrade to Pro, the countdown
+    ],
+    ring: { 1: [0.03, 0.56, 0.94, 0.42], 2: [0.03, 0.08, 0.94, 0.8], 3: [0.03, 0.51, 0.94, 0.47] },
+    poster: 3,
+  },
+};
+
+function ff(args) {
+  const r = spawnSync("ffmpeg", ["-v", "error", "-y", ...args], { encoding: "utf8" });
+  if (r.status !== 0) throw new Error(r.stderr);
+}
+function probe(file) {
+  const r = spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file], { encoding: "utf8" });
+  return Number(r.stdout.trim());
+}
+const round = (x) => Math.round(x * 1000) / 1000;
+
+const [duoRaw, knoRaw] = process.argv.slice(2);
+if (!duoRaw || !knoRaw) throw new Error("usage: orbit-competitor-cuts.mjs <duolingo recording> <knowunity recording>");
+fs.mkdirSync(OUT, { recursive: true });
+fs.mkdirSync(SCRATCH, { recursive: true });
+
+for (const [id, raw] of [["duolingo", duoRaw], ["knowunity", knoRaw]]) {
+  const cut = CUTS[id];
+  // one filter graph: each stretch trimmed, sped, framed; then joined (they follow on in the recording, so no cut shows)
+  const parts = cut.segs.map(([a, b, speed], i) => `[0:v]trim=start=${a}:end=${b},setpts=(PTS-STARTPTS)/${speed},${FRAME}[s${i}]`);
+  const graph = `${parts.join(";")};${cut.segs.map((_, i) => `[s${i}]`).join("")}concat=n=${cut.segs.length}:v=1:a=0[v]`;
+  const master = `${SCRATCH}/${id}-master.mp4`;
+  ff(["-i", raw, "-an", "-filter_complex", graph, "-map", "[v]", "-c:v", "libx264", "-crf", "8", "-preset", "veryfast", master]);
+
+  // the timeline in the loop's own seconds
+  let t = 0;
+  const lines = new Map(), fast = [];
+  for (const [a, b, speed, line, at] of cut.segs) {
+    const d = (b - a) / speed;
+    if (line) {
+      const l = lines.get(line) ?? { n: line, from: t, to: t, rings: [] };
+      l.to = t + d;
+      const [x, y, w, h] = at ?? cut.ring[line];
+      const last = l.rings.at(-1);
+      if (last && last.x === x && last.y === y && last.w === w && last.h === h) last.to = t + d;
+      else l.rings.push({ from: t, to: t + d, x, y, w, h });
+      lines.set(line, l);
+    }
+    if (speed > 1) {
+      const last = fast.at(-1);
+      if (last && last.speed === speed && Math.abs(last.to - t) < 1e-6) last.to = t + d;
+      else fast.push({ from: t, to: t + d, speed });
+    }
+    t += d;
+  }
+  const duration = probe(master);
+  const k = duration / t;   // the encoded length can differ from the sum by a frame: scale to it
+  const cues = {
+    duration: round(duration),
+    lines: [...lines.values()].map((l) => ({
+      n: l.n, from: round(l.from * k), to: round(l.to * k),
+      rings: l.rings.map((r) => ({ from: round(r.from * k), to: round(r.to * k), x: r.x, y: r.y, w: r.w, h: r.h })),
+    })),
+    ff: fast.map((f) => ({ from: round(f.from * k), to: round(f.to * k), speed: f.speed })),
+  };
+  fs.writeFileSync(`${OUT}/${id}.cues.json`, JSON.stringify(cues, null, 1) + "\n");
+
+  ff(["-i", master, "-an", "-c:v", "libx264", "-profile:v", "high", "-level", "4.0", "-crf", "30", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", `${OUT}/${id}.mp4`]);
+  ff(["-i", master, "-an", "-c:v", "libsvtav1", "-crf", "48", "-preset", "5", "-pix_fmt", "yuv420p", `${OUT}/${id}.webm`]);
+  const p = cues.lines.find((l) => l.n === cut.poster);
+  ff(["-ss", String((p.from + p.to) / 2), "-i", `${OUT}/${id}.mp4`, "-frames:v", "1", "-q:v", "3", `${OUT}/${id}.jpg`]);
+  console.log(id, JSON.stringify(cues));
+}

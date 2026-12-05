@@ -1,0 +1,42 @@
+import { render } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { OrbitCharacter } from "./character";
+import { OrbitProblem } from "./problem";
+import { OrbitSolution } from "./solution";
+
+/* Word limits (Liam, 6 Dec 2026: "make sure we are not deviating"; spec 2026-12-06 §3): Liam's own words per section,
+   titles, labels, sources, quotes and step numbers not counted. Problem and Solution at most 60, every other block 40. */
+
+vi.mock("next/font/google", () => ({ Caveat: () => ({ className: "caveat", variable: "or-hand", style: { fontFamily: "Caveat" } }) }));
+
+beforeEach(() => {
+  vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} disconnect() {} });
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+  vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+  vi.stubGlobal("requestAnimationFrame", () => 0);
+  vi.stubGlobal("cancelAnimationFrame", () => {});
+});
+afterEach(() => { vi.unstubAllGlobals(); });
+
+/** Liam's own words in a rendered section. */
+export function ownWords(section: Element) {
+  const c = section.cloneNode(true) as Element;
+  c.querySelectorAll("h2, q, blockquote, .src, .vh, .label, .mood-name, .sol-n, .ff").forEach((e) => e.remove());
+  return (c.textContent ?? "").split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+}
+
+describe("word limits per section", () => {
+  test("Problem: at most 60", () => {
+    const { container } = render(<OrbitProblem kind="problem" title="Problem" />);
+    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(60);
+  });
+  test("Solution: at most 60", () => {
+    const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
+    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(60);
+  });
+  test("Character: at most 40", () => {
+    const { container } = render(<OrbitCharacter kind="supporting" title="Character" />);
+    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(40);
+  });
+  test.todo("Challenges: at most 40 (101 today: trimmed in the round's last task)");
+});
