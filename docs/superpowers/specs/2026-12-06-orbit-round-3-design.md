@@ -1,6 +1,6 @@
 # Orbit case study, round 3 (design)
 
-**Date:** 2026-12-06. **Status:** approved by Liam, 6 Dec 2026 ("Approve, go with yours": all my calls and proposals stand, and A–C below are decided as proposed). **Amends:** `2026-12-05-orbit-case-study-design.md` (the
+**Date:** 2026-12-06. **Status:** §3 and the Live Orbit line revised 6 Dec after Liam's second look, awaiting his OK; the rest approved by Liam, 6 Dec 2026 ("Approve, go with yours": all my calls and proposals stand, and A–C below are decided as proposed). **Amends:** `2026-12-05-orbit-case-study-design.md` (the
 main spec). Where the two differ, this one wins. Everything the main spec says and this one doesn't touch still holds.
 
 Every line is either **Liam's** (his feedback of 5–6 Dec 2026 on the first full preview) or **my call** (open to
@@ -47,51 +47,86 @@ text, the board and tests on 6 Dec; anything new follows it.
   Orbit stays in the hero. (Liam, 5 Dec.)
 - No impact chip under the hero. (Liam, 5 Dec.)
 
-## 3. Problem
+## 3. Problem, and a new Competitors section (revised 6 Dec, after Liam saw the first build)
 
-**Liam's:** a one-line problem statement, **"Most study apps are designed to keep you coming back."** (option 1);
-Duolingo and Knowunity as the visuals, from his own recordings; Orbit's phone leaves this section; the reviews stay.
+**Liam's (6 Dec):** the first build (commit 7001e37) mixed the problem with the competitor analysis. Split them.
+**Problem** shows insights from the research (the App Store reviews) and what they mean Orbit has to do.
+**Competitors** shows the Duolingo and Knowunity recordings, slowed down at each problem, with a bubble naming it. The
+sped-up loops alone show "a lot of screens" and little else. He chose format **A: time-led, all visible** (below):
+nothing can be skipped by scrolling, and everything can be read at once.
 
-**The two loops (cut 5–6 Dec, approved by Liam 6 Dec: "Yes, they work"):** in `public/case-studies/orbit/problem/`,
-each `.mp4` (H.264) + `.webm` (AV1) + `.jpg` poster, 780 × 1688, 30 fps, the phone's status bar cropped off.
-- `duolingo`: 10.0 s. Everything after one finished lesson, sped up about 7×: Lesson complete, XP, the Super ad, the
-  trial offer, the streak screens, gems, a quest, a chest, a promo, then home.
-- `knowunity`: 12.7 s. The "1 free whiteboard question every 5 days" notice, the board drawing (sped up 12×), then
-  "You've used your free whiteboard questions" with Upgrade to Pro and the 4-day countdown.
-
-**Layout (my call, from the board's grid):**
+### 3.1 Problem
 
 ```
 Problem
-Most study apps are designed to keep you coming back.      <- the display line
+Most study apps are designed to keep you coming back.              <- the display line (kept)
 
-[ Duolingo loop ]          [ Knowunity loop ]               <- two flat phone screens, side by side
-Duolingo                   Knowunity                        <- label
-67 seconds of rewards      One free board.                  <- caption
-after one lesson.          Next one in 5 days.
-Duolingo · recorded 5 Dec  Knowunity · recorded 5 Dec       <- source line, links to the app's store page
+  4 apps, one complaint: it won't tell me why.     ->  So Orbit explains every answer.
+  5 reviewers: the real UK test didn't match         ->  So Orbit teaches whole classes for understanding.
+  their app's questions.
+  117 of 264 low Knowunity reviews are about         ->  So every class is whole, with nothing locked.
+  paying or limits.
+  App Store reviews read 17 Nov 2026: Knowunity, Duolingo, Life in the UK, Leben in DE, Brilliant   <- source, links
 
-"Went through over 400…"   "when we get a question wrong…"  <- the two store reviews, unchanged
+"Went through over 400…"          "when we get a question wrong…"  <- the two store reviews, unchanged
 ```
 
-- **Captions (my proposal, Liam said yes to cutting the loops with them):** Duolingo *"67 seconds of rewards after
-  one lesson."* · Knowunity *"One free board. Next one in 5 days."* The builder re-measures the Duolingo number from
-  the raw recording (the first frame of "Lesson complete!" to the first frame of home) and uses that whole number.
-- **Source lines (my call):** "Duolingo, recorded 5 Dec 2026" and "Knowunity, recorded 5 Dec 2026", each a link to
-  the app's App Store page (sources are clickable, standing rule). No personal details are in either loop (checked
-  frame by frame: only streak and gem counts).
-- **The frames (my call):** flat, rounded phone screens with a thin line (`--line`), no 3D and no device body. The 3D
-  phone stays Orbit's own. Whole screen visible, never cropped. They play muted, looped, inline, only while on screen
-  (the existing `LazyVideo`), poster first; under reduced motion, the poster.
-- **Phones (< 1100 px, my call):** the two screens stay side by side (each about 45% of the width), so the contrast
-  still reads at a glance; the reviews stack under them.
-- **Removed from Problem:** the two story lines ("It began as a remake…"), the three-column fact strip (the Duolingo
-  blog and Knowunity study-plan facts) and Orbit's column with its phone (`ProblemLoop`). The phone's files stay in
-  the repo for Business to decide on (Task 9).
-- **The origin story (my proposal):** it is already told by the Character comic ("A remake of a whiteboard." / "Then
-  he got a mind of his own." / "So I gave him a class to teach."), so Problem drops it and nothing is added.
-  **Open (A).**
-- Text budget: about 30 of Liam's words, inside the 60 the main spec allows Problem.
+- **The insights (my proposal, wording is draft):** three rows, each a finding with its number and the design rule it
+  sets. Every number is from the researcher's `evidence.md` (App Store review feed, read 17 Nov 2026), word for word
+  in meaning:
+  1. "The complaint that actually repeats across all three users is 'it won't tell me why'": Knowunity (Dory0366),
+     Brilliant (hmachell), Leben in DE (Neil by Jesus), Duolingo (evilhammy). → *So Orbit explains every answer.*
+  2. "Five separate reviewers say the real Life in the UK test did not match the app's questions" (of 313 reviews for
+     that app). → *So Orbit teaches whole classes for understanding.* (A claim about the whole handbook would
+     overstate what's built.)
+  3. "117 of 264 reviews rated 3 stars or less mention pro, paying, price or energy" (Knowunity, 1,500 reviews read).
+     → *So every class is whole, with nothing locked.* (The Business design's rule: pay per test, never
+     inside a class. Business says it's designed, not built.)
+- **Sources:** one mono line under the rows saying what was read and when; each app's name links to its App Store page.
+  The quotes keep their own links.
+- **Honest limits (my call):** the small print says once that store reviewers aren't a random sample (the research's
+  own caveat).
+- No loops in Problem any more. The Duolingo and Knowunity loops move to Competitors.
+
+### 3.2 Competitors (new, between Problem and Solution)
+
+```
+Competitors
+One class in each app, recorded on my phone.                        <- display line (draft)
+
+ 1 90 seconds of matching word pairs.     [Duolingo ]  [Knowunity]     1 One free board every 5 days.
+ 2 It says: “I really missed you!”        [ phone   ]  [ phone   ]     2 It draws for 100 seconds and asks nothing.
+ 3 Four screens selling Super.         (bubble)           (bubble)     3 A follow-up question meets the paywall.
+ 4 A streak goal with gems as the prize.
+ 5 Then a widget, a chest and a promo.
+ Duolingo · one lesson, recorded 5 Dec 2026          Knowunity · one class, recorded 5 Dec 2026
+```
+
+- **How it plays (format A, Liam's pick):** each loop is re-cut from the raw recording so it fast-forwards between
+  moments (8–12×, with a small "▶▶ 8×" tag on the screen while it does) and plays each moment at real speed for about
+  3 s. As a moment plays, a speech bubble rises from the phone's edge with its line, then fades as the video moves on.
+  Beside each phone, the same lines sit as a numbered list that is always readable; the current one lights up. The
+  video runs on its own clock; scrolling never moves it. Loops are about 20–25 s.
+- **The moments (from Liam's recordings, checked on a 4-second frame sheet; the builder confirms each against the raw
+  file):**
+  - Duolingo (one lesson, 0–202 s): matching word pairs 4–92 s; "You're back at it! … I really missed you!" ~132 s;
+    the Super screens 136–152 s; the streak goal with gem prizes 156–172 s; the widget, a chest and the Pokémon promo
+    176–198 s; home.
+  - Knowunity (one class, 0–179 s): "You get 1 free whiteboard question every 5 days" ~36 s; the board drawing
+    England's history 56–156 s, with no question put to the learner; a follow-up typed ~160 s, then "You've used your
+    free whiteboard questions", Upgrade to Pro and the 4-day countdown ~168 s.
+- **The lines (draft, plain, each ≤ 9 words):** as in the sketch. Each must be exactly what the screen shows (the
+  builder re-counts "Four screens" and "100 seconds" from the raw file). No opinion on the page.
+- **Sync (my call):** a cue list per loop in `orbit-media.ts` (`{ from, to }` seconds into the loop for each line); a
+  rAF reads `currentTime` while the video plays, so the bubble and the lit list item follow the video exactly, through
+  every loop.
+- **Phones (< 1100 px, my call):** each app is a row: its phone on the left (about 45% wide), its numbered list on the
+  right; the bubble sits over the bottom of the phone.
+- **Reduced motion:** posters, the full list, no bubbles.
+- **Frames:** as before: flat rounded screens with a thin `--line`, the whole screen, the status bar cropped off; no
+  personal details (his Mathematik prompt and typed text are cut or out of frame).
+- The 10 s and 12.7 s loops of commit f870d2d are replaced by these re-cuts.
+- Text budget: ≤ 60 of Liam's words (the lines count).
 
 ## 4. Solution
 
@@ -148,12 +183,17 @@ showing the reel's poster.
   tile is on screen. **Phone check:** the builder plays all 12 on Liam's iPhone over the LAN link; if they stutter,
   the fallback is one video of the whole grid per layout (4 × 3 and 3 × 4) with the names still as HTML.
 - **Reduced motion:** every panel and tile shows its poster, the frame it shows today.
-- **Live Orbit** stays as it is (Task 8).
+- **Live Orbit leaves the page (Liam's question, my recommendation, 6 Dec):** the 12 moving moods show his range at a
+  glance with no tap needed; the live frame only pays off for someone who stops to play, is the page's heaviest piece,
+  and repeats the grid on phones. In its place, one small link under the grid, *"Play with Orbit ↗"*, opens his
+  character page in a new tab. **Open (D).**
 
-## 6. Phone back (built, uncommitted, awaiting Liam's OK)
+## 6. Phone back (approved by Liam 6 Dec, commit 0ea3e6e)
 
 A bigger camera plate with deeper, open lens barrels, glass and a flash, after his iPhone 15 photo, no logo
-(`phone3d.ts`, `CAMERA`). The lab page `src/app/lab/phone-back` is deleted before it's committed.
+(`phone3d.ts`, `CAMERA`).
+
+**Also done 6 Dec (commit 5fb9a57):** the board step left the Solution; the panel ring left the comic.
 
 ---
 
