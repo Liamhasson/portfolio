@@ -3,7 +3,8 @@
 // no cropping: the phone mockup places it in its safe area). Headless Chrome on the GPU, CDP screencast (pattern:
 // cyvore-new-clip.mjs). Each loop is one or two real stretches of one run, cut at marks; two stretches meet in a 0.25 s
 // crossfade. The loop is closed at encode time: the last frame holds, then fades back into the FIRST frame, so the
-// first and last frame are the same picture.
+// first and last frame are the same picture. Except `today` (tail 0): Orbit alone, idling, where any fade shows two of
+// him; its take is searched for the closest start and end pair and closed with a hard cut (bestLoop).
 //
 // Usage: node scripts/capture/orbit-clip.mjs <today|swell|guess|board|ask|explain|teach|challenge-1|challenge-2|challenge-3|all>
 // Writes public/case-studies/orbit/loops/<id>.{mp4,webm,jpg} (+ the other .rects.json; swell.rects.json is orbit-hero-pieces.mjs's), or
@@ -88,11 +89,12 @@ const SPECS = {
       await openClass(page);
       await rec.begin();
       rec.mark("a");
-      await sleep(7000);
+      await sleep(60000);
       rec.mark("b");
-      // Orbit idles on and his spheres never repeat exactly: the loop ends where he and his spheres are closest to the first
-      // frame (4.8 to 6.4 s in), and closes with a short fade (0.2 s, not 0.6), so two Orbits are never seen for long
-      return { segments: [["a", "b"]], poster: 0.5, tail: 0.2, matchEnd: { from: 4.8, to: 6.4, region: { x: 200, y: 40, w: 380, h: 440 } } };
+      // Orbit idles on and never repeats exactly (his spheres, head turns, hops and eye darts run on their own clocks), and
+      // a fade between two poses shows two Orbits (doubled spheres, four eyes). So: a long take, the start and end pair (5 to
+      // 8 s apart) whose pictures of him are closest, and a hard cut there, no fade (tail 0): a small jump, never a ghost
+      return { segments: [["a", "b"]], poster: 0.5, tail: 0, matchLoop: { skip: 0.6, min: 5, max: 8, region: { x: 200, y: 40, w: 380, h: 300 }, face: { x: 330, y: 115, w: 120, h: 120 } } };
     },
   },
 
@@ -349,7 +351,7 @@ async function recordOne(browser, id) {
   const rel = (m) => marks[m] - lag - t0;
   fs.writeFileSync(`${scratch}/marks.json`, JSON.stringify({ lag, total, marks: Object.fromEntries(Object.keys(marks).map((m) => [m, +rel(m).toFixed(3)])) }, null, 1));
   console.log(id, "frames", frames.length, "seconds", total.toFixed(1), "marks", JSON.stringify(Object.fromEntries(Object.keys(marks).map((m) => [m, +rel(m).toFixed(2)]))));
-  return { scratch, segs: result.segments.map(([a, b]) => [rel(a), rel(b)]), poster: result.poster, speed: result.speed ?? 1, files, matchEnd: result.matchEnd, tail: result.tail ?? TAIL };
+  return { scratch, segs: result.segments.map(([a, b]) => [rel(a), rel(b)]), poster: result.poster, speed: result.speed ?? 1, files, matchLoop: result.matchLoop, tail: result.tail ?? TAIL };
 }
 
 // ---- assembling and closing the loop, then the site's encodes -----------------------------------------------------
@@ -374,6 +376,12 @@ function assemble(scratch, segs, speed = 1, tail = TAIL) {
     parts.push(`[${last}][s${i}]xfade=transition=fade:duration=${XFADE}:offset=${(len - XFADE).toFixed(4)}[x${i}]`);
     len = len + lens[i] - XFADE; last = `x${i}`;
   }
+  // tail 0: no closing fade, the loop's end meets its start in a hard cut (bestLoop picked the pair so the cut is small)
+  if (!tail) {
+    parts.push(`[${last}]null[out]`);
+    ff(["-i", `${scratch}/master.mp4`, "-filter_complex", parts.join(";"), "-map", "[out]", "-c:v", "libx264", "-crf", "8", "-preset", "veryfast", "-pix_fmt", "yuv420p", `${scratch}/loop.mp4`]);
+    return len;
+  }
   // close the loop: the last frame holds, then fades into the first frame (a still of frame 0). The fade is one frame
   // shorter than the still so its final frame is the first picture exactly (xfade never quite reaches 100% on its last frame).
   const n = Math.round(tail * FPS);
@@ -386,27 +394,43 @@ function assemble(scratch, segs, speed = 1, tail = TAIL) {
   return len + tail;
 }
 
-/** The end (s into the master) whose picture, in `region` (app px at 2x), is closest to the one at `at`: searched from
-    at + from to at + to, frame by frame (grey, a quarter size, mean absolute difference). */
-function closestEnd(scratch, at, { from, to, region: R }) {
-  const W = R.w / 4, H = R.h / 4, size = W * H;
-  const grab = (ss, t) => {
-    const r = spawnSync("ffmpeg", ["-v", "error", "-ss", String(ss), "-i", `${scratch}/master.mp4`, ...(t ? ["-t", String(t)] : ["-frames:v", "1"]),
-      "-vf", `crop=${R.w}:${R.h}:${R.x}:${R.y},scale=${W}:${H},format=gray`, "-f", "rawvideo", "-"], { maxBuffer: 1 << 30 });
+/** The loop with the smallest seam inside the stretch [a, b] (s into the master): every start and end pair `min` to `max`
+    seconds apart, `skip` s in at the earliest. The loop plays frames [start, end) and then start again, so its seam is the
+    difference between frame `end` (what would have come next) and frame `start` (what comes instead). Measured in grey at
+    half size as the mean squared difference (a displaced sphere counts for more than a little noise everywhere) on two
+    areas (app px at 2x): `region`, Orbit and his spheres, and `face`, his head and eyes, the part people read. Each is
+    counted in ordinary frame steps (its mean difference between two neighbouring frames), and the pair with the smallest
+    sum wins. Logs the pair and its seam in frame steps. */
+function bestLoop(scratch, a, b, { skip = 0, min, max, region, face }) {
+  const t0 = Math.ceil((a + skip) * FPS) / FPS;   // on the master's frame grid, so frame i is at t0 + i / FPS
+  const grab = (R) => {
+    const W = R.w / 2, H = R.h / 2;
+    const r = spawnSync("ffmpeg", ["-v", "error", "-ss", String(t0), "-i", `${scratch}/master.mp4`, "-t", String(b - t0),
+      "-vf", `crop=${R.w}:${R.h}:${R.x}:${R.y},scale=${W}:${H},format=gray`, "-f", "rawvideo", "-"], { maxBuffer: 2 ** 30 });
     if (r.status !== 0) throw new Error(`ffmpeg: ${r.stderr}`);
-    return r.stdout;
+    return { px: r.stdout, size: W * H };
   };
-  const first = grab(at);
-  const run = grab(at + from, to - from);
-  let best = { d: Infinity, t: at + to };
-  for (let i = 0; (i + 1) * size <= run.length; i++) {
-    let d = 0;
-    for (let k = 0; k < size; k++) d += Math.abs(run[i * size + k] - first[k]);
-    d /= size;
-    if (d < best.d) best = { d, t: at + from + i / FPS };
+  const areas = [grab(region), grab(face)];
+  const n = Math.floor(areas[0].px.length / areas[0].size);
+  const sq = ({ px, size }, i, j) => {
+    let s = 0;
+    for (let k = 0, x = i * size, y = j * size; k < size; k++) { const d = px[x + k] - px[y + k]; s += d * d; }
+    return s / size;
+  };
+  const step = areas.map((A) => { let s = 0; for (let i = 1; i < n; i++) s += sq(A, i, i - 1); return s / (n - 1); });
+  const lo = Math.round(min * FPS), hi = Math.round(max * FPS);
+  let best = { score: Infinity };
+  for (let s = 0; s + lo < n; s++) {
+    for (let e = s + lo; e <= Math.min(s + hi, n - 1); e++) {
+      const [all, head] = areas.map((A, k) => sq(A, e, s) / step[k]);
+      if (all + head < best.score) best = { score: all + head, all, head, s, e };
+    }
   }
-  console.log(`closest end: ${(best.t - at).toFixed(2)} s in, mean difference ${best.d.toFixed(2)} grey levels`);
-  return best.t;
+  if (!Number.isFinite(best.score)) throw new Error(`bestLoop: the take (${n} frames) is shorter than ${min} s`);
+  const at = (f) => t0 + f / FPS;
+  console.log(`best loop: ${(at(best.s) - a).toFixed(3)} to ${(at(best.e) - a).toFixed(3)} s into the take (${((best.e - best.s) / FPS).toFixed(2)} s); ` +
+    `seam, in ordinary frame steps: ${best.all.toFixed(2)} on Orbit and his spheres, ${best.head.toFixed(2)} on his face`);
+  return [at(best.s), at(best.e)];
 }
 
 async function main() {
@@ -424,11 +448,11 @@ async function main() {
   const spec = SPECS[arg];
   const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-angle=metal", "--ignore-gpu-blocklist", "--force-device-scale-factor=2"] });
   try {
-    const { scratch, segs, poster, speed, files, matchEnd, tail } = await recordOne(browser, arg);
-    if (matchEnd) {
-      // the master is built by assemble(); build it once here to search it, then cut the one stretch at the closest end
+    const { scratch, segs, poster, speed, files, matchLoop, tail } = await recordOne(browser, arg);
+    if (matchLoop) {
+      // the master is built by assemble(); build it once here to search it, then cut the one stretch at the best pair
       ff(["-f", "concat", "-safe", "0", "-i", `${scratch}/list.txt`, "-vf", `fps=${FPS},format=yuv420p`, "-c:v", "libx264", "-crf", "8", "-preset", "veryfast", `${scratch}/master.mp4`]);
-      segs[0][1] = closestEnd(scratch, segs[0][0], matchEnd);
+      segs[0] = bestLoop(scratch, segs[0][0], segs[0][1], matchLoop);
     }
     const dur = assemble(scratch, segs, speed, tail);
     const posterAt = poster === "end" ? +(dur - tail - 0.2).toFixed(2) : poster;   // "end": the last still moment before the closing fade

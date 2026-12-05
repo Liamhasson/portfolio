@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import rects from "../../../../public/case-studies/orbit/loops/swell.rects.json";
-import { ORBIT_HERO_STILL, ORBIT_LOOPS, ORBIT_POSES } from "@/content/case-studies/orbit-media";
+import { AV1_LEVEL, ORBIT_HERO_STILL, ORBIT_LOOPS, ORBIT_POSES, av1Type } from "@/content/case-studies/orbit-media";
 import { HERO_CARDS_DESKTOP, HERO_CARDS_PHONE, HERO_TIMES, glassFillGrid, heroFrame, type HeroCard, type HeroCardId, type HeroFrame, type ScreenRect } from "./hero-timeline";
 import { introPose, lerpPose, turnEnd } from "./hero-turn";
 import { HEAD, idlePose as idlePoseAt, inFront, moodAt, orbitGeometry, tripAt, tripFrom, type OrbitGeometry, type OrbitSpot, type StageLayout, type Trip } from "./hero-orbit";
@@ -567,7 +567,7 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
             screen={
               <div className="hero-screen-box">
                 <video ref={videoRef} className="hero-screen" muted playsInline loop preload="none" aria-label={swell.alt}>
-                  <source src={swell.src.replace(/\.mp4$/, ".webm")} type="video/webm" />
+                  <source src={swell.src.replace(/\.mp4$/, ".webm")} type={av1Type(AV1_LEVEL.loops)} />
                   <source src={swell.src} type="video/mp4" />
                 </video>
                 {/* each piece's place on the screen, in the loop's own ground, until its card lands there */}

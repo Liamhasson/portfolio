@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { LazyVideo } from "@/components/case-study/lazy-video";
-import { ORBIT_PROBLEM_LOOP } from "@/content/case-studies/orbit-media";
+import { AV1_LEVEL, ORBIT_PROBLEM_LOOP, av1Type } from "@/content/case-studies/orbit-media";
 import { ProblemLoop } from "./problem-loop";
 
 /* Board 03 · Problem (docs/prototypes/orbit-mockups.html): the story in two lines, the gap as three columns, two real
@@ -119,7 +119,7 @@ export function OrbitProblem({ kind, title }: { kind: "problem"; title: string }
           (a competitor's clip, when it exists, stays under its own fact in the strip above, so nothing here moves).
           The phone comes first: the phone layout reads Orbit's fact, his phone, then the reviews. */}
       <div className="row2">
-        <ProblemLoop media={ORBIT_PROBLEM_LOOP} />
+        <ProblemLoop media={ORBIT_PROBLEM_LOOP} webmType={av1Type(AV1_LEVEL.problem)} />
         <div className="reviews">
           {PROBLEM_REVIEWS.map((r) => (
             <figure key={r.name} className="rev">

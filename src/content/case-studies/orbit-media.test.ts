@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
-import { ORBIT_CHALLENGE_MEDIA, ORBIT_COMIC_MEDIA, ORBIT_LOOPS, ORBIT_POSES, ORBIT_PROBLEM_LOOP, ORBIT_TODAY_LOOP } from "./orbit-media";
+import { AV1_LEVEL, ORBIT_CHALLENGE_MEDIA, ORBIT_COMIC_MEDIA, ORBIT_LOOPS, ORBIT_POSES, ORBIT_PROBLEM_LOOP, ORBIT_TODAY_LOOP, av1Type } from "./orbit-media";
 
 const pub = (p: string) => path.join(process.cwd(), "public", p);
 const exists = (p: string) => fs.existsSync(pub(p));
@@ -28,7 +28,26 @@ function webpSize(file: string) {
   return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
 }
 
+/** A WebM's AV1 codec string, from its CodecPrivate (63A2) av1C record: profile, level, tier, bit depth. */
+function av1Codec(file: string) {
+  const b = fs.readFileSync(file);
+  const i = b.indexOf(Buffer.from([0x63, 0xa2]));
+  if (i < 0) return null;
+  const c = i + 3;                                   // after the ID and a one-byte size: the av1C record
+  if (b[c] !== 0x81) return null;                    // marker 1, version 1
+  const profile = b[c + 1] >> 5, level = b[c + 1] & 0x1f;
+  const tier = b[c + 2] >> 7, high = (b[c + 2] >> 6) & 1, twelve = (b[c + 2] >> 5) & 1;
+  return `av01.${profile}.${String(level).padStart(2, "0")}${tier ? "H" : "M"}.${high ? (twelve ? "12" : "10") : "08"}`;
+}
+
 describe("Orbit media", () => {
+  test("each AV1 twin's declared codec is the one its file holds (a browser without AV1 then takes the mp4)", () => {
+    const codec = (t: string) => t.match(/codecs="([^"]+)"/)![1];
+    for (const l of Object.values(ORBIT_LOOPS)) expect(av1Codec(pub(l.src.replace(/\.mp4$/, ".webm"))), l.src).toBe(codec(av1Type(AV1_LEVEL.loops)));
+    expect(av1Codec(pub(ORBIT_PROBLEM_LOOP.src.replace(/\.mp4$/, ".webm")))).toBe(codec(av1Type(AV1_LEVEL.problem)));
+    expect(av1Type(12)).toBe('video/webm; codecs="av01.0.12M.08"');
+  });
+
   test("the app snapshot is the commit the captures are pinned to", () => {
     const pin = fs.readFileSync(path.join(process.cwd(), "scripts/capture/orbit-pin.mjs"), "utf8").match(/SNAPSHOT_COMMIT = "([0-9a-f]{40})"/)?.[1];
     const snap = fs.readFileSync(pub("/case-studies/orbit/app/SNAPSHOT.txt"), "utf8").split("\n")[0];

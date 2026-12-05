@@ -35,6 +35,12 @@ export const ORBIT_HERO_STILL = {
   phone: { src: `${BASE}/hero-phone.webp`, width: 780, height: 1740 },
 } as const;
 
+/** An AV1 twin's type with its codec, as its webm's own av1C record says (profile 0, this level, Main tier, 8 bit), so a
+ *  browser that can't play it skips it and takes the mp4. The level follows the picture's size (scripts/encode-video.sh). */
+export const av1Type = (level: number) => `video/webm; codecs="av01.0.${String(level).padStart(2, "0")}M.08"`;
+/** The app loops (780 x 1688): level 4.0 (seq_level_idx 8). Problem's baked phone (1476 x 1668): level 5.0 (12). */
+export const AV1_LEVEL = { loops: 8, problem: 12 } as const;
+
 /** Today at rest, nothing tapped (orbit-clip.mjs today): the source of Problem's loop, not shown on its own. */
 export const ORBIT_TODAY_LOOP: Media = {
   src: `${BASE}/loops/today.mp4`, poster: `${BASE}/loops/today.jpg`,
