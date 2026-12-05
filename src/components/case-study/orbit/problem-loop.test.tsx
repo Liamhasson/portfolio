@@ -127,7 +127,7 @@ describe("the scroll to framing mapping", () => {
 
 test("orbit.css fits the picture to the frame's height and scales it about the card's middle and its top, as here", () => {
   const css = fs.readFileSync(path.join(process.cwd(), "src/components/case-study/orbit/orbit.css"), "utf8");
-  const rule = css.match(/\.row2 \.vis video \{([^}]*)\}/)![1];
+  const rule = css.match(/\.vis video \{([^}]*)\}/)![1];
   expect(rule).toContain("height: 100%");
   expect(rule).toContain("aspect-ratio: 1476 / 1668");
   expect(rule).toContain("transform: translateX(-50%) translateY(var(--ty, 0%)) scale(var(--z, 1))");
