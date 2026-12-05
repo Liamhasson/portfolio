@@ -5,7 +5,7 @@
 // crossfade. The loop is closed at encode time: the last frame holds, then fades back into the FIRST frame, so the
 // first and last frame are the same picture.
 //
-// Usage: node scripts/capture/orbit-clip.mjs <swell|guess|board|ask|explain|teach|challenge-1|challenge-2|challenge-3|all>
+// Usage: node scripts/capture/orbit-clip.mjs <today|swell|guess|board|ask|explain|teach|challenge-1|challenge-2|challenge-3|all>
 // Writes public/case-studies/orbit/loops/<id>.{mp4,webm,jpg} (+ the other .rects.json; swell.rects.json is orbit-hero-pieces.mjs's), or
 // public/case-studies/orbit/challenges/<n>.{mp4,jpg}. Scratch frames go to test-results/orbit-clip/<id>/.
 import { chromium } from "playwright";
@@ -79,6 +79,23 @@ const RIGHT = { q1: /Almost all of it/, q2: /Angles, Saxons and Jutes/, q3: /Uni
 // ---- the loops: each says what to play, and which marks make its stretches ---------------------------------------
 // run(ctx) -> { segments: [[from, to], ...] (mark names), poster: seconds into the finished loop (or "end"), speed? (1 = the app's own pace; every loop uses 1), rects? }
 const SPECS = {
+  // Today at rest, nothing tapped (Problem's Orbit column, baked onto the hero's phone by orbit-problem-phone.mjs): Orbit
+  // idles above "Your first class is ready.", the class card, the test chip and the path below. Start is never tapped, so
+  // the class itself never shows.
+  today: {
+    dir: LOOPS,
+    async run({ page, rec }) {
+      await openClass(page);
+      await rec.begin();
+      rec.mark("a");
+      await sleep(7000);
+      rec.mark("b");
+      // Orbit idles on and his spheres never repeat exactly: the loop ends where he and his spheres are closest to the first
+      // frame (4.8 to 6.4 s in), and closes with a short fade (0.2 s, not 0.6), so two Orbits are never seen for long
+      return { segments: [["a", "b"]], poster: 0.5, tail: 0.2, matchEnd: { from: 4.8, to: 6.4, region: { x: 200, y: 40, w: 380, h: 440 } } };
+    },
+  },
+
   swell: {
     dir: LOOPS,
     async run({ page, p, rec, files }) {
@@ -332,7 +349,7 @@ async function recordOne(browser, id) {
   const rel = (m) => marks[m] - lag - t0;
   fs.writeFileSync(`${scratch}/marks.json`, JSON.stringify({ lag, total, marks: Object.fromEntries(Object.keys(marks).map((m) => [m, +rel(m).toFixed(3)])) }, null, 1));
   console.log(id, "frames", frames.length, "seconds", total.toFixed(1), "marks", JSON.stringify(Object.fromEntries(Object.keys(marks).map((m) => [m, +rel(m).toFixed(2)]))));
-  return { scratch, segs: result.segments.map(([a, b]) => [rel(a), rel(b)]), poster: result.poster, speed: result.speed ?? 1, files };
+  return { scratch, segs: result.segments.map(([a, b]) => [rel(a), rel(b)]), poster: result.poster, speed: result.speed ?? 1, files, matchEnd: result.matchEnd, tail: result.tail ?? TAIL };
 }
 
 // ---- assembling and closing the loop, then the site's encodes -----------------------------------------------------
@@ -341,7 +358,7 @@ function ff(args) {
   if (r.status !== 0) throw new Error(`ffmpeg: ${r.stderr}`);
 }
 
-function assemble(scratch, segs, speed = 1) {
+function assemble(scratch, segs, speed = 1, tail = TAIL) {
   // a constant 30 fps master of the whole run
   ff(["-f", "concat", "-safe", "0", "-i", `${scratch}/list.txt`, "-vf", `fps=${FPS},format=yuv420p`, "-c:v", "libx264", "-crf", "8", "-preset", "veryfast", `${scratch}/master.mp4`]);
   const q = (s) => Math.round(s * FPS) / FPS;
@@ -359,14 +376,37 @@ function assemble(scratch, segs, speed = 1) {
   }
   // close the loop: the last frame holds, then fades into the first frame (a still of frame 0). The fade is one frame
   // shorter than the still so its final frame is the first picture exactly (xfade never quite reaches 100% on its last frame).
-  const n = Math.round(TAIL * FPS);
+  const n = Math.round(tail * FPS);
   const fade = ((n - 1) / FPS).toFixed(4);
   parts.push(`[${last}]split[m1][m2]`);
-  parts.push(`[m1]tpad=stop_mode=clone:stop_duration=${TAIL},fps=${FPS},settb=1/${FPS}[mh]`);
+  parts.push(`[m1]tpad=stop_mode=clone:stop_duration=${tail},fps=${FPS},settb=1/${FPS}[mh]`);
   parts.push(`[m2]trim=end_frame=1,setpts=PTS-STARTPTS,loop=loop=${n}:size=1,trim=end_frame=${n},setpts=PTS-STARTPTS,fps=${FPS},settb=1/${FPS}[f0]`);
   parts.push(`[mh][f0]xfade=transition=fade:duration=${fade}:offset=${len.toFixed(4)}[out]`);
   ff(["-i", `${scratch}/master.mp4`, "-filter_complex", parts.join(";"), "-map", "[out]", "-c:v", "libx264", "-crf", "8", "-preset", "veryfast", "-pix_fmt", "yuv420p", `${scratch}/loop.mp4`]);
-  return len + TAIL;
+  return len + tail;
+}
+
+/** The end (s into the master) whose picture, in `region` (app px at 2x), is closest to the one at `at`: searched from
+    at + from to at + to, frame by frame (grey, a quarter size, mean absolute difference). */
+function closestEnd(scratch, at, { from, to, region: R }) {
+  const W = R.w / 4, H = R.h / 4, size = W * H;
+  const grab = (ss, t) => {
+    const r = spawnSync("ffmpeg", ["-v", "error", "-ss", String(ss), "-i", `${scratch}/master.mp4`, ...(t ? ["-t", String(t)] : ["-frames:v", "1"]),
+      "-vf", `crop=${R.w}:${R.h}:${R.x}:${R.y},scale=${W}:${H},format=gray`, "-f", "rawvideo", "-"], { maxBuffer: 1 << 30 });
+    if (r.status !== 0) throw new Error(`ffmpeg: ${r.stderr}`);
+    return r.stdout;
+  };
+  const first = grab(at);
+  const run = grab(at + from, to - from);
+  let best = { d: Infinity, t: at + to };
+  for (let i = 0; (i + 1) * size <= run.length; i++) {
+    let d = 0;
+    for (let k = 0; k < size; k++) d += Math.abs(run[i * size + k] - first[k]);
+    d /= size;
+    if (d < best.d) best = { d, t: at + from + i / FPS };
+  }
+  console.log(`closest end: ${(best.t - at).toFixed(2)} s in, mean difference ${best.d.toFixed(2)} grey levels`);
+  return best.t;
 }
 
 async function main() {
@@ -384,9 +424,14 @@ async function main() {
   const spec = SPECS[arg];
   const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-angle=metal", "--ignore-gpu-blocklist", "--force-device-scale-factor=2"] });
   try {
-    const { scratch, segs, poster, speed, files } = await recordOne(browser, arg);
-    const dur = assemble(scratch, segs, speed);
-    const posterAt = poster === "end" ? +(dur - TAIL - 0.2).toFixed(2) : poster;   // "end": the last still moment before the closing fade
+    const { scratch, segs, poster, speed, files, matchEnd, tail } = await recordOne(browser, arg);
+    if (matchEnd) {
+      // the master is built by assemble(); build it once here to search it, then cut the one stretch at the closest end
+      ff(["-f", "concat", "-safe", "0", "-i", `${scratch}/list.txt`, "-vf", `fps=${FPS},format=yuv420p`, "-c:v", "libx264", "-crf", "8", "-preset", "veryfast", `${scratch}/master.mp4`]);
+      segs[0][1] = closestEnd(scratch, segs[0][0], matchEnd);
+    }
+    const dur = assemble(scratch, segs, speed, tail);
+    const posterAt = poster === "end" ? +(dur - tail - 0.2).toFixed(2) : poster;   // "end": the last still moment before the closing fade
     const name = spec.name ?? arg;
     fs.mkdirSync(spec.dir, { recursive: true });
     const out = `${spec.dir}/${name}`;

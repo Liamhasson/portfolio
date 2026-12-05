@@ -71,6 +71,7 @@
 [data-world="orbit"] .problem { padding: calc(var(--u) * 112) 0 calc(var(--u) * 120); }
 [data-world="orbit"] .problem .title { grid-column: 1 / 6; margin-left: calc(var(--u) * -3); }
 [data-world="orbit"] .story { grid-column: 6 / 13; }
+[data-world="orbit"] .story p { text-wrap: balance; }
 [data-world="orbit"] .story .quiet { margin-top: calc(var(--u) * 10); }
 [data-world="orbit"] .problem .src { font: 400 max(11px, calc(var(--u) * 11))/1.45 var(--mono); letter-spacing: .04em; color: var(--muted-2); }
 [data-world="orbit"] .gap3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 24); align-items: start; margin: calc(var(--u) * 104) calc(var(--u) * 72) 0; }
@@ -85,8 +86,17 @@
    the two reviews stacked in columns 1-2, under Knowunity and Duolingo. Both sides stretch to one height (the panel's
    470 units, or the reviews' if they ever run taller); each review fills its share, its source line at its foot. */
 [data-world="orbit"] .row2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 24); align-items: stretch; margin: calc(var(--u) * 22) calc(var(--u) * 72) 0; }
-[data-world="orbit"] .row2 .vis { grid-column: 3; grid-row: 1; position: relative; min-height: calc(var(--u) * 470); border-radius: calc(var(--u) * 18); background: var(--panel); overflow: hidden; }
-[data-world="orbit"] .row2 .vis img { position: absolute; left: 50%; top: 50%; height: calc(var(--u) * 430); width: auto; transform: translate(-50%, -50%); }
+[data-world="orbit"] .row2 .vis { grid-column: 3; grid-row: 1; position: relative; min-height: calc(var(--u) * 470); border-radius: calc(var(--u) * 18); background: var(--panel); overflow: hidden; isolation: isolate; }
+/* the loop fills the frame (the picture is the panel's shape; on phones the frame is narrower and crops its sides) and
+   moves closer as the block scrolls by (problem-loop.tsx sets --z, 1 to 1.55). The close-up is centred on Orbit, "Your
+   first class is ready." and the class card's title: at 1.55 all of Orbit's spheres and the whole title stay inside. */
+[data-world="orbit"] .row2 .vis video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transform: scale(var(--z, 1)); transform-origin: 44% 36%; will-change: transform; backface-visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { [data-world="orbit"] .row2 .vis { --z: 1.275; } }
+/* the sources: links in the type they had, a quiet underline; on hover and focus, the ink and the underline lift */
+[data-world="orbit"] .problem .src a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: var(--line-2); transition: color .15s ease-out, text-decoration-color .15s ease-out; }
+[data-world="orbit"] .problem .src a:hover, [data-world="orbit"] .problem .src a:focus-visible { color: var(--ink); text-decoration-color: currentColor; }
+[data-world="orbit"] .problem .src a:focus-visible { outline: 2px solid var(--being); outline-offset: 3px; border-radius: 2px; }
+[data-world="orbit"] .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 [data-world="orbit"] .row2 .reviews { grid-column: 1 / 3; grid-row: 1; display: flex; flex-direction: column; gap: calc(var(--u) * 24); }
 [data-world="orbit"] .rev { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; gap: calc(var(--u) * 20); background: var(--panel); border-radius: calc(var(--u) * 18); padding: calc(var(--u) * 38) calc(var(--u) * 44) calc(var(--u) * 34); }
 [data-world="orbit"] .rev q { display: block; font-size: max(15px, calc(var(--u) * 28)); line-height: 1.3; letter-spacing: -.01em; color: var(--ink); quotes: "\201C" "\201D"; }
@@ -158,7 +168,6 @@
   /* below 1100: the stack as before, the phone under Orbit's fact, then the reviews */
   [data-world="orbit"] .row2 { display: block; margin: calc(var(--u) * 18) calc(var(--u) * 16) 0; }
   [data-world="orbit"] .row2 .vis { min-height: 0; height: calc(var(--u) * 460); }
-  [data-world="orbit"] .row2 .vis img { top: calc(var(--u) * 22); height: calc(var(--u) * 420); transform: translateX(-50%); }
   [data-world="orbit"] .row2 .reviews { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 16); margin-top: calc(var(--u) * 44); }
   [data-world="orbit"] .rev { display: block; padding: calc(var(--u) * 22) calc(var(--u) * 20) calc(var(--u) * 20); }
   [data-world="orbit"] .rev q { font-size: max(15px, calc(var(--u) * 18)); line-height: 1.4; letter-spacing: 0; }

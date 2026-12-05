@@ -1,34 +1,38 @@
-import Image from "next/image";
 import { useId } from "react";
 import { LazyVideo } from "@/components/case-study/lazy-video";
-import { ORBIT_PROBLEM_PHONE } from "@/content/case-studies/orbit-media";
+import { ORBIT_PROBLEM_LOOP } from "@/content/case-studies/orbit-media";
+import { ProblemLoop } from "./problem-loop";
 
 /* Board 03 · Problem (docs/prototypes/orbit-mockups.html): the story in two lines, the gap as three columns, two real
-   store reviews. The board is the wording. Every fact traces to the researcher's files (products/orbit/work/researcher/):
-   the competitor lines to competitors-2026-11-26.md's "What's safe to say", the reviews to evidence.md, word for word,
-   with their stars, names and dates as recorded. No motion: the block is still (the phone is a picture, not a renderer). */
+   store reviews. The board is the layout; the story is Liam's own words (5 Dec, round 2). Every fact traces to the
+   researcher's files (products/orbit/work/researcher/): the competitor lines to competitors-2026-11-26.md's "What's safe
+   to say", the reviews to evidence.md, word for word, with their stars, names and dates as recorded. Each outside source
+   is a link to it. Orbit's column is a baked loop of the hero's phone on Today (no renderer here), framed closer as the
+   block scrolls by (problem-loop.tsx). */
 
 /** A competitor's clip (Liam's own screen recording, still to come): nothing at all on the page while `src` is empty. */
 export type Clip = { src: string; poster: string; label: string };
 
 export const PROBLEM_STORY = [
-  "It began as a remake of Knowunity's whiteboard, for a job interview.",
-  "The job didn't come. The idea stayed.",
+  "It began as a remake of Knowunity's whiteboard.",
+  "I took the idea further and made it my own.",
 ] as const;
 
-type Column = { id: string; name: string; fact: string; source: string; clip?: Clip };
+type Column = { id: string; name: string; fact: string; source: string; href: string; clip?: Clip };
 
 export const PROBLEM_GAP: readonly Column[] = [
   {
     id: "knowunity", name: "Knowunity",
     fact: "Asks for your exam date and builds a day-by-day plan.",
     source: "Knowunity help: study plans · checked 26 Nov 2026",
+    href: "https://knowunity.co.uk/help/ai-and-study-tools/study-plans-and-the-timetable",
     clip: { src: "", poster: "", label: "Knowunity's study plan, asking for the exam date" },
   },
   {
     id: "duolingo", name: "Duolingo",
     fact: "Says its own streak runs on loss aversion.",
     source: "Duolingo blog: the streak · checked 26 Nov 2026",
+    href: "https://blog.duolingo.com/how-duolingo-streak-builds-habit/",
     clip: { src: "", poster: "", label: "Duolingo's streak" },
   },
 ];
@@ -39,14 +43,18 @@ export const PROBLEM_ORBIT = {
   source: "Today: the test, its date, on time",
 } as const;
 
-type Review = { quote: string; stars: 1 | 2 | 3 | 4 | 5; name: string; date: string; app: string; store: string };
+/** `href`: the app's page on the store. The App Store has no link to one review, so the link says where it goes: the
+ *  app's store page, where the review lives. */
+type Review = { quote: string; stars: 1 | 2 | 3 | 4 | 5; name: string; date: string; app: string; store: string; href: string };
 
 /** Real store reviews: their own words, case and punctuation, untouched. */
 export const PROBLEM_REVIEWS: readonly Review[] = [
   { quote: "Went through over 400 questions on here just to barely see any in the actual test.",
-    stars: 1, name: "Sasco876", date: "12 Dec 2024", app: "Life in the UK - 2026", store: "App Store" },   // as evidence.md names the app
+    stars: 1, name: "Sasco876", date: "12 Dec 2024", app: "Life in the UK - 2026", store: "App Store",   // as evidence.md names the app
+    href: "https://apps.apple.com/gb/app/id1556292798" },
   { quote: "when we get a question wrong I'd rather it explain and maybe give us a practice question rather than saying wrong or incorrect",
-    stars: 4, name: "Dory0366", date: "26 May 2026", app: "Knowunity", store: "App Store" },
+    stars: 4, name: "Dory0366", date: "26 May 2026", app: "Knowunity", store: "App Store",
+    href: "https://apps.apple.com/us/app/id1484296272" },
 ];
 
 /** A competitor's clip under its fact: muted, looping, inline, poster first (LazyVideo). Nothing while it has no src. */
@@ -56,6 +64,15 @@ export function CompetitorClip({ clip }: { clip: Clip }) {
     <div className="clip">
       <LazyVideo src={clip.src} poster={clip.poster} label={clip.label} />
     </div>
+  );
+}
+
+/** A source, opening in a new tab; the words after the visible ones are for screen readers only (.vh). */
+function SourceLink({ href, children, note }: { href: string; children: string; note: string }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {children}<span className="vh">{note}</span>
+    </a>
   );
 }
 
@@ -74,7 +91,6 @@ function Stars({ n }: { n: number }) {
 
 export function OrbitProblem({ kind, title }: { kind: "problem"; title: string }) {
   const id = useId();
-  const P = ORBIT_PROBLEM_PHONE;
   return (
     <section aria-labelledby={id} data-block={kind} className="f problem">
       <div className="g12">
@@ -89,7 +105,7 @@ export function OrbitProblem({ kind, title }: { kind: "problem"; title: string }
           <li key={c.id} className="col">
             <h3 className="label">{c.name}</h3>
             <p className="fact">{c.fact}</p>
-            <p className="src">{c.source}</p>
+            <p className="src"><SourceLink href={c.href} note=", opens in a new tab">{c.source}</SourceLink></p>
             {c.clip && <CompetitorClip clip={c.clip} />}
           </li>
         ))}
@@ -103,16 +119,17 @@ export function OrbitProblem({ kind, title }: { kind: "problem"; title: string }
           (a competitor's clip, when it exists, stays under its own fact in the strip above, so nothing here moves).
           The phone comes first: the phone layout reads Orbit's fact, his phone, then the reviews. */}
       <div className="row2">
-        <div className="vis">
-          <Image src={P.src} alt={P.alt} width={P.width} height={P.height} sizes="(min-width: 1100px) 15vw, 54vw" />
-        </div>
+        <ProblemLoop media={ORBIT_PROBLEM_LOOP} />
         <div className="reviews">
           {PROBLEM_REVIEWS.map((r) => (
             <figure key={r.name} className="rev">
               <blockquote><q>{r.quote}</q></blockquote>
               <figcaption className="who">
                 <Stars n={r.stars} />
-                <span className="src">{`${r.name} · ${r.date} · ${r.app}, ${r.store}`}</span>
+                <span className="src">
+                  {`${r.name} · ${r.date} · `}
+                  <SourceLink href={r.href} note=": the app's store page, opens in a new tab">{`${r.app}, ${r.store}`}</SourceLink>
+                </span>
               </figcaption>
             </figure>
           ))}

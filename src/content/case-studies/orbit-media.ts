@@ -35,12 +35,20 @@ export const ORBIT_HERO_STILL = {
   phone: { src: `${BASE}/hero-phone.webp`, width: 780, height: 1740 },
 } as const;
 
-/** Problem's Orbit column: the hero's own phone (PhoneStage, its phone layout's rest pose) on Today, the swell loop's
- *  opening frame, as a still picture on a clear ground (scripts/capture/orbit-problem-phone.mjs): no second renderer. */
-export const ORBIT_PROBLEM_PHONE: Media = {
-  src: `${BASE}/problem-today.webp`,
-  alt: "Orbit's Today screen on a phone: your first class is ready, the Life in the UK Test on Mon 4 Jan, and the path to it, on time.",
-  width: 484, height: 1000,
+/** Today at rest, nothing tapped (orbit-clip.mjs today): the source of Problem's loop, not shown on its own. */
+export const ORBIT_TODAY_LOOP: Media = {
+  src: `${BASE}/loops/today.mp4`, poster: `${BASE}/loops/today.jpg`,
+  alt: "Orbit's Today screen at rest: Orbit idles above Your first class is ready, the class card, the test and its date.",
+  ...SCREEN,
+};
+
+/** Problem's Orbit column: the hero's own phone (PhoneStage, its phone layout's lean) playing the today loop, baked into
+ *  a plain video on the panel's ground (scripts/capture/orbit-problem-phone.mjs): no renderer in the block. The panel's
+ *  shape; the page frames it and moves closer as the block scrolls by. */
+export const ORBIT_PROBLEM_LOOP: Media = {
+  src: `${BASE}/problem-today.mp4`, poster: `${BASE}/problem-today.jpg`,
+  alt: "A phone on Orbit's Today screen: Orbit idles above Your first class is ready, the class card, the Life in the UK Test on Mon 4 Jan, and the path to it, on time.",
+  width: 1476, height: 1668,
 };
 
 /** Orbit's twelve moods as transparent PNGs, all cut to one shared box so they line up in a grid. */

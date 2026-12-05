@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
-import { ORBIT_CHALLENGE_MEDIA, ORBIT_COMIC_MEDIA, ORBIT_LOOPS, ORBIT_POSES, ORBIT_PROBLEM_PHONE } from "./orbit-media";
+import { ORBIT_CHALLENGE_MEDIA, ORBIT_COMIC_MEDIA, ORBIT_LOOPS, ORBIT_POSES, ORBIT_PROBLEM_LOOP, ORBIT_TODAY_LOOP } from "./orbit-media";
 
 const pub = (p: string) => path.join(process.cwd(), "public", p);
 const exists = (p: string) => fs.existsSync(pub(p));
@@ -117,13 +117,21 @@ describe("Orbit media", () => {
       expect(fs.statSync(pub(c.src)).size).toBeLessThanOrEqual(1_500_000);
     }
   });
-  test("Problem's phone still: a transparent WebP of the size its constant says", () => {
-    const P = ORBIT_PROBLEM_PHONE;
-    expect(P.src).toMatch(/\.webp$/);
-    expect(exists(P.src)).toBe(true);
-    const b = fs.readFileSync(pub(P.src));
-    expect(b.toString("ascii", 12, 16)).toBe("VP8X");
-    expect(b[20] & 0x10).toBe(0x10);   // VP8X's alpha flag
-    expect(webpSize(pub(P.src))).toEqual({ w: P.width, h: P.height });
+  test("Problem's loop: the today recording and the phone baked from it, each mp4 + webm + poster, tagged, light", () => {
+    const want = { primaries: 1, transfer: 13, matrix: 1, fullRange: false };
+    for (const m of [ORBIT_TODAY_LOOP, ORBIT_PROBLEM_LOOP]) {
+      const webm = m.src.replace(/\.mp4$/, ".webm");
+      for (const f of [m.src, webm, m.poster!]) expect(exists(f), f).toBe(true);
+      for (const f of [m.src, webm]) {
+        expect(colourTags(pub(f)), f).toEqual(want);
+        expect(fs.statSync(pub(f)).size, f).toBeLessThanOrEqual(1_500_000);
+      }
+      expect(m.alt.length).toBeGreaterThan(10);
+    }
+    // the baked loop is the panel's shape (416 x 470 at 1440), at least 1.6x the panel's 2x size at 1440 across
+    expect(ORBIT_PROBLEM_LOOP.width / ORBIT_PROBLEM_LOOP.height).toBeCloseTo(416 / 470, 2);
+    expect(ORBIT_PROBLEM_LOOP.width).toBeGreaterThanOrEqual(1331);
+    // the still it replaced is gone
+    expect(exists("/case-studies/orbit/problem-today.webp")).toBe(false);
   });
 });
