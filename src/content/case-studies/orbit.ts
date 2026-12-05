@@ -27,8 +27,8 @@ export const orbit: CaseStudy = {
       kind: "user",
       title: "Was I right?",
       happened: "8 of 8 weren't sure. The answer vanished after 1.3 seconds.",
-      did: "A right answer turns green and waits for her Next.",
-      changed: "Every class answer waits for her.",
+      did: "A right answer turns green and waits for their Next.",
+      changed: "Every class answer waits for them.",
     },
     {
       kind: "user",

@@ -20,11 +20,11 @@ const loop = (id: LoopId, alt: string): Media & { rects: string } => ({
 
 export const ORBIT_LOOPS: Record<LoopId, Media & { rects: string }> = {
   swell: loop("swell", "Orbit's Today screen: the first class is ready. A tap on Start opens the class."),
-  guess: loop("guess", "Orbit asks why the Romans left. She picks a guess and Orbit says: Hold on to that."),
+  guess: loop("guess", "Orbit asks why the Romans left. They pick a guess and Orbit says: Hold on to that."),
   board: loop("board", "The AD 43 board draws itself, line by line, as Orbit says Rome took almost all of Britain."),
   ask: loop("ask", "A right answer turns green. Three right in a row, and Orbit's Three in a row cutout plays."),
   explain: loop("explain", "A wrong answer: Orbit says he'd have picked that one too. Next try, the right answer turns green."),
-  teach: loop("teach", "Teach Orbit: Orbit says Rome left because Boudicca beat its army. She puts him right."),
+  teach: loop("teach", "Teach Orbit: Orbit says Rome left because Boudicca beat its army. They put him right."),
 };
 
 /** The hero's composed final frame (the phone on Today, Orbit calm in front of its left edge; on phones on its top edge, by the upper-left corner): the reduced-motion and
@@ -62,11 +62,11 @@ export const ORBIT_PROBLEM_LOOP: Media = {
 const SOL_STILL = { width: 780, height: 1122 } as const;
 const solStill = (id: Exclude<LoopId, "swell">, alt: string): Media => ({ src: `${BASE}/solution/${id}.webp`, alt, ...SOL_STILL });
 export const ORBIT_SOLUTION_STILLS: Record<Exclude<LoopId, "swell">, Media> = {
-  guess: solStill("guess", "A phone in Orbit's class: Orbit asks why the Romans left, and her guesses wait as bubbles."),
+  guess: solStill("guess", "A phone in Orbit's class: Orbit asks why the Romans left, and their guesses wait as bubbles."),
   board: solStill("board", "A phone in Orbit's class: the AD 43 board, drawn, and Orbit says Rome took almost all of Britain."),
-  ask: solStill("ask", "A phone in Orbit's class: back on the timeline, her answer, almost all of it, turns green."),
+  ask: solStill("ask", "A phone in Orbit's class: back on the timeline, their answer, almost all of it, turns green."),
   explain: solStill("explain", "A phone in Orbit's class: after a wrong try, the right answer in green, and Orbit says: There it is."),
-  teach: solStill("teach", "A phone in Orbit's class: she has put Orbit right, and he says Boudicca fought the invasion and Rome stayed."),
+  teach: solStill("teach", "A phone in Orbit's class: they have put Orbit right, and he says Boudicca fought the invasion and Rome stayed."),
 };
 
 /** Orbit's twelve moods as transparent PNGs, all cut to one shared box so they line up in a grid. */
@@ -100,7 +100,7 @@ export const ORBIT_COMIC_MEDIA: readonly Media[] = [
 const challenge = (n: 1 | 2 | 3, alt: string): Media => ({ src: `${BASE}/challenges/${n}.mp4`, poster: `${BASE}/challenges/${n}.jpg`, alt, ...SCREEN });
 
 export const ORBIT_CHALLENGE_MEDIA: readonly Media[] = [
-  challenge(1, "A right answer turns green, and the screen waits for her to press Next."),
+  challenge(1, "A right answer turns green, and the screen waits for them to press Next."),
   challenge(2, "A class question with its three answers in a shuffled order."),
   challenge(3, "Practice: the right answer is green and explained, with Next on the screen."),
 ];

@@ -1,6 +1,6 @@
 # Orbit case study, round 3 (design)
 
-**Date:** 2026-12-06. **Status:** awaiting Liam's review. **Amends:** `2026-12-05-orbit-case-study-design.md` (the
+**Date:** 2026-12-06. **Status:** approved by Liam, 6 Dec 2026 ("Approve, go with yours": all my calls and proposals stand, and A–C below are decided as proposed). **Amends:** `2026-12-05-orbit-case-study-design.md` (the
 main spec). Where the two differ, this one wins. Everything the main spec says and this one doesn't touch still holds.
 
 Every line is either **Liam's** (his feedback of 5–6 Dec 2026 on the first full preview) or **my call** (open to
@@ -26,6 +26,10 @@ well and as fast as possible, with proven learning methods and a beautiful, imme
 
 **Copy rule for this round (Liam, 5 Dec):** no "X, not Y" contrasts and no comma-stacked triplets. One plain sentence
 that says what it is and what makes it special.
+
+**The learner is "they" (Liam, 6 Dec):** the page speaks of the people who use Orbit as they, never she or her
+("it's a bit weird that we are speaking of a specific woman all the time"). Orbit himself stays he. Done in copy, alt
+text, the board and tests on 6 Dec; anything new follows it.
 
 ### Anti-goals
 - A section that still needs reading to get the point. The problem line plus two loops must land in 5 seconds.
@@ -153,13 +157,13 @@ A bigger camera plate with deeper, open lens barrels, glass and a flash, after h
 
 ---
 
-## 7. Open (Liam)
+## 7. Open (Liam), now decided
 
 | # | Question | My proposal |
 |---|---|---|
-| A | The origin story leaves Problem. Is the comic enough to tell it, or should Character's opening line mention Knowunity? | The comic is enough. |
-| B | The Impact block near the end ("A working app you can open today" · "8 of 8 simulated testers…" · "fixed the same day"). Keep, change or drop? | Keep: each line is something that really happened. |
-| C | Character's opening line, "An older sibling, not a mascot.", is in the old rhythm (approved before the rule). Rewrite? "Grades the question, not her." stays: Liam named it as one he likes (5 Dec). | Rewrite it, e.g. "Orbit is her older sibling." or "He teaches like an older brother." |
+| A | The origin story leaves Problem. Is the comic enough to tell it, or should Character's opening line mention Knowunity? | **Decided (Liam, 6 Dec): the comic is enough.** |
+| B | The Impact block near the end ("A working app you can open today" · "8 of 8 simulated testers…" · "fixed the same day"). Keep, change or drop? | **Decided (Liam, 6 Dec): keep it** as it is: each line is something that really happened. |
+| C | Character's opening line, "An older sibling, not a mascot.", is in the old rhythm (approved before the rule). Rewrite? "Grades the question, not her." stays: Liam named it as one he likes (5 Dec). | **Decided (Liam, 6 Dec): rewrite it** to *"Orbit is their older sibling."* |
 
 ## 8. Left to the builder
 

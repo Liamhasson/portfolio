@@ -52,7 +52,7 @@ describe("the words", () => {
     expect(steps.map((s) => s.getAttribute("data-step"))).toEqual(["guess", "board", "ask", "explain", "teach"]);
     expect(steps.map((s) => s.querySelector(".cap6")?.textContent)).toEqual([
       "A guess before the class.", "The board draws itself.", "A question one step later.",
-      "Grades the question, not her.", "Teach Orbit. She puts him right.",
+      "Grades the question, not them.", "Teach Orbit. They put him right.",
     ]);
     expect(steps.map((s) => s.querySelector(".sol-n")?.textContent)).toEqual(["01", "02", "03", "04", "05"]);
     expect(container.querySelector("h2")?.textContent).toBe("Solution");
@@ -72,7 +72,7 @@ describe("the words", () => {
   });
 
   test("the chips are the board's wording and claim nothing about completion, retention or engagement", () => {
-    expect(ORBIT_RESEARCH.guess.line).toBe("Guessing first helps her remember: about 3× more than only reading the question.");
+    expect(ORBIT_RESEARCH.guess.line).toBe("Guessing first helps them remember: about 3× more than only reading the question.");
     expect(ORBIT_RESEARCH.guess.source).toBe("St. Hilaire, Chan & Ahn 2024 · meta-analysis, 97 effects");
     expect(ORBIT_RESEARCH.ask).toMatchObject({ line: "Quizzing with feedback beats re-reading.", source: "Rowland 2014 · meta-analysis" });
     expect(ORBIT_RESEARCH.explain).toMatchObject({ line: "Explained feedback works; right or wrong alone barely does.", source: "Van der Kleij, Feskens & Eggen 2015 · meta-analysis" });

@@ -18,22 +18,22 @@ import {
    no pin: each step has its own phone, which plays its loop while it is on screen (a still of it under reduced motion).
    Where the pinned phone can't be drawn (no WebGL2), the steps stack the same way, each phone on its still. */
 
-export const SOLUTION_OPEN = "Built for one date in her calendar.";
+export const SOLUTION_OPEN = "Built for one date in their calendar.";
 export const SOLUTION_SMALL_PRINT = "Research on learning, not a test of Orbit.";
 
 export const SOLUTION_STEPS: readonly { id: Step; n: string; caption: string }[] = [
   { id: "guess", n: "01", caption: "A guess before the class." },
   { id: "board", n: "02", caption: "The board draws itself." },
   { id: "ask", n: "03", caption: "A question one step later." },
-  { id: "explain", n: "04", caption: "Grades the question, not her." },
-  { id: "teach", n: "05", caption: "Teach Orbit. She puts him right." },
+  { id: "explain", n: "04", caption: "Grades the question, not them." },
+  { id: "teach", n: "05", caption: "Teach Orbit. They put him right." },
 ];
 
 type Research = { line: string; source: string; href: string };
 /** The research chips (spec §3.2, the board's wording): learning research, not a test of Orbit. `href`: the paper (DOI). */
 export const ORBIT_RESEARCH: Record<"guess" | "ask" | "explain" | "teach", Research> = {
   guess: {
-    line: "Guessing first helps her remember: about 3× more than only reading the question.",
+    line: "Guessing first helps them remember: about 3× more than only reading the question.",
     source: "St. Hilaire, Chan & Ahn 2024 · meta-analysis, 97 effects",
     href: "https://doi.org/10.3758/s13423-023-02353-8",
   },
