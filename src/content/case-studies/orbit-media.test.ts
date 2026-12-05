@@ -32,7 +32,9 @@ describe("Orbit media", () => {
     const chip = swell.find((r: { id: string }) => r.id === "test-chip");
     expect(chip.text.length).toBeGreaterThan(0);
     expect(chip.onScreen).not.toBe(false);
-    expect(swell.map((r: { id: string }) => r.id).sort()).toEqual(["answer-a", "answer-b", "cut-line", "test-chip", "tripped-card"]);
+    // the hero's cards: Today's own pieces, all on the shown screen (Liam, 5 Dec)
+    expect(swell.map((r: { id: string }) => r.id).sort()).toEqual(["class-card", "path-card", "test-chip", "title"]);
+    for (const r of swell) expect(r.onScreen).toBe(true);
   });
 
   test("12 poses, in the app's order, with the board's labels", () => {

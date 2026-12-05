@@ -6,7 +6,7 @@
 // first and last frame are the same picture.
 //
 // Usage: node scripts/capture/orbit-clip.mjs <swell|guess|board|ask|explain|teach|challenge-1|challenge-2|challenge-3|all>
-// Writes public/case-studies/orbit/loops/<id>.{mp4,webm,jpg} (+ swell.rects.json and the other .rects.json), or
+// Writes public/case-studies/orbit/loops/<id>.{mp4,webm,jpg} (+ the other .rects.json; swell.rects.json is orbit-hero-pieces.mjs's), or
 // public/case-studies/orbit/challenges/<n>.{mp4,jpg}. Scratch frames go to test-results/orbit-clip/<id>/.
 import { chromium } from "playwright";
 import fs from "node:fs";
@@ -83,19 +83,8 @@ const SPECS = {
     dir: LOOPS,
     async run({ page, p, rec, files }) {
       await openClass(page);
-      // the test chip's real rect and text, measured on Today at rest
-      const chip = await page.evaluate(() => {
-        const el = document.querySelector(".test-chip");
-        const r = el.getBoundingClientRect();
-        return { x: r.x, y: r.y, w: r.width, h: r.height, text: el.innerText.replace(/\s+/g, " ").trim() };
-      });
-      const r1 = (n) => Math.round(n * 10) / 10;
-      // the other pieces are not on Today: where they land on the glass and fade into it (the centre band)
-      const glass = (id, y, h) => ({ id, x: 24, y, w: 342, h, onScreen: false });
-      files.rects = [
-        { id: "test-chip", x: r1(chip.x), y: r1(chip.y), w: r1(chip.w), h: r1(chip.h), text: chip.text, onScreen: true },
-        glass("answer-a", 300, 64), glass("answer-b", 384, 64), glass("tripped-card", 480, 96), glass("cut-line", 616, 56),
-      ];
+      // the hero's pieces (swell.rects.json) are measured against this loop by orbit-hero-pieces.mjs: rerun it after this
+      files.keepRects = true;
       await rec.begin();
       rec.mark("a");
       await sleep(1500);                       // Today, at rest
@@ -404,7 +393,7 @@ async function main() {
     const r = spawnSync("bash", ["scripts/encode-video.sh", `${scratch}/loop.mp4`, out, "780", String(posterAt), "0"], { encoding: "utf8" });
     if (r.status !== 0) throw new Error(r.stderr);
     if (spec.webm === false) fs.rmSync(`${out}.webm`, { force: true });
-    if (spec.dir === LOOPS) fs.writeFileSync(`${out}.rects.json`, JSON.stringify(files.rects ?? [], null, 2) + "\n");
+    if (spec.dir === LOOPS && !files.keepRects) fs.writeFileSync(`${out}.rects.json`, JSON.stringify(files.rects ?? [], null, 2) + "\n");
     console.log(arg, "loop", dur.toFixed(2), "s ->", out);
     process.stdout.write(r.stdout);
   } finally {

@@ -28,12 +28,15 @@
 [data-world="orbit"] .hero-stage, [data-world="orbit"] .hero-cards { position: absolute; left: calc(var(--u) * 640); top: calc(var(--u) * 150); width: calc(var(--u) * 712); height: calc(var(--u) * 1200); }
 [data-world="orbit"] .hero-stage { z-index: 1; opacity: 0; transition: opacity .6s var(--settle); }
 [data-world="orbit"] .hero-scene[data-ready="yes"] .hero-stage { opacity: 1; }
-[data-world="orbit"] .hero-screen { opacity: 0; transition: opacity .35s ease-out; }
-[data-world="orbit"] .hero-scene[data-screen="on"] .hero-screen { opacity: 1; }
+/* the screen: the loop with the pieces' covers on it, fading in as one (and the glass's fill with it) */
+[data-world="orbit"] .hero-screen-box, [data-world="orbit"] .hero-screen-fill { opacity: 0; transition: opacity .35s ease-out; }
+[data-world="orbit"] .hero-scene[data-screen="on"] .hero-screen-box, [data-world="orbit"] .hero-scene[data-screen="on"] .hero-screen-fill { opacity: 1; }
+[data-world="orbit"] .hero-screen-box { position: absolute; inset: 0; }
+[data-world="orbit"] .hero-screen-box > video, [data-world="orbit"] .hero-covers { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
 [data-world="orbit"] .hero-cards { z-index: 2; perspective: 1100px; perspective-origin: 50% 50%; }
-[data-world="orbit"] .hero-orbit-box { position: absolute; z-index: 3; left: calc(var(--u) * 380); top: calc(var(--u) * 220); width: calc(var(--u) * 820); height: calc(var(--u) * 760); }
+[data-world="orbit"] .hero-orbit-box { position: absolute; z-index: 0; left: calc(var(--u) * 380); top: calc(var(--u) * 220); width: calc(var(--u) * 820); height: calc(var(--u) * 760); }
 [data-world="orbit"] .hero-orbit { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; }
-[data-world="orbit"] .hero-orbit-still { position: absolute; z-index: 3; display: block; height: auto; opacity: 0; transition: opacity .3s ease-out; }
+[data-world="orbit"] .hero-orbit-still { position: absolute; z-index: 0; display: block; height: auto; opacity: 0; transition: opacity .3s ease-out; }
 [data-world="orbit"] .hero-phone-hit { position: absolute; z-index: 4; left: calc(var(--u) * 800); top: calc(var(--u) * 320); width: calc(var(--u) * 392); height: calc(var(--u) * 895); border: 0; padding: 0; background: transparent; border-radius: calc(var(--u) * 64); cursor: zoom-in; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
 [data-world="orbit"] .hero-phone-hit[aria-pressed="true"] { cursor: zoom-out; }
 [data-world="orbit"] .hero-phone-hit:focus-visible { outline: 2px solid var(--being); outline-offset: 6px; }
@@ -45,21 +48,10 @@
   [data-world="orbit"] .hero-scene[data-mode="live"] > :not(.hero-still) { display: none !important; }
   [data-world="orbit"] .hero-scene[data-mode="live"] > .hero-still[hidden] { display: block !important; }
 }
-/* the cards: the board's .c-chip / .c-pill / .c-trip / .c-cut in the app's own type, laid out in app px on the glass's
+/* the cards: pictures of Today's own pieces (scripts/capture/orbit-hero-pieces.mjs), laid out in app px on the glass's
    plane (390 x 844), each the size of the rect it lands on */
-[data-world="orbit"] .hero-card { position: absolute; left: 0; top: 0; box-sizing: border-box; display: flex; align-items: center; transform-origin: 0 0; opacity: 0;
-  font-family: var(--font-orbit-inter), system-ui, sans-serif; color: var(--ink); background: rgba(21, 26, 48, .66); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  box-shadow: inset 0 0 0 1.5px rgba(238, 240, 248, .16), 0 24px 48px -24px rgba(0, 0, 0, .7); backface-visibility: hidden; will-change: transform, opacity; }
-[data-world="orbit"] .hero-card.c-chip { justify-content: center; gap: 7px; padding: 0 14px; border-radius: 999px; font-weight: 500; font-size: 13.5px; line-height: 1; white-space: nowrap; }
-[data-world="orbit"] .hero-card.c-chip i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--being); }
-[data-world="orbit"] .hero-card.c-pill { padding: 0 18px; border-radius: 16px; font-weight: 500; font-size: 16px; line-height: 1.2; white-space: nowrap; }
-[data-world="orbit"] .hero-card.c-pill.is-right { color: var(--good); box-shadow: inset 0 0 0 1.5px var(--good), 0 24px 48px -24px rgba(0, 0, 0, .7); }
-[data-world="orbit"] .hero-card.c-trip { justify-content: space-between; gap: 16px; padding: 0 14px 0 18px; border-radius: 20px; box-shadow: inset 0 0 0 1.5px rgba(255, 138, 76, .7), 0 24px 48px -24px rgba(0, 0, 0, .7); }
-[data-world="orbit"] .hero-card.c-trip small { display: block; font-weight: 600; font-size: 11.5px; line-height: 1; letter-spacing: .1em; text-transform: uppercase; color: var(--being); }
-[data-world="orbit"] .hero-card.c-trip strong { display: block; margin-top: 6px; font: 700 19px/1.1 var(--font-orbit-bricolage), system-ui, sans-serif; letter-spacing: -.01em; }
-[data-world="orbit"] .hero-card.c-trip span { display: flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 999px; background: var(--being); color: #171a2e; font-weight: 600; font-size: 15px; }
-[data-world="orbit"] .hero-card.c-cut { justify-content: center; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
-  font: 700 38px/1 var(--font-orbit-bricolage), system-ui, sans-serif; letter-spacing: -.02em; white-space: nowrap; }
+[data-world="orbit"] .hero-card { position: absolute; left: 0; top: 0; transform-origin: 0 0; opacity: 0; backface-visibility: hidden; will-change: transform, opacity; }
+[data-world="orbit"] .hero-card img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
 /* ------------------------------ 2 at a glance ------------------------------ */
 [data-world="orbit"] .glance { padding: calc(var(--u) * 56) 0; }
 [data-world="orbit"] .strip { margin: 0 calc(var(--u) * 72); display: grid; grid-template-columns: calc(var(--u) * 300) calc(var(--u) * 210) calc(var(--u) * 230) 1fr; border-top: calc(var(--u) * 1) solid var(--line-2); border-bottom: calc(var(--u) * 1) solid var(--line-2); }

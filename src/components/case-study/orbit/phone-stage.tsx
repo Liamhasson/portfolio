@@ -51,15 +51,16 @@ const NEAR = "100% 0px", FAR = "200% 0px";
 
 /**
  * The 3D phone with the app on its glass. `screen` is the app (a 390 x 844 element: a loop, a poster, a still), placed in
- * the glass's safe area, whole and never clipped. `still` is the composed final frame: shown, and nothing built, under
+ * the glass's safe area, whole and never clipped. `fill` (optional) lies under it, the glass's full size: what carries the
+ * screen out to the glass's edge. `still` is the composed final frame: shown, and nothing built, under
  * reduced motion or without WebGL2, and if the GPU drops the context (`onStill` then tells the owner, which may show its
  * own still instead and leave `still` out). `priority`: the still is the first view's picture, so it loads at once.
  * One renderer per mounted stage, on a canvas of its own: built only when the stage is near the viewport, disposed (and
  * its context given back) when it is far, so a page of phones holds one or two contexts at a time. It draws only while in
  * view, when the pose or the size changes. `onReady`: after the first 3D frame.
  */
-export function PhoneStage({ pose, screen, still, priority = false, onReady, onStill, className, ref }: {
-  pose: PhonePose; screen: ReactNode; still?: Media; priority?: boolean; onReady?: () => void; onStill?: () => void;
+export function PhoneStage({ pose, screen, fill, still, priority = false, onReady, onStill, className, ref }: {
+  pose: PhonePose; screen: ReactNode; fill?: ReactNode; still?: Media; priority?: boolean; onReady?: () => void; onStill?: () => void;
   className?: string; ref?: Ref<PhoneStageHandle>;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -149,6 +150,7 @@ export function PhoneStage({ pose, screen, still, priority = false, onReady, onS
       <div className="phone-stage-css" hidden={mode === "still"}>
         <div className="phone-stage-persp" style={{ perspective: `${DIST}px` }}>
           <div ref={glassRef} className="phone-glass" style={{ width: L.width, height: L.height, borderRadius: L.radius, clipPath: `inset(0 round ${L.radius}px)` }}>
+            {fill && <div className="phone-fill">{fill}</div>}
             <div className="phone-app" style={{ left: L.app.x, top: L.app.y, width: L.app.width, height: L.app.height }}>{screen}</div>
             <StatusBar />
             <i className="phone-island" aria-hidden="true"

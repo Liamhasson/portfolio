@@ -5,6 +5,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import rects from "../../../../public/case-studies/orbit/loops/swell.rects.json";
 import { ORBIT_HERO_STILL, ORBIT_POSES } from "@/content/case-studies/orbit-media";
+import { HERO_TIMES } from "./hero-timeline";
 
 const phone = vi.hoisted(() => ({ setPose: vi.fn(), setSize: vi.fn(), render: vi.fn(), dispose: vi.fn() }));
 vi.mock("./phone3d", async (importOriginal) => ({
@@ -16,7 +17,6 @@ vi.mock("./orbit-engine", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./orbit-engine")>()),
   loadOrbitEngine: vi.fn(),
 }));
-vi.mock("./fonts", () => ({ orbitAppFontVariables: "orbit-app-fonts" }));
 
 import { createPhone } from "./phone3d";
 import { loadOrbitEngine, type OrbitEngine } from "./orbit-engine";
@@ -32,7 +32,12 @@ function fakeEngine() {
     createMoveRunner: ({ show, spotOf }) => {
       let where: "home" | "down" = "home";
       return {
-        play: async (id) => { moves.push(id); if (id === "jumpIn") where = "down"; show(spotOf(where)); return true; },
+        play: async (id) => {
+          moves.push(id);
+          if (id === "jumpIn") where = "down"; else if (id === "backOut") where = "home"; else if (id === "glide") where = where === "home" ? "down" : "home";
+          show(spotOf(where));
+          return true;
+        },
         refit() {}, settle() { show(spotOf(where)); },
         get where() { return where; }, get moving() { return false; },
       };
@@ -72,22 +77,25 @@ const scrollPast = () => act(() => { Object.defineProperty(window, "scrollY", { 
 
 describe("OrbitHeroVisual", () => {
   it("jumps to the end state when scrolled past", async () => {
-    const { engine, moves } = fakeEngine();
+    const { engine, moves, places } = fakeEngine();
     vi.mocked(loadOrbitEngine).mockResolvedValue(engine);
     const { container } = render(<OrbitHeroVisual />);
     await act(async () => {});
     runFrames();
     expect(createPhone).toHaveBeenCalledTimes(1);
     const s = scene(container);
-    expect(s.dataset.orbit).toBe("inside");
+    expect(s.dataset.orbit).toBe("behind");
     expect(s.dataset.screen).toBe("off");
+    const hidden = places.at(-1);
     scrollPast();
     expect(s.dataset.orbit).toBe("outside");
     expect(s.dataset.screen).toBe("on");
     const cards = container.querySelectorAll<HTMLElement>(".hero-card");
     expect(cards.length).toBeGreaterThan(0);
     cards.forEach((c) => expect(c).not.toBeVisible());
-    expect(moves).toContain("jumpIn");                  // he is put on his spot beside the phone, by his own runner
+    expect(container.querySelector(".hero-covers")).not.toBeVisible();   // every piece has landed: the loop shows them
+    expect(moves).toEqual([]);                          // he is simply put on his spot beside the phone
+    expect(places.at(-1)).not.toEqual(hidden);
     expect(screen.queryByAltText(ORBIT_HERO_STILL.alt)).not.toBeVisible();
   });
 
@@ -102,9 +110,36 @@ describe("OrbitHeroVisual", () => {
     expect(layer.hidden).toBe(false);
     now += 800;
     runFrames();
-    const chip = container.querySelector<HTMLElement>('.hero-card[data-id="test-chip"]')!;
+    const first = container.querySelector<HTMLElement>(".hero-card")!;
     expect(layer.hidden).toBe(false);
-    expect(Number(chip.style.opacity)).toBeGreaterThan(0.5);
+    expect(Number(first.style.opacity)).toBeGreaterThan(0.5);
+  });
+
+  it("Orbit waits behind the phone, peeks out with his own glide, then comes out with his own jump", async () => {
+    const { engine, moves } = fakeEngine();
+    vi.mocked(loadOrbitEngine).mockResolvedValue(engine);
+    let now = 1000;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    const { container } = render(<OrbitHeroVisual />);
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });   // his start runs in a task of its own
+    runFrames();
+    const box = container.querySelector(".hero-orbit-box")!, stage = container.querySelector(".hero-stage")!;
+    expect(box.compareDocumentPosition(stage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();   // under the phone: its body covers him
+    const canvas = container.querySelector<HTMLCanvasElement>(".hero-orbit")!;
+    expect(canvas).not.toBeNull();
+    expect(canvas.style.clipPath).toBe("");             // never inside the glass, never clipped to it
+    expect(moves).toEqual([]);
+    now = 1000 + (HERO_TIMES.peekAt + 0.01) * 1000;
+    runFrames();
+    expect(moves).toEqual(["glide"]);
+    expect(scene(container).dataset.orbit).toBe("peeking");
+    now = 1000 + (HERO_TIMES.comeOutAt + 0.01) * 1000;
+    runFrames();
+    await act(async () => {});
+    expect(moves).toEqual(["glide", "backOut", "closer"]);
+    now = 1000 + (HERO_TIMES.out + 0.01) * 1000;
+    runFrames();
+    expect(scene(container).dataset.orbit).toBe("outside");
   });
 
   it("uses Orbit's still when the engine fails", async () => {
@@ -147,22 +182,31 @@ describe("OrbitHeroVisual", () => {
     expect(hit).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("its cards carry the app's own words, from the recording and the snapshot", () => {
+  it("its cards are pictures of Today's own pieces, each the size of its rect, covered on the screen until they land", async () => {
     vi.mocked(loadOrbitEngine).mockResolvedValue(fakeEngine().engine);
     const { container } = render(<OrbitHeroVisual />);
-    const text = (id: string) => container.querySelector<HTMLElement>(`.hero-card[data-id="${id}"]`)!.textContent!.replace(/\s+/g, " ").trim();
-    const app = path.resolve(__dirname, "../../../../public/case-studies/orbit/app/js");
-    const src = (f: string) => fs.readFileSync(path.join(app, f), "utf8");
-    expect(text("test-chip")).toBe(rects.find((r) => r.id === "test-chip")!.text);   // the date on the recorded screen
-    expect(src("lessons/catalog.js")).toContain("'Life in the UK Test'");
-    expect(text("answer-a")).toBe("Almost all of it");
-    expect(src("lessons/uk-history.js")).toContain("{ id: 'most', label: 'Almost all of it', right: true");
-    expect(container.querySelector('.hero-card[data-id="answer-a"]')).toHaveClass("is-right");
-    expect(text("answer-b")).toBe("A small corner in the south");
-    expect(src("lessons/uk-history.js")).toContain("label: 'A small corner in the south'");
-    expect(text("tripped-card")).toBe("What tripped you up 2 questions Start");
-    expect(src("flow.js")).toContain("el('span', { class: 'eyebrow' }, 'What tripped you up'), el('strong', {}, plural(open.length, 'question', 'questions'))),");
-    expect(text("cut-line")).toBe("Three in a row!");
-    expect(src("cutouts.js")).toContain("cut('Three in a row!'");
+    for (const id of ["title", "class-card", "test-chip", "path-card"]) {
+      const r = rects.find((x) => x.id === id)!;
+      const card = container.querySelector<HTMLElement>(`.hero-card[data-id="${id}"]`)!;
+      expect(card.style.width).toBe(`${r.w}px`);
+      const img = card.querySelector("img")!;
+      expect(img.getAttribute("src")).toBe(`/case-studies/orbit/hero-pieces/${id}.webp`);
+      expect(img).toHaveAttribute("alt", "");
+      expect(fs.existsSync(path.resolve(__dirname, `../../../../public/case-studies/orbit/hero-pieces/${id}.webp`))).toBe(true);
+    }
+    // the covers: one canvas the loop's size on the app, over the loop, in the screen's box (they fade in with it)
+    const covers = container.querySelector<HTMLCanvasElement>(".phone-app .hero-screen-box canvas.hero-covers")!;
+    expect(covers).not.toBeNull();
+    expect(covers.previousElementSibling?.tagName).toBe("VIDEO");
+    expect([covers.width, covers.height]).toEqual([780, 1688]);
+  });
+
+  it("fills the glass around the app from the video's own edges (no frame inside the screen)", async () => {
+    vi.mocked(loadOrbitEngine).mockResolvedValue(fakeEngine().engine);
+    const { container } = render(<OrbitHeroVisual />);
+    const fill = container.querySelector<HTMLCanvasElement>(".phone-glass canvas.hero-screen-fill")!;
+    expect(fill).not.toBeNull();
+    expect(fill.compareDocumentPosition(container.querySelector(".phone-app")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();   // under the app
+    expect(container.querySelector(".phone-glass .phone-sheen")).not.toBeNull();
   });
 });

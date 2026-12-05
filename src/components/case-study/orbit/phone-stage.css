@@ -10,6 +10,9 @@
 .phone-stage[data-mode="pending"] .phone-stage-css { visibility: hidden; }   /* the screen arrives with its body */
 
 .phone-glass { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: #0d1020; user-select: none; -webkit-user-select: none; }
+/* under the app: what carries its screen out to the glass's edge (a caller's, e.g. the hero's loop-edge fill) */
+.phone-fill { position: absolute; inset: 0; }
+.phone-fill > * { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .phone-app { position: absolute; overflow: hidden; background: #0d1020; }
 .phone-app > img, .phone-app > video, .phone-app > picture { display: block; width: 100%; height: 100%; object-fit: contain; }
 .phone-status { position: absolute; left: 0; top: 0; display: block; color: #eef0f8; fill: currentColor; }

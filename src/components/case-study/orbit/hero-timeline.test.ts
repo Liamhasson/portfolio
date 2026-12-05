@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
 import rects from "../../../../public/case-studies/orbit/loops/swell.rects.json";
 import { HERO_CARDS_DESKTOP, HERO_CARDS_PHONE, HERO_TIMES, cardMotion, heroFrame, landsAt, restTransform, type HeroCard } from "./hero-timeline";
 
@@ -15,9 +17,25 @@ const landing = (card: HeroCard, cards: readonly HeroCard[]) => {
 };
 
 describe("the hero's cards", () => {
-  it("are the board's five on desktop and three on phones", () => {
-    expect(HERO_CARDS_DESKTOP.map((c) => c.id).sort()).toEqual(["answer-a", "answer-b", "cut-line", "test-chip", "tripped-card"]);
-    expect(HERO_CARDS_PHONE.map((c) => c.id)).toEqual(["test-chip", "answer-a", "cut-line"]);
+  it("are Today's own pieces: four on desktop, three on phones (Liam, 5 Dec)", () => {
+    expect(HERO_CARDS_DESKTOP.map((c) => c.id)).toEqual(["title", "class-card", "test-chip", "path-card"]);
+    expect(HERO_CARDS_PHONE.map((c) => c.id)).toEqual(["class-card", "test-chip", "path-card"]);
+  });
+
+  it("each lands on a rect that is on the shown screen, whose words are the app's own (the snapshot)", () => {
+    const js = path.resolve(__dirname, "../../../../public/case-studies/orbit/app/js");
+    const source = ["flow.js", "lessons/catalog.js", "lessons/uk-history.js"].map((f) => fs.readFileSync(path.join(js, f), "utf8")).join("\n").toLowerCase();
+    const date = /\b(mon|tue|wed|thu|fri|sat|sun) \d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b/gi;   // her test date, from her state
+    for (const c of [...HERO_CARDS_DESKTOP, ...HERO_CARDS_PHONE]) {
+      const r = rectOf(c.id) as (typeof rects)[number] & { parts: string[] };
+      expect(r.onScreen, c.id).toBe(true);
+      expect(r.parts.join(" "), c.id).toBe(r.text);
+      for (const part of r.parts)
+        for (const bit of part.replace(date, "").split("·").map((b) => b.trim()).filter(Boolean))
+          expect(source, `${c.id}: "${bit}"`).toContain(bit.toLowerCase());
+    }
+    expect(rectOf("test-chip").text).toBe("Life in the UK Test · Mon 4 Jan");
+    expect(rectOf("class-card").parts).toEqual(["YOUR FIRST CLASS", "A long and illustrious history", "AD 43 to 1215, as one timeline · 10 min", "Start"]);
   });
 });
 
@@ -26,7 +44,7 @@ describe("heroFrame", () => {
     it(`${name}: at 0 s every card is off its rect and the screen is dark`, () => {
       const f = heroFrame(0, cards, rects);
       expect(f.screenOn).toBe(false);
-      expect(f.orbit).toBe("inside");
+      expect(f.orbit).toBe("behind");
       expect(f.cards).toHaveLength(cards.length);
       for (const c of f.cards) expect(c.transform).not.toBe(restTransform(rectOf(c.id)));
     });
@@ -46,9 +64,8 @@ describe("heroFrame", () => {
       expect(Math.max(...lands)).toBeLessThanOrEqual(HERO_TIMES.snapEnd + 1e-9);
     });
 
-    it(`${name}: the screen comes on as the first card (the test chip) lands`, () => {
+    it(`${name}: the screen comes on as the first card lands`, () => {
       const first = [...cards].sort((a, b) => a.delay - b.delay)[0];
-      expect(first.id).toBe("test-chip");
       const at = landing(first, cards);
       expect(heroFrame(at - 0.02, cards, rects).screenOn).toBe(false);
       expect(heroFrame(at, cards, rects).screenOn).toBe(true);
@@ -62,12 +79,20 @@ describe("heroFrame", () => {
     for (const c of end.cards) expect(c.opacity).toBe(0);
   });
 
-  it("Orbit is inside until the snap ends (2.4 s), leaving until 4.2 s, then outside", () => {
+  it("Orbit is behind the phone, peeks out, then is outside by the end of the break-out (never inside the glass)", () => {
     expect(HERO_TIMES.out).toBe(4.2);
-    expect(heroFrame(2.39, HERO_CARDS_DESKTOP, rects).orbit).toBe("inside");
-    expect(heroFrame(2.4, HERO_CARDS_DESKTOP, rects).orbit).toBe("leaving");
-    expect(heroFrame(3.2, HERO_CARDS_DESKTOP, rects).orbit).toBe("leaving");
-    expect(heroFrame(4.2, HERO_CARDS_DESKTOP, rects).orbit).toBe("outside");
+    const at = (t: number) => heroFrame(t, HERO_CARDS_DESKTOP, rects);
+    expect(at(0).orbit).toBe("behind");
+    expect(at(0).orbitMove).toBe("hidden");
+    expect(at(HERO_TIMES.peekAt - 0.01).orbit).toBe("behind");
+    expect(at(HERO_TIMES.peekAt).orbitMove).toBe("peek");
+    expect(at(HERO_TIMES.peekAt).orbit).toBe("peeking");
+    expect(at(HERO_TIMES.comeOutAt).orbitMove).toBe("out");
+    expect(HERO_TIMES.peekAt).toBeGreaterThan(HERO_TIMES.orbitAt + HERO_TIMES.orbitIn);   // he is there (behind) before he peeks
+    expect(HERO_TIMES.comeOutAt).toBeGreaterThan(HERO_TIMES.peekAt);
+    expect(HERO_TIMES.comeOutAt + 0.7).toBeLessThanOrEqual(HERO_TIMES.out);   // his jump (700 ms, js/moves.js) is over by then
+    expect(at(4.2).orbit).toBe("outside");
+    for (let t = 0; t < 6; t += 0.01) expect(["behind", "peeking", "outside"]).toContain(at(t).orbit);
     expect(heroFrame(60, HERO_CARDS_DESKTOP, rects).orbit).toBe("outside");
   });
 
@@ -196,14 +221,12 @@ describe("the phone takes each landing", () => {
   });
 });
 
-describe("Orbit's way out of the glass", () => {
-  it("the glass lets him go over an eased moment, not a cut", () => {
-    const c = (t: number) => heroFrame(t, HERO_CARDS_DESKTOP, rects).orbitClip;
-    expect(c(HERO_TIMES.snapEnd - 0.01)).toBe(0);
-    expect(c(HERO_TIMES.snapEnd + HERO_TIMES.release)).toBe(1);
-    const s = range(HERO_TIMES.snapEnd, HERO_TIMES.snapEnd + HERO_TIMES.release, 0.005).map(c);
-    for (let k = 1; k < s.length; k++) expect(s[k]).toBeGreaterThanOrEqual(s[k - 1]);
-    expect(s[1] - s[0]).toBeLessThan(0.01);                // eases in
-    expect(s[s.length - 1] - s[s.length - 2]).toBeLessThan(0.01);   // and out
+describe("a card hands over to the screen", () => {
+  it("is landed (its piece on the screen shows) from its landing on, never before", () => {
+    HERO_CARDS_DESKTOP.forEach((c, i) => {
+      expect(heroFrame(landsAt(c) - 0.01, HERO_CARDS_DESKTOP, rects).cards[i].landed).toBe(false);
+      expect(heroFrame(landsAt(c), HERO_CARDS_DESKTOP, rects).cards[i].landed).toBe(true);
+      expect(heroFrame(landsAt(c), HERO_CARDS_DESKTOP, rects).cards[i].opacity).toBe(1);   // it is still all there as the piece appears under it
+    });
   });
 });

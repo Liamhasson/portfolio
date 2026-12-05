@@ -1,43 +1,55 @@
 [
   {
-    "id": "test-chip",
-    "x": 74.1,
-    "y": 357.9,
-    "w": 241.9,
-    "h": 40,
-    "text": "Life in the UK Test · Mon 4 Jan",
+    "id": "title",
+    "x": 25,
+    "y": 149.6,
+    "w": 340,
+    "h": 26,
+    "text": "Your first class is ready.",
+    "parts": [
+      "Your first class is ready."
+    ],
     "onScreen": true
   },
   {
-    "id": "answer-a",
-    "x": 24,
-    "y": 300,
-    "w": 342,
-    "h": 64,
-    "onScreen": false
+    "id": "class-card",
+    "x": 16.5,
+    "y": 203,
+    "w": 358,
+    "h": 142.9,
+    "text": "YOUR FIRST CLASS A long and illustrious history AD 43 to 1215, as one timeline · 10 min Start",
+    "parts": [
+      "YOUR FIRST CLASS",
+      "A long and illustrious history",
+      "AD 43 to 1215, as one timeline · 10 min",
+      "Start"
+    ],
+    "onScreen": true
   },
   {
-    "id": "answer-b",
-    "x": 24,
-    "y": 384,
-    "w": 342,
-    "h": 64,
-    "onScreen": false
+    "id": "test-chip",
+    "x": 74.6,
+    "y": 357.4,
+    "w": 240.9,
+    "h": 40,
+    "text": "Life in the UK Test · Mon 4 Jan",
+    "parts": [
+      "Life in the UK Test",
+      "· Mon 4 Jan"
+    ],
+    "onScreen": true
   },
   {
-    "id": "tripped-card",
-    "x": 24,
-    "y": 480,
-    "w": 342,
-    "h": 96,
-    "onScreen": false
-  },
-  {
-    "id": "cut-line",
-    "x": 24,
-    "y": 616,
-    "w": 342,
-    "h": 56,
-    "onScreen": false
+    "id": "path-card",
+    "x": 16.5,
+    "y": 410.4,
+    "w": 358,
+    "h": 65.5,
+    "text": "Path to Mon 4 Jan On time",
+    "parts": [
+      "Path to Mon 4 Jan",
+      "On time"
+    ],
+    "onScreen": true
   }
 ]

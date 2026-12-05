@@ -1,13 +1,15 @@
 /**
- * The hero's first seconds, as a pure function of time (spec §4, the board's five beats; the motion as Liam asked, 5 Dec):
- *   0–0.6 s   Load: the phone sits tilted, its screen dark; the app's pieces float around it as glassy cards, each
+ * The hero's first seconds, as a pure function of time (spec §4, the board's five beats; the motion and the pieces as
+ * Liam asked, 5 Dec):
+ *   0–0.6 s   Load: the phone sits tilted, its screen dark; pieces of the app's own Today screen float around it, each
  *             breathing in its own place (a slow rise and fall, a slight turn), never quite still.
  *   0.6–2.4 s Snap: one after another they get pushed in. A small wind-up (it eases back a little), an ease-in-out
- *             flight from wherever it floats, one soft overshoot into the glass, settled. The first to land is the test
- *             chip, exactly on its rect in the recording, and the screen's loop comes on with it. Every card fades into
- *             the glass once it has landed (the other pieces aren't on the Today screen, ruling R7). The phone takes
- *             each landing: a small eased nudge along the push, then back.
- *   2.4–4.2 s Break-out: the glass lets Orbit go over an eased moment; he leaves with his own moves (js/move-runner.js).
+ *             flight from wherever it floats, one soft overshoot into the glass, settled exactly on the rect where that
+ *             piece sits on the screen. The screen's loop comes on as the first lands, each piece still hidden on it
+ *             (a cover) until its card arrives; then the card fades into the video at the identical spot. The phone
+ *             takes each landing: a small eased nudge along the push, then back.
+ *   from 1 s  Orbit waits behind the phone (its body covers him). 2.2 s: he peeks around its side (its top on phones)
+ *             with his own glide; 3 s: he comes out with his own jump (js/move-runner.js), beside it (above it on phones).
  * The cards live in the glass's own plane: a card's transform is in app px (the 390 x 844 screen), after the glass's
  * matrix3d (phone3d.ts screenMatrix) and a translate to the app's box, so a card at rest IS its rect on the screen.
  */
@@ -15,7 +17,8 @@
 /** A piece of the recorded screen (scripts/capture/orbit-clip.mjs, `<loop>.rects.json`), in app px (390 x 844). */
 export type ScreenRect = { id: string; x: number; y: number; w: number; h: number; onScreen?: boolean; text?: string };
 
-export type HeroCardId = "test-chip" | "answer-a" | "answer-b" | "tripped-card" | "cut-line";
+/** Today's pieces (scripts/capture/orbit-hero-pieces.mjs): its title line, the class card, the test chip, the path card. */
+export type HeroCardId = "title" | "class-card" | "test-chip" | "path-card";
 /**
  * A card's start: its top-left in app px (outside the screen's 0..390 x 0..844 is beside the phone), `z` toward the
  * viewer in app px, `rotY` its turn and `rotZ` its tilt in degrees (the board's `rotate()`). `delay`: when it leaves, s.
@@ -23,15 +26,16 @@ export type HeroCardId = "test-chip" | "answer-a" | "answer-b" | "tripped-card" 
 export type HeroCard = { id: HeroCardId; from: { x: number; y: number; z: number; rotY: number; rotZ?: number }; delay: number };
 
 export type HeroFrame = {
-  cards: { id: string; transform: string; opacity: number }[];
+  /** landed: on its rect, so its piece on the screen shows (its cover is gone) */
+  cards: { id: HeroCardId; transform: string; opacity: number; landed: boolean }[];
   /** the screen's loop is playing (it comes on as the first card lands) */
   screenOn: boolean;
-  /** inside the glass (clipped to it), leaving it (his Jump in and Come closer), outside beside the phone */
-  orbit: "inside" | "leaving" | "outside";
-  /** how much of Orbit shows (0..1): he appears inside the glass just before he breaks out */
+  /** behind the phone (its body covers him), peeking out and coming out, outside beside it (above it on phones) */
+  orbit: "behind" | "peeking" | "outside";
+  /** where his moves have him: hidden behind it, peeking around its edge (his glide), out (his jump) */
+  orbitMove: "hidden" | "peek" | "out";
+  /** how much of Orbit shows (0..1): he appears behind the phone once its body is fully in (still covered) */
   orbitShown: number;
-  /** how far the glass has let him go (0: clipped to it, 1: free), eased over HERO_TIMES.release from snapEnd */
-  orbitClip: number;
   /** the phone taking the landings, added to its pose */
   nudge: PhoneNudge;
 };
@@ -49,35 +53,34 @@ export const HERO_TIMES = Object.freeze({
   appear: 0.35,
   /** their float fades in over this from 0 s, so nothing pops */
   floatIn: 1,
-  /** Orbit shows inside the glass from here (fading in over orbitIn), and breaks out at snapEnd */
-  orbitAt: 2.15,
+  /** Orbit is there behind the phone from here (fading in over orbitIn, after the phone's own 0.6 s fade-in) */
+  orbitAt: 1,
   orbitIn: 0.2,
-  /** the glass lets him go over this from snapEnd (its clip opens, eased) */
-  release: 0.45,
+  /** he peeks around the phone's edge (his glide), then comes out (his jump, 700 ms) */
+  peekAt: 2.2,
+  comeOutAt: 3,
   out: 4.2,
   /** everything has settled: the idle starts */
   end: 4.4,
 });
 
 /**
- * The board's beat 1 (docs/prototypes/orbit-mockups.html .b1 .c1–.c5), carried into the phone's own space: each card sits
- * where the board floats it, at its own depth, tilted as drawn. Snap order: the test chip first (the screen comes on with
- * it), the last card lands at 2.4 s.
+ * Desktop: Today's four pieces float where the board's beat 1 floated its cards (left of the phone, one to its right),
+ * at their own depths, tilted. Snap order top to bottom, as the screen reads; the last lands by 2.4 s.
  */
 export const HERO_CARDS_DESKTOP: readonly HeroCard[] = Object.freeze([
-  { id: "test-chip", from: { x: -470, y: 40, z: 300, rotY: 16, rotZ: -8 }, delay: 0.6 },
-  { id: "tripped-card", from: { x: -430, y: 360, z: 210, rotY: 12, rotZ: -4 }, delay: 0.84 },
-  { id: "answer-b", from: { x: 420, y: 230, z: 120, rotY: -14, rotZ: 9 }, delay: 1.08 },
-  { id: "answer-a", from: { x: -330, y: 560, z: 250, rotY: 10, rotZ: 6 }, delay: 1.32 },
-  { id: "cut-line", from: { x: 360, y: 600, z: 280, rotY: -12, rotZ: -6 }, delay: 1.54 },
+  { id: "title", from: { x: -440, y: 20, z: 260, rotY: 14, rotZ: -6 }, delay: 0.6 },
+  { id: "class-card", from: { x: -470, y: 290, z: 220, rotY: 12, rotZ: -4 }, delay: 0.88 },
+  { id: "test-chip", from: { x: 400, y: 240, z: 140, rotY: -14, rotZ: 8 }, delay: 1.16 },
+  { id: "path-card", from: { x: -380, y: 560, z: 250, rotY: 10, rotZ: 5 }, delay: 1.44 },
 ]);
 
-/** Phones (< 1100 px): three cards (the board's Mobile 390 frame: "three cards instead of five"), floating in the space
-    above the phone where Orbit later steps out, so they are seen on the first screen. */
+/** Phones (< 1100 px): three pieces (the board's Mobile 390 frame: fewer cards), floating in the space above the phone
+    where Orbit later comes out, so they are seen on the first screen. */
 export const HERO_CARDS_PHONE: readonly HeroCard[] = Object.freeze([
-  { id: "test-chip", from: { x: -80, y: -500, z: 160, rotY: 12, rotZ: -6 }, delay: 0.6 },
-  { id: "answer-a", from: { x: 70, y: -390, z: 180, rotY: 10, rotZ: 4 }, delay: 1.07 },
-  { id: "cut-line", from: { x: -70, y: -240, z: 200, rotY: -12, rotZ: -4 }, delay: 1.54 },
+  { id: "class-card", from: { x: -40, y: -560, z: 160, rotY: 12, rotZ: -5 }, delay: 0.6 },
+  { id: "test-chip", from: { x: 110, y: -390, z: 180, rotY: -10, rotZ: 5 }, delay: 1.07 },
+  { id: "path-card", from: { x: -50, y: -270, z: 200, rotY: 10, rotZ: -4 }, delay: 1.54 },
 ]);
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
@@ -189,14 +192,14 @@ export function heroFrame(t: number, cards: readonly HeroCard[], rects: readonly
     const appear = smooth(t / T.appear), gone = 1 - smooth((t - landsAt(c)) / T.fade);
     const opacity = Math.round(Math.min(appear, gone) * 1000) / 1000;
     const m = cardMotion(t, c, i, r);
-    return { id: c.id, transform: `translate3d(${n(m.x)}px, ${n(m.y)}px, ${n(m.z)}px) rotateY(${n(m.rotY)}deg) rotateZ(${n(m.rotZ)}deg) scale(${Math.round(m.scale * 1e4) / 1e4})`, opacity };
+    return { id: c.id, transform: `translate3d(${n(m.x)}px, ${n(m.y)}px, ${n(m.z)}px) rotateY(${n(m.rotY)}deg) rotateZ(${n(m.rotZ)}deg) scale(${Math.round(m.scale * 1e4) / 1e4})`, opacity, landed: t >= landsAt(c) };
   });
   return {
     cards: out,
     screenOn: t >= firstLanding,
-    orbit: t < T.snapEnd ? "inside" : t < T.out ? "leaving" : "outside",
+    orbit: t < T.peekAt ? "behind" : t < T.out ? "peeking" : "outside",
+    orbitMove: t < T.peekAt ? "hidden" : t < T.comeOutAt ? "peek" : "out",
     orbitShown: smooth((t - T.orbitAt) / T.orbitIn),
-    orbitClip: smoother((t - T.snapEnd) / T.release),
     nudge: phoneNudge(t, cards, rects),
   };
 }
