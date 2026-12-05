@@ -21,7 +21,7 @@ const GAP = [
 ];
 const REVIEWS = [
   { quote: "Went through over 400 questions on here just to barely see any in the actual test.",
-    stars: 1, who: "Sasco876 · 12 Dec 2024 · Life in the UK – 2026, App Store" },
+    stars: 1, who: "Sasco876 · 12 Dec 2024 · Life in the UK - 2026, App Store" },   // the app as evidence.md names it (a hyphen)
   { quote: "when we get a question wrong I'd rather it explain and maybe give us a practice question rather than saying wrong or incorrect",
     stars: 4, who: "Dory0366 · 26 May 2026 · Knowunity, App Store" },
 ];
@@ -63,10 +63,13 @@ describe("Orbit Problem", () => {
     }
   });
 
-  test("Orbit's column shows the phone on Today as a still image, and mounts no canvas", () => {
+  test("Orbit's phone on Today is a still image in the row under the strip, before the reviews; no canvas", () => {
     const section = renderBlock();
-    const col = within(section).getAllByRole("listitem").find((li) => li.classList.contains("us"))!;
-    const img = within(col).getByRole("img");
+    // the row below the strip: the phone (Orbit's column) first, then the reviews (reading order = the phone layout's order)
+    const row = section.querySelector(".gap3 + .row2")!;
+    expect(row).not.toBeNull();
+    expect([...row.children].map((e) => e.className)).toEqual(["vis", "reviews"]);
+    const img = within(row.querySelector(".vis") as HTMLElement).getByRole("img");
     expect(img.getAttribute("alt")).toMatch(/Today/);
     expect(img.getAttribute("src")).toMatch(/problem-today\.webp/);
     expect(section.querySelector("canvas")).toBeNull();
@@ -74,7 +77,7 @@ describe("Orbit Problem", () => {
 
   test("two real store reviews, quoted, with stars, name and date as recorded", () => {
     const section = renderBlock();
-    const revs = [...section.querySelectorAll("figure.rev")] as HTMLElement[];
+    const revs = [...section.querySelectorAll(".row2 .reviews figure.rev")] as HTMLElement[];
     expect(revs).toHaveLength(2);
     revs.forEach((rev, i) => {
       const r = REVIEWS[i];

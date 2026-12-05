@@ -44,7 +44,7 @@ type Review = { quote: string; stars: 1 | 2 | 3 | 4 | 5; name: string; date: str
 /** Real store reviews: their own words, case and punctuation, untouched. */
 export const PROBLEM_REVIEWS: readonly Review[] = [
   { quote: "Went through over 400 questions on here just to barely see any in the actual test.",
-    stars: 1, name: "Sasco876", date: "12 Dec 2024", app: "Life in the UK – 2026", store: "App Store" },
+    stars: 1, name: "Sasco876", date: "12 Dec 2024", app: "Life in the UK - 2026", store: "App Store" },   // as evidence.md names the app
   { quote: "when we get a question wrong I'd rather it explain and maybe give us a practice question rather than saying wrong or incorrect",
     stars: 4, name: "Dory0366", date: "26 May 2026", app: "Knowunity", store: "App Store" },
 ];
@@ -97,21 +97,26 @@ export function OrbitProblem({ kind, title }: { kind: "problem"; title: string }
           <h3 className="label">{PROBLEM_ORBIT.name}</h3>
           <p className="fact">{PROBLEM_ORBIT.fact}</p>
           <p className="src">{PROBLEM_ORBIT.source}</p>
-          <div className="vis">
-            <Image src={P.src} alt={P.alt} width={P.width} height={P.height} sizes="(min-width: 1100px) 15vw, 54vw" />
-          </div>
         </li>
       </ul>
-      <div className="reviews">
-        {PROBLEM_REVIEWS.map((r) => (
-          <figure key={r.name} className="rev">
-            <blockquote><q>{r.quote}</q></blockquote>
-            <figcaption className="who">
-              <Stars n={r.stars} />
-              <span className="src">{`${r.name} · ${r.date} · ${r.app}, ${r.store}`}</span>
-            </figcaption>
-          </figure>
-        ))}
+      {/* The row under the strip: Orbit's phone in column 3, the two reviews stacked under Knowunity and Duolingo
+          (a competitor's clip, when it exists, stays under its own fact in the strip above, so nothing here moves).
+          The phone comes first: the phone layout reads Orbit's fact, his phone, then the reviews. */}
+      <div className="row2">
+        <div className="vis">
+          <Image src={P.src} alt={P.alt} width={P.width} height={P.height} sizes="(min-width: 1100px) 15vw, 54vw" />
+        </div>
+        <div className="reviews">
+          {PROBLEM_REVIEWS.map((r) => (
+            <figure key={r.name} className="rev">
+              <blockquote><q>{r.quote}</q></blockquote>
+              <figcaption className="who">
+                <Stars n={r.stars} />
+                <span className="src">{`${r.name} · ${r.date} · ${r.app}, ${r.store}`}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
     </section>
   );
