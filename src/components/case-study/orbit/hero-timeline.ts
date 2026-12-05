@@ -1,18 +1,22 @@
 /**
  * The hero's first seconds, as a pure function of time (spec §4, the board's five beats; the motion and the pieces as
  * Liam asked, 5 Dec):
- *   0–0.6 s   Load: the phone sits tilted, its screen dark; pieces of the app's own Today screen float around it, each
- *             breathing in its own place (a slow rise and fall, a slight turn), never quite still.
- *   0.6–2.4 s Snap: one after another they get pushed in. A small wind-up (it eases back a little), an ease-in-out
+ *   0–1.1 s   Load: the phone shows its back, three-quarters round, drifting; from 0.45 s it turns to face us (hero-turn.ts,
+ *             settled by 2.05 s with one soft overshoot), its screen easing in once the glass faces the camera. Pieces of
+ *             the app's own Today screen float around it in the room, each breathing in its own place (a slow rise and
+ *             fall, a slight turn), never quite still.
+ *   1.1–2.9 s Snap: as the glass comes round, one after another they get pushed in, landing on the turning glass. A small wind-up (it eases back a little), an ease-in-out
  *             flight from wherever it floats, one soft overshoot into the glass, settled exactly on the rect where that
  *             piece sits on the screen. The screen's loop comes on as the first lands, each piece still hidden on it
  *             (a cover) until its card arrives; then the card fades into the video at the identical spot. The phone
  *             takes each landing: a small eased nudge along the push, then back.
- *   from 1 s  Orbit waits behind the phone (its body covers him). 2.2 s: he peeks around its side (its top on phones)
- *             with his own glide; 3 s: he swings out and around the phone (hero-orbit.ts), growing toward the viewer,
- *             and by 4.8 s rests in front of it, over its edge.
- * The cards live in the glass's own plane: a card's transform is in app px (the 390 x 844 screen), after the glass's
- * matrix3d (phone3d.ts screenMatrix) and a translate to the app's box, so a card at rest IS its rect on the screen.
+ *   from 2.1 s Orbit waits behind the phone (its body covers him). 2.7 s: he peeks around its side (its top on phones)
+ *             with his own glide; 3.5 s: he swings out and around the phone (hero-orbit.ts), growing toward the viewer,
+ *             and by 5.3 s rests in front of it, over its edge.
+ * A card's transform is in app px (the 390 x 844 screen), after a glass plane's matrix3d (phone3d.ts screenMatrix) and a
+ * translate to the app's box. While it floats, that plane is the room's (the phone's rest pose: it never turns with the
+ * phone's back); over its flight the plane eases onto the turning glass (`attach`, 0 to 1), so a card at rest IS its rect
+ * on the screen, and the flight never jumps as it attaches.
  */
 
 /** A piece of the recorded screen, in app px (390 x 844), from `<loop>.rects.json`: swell's are Today's pieces, measured
@@ -33,7 +37,7 @@ export type HeroCard = { id: HeroCardId; from: { x: number; y: number; z: number
 
 export type HeroFrame = {
   /** landed: on its rect, so its piece on the screen shows (its cover is gone) */
-  cards: { id: HeroCardId; transform: string; opacity: number; landed: boolean }[];
+  cards: { id: HeroCardId; transform: string; opacity: number; landed: boolean; attach: number }[];
   /** the screen's loop is playing (it comes on as the first card lands) */
   screenOn: boolean;
   /** behind the phone (its body covers him), peeking out, swinging around it, resting in front of it */
@@ -47,46 +51,50 @@ export type HeroFrame = {
 };
 
 export const HERO_TIMES = Object.freeze({
-  snapStart: 0.6,
+  /** the phone turns from its back to face us (hero-turn.ts): from turnAt, for `turn` s, settling with one overshoot */
+  turnAt: 0.45,
+  turn: 1.6,
+  snapStart: 1.1,
   /** a card's wind-up (it eases back a little before it goes), s */
   windUp: 0.16,
   /** a card's flight, from the end of its wind-up to resting on its rect (its overshoot included), s */
   fly: 0.7,
-  snapEnd: 2.4,
+  snapEnd: 2.9,
   /** a landed card fades into the glass over this, s */
   fade: 0.4,
   /** the cards fade in as the scene appears */
   appear: 0.35,
   /** their float fades in over this from 0 s, so nothing pops */
   floatIn: 1,
-  /** Orbit is there behind the phone from here (fading in over orbitIn, after the phone's own 0.6 s fade-in) */
-  orbitAt: 1,
+  /** Orbit is there behind the phone from here (fading in over orbitIn): once it has turned to face us, its body covering
+      his hidden spot (while it turns, near edge-on, it is too thin to) */
+  orbitAt: 2.1,
   orbitIn: 0.2,
   /** he peeks around the phone's edge (his glide), then swings around it (hero-orbit.ts ORBIT_TRIP) to rest in front */
-  peekAt: 2.2,
-  tripAt: 3,
-  tripEnd: 4.8,
+  peekAt: 2.7,
+  tripAt: 3.5,
+  tripEnd: 5.3,
   /** everything has settled: the idle starts (and he melts into Calm) */
-  end: 5,
+  end: 5.5,
 });
 
 /**
  * Desktop: Today's four pieces float where the board's beat 1 floated its cards (left of the phone, one to its right),
- * at their own depths, tilted. Snap order top to bottom, as the screen reads; the last lands by 2.4 s.
+ * at their own depths, tilted. Snap order top to bottom, as the screen reads; the first leaves as the turning glass comes round to face us, the last lands by 2.9 s.
  */
 export const HERO_CARDS_DESKTOP: readonly HeroCard[] = Object.freeze([
-  { id: "title", from: { x: -440, y: 20, z: 260, rotY: 14, rotZ: -6 }, delay: 0.6 },
-  { id: "class-card", from: { x: -470, y: 290, z: 220, rotY: 12, rotZ: -4 }, delay: 0.88 },
-  { id: "test-chip", from: { x: 400, y: 240, z: 140, rotY: -14, rotZ: 8 }, delay: 1.16 },
-  { id: "path-card", from: { x: -380, y: 560, z: 250, rotY: 10, rotZ: 5 }, delay: 1.44 },
+  { id: "title", from: { x: -440, y: 20, z: 260, rotY: 14, rotZ: -6 }, delay: 1.1 },
+  { id: "class-card", from: { x: -470, y: 290, z: 220, rotY: 12, rotZ: -4 }, delay: 1.38 },
+  { id: "test-chip", from: { x: 400, y: 240, z: 140, rotY: -14, rotZ: 8 }, delay: 1.66 },
+  { id: "path-card", from: { x: -380, y: 560, z: 250, rotY: 10, rotZ: 5 }, delay: 1.94 },
 ]);
 
 /** Phones (< 1100 px): three pieces (the board's Mobile 390 frame: fewer cards), floating in the space above the phone
     where Orbit later comes out, so they are seen on the first screen. */
 export const HERO_CARDS_PHONE: readonly HeroCard[] = Object.freeze([
-  { id: "class-card", from: { x: -40, y: -560, z: 160, rotY: 12, rotZ: -5 }, delay: 0.6 },
-  { id: "test-chip", from: { x: 110, y: -390, z: 180, rotY: -10, rotZ: 5 }, delay: 1.07 },
-  { id: "path-card", from: { x: -50, y: -270, z: 200, rotY: 10, rotZ: -4 }, delay: 1.54 },
+  { id: "class-card", from: { x: -40, y: -560, z: 160, rotY: 12, rotZ: -5 }, delay: 1.1 },
+  { id: "test-chip", from: { x: 110, y: -390, z: 180, rotY: -10, rotZ: 5 }, delay: 1.57 },
+  { id: "path-card", from: { x: -50, y: -270, z: 200, rotY: 10, rotZ: -4 }, delay: 2.04 },
 ]);
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
@@ -111,6 +119,8 @@ export const landsAt = (c: HeroCard) => c.delay + HERO_TIMES.windUp + HERO_TIMES
  */
 const OVERSHOOT = 4;
 const progress = (tau: number) => { tau = clamp01(tau); return smoother(tau) + OVERSHOOT * tau ** 3 * (1 - tau) ** 2; };
+/** The landing's progress (0 at rest, one soft overshoot past 1, back to exactly 1 at rest): the phone's turn uses it too. */
+export const landProgress = progress;
 /** where in the flight the card first reaches the glass (progress 1): the phone feels it from here */
 const CONTACT = (() => { let a = 0.3, b = 1; for (let k = 0; k < 40; k++) { const m = (a + b) / 2; if (progress(m) >= 1) b = m; else a = m; } return b; })();
 
@@ -189,6 +199,13 @@ export function phoneNudge(t: number, cards: readonly HeroCard[], rects: readonl
   return out;
 }
 
+/** How far a card's plane has moved from the room onto the glass (0..1): none while it floats and winds up, all of it
+    by its landing, eased in and out over its flight (no jump as it starts, none as it lands). */
+export const attachAt = (t: number, c: HeroCard) => {
+  const x = (t - c.delay - HERO_TIMES.windUp) / HERO_TIMES.fly;
+  return x >= 1 - 1e-9 ? 1 : Math.min(1, smoother(x));
+};
+
 export function heroFrame(t: number, cards: readonly HeroCard[], rects: readonly ScreenRect[]): HeroFrame {
   const T = HERO_TIMES;
   const firstLanding = Math.min(...cards.map(landsAt));
@@ -198,7 +215,7 @@ export function heroFrame(t: number, cards: readonly HeroCard[], rects: readonly
     const appear = smooth(t / T.appear), gone = 1 - smooth((t - landsAt(c)) / T.fade);
     const opacity = Math.round(Math.min(appear, gone) * 1000) / 1000;
     const m = cardMotion(t, c, i, r);
-    return { id: c.id, transform: `translate3d(${n(m.x)}px, ${n(m.y)}px, ${n(m.z)}px) rotateY(${n(m.rotY)}deg) rotateZ(${n(m.rotZ)}deg) scale(${Math.round(m.scale * 1e4) / 1e4})`, opacity, landed: t >= landsAt(c) };
+    return { id: c.id, transform: `translate3d(${n(m.x)}px, ${n(m.y)}px, ${n(m.z)}px) rotateY(${n(m.rotY)}deg) rotateZ(${n(m.rotZ)}deg) scale(${Math.round(m.scale * 1e4) / 1e4})`, opacity, landed: t >= landsAt(c), attach: attachAt(t, c) };
   });
   return {
     cards: out,

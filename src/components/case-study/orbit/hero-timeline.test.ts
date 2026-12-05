@@ -50,18 +50,18 @@ describe("heroFrame", () => {
       for (const c of f.cards) expect(c.transform).not.toBe(restTransform(rectOf(c.id)));
     });
 
-    it(`${name}: at 2.2 s every card sits exactly on its rect and the screen is on`, () => {
+    it(`${name}: at the snap's end every card sits exactly on its rect and the screen is on`, () => {
       const f = heroFrame(HERO_TIMES.snapEnd, cards, rects);
-      expect(HERO_TIMES.snapEnd).toBe(2.4);   // stretched from 2.2 for the smoother push (Liam, 5 Dec)
+      expect(HERO_TIMES.snapEnd).toBe(2.9);   // 2.4, later by the phone's turn (Liam, round 4)
       expect(f.screenOn).toBe(true);
       for (const c of f.cards) expect(c.transform).toBe(restTransform(rectOf(c.id)));
     });
 
-    it(`${name}: cards land in delay order, all inside the snap (0.6–2.4 s)`, () => {
+    it(`${name}: cards land in delay order, all inside the snap (1.1–2.9 s)`, () => {
       const byDelay = [...cards].sort((a, b) => a.delay - b.delay);
       const lands = byDelay.map((c) => landing(c, cards));
       for (let i = 1; i < lands.length; i++) expect(lands[i]).toBeGreaterThan(lands[i - 1]);
-      expect(byDelay[0].delay).toBeGreaterThanOrEqual(0.6);
+      expect(byDelay[0].delay).toBeGreaterThanOrEqual(HERO_TIMES.snapStart);
       expect(Math.max(...lands)).toBeLessThanOrEqual(HERO_TIMES.snapEnd + 1e-9);
     });
 

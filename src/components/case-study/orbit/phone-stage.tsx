@@ -2,7 +2,7 @@
 import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 import type { Media } from "@/lib/case-studies/types";
 import {
-  DIST, GLASS_LAYER, createPhone, glassFacesCamera, hasWebGL2, screenMatrix, sheenOffset,
+  DIST, GLASS_LAYER, createPhone, glassOpacity, hasWebGL2, screenMatrix, sheenOffset,
   type PhoneHandle, type PhonePose,
 } from "./phone3d";
 import "./phone-stage.css";
@@ -79,7 +79,7 @@ export function PhoneStage({ pose, screen, fill, still, priority = false, onRead
 
     let phone: PhoneHandle | null = null, canvas: HTMLCanvasElement | null = null;
     // prepared: the phone's light and shaders are ready (phone.prepare()), so drawing it costs a frame, not a stall
-    let width = 0, height = 0, visible = false, prepared = false, ready = false, failed = false, raf = 0;
+    let width = 0, height = 0, visible = false, prepared = false, ready = false, failed = false, raf = 0, shown = -1;
     const draw = () => {
       raf = 0;
       if (!phone || !visible || !prepared) return;
@@ -92,7 +92,9 @@ export function PhoneStage({ pose, screen, fill, still, priority = false, onRead
       phone?.setPose(p);
       const view = { width, height, distance: DIST };
       glass.style.transform = screenMatrix(p, view);
-      glass.style.visibility = glassFacesCamera(p, view) ? "" : "hidden";
+      // the screen layer shows only while the glass faces the camera, easing in as it comes round (no pop)
+      const o = glassOpacity(p, view);
+      if (o !== shown) { shown = o; glass.style.visibility = o > 0 ? "" : "hidden"; glass.style.opacity = o < 1 ? String(Math.round(o * 1000) / 1000) : ""; }
       sheen.style.transform = `translate3d(${sheenOffset(p)}px,0,0)`;
       schedule();
     };

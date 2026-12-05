@@ -2,7 +2,8 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import rects from "../../../../public/case-studies/orbit/loops/swell.rects.json";
 import { ORBIT_HERO_STILL, ORBIT_LOOPS, ORBIT_POSES } from "@/content/case-studies/orbit-media";
-import { HERO_CARDS_DESKTOP, HERO_CARDS_PHONE, HERO_TIMES, glassFillGrid, heroFrame, type HeroCard, type HeroCardId, type HeroFrame, type PhoneNudge, type ScreenRect } from "./hero-timeline";
+import { HERO_CARDS_DESKTOP, HERO_CARDS_PHONE, HERO_TIMES, glassFillGrid, heroFrame, type HeroCard, type HeroCardId, type HeroFrame, type ScreenRect } from "./hero-timeline";
+import { introPose, lerpPose, turnEnd } from "./hero-turn";
 import { HEAD, idlePose as idlePoseAt, inFront, moodAt, orbitGeometry, tripAt, tripFrom, type OrbitGeometry, type OrbitSpot, type StageLayout, type Trip } from "./hero-orbit";
 import { loadOrbitEngine, startOrbit, type MoveRunner, type OrbitEngine, type OrbitPlace } from "./orbit-engine";
 import { PhoneStage, type PhoneStageHandle } from "./phone-stage";
@@ -402,22 +403,27 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
       // his calm picture (no engine): at his resting spot, in front, once he would be there
       if (calmRef.current) calmRef.current.style.opacity = f.orbitMove === "rest" ? "1" : "0";
     }
-    /** The phone taking the landings: heroFrame's nudge (board units, degrees) added to a pose. */
-    const withNudge = (p: PhonePose, k: PhoneNudge): PhonePose =>
-      ({ ...p, x: p.x + k.x * u, y: p.y + k.y * u, yaw: p.yaw + k.yaw, pitch: p.pitch + k.pitch });
-    let posed = false;   // the intro's phone is off its rest pose (a nudge): put it back when the nudge ends
+    /** The intro's phone at t: turning from its back to face us, taking the landings' nudges (hero-turn.ts). */
+    const introAt = (tt: number) => introPose(tt, rest, u, layout, cards, RECTS);
+    let posed = false;   // the intro's phone is off its rest pose (the turn, a nudge): put it back when they end
     function paint(pose?: PhonePose) {
       const f = frameNow();
       if (!pose) {
-        const still = f.nudge.x === 0 && f.nudge.y === 0 && f.nudge.yaw === 0 && f.nudge.pitch === 0;
-        pose = still ? rest : withNudge(rest, f.nudge);
+        const tt = done ? HERO_TIMES.end : t;
+        const still = tt >= turnEnd() && f.nudge.x === 0 && f.nudge.y === 0 && f.nudge.yaw === 0 && f.nudge.pitch === 0;
+        pose = still ? rest : introAt(tt);
         if (!still || posed) { stageRef.current?.setPose(pose); posed = !still; }
       }
       if (!cardsGone) {
-        // the cards live on the glass: they ride the phone's pose this frame (its nudges included)
-        const base = `${screenMatrix(pose, view)} translate(${app.x}px, ${app.y}px) `;
+        // a card floats in the room (the rest pose's glass plane: it never turns with the phone's back); over its flight
+        // its plane eases onto the turning glass, so it lands on the glass and rides its pose (the nudges included)
+        const tail = `translate(${app.x}px, ${app.y}px) `;
+        let room = "", glass = "";
         for (const c of f.cards) {
           const el = cardEls.get(c.id)!;
+          const base = c.attach <= 0 ? (room ||= screenMatrix(rest, view) + " " + tail)
+            : c.attach >= 1 ? (glass ||= screenMatrix(pose, view) + " " + tail)
+            : `${screenMatrix(lerpPose(rest, pose, c.attach), view)} ${tail}`;
           el.style.transform = base + c.transform;
           el.style.opacity = String(c.opacity);
           // its piece on the screen shows from its landing (the card, still whole, lies exactly over it)
@@ -487,7 +493,7 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
     };
 
     measure();
-    stageRef.current?.setPose(rest);   // before the phone's first frame: it starts where it rests
+    stageRef.current?.setPose(introAt(0));   // before the phone's first frame: it starts with its back to us
     scene.dataset.screen = "off";
     scene.dataset.orbit = "behind";
     const onScroll = () => { if (!done && window.scrollY > SKIP_AFTER) finish(); };
@@ -502,7 +508,7 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
       const same = w === measured.w && scene.clientWidth === measured.scene && scene.clientHeight === measured.sh && (dh === 0 || (layout === "phone" && dh < URL_BAR));
       if (same && !force) return;
       measure();
-      if (!done) stageRef.current?.setPose(rest);
+      if (!done) stageRef.current?.setPose(introAt(t));
       if (t0 !== null) { if (!cardsGone) paint(); paintOrbit(true); }
       actor?.runner.settle();
       driveOrbit();

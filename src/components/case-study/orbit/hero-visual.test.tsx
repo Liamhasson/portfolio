@@ -144,6 +144,22 @@ describe("OrbitHeroVisual", () => {
     expect(screen.queryByAltText(ORBIT_HERO_STILL.alt)).not.toBeVisible();
   });
 
+  it("starts with the phone's back to us, turns it to face us, and a skip puts it at rest", async () => {
+    const L = layOut(900);
+    vi.mocked(loadOrbitEngine).mockResolvedValue(fakeEngine().engine);
+    let now = 1000;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    render(<OrbitHeroVisual />);
+    await act(async () => {});
+    runFrames();
+    const yaw = () => (phone.setPose.mock.calls.at(-1)![0] as { yaw: number }).yaw;
+    expect(yaw()).toBeGreaterThan(140);                  // its back, three-quarters round
+    now = 1000 + (HERO_TIMES.turnAt + HERO_TIMES.turn / 2) * 1000; runFrames();
+    expect(yaw()).toBeLessThan(140); expect(yaw()).toBeGreaterThan(L.geo(900).rest.yaw);   // coming round
+    scrollPast();
+    expect(yaw()).toBeCloseTo(L.geo(900).rest.yaw, 6);   // skipped: at rest
+  });
+
   it("shows the cards while they fly (they are faint at the very start, not gone)", async () => {
     vi.mocked(loadOrbitEngine).mockResolvedValue(fakeEngine().engine);
     let now = 1000;

@@ -45,17 +45,17 @@ export const GROW = 1.25;
 export const HIDDEN_IN = 3.6, PEEK_OUT = 0.25;
 
 /** The trip's clock, s (the hero's): he swings around the phone from `start` for `dur`. */
-export const ORBIT_TRIP = { start: 3, dur: 1.8 } as const;   // = HERO_TIMES.tripAt .. tripEnd (a test holds them together)
+export const ORBIT_TRIP = { start: 3.5, dur: 1.8 } as const;   // = HERO_TIMES.tripAt .. tripEnd (a test holds them together)
 
 /** The engine blends mood weights at 4.5/s (js/orbit.js): 95 % of the way in this long, s. */
 export const MOOD_BLEND = -Math.log(0.05) / 4.5;
 /** His moods along the trip (Liam: Search → Combo → Proud → Calm), each set at `at` (s) and melting in from the last.
     Search as he peeks and looks around, Combo as he swings around, Proud as he arrives in front, Calm for the idle. */
 export const ORBIT_MOODS: readonly { at: number; mood: "search" | "combo" | "proud" | "calm" }[] = Object.freeze([
-  { at: 2.2, mood: "search" },
-  { at: 3, mood: "combo" },
-  { at: 4, mood: "proud" },
-  { at: 5, mood: "calm" },
+  { at: 2.7, mood: "search" },
+  { at: 3.5, mood: "combo" },
+  { at: 4.5, mood: "proud" },
+  { at: 5.5, mood: "calm" },
 ]);
 /** His moods for a trip that swaps him to the front at `swapAt` (s): Proud never before he is in front, and Calm never
     before Proud has melted in (no two blends stacked). */
@@ -106,6 +106,14 @@ export function headClearance(p: OrbitSpot, poly: readonly Pt[]): number {
 /** How far his calm ring is from a polygon: > 0 clear. */
 export function ringClearance(p: OrbitSpot, poly: readonly Pt[]): number {
   return polyDist(p, poly, CALM_RING.rx / CALM_RING.ry) - CALM_RING.rx * p.r;
+}
+/** Is his whole figure (the FIGURE ellipse around him) inside a convex polygon, the phone's body covering all of him? */
+export function figureCovered(p: OrbitSpot, poly: readonly Pt[]): boolean {
+  for (let i = 0; i < 48; i++) {
+    const a = (i / 48) * Math.PI * 2;
+    if (polyDist({ x: p.x + FIGURE.rx * p.r * Math.cos(a), y: p.y + FIGURE.ry * p.r * Math.sin(a) }, poly) > 0) return false;
+  }
+  return true;
 }
 /** Is his whole figure inside a box? (the margin left, px; < 0 outside) */
 export function figureInside(p: OrbitSpot, b: Box): number {

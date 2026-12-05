@@ -73,7 +73,7 @@ describe("Orbit's trip around the phone", () => {
   it.each(ALL)("$name: he swaps to the front only where nothing of him overlaps the phone's outline, once", ({ g }) => {
     const T = g.trip;
     expect(T.swapAt).toBeGreaterThan(start); expect(T.swapAt).toBeLessThan(start + dur);
-    expect(T.swapAt).toBeLessThanOrEqual(4);   // the trip's middle: Proud keeps its place (no slip to the trip's end)
+    expect(T.swapAt).toBeLessThanOrEqual(ORBIT_MOODS[2].at);   // before Proud's time: Proud keeps its place (no slip to the trip's end)
     // at the swap his whole figure (spheres and all) is clear of the phone, with room to spare
     expect(figureClearance(tripAt(T, T.swapAt), g.body)).toBeGreaterThan(0.4 * T.from.r);
     // and for a few frames around it (a frame either way at 60 fps), so a late frame never pops him through
@@ -129,15 +129,15 @@ describe("his moods: Search → Combo → Proud → Calm", () => {
     expect(at.proud + MOOD_BLEND).toBeLessThanOrEqual(HERO_TIMES.tripEnd);   // fully proud as he arrives
     expect(at.calm).toBeGreaterThanOrEqual(HERO_TIMES.tripEnd);
     expect(at.calm).toBeLessThanOrEqual(HERO_TIMES.end);   // the idle is Calm (and a skipped intro is too)
-    expect(moodAt(0)).toBe("calm"); expect(moodAt(2.5)).toBe("search"); expect(moodAt(3.5)).toBe("combo");
-    expect(moodAt(4.5)).toBe("proud"); expect(moodAt(HERO_TIMES.end)).toBe("calm"); expect(moodAt(1e6)).toBe("calm");
+    expect(moodAt(0)).toBe("calm"); expect(moodAt(HERO_TIMES.peekAt + 0.3)).toBe("search"); expect(moodAt(HERO_TIMES.tripAt + 0.5)).toBe("combo");
+    expect(moodAt(ORBIT_MOODS[2].at + 0.5)).toBe("proud"); expect(moodAt(HERO_TIMES.end)).toBe("calm"); expect(moodAt(1e6)).toBe("calm");
   });
 
   it("a late swap (a trip from where he really is) moves Proud to it, and Calm after it: still no two blends stacked", () => {
-    for (let swap = 3; swap <= 4.8; swap += 0.05) {
+    for (let swap = start; swap <= start + dur; swap += 0.05) {
       const ms = moodsFor(swap);
       expect(ms.map((s) => s.mood)).toEqual(["search", "combo", "proud", "calm"]);
-      expect(ms[2].at).toBeGreaterThanOrEqual(swap); expect(ms[2].at).toBeGreaterThanOrEqual(4);
+      expect(ms[2].at).toBeGreaterThanOrEqual(swap); expect(ms[2].at).toBeGreaterThanOrEqual(ORBIT_MOODS[2].at);
       for (let i = 1; i < ms.length; i++) expect(ms[i].at - ms[i - 1].at).toBeGreaterThanOrEqual(MOOD_BLEND);
       expect(moodAt(swap - 0.01, swap)).not.toBe("proud");
     }

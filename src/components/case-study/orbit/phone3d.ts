@@ -143,12 +143,25 @@ export function projectGlass(pose: PhonePose, view: PhoneView, u: number, v: num
   return { x: ox + (X - ox) * s, y: oy + (Y - oy) * s };
 }
 
-/** Is the glass turned toward the camera (devices3d.js shows the screen layer only then)? */
-export function glassFacesCamera(pose: PhonePose, view: PhoneView): boolean {
+/** How squarely the glass faces the camera: the cosine between its normal and the way to the camera (1 square on, 0
+    edge-on, < 0 its back to us). */
+export function glassFacing(pose: PhonePose, view: PhoneView): number {
   const m = glassModel(pose);
   const n = [m[2], m[6], m[10]], len = Math.hypot(n[0], n[1], n[2]) || 1;
   const to = [-m[3], -m[7], view.distance - m[11]], tl = Math.hypot(to[0], to[1], to[2]) || 1;
-  return (n[0] * to[0] + n[1] * to[1] + n[2] * to[2]) / (len * tl) > 0.03;
+  return (n[0] * to[0] + n[1] * to[1] + n[2] * to[2]) / (len * tl);
+}
+/** The glass's facing below which the screen layer is hidden (devices3d.js shows it only when it faces the camera). */
+export const FACING_MIN = 0.03;
+/** Is the glass turned toward the camera (devices3d.js shows the screen layer only then)? */
+export function glassFacesCamera(pose: PhonePose, view: PhoneView): boolean {
+  return glassFacing(pose, view) > FACING_MIN;
+}
+/** How much of the screen layer shows (0..1): none until the glass faces the camera, then easing in as it comes round
+    (full from about 70° off square on), so a phone turning to face us never pops its screen in. */
+export function glassOpacity(pose: PhonePose, view: PhoneView): number {
+  const x = Math.max(0, Math.min(1, (glassFacing(pose, view) - FACING_MIN) / 0.3));
+  return x * x * (3 - 2 * x);
 }
 
 /** The glass's reflection slides with the turn (devices3d.js), in glass-layer px. */
