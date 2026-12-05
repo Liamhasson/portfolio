@@ -207,7 +207,14 @@ function plate(w: number, h: number, r: number): THREE.BufferGeometry {
   return g;
 }
 
-export type PhoneMaterials = Record<"body" | "rim" | "off" | "glass", THREE.MeshPhysicalMaterial>;
+/** The back camera, in phone units (the phone is 172 wide): the plate's size and corner, its inset from the corner, how
+ *  far it and the lens barrels stand off the back, the barrels' and lens elements' radii, the lenses' diagonal offset. */
+export const CAMERA = {
+  plate: 74, plateRadius: 20, plateDepth: 2.4, inset: 8,
+  barrel: 14, barrelDepth: 4.4, element: 5.2, lensOffset: 15, flash: 4.4,
+} as const;
+
+export type PhoneMaterials = Record<"body" | "rim" | "off" | "glass" | "lens" | "lensGlass" | "flash", THREE.MeshPhysicalMaterial>;
 /** devices3d.js's phone materials: the navy body, its metal rim, the glass under the screen, the lens glass. */
 export function phoneMaterials(): PhoneMaterials {
   return {
@@ -215,6 +222,10 @@ export function phoneMaterials(): PhoneMaterials {
     rim: new THREE.MeshPhysicalMaterial({ color: 0x323856, roughness: 0.28, metalness: 0.65, clearcoat: 0.35, clearcoatRoughness: 0.2 }),
     off: new THREE.MeshPhysicalMaterial({ color: 0x080a12, roughness: 0.12, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.08 }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0x0b0d18, roughness: 0.06, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05 }),
+    // the lens element seen through the glass: a deep blue-violet coating; the flash: a pale frosted disc (no light of its own)
+    lens: new THREE.MeshPhysicalMaterial({ color: 0x1b1e52, roughness: 0.14, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.04 }),
+    lensGlass: new THREE.MeshPhysicalMaterial({ color: 0x030408, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03 }),
+    flash: new THREE.MeshPhysicalMaterial({ color: 0xcfc9bd, roughness: 0.45, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.3 }),
   };
 }
 
@@ -225,12 +236,28 @@ export function buildPhone(M: PhoneMaterials = phoneMaterials()) {
   const glass = new THREE.Mesh(plate(GLASS.width, GLASS.height, GLASS.radius), M.off); glass.position.z = GLASS.z; g.add(glass);
   const btn = (len: number, x: number, y: number) => { const m = new THREE.Mesh(slab(3.4, len, 5, 1.6, 0.9), [M.rim, M.rim]); m.position.set(x, y, 0); g.add(m); };
   btn(14, -W / 2 - 0.4, 112); btn(30, -W / 2 - 0.4, 78); btn(30, -W / 2 - 0.4, 40); btn(50, W / 2 + 0.4, 62);
-  const cx = W / 2 - 36, cy = H / 2 - 36;
-  const pl = new THREE.Mesh(slab(56, 56, 3, 16, 1.2), [M.body, M.rim]); pl.position.set(cx, cy, -z - 0.9); g.add(pl);
-  for (const [dx, dy] of [[-11, 11], [11, -11]]) {
-    const ring = new THREE.Mesh(new THREE.CylinderGeometry(10.5, 10.5, 2.2, 40).rotateX(Math.PI / 2), M.rim); ring.position.set(cx + dx, cy + dy, -z - 2.9); g.add(ring);
-    const lens = new THREE.Mesh(new THREE.CircleGeometry(7.6, 40).rotateY(Math.PI), M.glass); lens.position.set(cx + dx, cy + dy, -z - 4.05); g.add(lens);
+  // the camera (Liam, 5 Dec: bigger, the lenses standing well proud, as on a real iPhone; no logo): a raised plate about
+  // 43% of the width, two deep metal barrels with dark glass set into them (each its lens element), a flash and a mic.
+  // Seen from the back: lenses top-left and bottom-right, flash top-right, mic bottom-left (x is mirrored on the back).
+  const P = CAMERA, cx = W / 2 - P.inset - P.plate / 2, cy = H / 2 - P.inset - P.plate / 2;
+  const back = -z - P.plateDepth;   // the plate's top
+  const pl = new THREE.Mesh(slab(P.plate, P.plate, P.plateDepth, P.plateRadius, 1.1), [M.body, M.rim]);
+  pl.position.set(cx, cy, -z - P.plateDepth / 2); g.add(pl);
+  const disc = (r: number, m: THREE.Material, x: number, y: number, at: number) => {
+    const d = new THREE.Mesh(new THREE.CircleGeometry(r, 48).rotateY(Math.PI), m); d.position.set(x, y, at); g.add(d);
+  };
+  const o = P.lensOffset;
+  for (const [dx, dy] of [[o, o], [-o, -o]]) {
+    const x = cx + dx, y = cy + dy, top = back - P.barrelDepth;
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(P.barrel, P.barrel, P.barrelDepth, 48, 1, true).rotateX(Math.PI / 2), M.rim);
+    barrel.position.set(x, y, back - P.barrelDepth / 2); g.add(barrel);
+    const lip = new THREE.Mesh(new THREE.TorusGeometry(P.barrel - 0.8, 0.8, 12, 48), M.rim); lip.position.set(x, y, top); g.add(lip);
+    disc(P.barrel - 1.6, M.lensGlass, x, y, top + 0.6);    // the black glass, set into the barrel
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(P.element + 2.2, 0.5, 10, 48), M.rim); ring.position.set(x, y, top + 0.5); g.add(ring);
+    disc(P.element, M.lens, x, y, top + 0.55);             // the lens element, inside its ring
   }
+  disc(P.flash, M.flash, cx - o, cy + o, back - 0.12);
+  disc(1.3, M.glass, cx + o, cy - o, back - 0.12);         // the mic
   return { group: g, glass, bottom: -H / 2, depth: Tk, width: W };
 }
 
