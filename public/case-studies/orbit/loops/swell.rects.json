@@ -1,0 +1,43 @@
+[
+  {
+    "id": "test-chip",
+    "x": 74.1,
+    "y": 357.9,
+    "w": 241.9,
+    "h": 40,
+    "text": "Life in the UK Test · Mon 4 Jan",
+    "onScreen": true
+  },
+  {
+    "id": "answer-a",
+    "x": 24,
+    "y": 300,
+    "w": 342,
+    "h": 64,
+    "onScreen": false
+  },
+  {
+    "id": "answer-b",
+    "x": 24,
+    "y": 384,
+    "w": 342,
+    "h": 64,
+    "onScreen": false
+  },
+  {
+    "id": "tripped-card",
+    "x": 24,
+    "y": 480,
+    "w": 342,
+    "h": 96,
+    "onScreen": false
+  },
+  {
+    "id": "cut-line",
+    "x": 24,
+    "y": 616,
+    "w": 342,
+    "h": 56,
+    "onScreen": false
+  }
+]

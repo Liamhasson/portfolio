@@ -1,0 +1,397 @@
+// Records Orbit's moments for the case study from the PUBLIC PREVIEW (the same commit as the snapshot in
+// public/case-studies/orbit/app), by playing the class like a student does: 390x844, DPR 2, the whole screen (no phone frame,
+// no cropping: the phone mockup places it in its safe area). Headless Chrome on the GPU, CDP screencast (pattern:
+// cyvore-new-clip.mjs). Each loop is one or two real stretches of one run, cut at marks; two stretches meet in a 0.25 s
+// crossfade. The loop is closed at encode time: the last frame holds, then fades back into the FIRST frame, so the
+// first and last frame are the same picture.
+//
+// Usage: node scripts/capture/orbit-clip.mjs <swell|guess|board|ask|explain|teach|challenge-1|challenge-2|challenge-3|all>
+// Writes public/case-studies/orbit/loops/<id>.{mp4,webm,jpg} (+ swell.rects.json and the other .rects.json), or
+// public/case-studies/orbit/challenges/<n>.{mp4,jpg}. Scratch frames go to test-results/orbit-clip/<id>/.
+import { chromium } from "playwright";
+import fs from "node:fs";
+import { spawnSync } from "node:child_process";
+
+const PREVIEW = "https://orbit-git-studio-learning-app-liamhasson-2414s-projects.vercel.app";
+const FPS = 30;
+const XFADE = 0.25;   // between two stretches of one loop
+const TAIL = 0.6;     // the end-to-first-frame fade that closes the loop
+const LOOPS = "public/case-studies/orbit/loops";
+const CHALLENGES = "public/case-studies/orbit/challenges";
+
+// ---- the page, and how a student plays it -----------------------------------------------------------------------
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function player(page) {
+  const bubbles = () => page.evaluate(() => [...document.querySelectorAll("button.bubble")].filter((b) => b.offsetParent && b.getAttribute("aria-disabled") !== "true").map((b) => b.innerText.trim()));
+  const line = () => page.evaluate(() => (document.querySelector("#line")?.innerText || "").replace(/\s+/g, " "));
+  const cut = () => page.evaluate(() => [...document.querySelectorAll(".cut")].map((e) => e.innerText).join("|"));
+  async function waitFor(pred, ms = 12000, what = "condition") {
+    const t = Date.now();
+    while (Date.now() - t < ms) { const v = await pred(); if (v) return v; await sleep(30); }
+    throw new Error(`timed out waiting for ${what}`);
+  }
+  const waitBubble = (re) => waitFor(async () => (await bubbles()).some((x) => re.test(x)), 12000, `bubble ${re}`);
+  const waitLine = (re) => waitFor(async () => re.test(await line()), 12000, `line ${re}`);
+  // a tap on a bubble by its text; a short settle first so the answer is really tappable
+  async function tap(re, settle = 250) {
+    await waitBubble(re);
+    await sleep(settle);
+    const loc = page.locator("button.bubble:visible:not([aria-disabled=true])").filter({ hasText: re }).first();
+    await loc.click({ timeout: 2500 });
+  }
+  // press on through skips and Nexts, unrecorded, until a question with this answer is up
+  async function toQuestion(opt) {
+    for (let i = 0; i < 400; i++) {
+      const t = await bubbles();
+      if (t.some((x) => opt.test(x))) { await sleep(450); return; }
+      if (t.some((x) => /Tap to skip|^Next$/.test(x))) await tap(/Tap to skip|^Next$/, 120).catch(() => {}); else await sleep(60);
+    }
+    throw new Error(`never reached the question with ${opt}`);
+  }
+  // press on until this line is fully up with Next waiting
+  async function toLine(re) {
+    for (let i = 0; i < 400; i++) {
+      const t = await bubbles();
+      const l = await line();
+      if (re.test(l) && t.some((x) => /^Next$/.test(x))) {   // a Next left over from the screen before can still be up: make sure it stays
+        await sleep(500);
+        if (re.test(await line()) && (await bubbles()).some((x) => /^Next$/.test(x))) return;
+        continue;
+      }
+      if (!re.test(l) && t.some((x) => /Tap to skip|^Next$/.test(x))) await tap(/Tap to skip|^Next$/, 120).catch(() => {}); else await sleep(60);
+    }
+    throw new Error(`never reached the line ${re}`);
+  }
+  return { bubbles, line, cut, waitFor, waitBubble, waitLine, tap, toQuestion, toLine };
+}
+
+async function openClass(page) {
+  await page.goto(`${PREVIEW}/?screen=home`, { waitUntil: "networkidle" });
+  await sleep(1800);
+}
+const start = (page) => page.getByRole("button", { name: "Start" }).first().click();
+
+// the strong run's right answers (the class shuffles the order, so each is found by its text)
+const RIGHT = { q1: /Almost all of it/, q2: /Angles, Saxons and Jutes/, q3: /Unite under King Alfred/, q4: /He was killed, and William won/, q5: /His nobles/ };
+
+// ---- the loops: each says what to play, and which marks make its stretches ---------------------------------------
+// run(ctx) -> { segments: [[from, to], ...] (mark names), poster: seconds into the finished loop, rects? }
+const SPECS = {
+  swell: {
+    dir: LOOPS,
+    async run({ page, p, rec, files }) {
+      await openClass(page);
+      // the test chip's real rect and text, measured on Today at rest
+      const chip = await page.evaluate(() => {
+        const el = document.querySelector(".test-chip");
+        const r = el.getBoundingClientRect();
+        return { x: r.x, y: r.y, w: r.width, h: r.height, text: el.innerText.replace(/\s+/g, " ").trim() };
+      });
+      const r1 = (n) => Math.round(n * 10) / 10;
+      // the other pieces are not on Today: where they land on the glass and fade into it (the centre band)
+      const glass = (id, y, h) => ({ id, x: 24, y, w: 342, h, onScreen: false });
+      files.rects = [
+        { id: "test-chip", x: r1(chip.x), y: r1(chip.y), w: r1(chip.w), h: r1(chip.h), text: chip.text, onScreen: true },
+        glass("answer-a", 300, 64), glass("answer-b", 384, 64), glass("tripped-card", 480, 96), glass("cut-line", 616, 56),
+      ];
+      await rec.begin();
+      rec.mark("a");
+      await sleep(1500);                       // Today, at rest
+      await start(page);
+      await p.waitBubble(/Boudicca/);          // the class is open on its first question
+      await sleep(2000);
+      rec.mark("b");
+      return { segments: [["a", "b"]], poster: 0.9 };
+    },
+  },
+
+  guess: {
+    dir: LOOPS,
+    async run({ page, p, rec }) {
+      await openClass(page);
+      await start(page);
+      await p.waitBubble(/Boudicca/);
+      await sleep(1700);                       // the question writes itself and circles; wait till it is still
+      await rec.begin();
+      rec.mark("a");
+      await sleep(1100);                       // the question and her options, at rest
+      await p.tap(/Boudicca/);
+      await p.waitLine(/Hold on to that/);
+      await sleep(900);
+      rec.mark("b");
+      return { segments: [["a", "b"]], poster: 0.6 };
+    },
+  },
+
+  board: {
+    dir: LOOPS,
+    async run({ page, p, rec }) {
+      await openClass(page);
+      await start(page);
+      await p.tap(/Boudicca/, 500);
+      await p.waitLine(/In AD 43/);            // the AD 43 board starts to draw
+      await sleep(1400);                       // the guess screen has slid away and faded; the first strokes are down
+      await rec.begin();
+      rec.mark("a");
+      await p.waitBubble(/^Next$/);            // the drawing and its line are done
+      await sleep(500);
+      rec.mark("b");
+      // drawn at the app's pace this is 8 s: played at 1.25x so the loop stays under 8 s
+      return { segments: [["a", "b"]], poster: 5.6, speed: 1.25 };
+    },
+  },
+
+  ask: {
+    dir: LOOPS,
+    async run({ page, p, rec }) {
+      await openClass(page);
+      await start(page);
+      await p.tap(/Boudicca/, 500);
+      await p.toQuestion(RIGHT.q1);
+      await rec.begin();
+      rec.mark("q1");
+      await sleep(900);                        // "Back to AD 43. How much of Britain did Rome take?"
+      await p.tap(RIGHT.q1);
+      await p.waitLine(/^Yes\./);
+      await sleep(1400);
+      rec.mark("q1end");                       // the right answer is green
+      await p.tap(/^Next$/);
+      await p.toQuestion(RIGHT.q2);
+      await p.tap(RIGHT.q2);
+      await p.toQuestion(RIGHT.q3);
+      rec.mark("q3");
+      await sleep(600);
+      await p.tap(RIGHT.q3);                   // the third right in a row
+      await p.waitFor(async () => /Three in a row/.test(await p.cut()), 8000, "the Three in a row cutout");
+      await sleep(2600);
+      rec.mark("q3end");
+      return { segments: [["q1", "q1end"], ["q3", "q3end"]], poster: 1.9 };
+    },
+  },
+
+  explain: {
+    dir: LOOPS,
+    async run({ page, p, rec }) {
+      await openClass(page);
+      await start(page);
+      await p.tap(/Boudicca/, 500);
+      await p.toQuestion(/small corner/);
+      await rec.begin();
+      rec.mark("a");
+      await sleep(700);
+      await p.tap(/small corner/);             // a wrong answer
+      await p.waitLine(/Not a corner/);
+      await p.waitBubble(/^Next$/);
+      await sleep(1100);
+      rec.mark("b");
+      await p.tap(/^Next$/);                   // the same question again, the answers in a new order
+      await p.waitBubble(RIGHT.q1);
+      await sleep(500);
+      rec.mark("c");
+      await p.tap(RIGHT.q1);
+      await p.waitLine(/There it is/);
+      await sleep(1700);
+      rec.mark("d");
+      return { segments: [["a", "b"], ["c", "d"]], poster: 3.5 };
+    },
+  },
+
+  teach: {
+    dir: LOOPS,
+    async run({ page, p, rec }) {
+      await openClass(page);
+      await start(page);
+      await p.tap(/Boudicca/, 500);
+      await p.toQuestion(RIGHT.q1);
+      const order = ["q1", "q2", "q3", "q4", "q5"];
+      for (const [i, k] of order.entries()) {
+        await p.tap(RIGHT[k]);
+        if (i < order.length - 1) await p.toQuestion(RIGHT[order[i + 1]]);
+      }
+      // the class is over: the three cards. The "Class done!" cutout plays over them first; wait it out, then rest.
+      const teach = page.locator("button, [role=button]", { hasText: "Teach Orbit" }).first();
+      await teach.waitFor({ state: "visible", timeout: 12000 });
+      await sleep(5500);
+      await rec.begin();
+      rec.mark("a");
+      await sleep(900);                        // the end of the class, at rest
+      await teach.click();
+      await p.waitBubble(/^Go$/);
+      await sleep(500);
+      await p.tap(/^Go$/);
+      await p.waitLine(/Boudicca beat its army/);
+      await p.waitBubble(/No\. Rome needed its army elsewhere/);
+      await sleep(900);                        // Orbit's wrong claim: "So in AD 410 Rome left because Boudicca beat its army. Right?"
+      await p.tap(/No\. Rome needed its army elsewhere/);
+      await p.waitLine(/Ah\. Boudicca fought/);
+      await sleep(1800);
+      rec.mark("d");
+      return { segments: [["a", "d"]], poster: 4.3 };
+    },
+  },
+
+  "challenge-1": {
+    dir: CHALLENGES, name: "1", webm: false,
+    async run({ page, p, rec }) {
+      await openClass(page);
+      await start(page);
+      await p.tap(/Boudicca/, 500);
+      await p.toQuestion(RIGHT.q1);
+      await rec.begin();
+      rec.mark("a");
+      await sleep(1000);
+      await p.tap(RIGHT.q1);                   // a right answer turns green...
+      await p.waitLine(/^Yes\./);
+      await p.waitBubble(/^Next$/);
+      await sleep(3300);                       // ...and waits for her Next, as long as she likes
+      rec.mark("b");
+      return { segments: [["a", "b"]], poster: 3.4 };
+    },
+  },
+
+  "challenge-2": {
+    dir: CHALLENGES, name: "2", webm: false,
+    async run({ page, p, rec }) {
+      await openClass(page);
+      await start(page);
+      await p.tap(/Boudicca/, 500);
+      await p.toLine(/Rome stayed/);           // AD 410's line, finished, Next waiting
+      await sleep(500);
+      await rec.begin();
+      rec.mark("a");
+      await sleep(900);
+      await p.tap(/^Next$/);                   // a class question, its answers in an order that changes
+      await p.waitBubble(RIGHT.q1);
+      await sleep(2400);
+      rec.mark("b");
+      return { segments: [["a", "b"]], poster: 3.0 };
+    },
+  },
+
+  "challenge-3": {
+    dir: CHALLENGES, name: "3", webm: false,
+    async run({ page, rec }) {
+      await page.goto(`${PREVIEW}/?screen=home-review`, { waitUntil: "networkidle" });
+      await page.waitForFunction(() => document.documentElement.dataset.link !== "opening", null, { timeout: 30000 }).catch(() => {});
+      await sleep(1500);
+      await page.getByText("Practice", { exact: true }).last().click();
+      await sleep(1500);
+      await rec.begin();
+      rec.mark("a");
+      await sleep(1100);                       // the Practice tab, at rest
+      await page.getByRole("button", { name: "Start" }).first().click();
+      await page.getByText("Almost all of it", { exact: true }).first().waitFor({ state: "visible" });
+      await sleep(1300);
+      await page.getByText("Almost all of it", { exact: true }).first().click();
+      await page.getByRole("button", { name: "Next" }).first().waitFor({ state: "visible" });
+      await sleep(2800);                       // the answer explained, Next on screen
+      rec.mark("b");
+      return { segments: [["a", "b"]], poster: 4.0 };
+    },
+  },
+};
+
+// ---- recording ----------------------------------------------------------------------------------------------------
+async function recordOne(browser, id) {
+  const spec = SPECS[id];
+  const scratch = `test-results/orbit-clip/${id}`;
+  fs.rmSync(scratch, { recursive: true, force: true });
+  fs.mkdirSync(scratch, { recursive: true });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const page = await ctx.newPage();
+  const cdp = await ctx.newCDPSession(page);
+  const frames = [];   // { t (browser clock, s), file }
+  let lag = Infinity;  // smallest (arrival - browser stamp): how late the browser clock runs behind ours
+  let recording = false;
+  const marks = {};
+  cdp.on("Page.screencastFrame", async (f) => {
+    if (recording) {
+      const arrived = Date.now() / 1000;
+      lag = Math.min(lag, arrived - f.metadata.timestamp);
+      const file = `f${String(frames.length + 1).padStart(5, "0")}.jpg`;
+      frames.push({ t: f.metadata.timestamp, file });
+      fs.writeFileSync(`${scratch}/${file}`, Buffer.from(f.data, "base64"));
+    }
+    await cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
+  });
+  const rec = {
+    async begin() { recording = true; await cdp.send("Page.startScreencast", { format: "jpeg", quality: 95, maxWidth: 780, maxHeight: 1688, everyNthFrame: 1 }); },
+    mark(name) { marks[name] = Date.now() / 1000; },
+  };
+  const files = {};
+  const result = await spec.run({ page, p: player(page), rec, files });
+  await sleep(150);
+  await cdp.send("Page.stopScreencast").catch(() => {});
+  recording = false;
+  const endAt = Date.now() / 1000;
+  await ctx.close();
+  if (frames.length < 10) throw new Error(`${id}: only ${frames.length} frames`);
+
+  // the screencast only sends a frame when something changes: give each frame its real duration
+  const t0 = frames[0].t;
+  const stamps = frames.map((f) => f.t - t0);
+  const total = endAt - lag - t0;
+  const list = frames.map((f, i) => `file '${f.file}'\nduration ${Math.max(1 / 120, (stamps[i + 1] ?? total) - stamps[i]).toFixed(4)}`);
+  list.push(`file '${frames.at(-1).file}'`);
+  fs.writeFileSync(`${scratch}/list.txt`, list.join("\n") + "\n");
+  const rel = (m) => marks[m] - lag - t0;
+  fs.writeFileSync(`${scratch}/marks.json`, JSON.stringify({ lag, total, marks: Object.fromEntries(Object.keys(marks).map((m) => [m, +rel(m).toFixed(3)])) }, null, 1));
+  console.log(id, "frames", frames.length, "seconds", total.toFixed(1), "marks", JSON.stringify(Object.fromEntries(Object.keys(marks).map((m) => [m, +rel(m).toFixed(2)]))));
+  return { scratch, segs: result.segments.map(([a, b]) => [rel(a), rel(b)]), poster: result.poster, speed: result.speed ?? 1, files };
+}
+
+// ---- assembling and closing the loop, then the site's encodes -----------------------------------------------------
+function ff(args) {
+  const r = spawnSync("ffmpeg", ["-v", "error", "-y", ...args], { encoding: "utf8" });
+  if (r.status !== 0) throw new Error(`ffmpeg: ${r.stderr}`);
+}
+
+function assemble(scratch, segs, speed = 1) {
+  // a constant 30 fps master of the whole run
+  ff(["-f", "concat", "-safe", "0", "-i", `${scratch}/list.txt`, "-vf", `fps=${FPS},format=yuv420p`, "-c:v", "libx264", "-crf", "8", "-preset", "veryfast", `${scratch}/master.mp4`]);
+  const q = (s) => Math.round(s * FPS) / FPS;
+  const parts = [];
+  const lens = [];
+  segs.forEach(([a, b], i) => {
+    const A = q(a), B = q(b);
+    parts.push(`[0:v]trim=start=${A}:end=${B},setpts=(PTS-STARTPTS)/${speed},fps=${FPS},settb=1/${FPS}[s${i}]`);
+    lens.push((B - A) / speed);
+  });
+  let last = "s0", len = lens[0];
+  for (let i = 1; i < segs.length; i++) {
+    parts.push(`[${last}][s${i}]xfade=transition=fade:duration=${XFADE}:offset=${(len - XFADE).toFixed(4)}[x${i}]`);
+    len = len + lens[i] - XFADE; last = `x${i}`;
+  }
+  // close the loop: the last frame holds, then fades into the first frame (a still of frame 0)
+  const n = Math.round(TAIL * FPS);
+  parts.push(`[${last}]split[m1][m2]`);
+  parts.push(`[m1]tpad=stop_mode=clone:stop_duration=${TAIL},fps=${FPS},settb=1/${FPS}[mh]`);
+  parts.push(`[m2]trim=end_frame=1,setpts=PTS-STARTPTS,loop=loop=${n}:size=1,trim=end_frame=${n},setpts=PTS-STARTPTS,fps=${FPS},settb=1/${FPS}[f0]`);
+  parts.push(`[mh][f0]xfade=transition=fade:duration=${TAIL}:offset=${len.toFixed(4)}[out]`);
+  ff(["-i", `${scratch}/master.mp4`, "-filter_complex", parts.join(";"), "-map", "[out]", "-c:v", "libx264", "-crf", "8", "-preset", "veryfast", "-pix_fmt", "yuv420p", `${scratch}/loop.mp4`]);
+  return len + TAIL;
+}
+
+async function main() {
+  const arg = process.argv[2];
+  const ids = arg === "all" ? Object.keys(SPECS) : [arg];
+  if (!arg || ids.some((i) => !SPECS[i])) { console.error("usage: node scripts/capture/orbit-clip.mjs <" + Object.keys(SPECS).join("|") + "|all>"); process.exit(1); }
+  const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-angle=metal", "--ignore-gpu-blocklist", "--force-device-scale-factor=2"] });
+  for (const id of ids) {
+    const spec = SPECS[id];
+    const { scratch, segs, poster, speed, files } = await recordOne(browser, id);
+    const dur = assemble(scratch, segs, speed);
+    const name = spec.name ?? id;
+    fs.mkdirSync(spec.dir, { recursive: true });
+    const out = `${spec.dir}/${name}`;
+    const r = spawnSync("bash", ["scripts/encode-video.sh", `${scratch}/loop.mp4`, out, "780", String(poster), "0"], { encoding: "utf8" });
+    if (r.status !== 0) throw new Error(r.stderr);
+    if (spec.webm === false) fs.rmSync(`${out}.webm`, { force: true });
+    if (spec.dir === LOOPS) fs.writeFileSync(`${out}.rects.json`, JSON.stringify(files.rects ?? [], null, 2) + "\n");
+    console.log(id, "loop", dur.toFixed(2), "s ->", out);
+    process.stdout.write(r.stdout);
+  }
+  await browser.close();
+}
+await main();

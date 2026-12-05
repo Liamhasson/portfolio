@@ -1,0 +1,64 @@
+import type { Media } from "@/lib/case-studies/types";
+
+/** Orbit's recorded moments, from the public preview at the snapshot's commit (scripts/capture/orbit-clip.mjs). */
+export type LoopId = "swell" | "guess" | "board" | "ask" | "explain" | "teach";
+
+/** The app's MOODS, in the app's order. */
+export type Mood = "calm" | "search" | "think" | "combo" | "explain" | "proud" | "sleep" | "wrong" | "focus" | "stuck" | "shelter" | "recovered";
+
+const BASE = "/case-studies/orbit";
+/** The raw app screen, 390x844 at 2x: no phone frame, never cropped (the phone mockup places it in its safe area). */
+const SCREEN = { width: 780, height: 1688 } as const;
+
+const loop = (id: LoopId, alt: string): Media & { rects: string } => ({
+  src: `${BASE}/loops/${id}.mp4`,
+  poster: `${BASE}/loops/${id}.jpg`,
+  rects: `${BASE}/loops/${id}.rects.json`,
+  alt,
+  ...SCREEN,
+});
+
+export const ORBIT_LOOPS: Record<LoopId, Media & { rects: string }> = {
+  swell: loop("swell", "Orbit's Today screen: the first class is ready. A tap on Start opens the class."),
+  guess: loop("guess", "Orbit asks why the Romans left. She picks a guess and Orbit says: Hold on to that."),
+  board: loop("board", "The AD 43 board draws itself, line by line, as Orbit says Rome took almost all of Britain."),
+  ask: loop("ask", "A right answer turns green. Three right in a row, and Orbit's Three in a row cutout plays."),
+  explain: loop("explain", "A wrong answer: Orbit says he'd have picked that one too. Next try, the right answer turns green."),
+  teach: loop("teach", "Teach Orbit: Orbit says Rome left because Boudicca beat its army. She puts him right."),
+};
+
+/** Orbit's twelve moods as transparent PNGs, all cut to one shared box so they line up in a grid. */
+const POSE = { width: 463, height: 439 } as const;
+const pose = (id: Mood, label: string, alt: string): Media & { label: string } => ({ src: `${BASE}/poses/${id}.png`, alt, label, ...POSE });
+
+export const ORBIT_POSES: Record<Mood, Media & { label: string }> = {
+  calm: pose("calm", "Calm", "Orbit, calm: an orange ball with two dark eyes and a few loose orbs."),
+  search: pose("search", "Searching", "Orbit searching: a ring of small orbs spread out around him."),
+  think: pose("think", "Thinking", "Orbit thinking: a plain round face with two orbs beside him."),
+  combo: pose("combo", "Combo", "Orbit on a combo: happy closed eyes and orbs bouncing around him."),
+  explain: pose("explain", "Explain", "Orbit explaining: orbs joined by thin lines, like a drawn diagram."),
+  proud: pose("proud", "Proud", "Orbit proud: a crown of orbs on top and eyes closed in a smile."),
+  sleep: pose("sleep", "Sleeping", "Orbit sleeping: eyes shut in thin lines, an orb at each side."),
+  wrong: pose("wrong", "Wrong", "Orbit, wrong: eyes wide and glancing aside, orbs scattered around him."),
+  focus: pose("focus", "Again", "Orbit trying again: eyes closed in calm lines, one orb at each side."),
+  stuck: pose("stuck", "Stuck", "Orbit stuck: a cloud of small orbs all round him."),
+  shelter: pose("shelter", "Still stuck", "Orbit still stuck: low eyes and orbs gathered close at his sides."),
+  recovered: pose("recovered", "Got it", "Orbit, got it: a wink and a big smile, orbs bouncing away."),
+};
+
+/** The comic's art only (the lettering is HTML on the page). */
+const PANEL = { width: 900, height: 1125 } as const;
+export const ORBIT_COMIC_MEDIA: readonly Media[] = [
+  { src: `${BASE}/comic/panel-1.png`, alt: "A phone showing the AD 43 board that Orbit draws.", ...PANEL },
+  { src: `${BASE}/comic/panel-2.png`, alt: "Orbit thinking, an orange ball with two orbs.", ...PANEL },
+  { src: `${BASE}/comic/panel-3.png`, alt: "Orbit explaining, next to a phone showing the board.", ...PANEL },
+];
+
+/** The final screen of each fix, as a short loop with a poster. */
+const challenge = (n: 1 | 2 | 3, alt: string): Media => ({ src: `${BASE}/challenges/${n}.mp4`, poster: `${BASE}/challenges/${n}.jpg`, alt, ...SCREEN });
+
+export const ORBIT_CHALLENGE_MEDIA: readonly Media[] = [
+  challenge(1, "A right answer turns green, and the screen waits for her to press Next."),
+  challenge(2, "A class question with its three answers in a shuffled order."),
+  challenge(3, "Practice: the right answer is green and explained, with Next on the screen."),
+];
