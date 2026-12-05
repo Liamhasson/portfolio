@@ -4,6 +4,9 @@
 rules §3, building blocks §8) and follows the pattern of the Marni Came and Nordic Logic designs. This document adds the
 sixth finished study.
 
+**Round 3 (6 Dec):** Liam's feedback on the first full preview changes the hero, Problem, Solution and Character.
+See `2026-12-06-orbit-round-3-design.md`; where the two differ, that one wins.
+
 Every line is either **Liam's** (said in the planning chats of 22 Nov – 5 Dec 2026) or **my call** (proposed, open to
 correction). Lines marked **Open** need Liam's answer before the board (plan Task 1) is drawn.
 
