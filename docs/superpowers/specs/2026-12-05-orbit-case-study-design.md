@@ -8,12 +8,11 @@ Every line is either **Liam's** (said in the planning chats of 22 Nov – 5 Dec 
 correction). Lines marked **Open** need Liam's answer before the board (plan Task 1) is drawn.
 
 **Source of truth:**
-- the Orbit app, repo `~/Documents/Case studies assets/My AI Agent/products/orbit/build` (GitHub `Liamhasson/orbit`,
-  branch `studio/learning-app`), public preview
+- the Orbit app repo (studio/learning-app) (GitHub `Liamhasson/orbit`, branch `studio/learning-app`), public preview
   `https://orbit-git-studio-learning-app-liamhasson-2414s-projects.vercel.app` (checked 5 Dec: 200, no login);
 - checked competitor facts: `products/orbit/work/researcher/competitors-2026-11-26.md` ("What's safe to say" and
   "Don't say" lists) and `products/orbit/work/researcher/evidence.md` (store reviews, Apple App Store feed, 17 Nov 2026);
-- the simulated usability round: `~/Downloads/orbit-usability-findings.md` (26 Nov 2026) and the fix commits
+- the simulated usability round: its findings report (26 Nov 2026) and the fix commits
   `f3f87ea` and `16b6bf4` (26 Nov);
 - the code-built 3D phone: Cyvore Website repo, branch `review/sms`, `site-sms/scripts/inner/devices3d.js`
   (live at `scanmysms-preview.vercel.app/3d/`).

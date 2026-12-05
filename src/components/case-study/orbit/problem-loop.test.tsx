@@ -181,6 +181,21 @@ describe("ProblemLoop", () => {
     expect(remove.mock.calls.find((c) => c[0] === "scroll")![1]).toBe(add.mock.calls.find((c) => c[0] === "scroll")![1]);
   });
 
+  test("a resize while the frame is far away is caught up when it comes near: the narrow frame's close-up, not the wide one", () => {
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => { cb(0); return 1; });
+    let size = { width: 1047.8, height: 736 };                               // a phone held landscape: the wide frame
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(() =>
+      ({ top: -5000, left: 0, ...size, bottom: -5000 + size.height, right: size.width, x: 0, y: -5000, toJSON() {} }) as DOMRect);
+    const frame = renderLoop().container.querySelector(".vis") as HTMLElement;
+    size = { width: 358, height: 460 };                                      // turned to portrait, far from the block
+    act(() => { window.dispatchEvent(new Event("resize")); });
+    act(() => nearby().cb([{ isIntersecting: true, intersectionRatio: 0 }])); // then the frame comes near (past it: p = 1)
+    const narrow = framings(358, 460)[2];
+    expect(narrow.z).toBeLessThan(framings(1047.8, 736)[2].z);
+    expect(frame.style.getPropertyValue("--z")).toBe(narrow.z.toFixed(4));
+    expect(frame.style.getPropertyValue("--ty")).toBe(`${(narrow.ty * 100).toFixed(3)}%`);
+  });
+
   test("unmounting removes the listeners, disconnects the observers, cancels the frame and pauses", () => {
     const remove = vi.spyOn(window, "removeEventListener");
     const cancel = vi.spyOn(window, "cancelAnimationFrame");
@@ -189,6 +204,7 @@ describe("ProblemLoop", () => {
     const paused = vi.mocked(HTMLMediaElement.prototype.pause).mock.calls.length;
     unmount();
     expect(scrollAdds(remove)).toBe(1);
+    expect(remove.mock.calls.filter((c) => c[0] === "resize").length).toBeGreaterThanOrEqual(1);   // the always-on one too
     expect(observers.every((o) => o.disconnected)).toBe(true);
     expect(cancel).toHaveBeenCalled();
     expect(vi.mocked(HTMLMediaElement.prototype.pause).mock.calls.length).toBeGreaterThan(paused);

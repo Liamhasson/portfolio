@@ -148,19 +148,23 @@ export function ProblemLoop({ media, webmType }: { media: Media; webmType: strin
     // moving: the framing follows the scroll only while the frame is near the view; the loop plays only while in view
     const motion = () => {
       if (typeof IntersectionObserver === "undefined") return still();
-      let raf = 0, near = false, k = keys();
+      // the framings depend on the frame's size: worked out again whenever it may have changed (a resize anywhere on the
+      // page, even far from here, marks them stale) and every time the frame comes near
+      let raf = 0, near = false, k = keys(), stale = false;
       const paint = () => {
         raf = 0;
+        if (stale) { k = keys(); stale = false; }
         const r = frame.getBoundingClientRect();
         apply(frame, frameAt(frameProgress(r.top, r.height, window.innerHeight), k));
       };
       const schedule = () => { if (!raf) raf = requestAnimationFrame(paint); };
-      const resize = () => { k = keys(); schedule(); };
+      const resized = () => { stale = true; if (near) schedule(); };
+      window.addEventListener("resize", resized, { passive: true });
       const listen = (on: boolean) => {
         if (on === near) return;
         near = on;
-        if (on) { window.addEventListener("scroll", schedule, { passive: true }); window.addEventListener("resize", resize, { passive: true }); schedule(); }
-        else { window.removeEventListener("scroll", schedule); window.removeEventListener("resize", resize); }
+        if (on) { stale = true; window.addEventListener("scroll", schedule, { passive: true }); schedule(); }
+        else window.removeEventListener("scroll", schedule);
       };
       const nearby = new IntersectionObserver(([e]) => listen(e.isIntersecting), { rootMargin: "25% 0px" });
       const seen = new IntersectionObserver(([e]) => {
@@ -172,6 +176,7 @@ export function ProblemLoop({ media, webmType }: { media: Media; webmType: strin
       return () => {
         nearby.disconnect(); seen.disconnect();
         listen(false);
+        window.removeEventListener("resize", resized);
         cancelAnimationFrame(raf);
         v.pause();
       };
