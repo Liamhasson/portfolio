@@ -50,13 +50,15 @@ function fakeEngine() {
 
 let reduce = false;
 let frames: FrameRequestCallback[] = [];
+let seenObservers: ((on: boolean, el: Element) => void)[] = [];
 beforeEach(() => {
   reduce = false;
   frames = [];
   vi.clearAllMocks();
   vi.stubGlobal("matchMedia", (q: string) => ({ matches: reduce && q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} }));
+  seenObservers = [];
   vi.stubGlobal("IntersectionObserver", class {
-    constructor(private cb: IntersectionObserverCallback) {}
+    constructor(private cb: IntersectionObserverCallback, opts?: IntersectionObserverInit) { if (!opts?.rootMargin) seenObservers.push((on, el) => this.cb([{ isIntersecting: on, target: el } as IntersectionObserverEntry], this as unknown as IntersectionObserver)); }
     observe(el: Element) { this.cb([{ isIntersecting: true, target: el } as IntersectionObserverEntry], this as unknown as IntersectionObserver); }
     disconnect() {}
     unobserve() {}
@@ -118,9 +120,14 @@ const spotOf = (p: unknown, short: number) => { const q = p as { x: number; y: n
 const runFrames = (now = 16) => act(() => { const due = frames; frames = []; due.forEach((cb) => cb(now)); });
 const scene = (c: HTMLElement) => c.querySelector<HTMLElement>(".hero-scene")!;
 const scrollPast = () => act(() => { Object.defineProperty(window, "scrollY", { value: 640, configurable: true }); fireEvent.scroll(window); });
+/** The hero leaves the view entirely and comes back: the one way the intro goes straight to its end. */
+const leaveAndReturn = () => act(() => {
+  const el = document.querySelector(".hero-scene")!;
+  seenObservers.forEach((f) => f(false, el)); seenObservers.forEach((f) => f(true, el));
+});
 
 describe("OrbitHeroVisual", () => {
-  it("jumps to the end state when scrolled past", async () => {
+  it("goes to the end state once the hero has left the view", async () => {
     const { engine, moves, places } = fakeEngine();
     vi.mocked(loadOrbitEngine).mockResolvedValue(engine);
     const { container } = render(<OrbitHeroVisual />);
@@ -131,7 +138,7 @@ describe("OrbitHeroVisual", () => {
     expect(s.dataset.orbit).toBe("behind");
     expect(s.dataset.screen).toBe("off");
     const hidden = places.at(-1);
-    scrollPast();
+    leaveAndReturn();
     expect(s.dataset.orbit).toBe("front");
     expect(container.querySelector<HTMLElement>(".hero-orbit-box")!.style.zIndex).toBe("3");   // in front of the phone
     expect(s.dataset.screen).toBe("on");
@@ -144,7 +151,24 @@ describe("OrbitHeroVisual", () => {
     expect(screen.queryByAltText(ORBIT_HERO_STILL.alt)).not.toBeVisible();
   });
 
-  it("starts with the phone's back to us, turns it to face us, and a skip puts it at rest", async () => {
+  it("keeps playing at its own pace while the page scrolls (no jump to the end)", async () => {
+    const L = layOut(900);
+    vi.mocked(loadOrbitEngine).mockResolvedValue(fakeEngine().engine);
+    let now = 1000;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    const { container } = render(<OrbitHeroVisual />);
+    await act(async () => {});
+    runFrames();
+    const yaw = () => (phone.setPose.mock.calls.at(-1)![0] as { yaw: number }).yaw;
+    scrollPast();
+    now += 16; runFrames();
+    expect(yaw()).toBeGreaterThan(140);                  // still its back: the turn hasn't been skipped
+    expect(scene(container).dataset.orbit).toBe("behind");
+    now = 1000 + (HERO_TIMES.turnAt + HERO_TIMES.turn / 2) * 1000; runFrames();
+    expect(yaw()).toBeLessThan(140); expect(yaw()).toBeGreaterThan(L.geo(900).rest.yaw);   // turning on its own clock
+  });
+
+  it("starts with the phone's back to us, turns it to face us, and leaving the view puts it at rest", async () => {
     const L = layOut(900);
     vi.mocked(loadOrbitEngine).mockResolvedValue(fakeEngine().engine);
     let now = 1000;
@@ -156,7 +180,7 @@ describe("OrbitHeroVisual", () => {
     expect(yaw()).toBeGreaterThan(140);                  // its back, three-quarters round
     now = 1000 + (HERO_TIMES.turnAt + HERO_TIMES.turn / 2) * 1000; runFrames();
     expect(yaw()).toBeLessThan(140); expect(yaw()).toBeGreaterThan(L.geo(900).rest.yaw);   // coming round
-    scrollPast();
+    leaveAndReturn();
     expect(yaw()).toBeCloseTo(L.geo(900).rest.yaw, 6);   // skipped: at rest
   });
 
@@ -261,7 +285,7 @@ describe("OrbitHeroVisual", () => {
     render(<OrbitHeroVisual />);
     await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
     runFrames();
-    scrollPast();
+    leaveAndReturn();
     now += 16; runFrames();
     const short = Math.min(L.D.box.w, L.D.box.h), tall = L.geo(1200).end, low = L.geo(720).end;
     expect(spotOf(places.at(-1), short).y).toBeCloseTo(tall.y, 6);
@@ -285,7 +309,7 @@ describe("OrbitHeroVisual", () => {
     render(<OrbitHeroVisual />);
     await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
     runFrames();
-    scrollPast();
+    leaveAndReturn();
     now += 16; runFrames();
     const n = places.length;
     L.view.h = 844 - 80;   // the URL bar
@@ -303,7 +327,7 @@ describe("OrbitHeroVisual", () => {
     const { container } = render(<OrbitHeroVisual />);
     await act(async () => {});
     runFrames();
-    scrollPast();
+    leaveAndReturn();
     const calm = screen.getByAltText(ORBIT_POSES.calm.alt);
     expect(calm).toHaveAttribute("src", ORBIT_POSES.calm.src);
     expect(calm).toBeVisible();

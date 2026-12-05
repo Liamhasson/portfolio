@@ -20,7 +20,6 @@ export const orbit: CaseStudy = {
     team: "Solo, with Claude Code",
     tools: ORBIT_TOOLS,
     type: "Personal project",
-    impact: "8 of 8 simulated testers finished all 6 tasks",
   },
   challengesIntro: "8 simulated testers used the real build at phone size.",
   challenges: [

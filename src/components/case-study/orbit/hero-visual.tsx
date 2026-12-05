@@ -30,8 +30,6 @@ type LayoutId = StageLayout;
 const GROUND_COL = 8;
 /** calm.png: his head's centre and radius in the picture's px (the moods' shared box, ORBIT_POSES). */
 const CALM_HEAD = { x: 231, y: 214, r: 86 };
-/** px scrolled before the intro gives way to its end */
-const SKIP_AFTER = 24;
 /** A phone's URL bar showing or hiding changes the viewport's height by less than this (px): not a new screen. */
 const URL_BAR = 160;
 /** Orbit's engine runs within a viewport of the hero and stops past two (as the phone's renderer, phone-stage.tsx). */
@@ -81,7 +79,8 @@ type Actor = { run: ReturnType<typeof startOrbit>; runner: MoveRunner; canvas: H
  * comes to rest in front of it, over its edge (hero-orbit.ts), his moods melting from Search to Combo to Proud to Calm.
  * The glass around the app takes the loop's own edge colour, softly, so the screen has no inner frame. Idle: the phone
  * floats and leans to the pointer and his eyes follow it; a click, Enter or Space brings the
- * phone closer and Escape returns it. Scrolling on before the end shows the end. Reduced motion and no WebGL2: the
+ * phone closer and Escape returns it. The intro always plays at its own pace, whether the page scrolls or not (Liam,
+ * 5 Dec); only once the hero is wholly out of view does it go straight to its end. Reduced motion and no WebGL2: the
  * composed still.
  */
 export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
@@ -402,7 +401,6 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
         try { video.preload = "auto"; video.load(); } catch { /* no media here */ }
         t0 = performance.now();
         paint();
-        if (window.scrollY > SKIP_AFTER) finish();
         loop();
       },
       refresh() { measure(); paintOrbit(true); driveOrbit(); },
@@ -413,7 +411,6 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
     stageRef.current?.setPose(introAt(0));   // before the phone's first frame: it starts with its back to us
     scene.dataset.screen = "off";
     scene.dataset.orbit = "behind";
-    const onScroll = () => { if (!done && window.scrollY > SKIP_AFTER) finish(); };
     const onMove = (e: PointerEvent) => { pointer = { x: e.clientX, y: e.clientY }; };
     const onLeave = () => { pointer = null; };
     /** Laid out again: the scene's size changed (its width sizes it), or the viewport's (its height places Orbit's
@@ -442,7 +439,6 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
     const farIO = new IntersectionObserver(([e]) => { if (!e.isIntersecting) { near = false; stopActor(); } }, { rootMargin: FAR });
     ro.observe(scene);
     seen.observe(scene); nearIO.observe(scene); farIO.observe(scene);
-    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     header.addEventListener("pointermove", onMove);
     header.addEventListener("pointerleave", onLeave);
@@ -453,7 +449,6 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
       live.current = null;
       cancelAnimationFrame(raf);
       ro.disconnect(); seen.disconnect(); nearIO.disconnect(); farIO.disconnect();
-      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       header.removeEventListener("pointermove", onMove);
       header.removeEventListener("pointerleave", onLeave);
