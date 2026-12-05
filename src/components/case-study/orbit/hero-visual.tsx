@@ -3,7 +3,7 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "reac
 import rects from "../../../../public/case-studies/orbit/loops/swell.rects.json";
 import { ORBIT_HERO_STILL, ORBIT_LOOPS, ORBIT_POSES } from "@/content/case-studies/orbit-media";
 import { orbitAppFontVariables } from "./fonts";
-import { HERO_CARDS_DESKTOP, HERO_CARDS_PHONE, HERO_TIMES, heroFrame, type HeroCard, type HeroCardId, type ScreenRect } from "./hero-timeline";
+import { HERO_CARDS_DESKTOP, HERO_CARDS_PHONE, HERO_TIMES, heroFrame, type HeroCard, type HeroCardId, type PhoneNudge, type ScreenRect } from "./hero-timeline";
 import { loadOrbitEngine, startOrbit, type MoveRunner, type OrbitEngine, type OrbitPlace } from "./orbit-engine";
 import { PhoneStage, type PhoneStageHandle } from "./phone-stage";
 import { DIST, GLASS_LAYER, projectGlass, screenMatrix, type PhonePose, type PhoneView } from "./phone3d";
@@ -128,7 +128,9 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
     // ---------- where everything is: the layout, the boxes, the phone's rest pose, Orbit's two spots ----------
     let cards: readonly HeroCard[] = HERO_CARDS_DESKTOP, u = 1, unit = 300;
     let view: PhoneView = { width: 1, height: 1, distance: DIST }, stageAt = { x: 0, y: 0 }, boxAt = { x: 0, y: 0, w: 1, h: 1 };
-    let rest: PhonePose = { yaw: -18, pitch: 8, roll: 0, x: 0, y: 0, scale: 1 }, cardBase = "", clip = "none";
+    let rest: PhonePose = { yaw: -18, pitch: 8, roll: 0, x: 0, y: 0, scale: 1 };
+    // the glass's outline on Orbit's canvas (and its centre), so the clip can open outward as he leaves
+    let clipPts: { x: number; y: number }[] = [], clipMid = { x: 0, y: 0 }, clipOpen = -1;
     let out: { x: number; y: number; r: number } = LAYOUTS.desktop.out;
     const spots: Record<"home" | "down", OrbitPlace> = { home: { x: 0, y: 0, scale: 0.2 }, down: { x: 0, y: 0, scale: 0.5 } };
     const cardEls = new Map<string, HTMLElement>();
@@ -147,15 +149,16 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
       if (st) { view = { width: st.clientWidth || 1, height: st.clientHeight || 1, distance: DIST }; stageAt = { x: st.offsetLeft, y: st.offsetTop }; }
       boxAt = { x: orbitBox.offsetLeft, y: orbitBox.offsetTop, w: orbitBox.clientWidth || 1, h: orbitBox.clientHeight || 1 };
       rest = { yaw: L.phone.yaw, pitch: L.phone.pitch, roll: 0, scale: L.phone.scale * u, x: L.phone.x * u - (stageAt.x + view.width / 2), y: L.phone.y * u - (stageAt.y + view.height / 2) };
-      cardBase = `${screenMatrix(rest, view)} translate(${app.x}px, ${app.y}px) `;
       // the glass's outline on Orbit's canvas, round corners and all: he is inside it until he breaks out
-      const W = GLASS_LAYER.width, H = GLASS_LAYER.height, R = GLASS_LAYER.radius, pts: string[] = [];
+      const W = GLASS_LAYER.width, H = GLASS_LAYER.height, R = GLASS_LAYER.radius;
+      clipPts = [];
       for (const [cx, cy, a0] of [[W - R, R, -90], [W - R, H - R, 0], [R, H - R, 90], [R, R, 180]] as const)
         for (let i = 0; i <= 6; i++) {
-          const a = (a0 + i * 15) * Math.PI / 180, p = glassOnBox(cx + R * Math.cos(a), cy + R * Math.sin(a));
-          pts.push(`${p.x.toFixed(1)}px ${p.y.toFixed(1)}px`);
+          const a = (a0 + i * 15) * Math.PI / 180;
+          clipPts.push(glassOnBox(cx + R * Math.cos(a), cy + R * Math.sin(a)));
         }
-      clip = `polygon(${pts.join(",")})`;
+      clipMid = glassOnBox(W / 2, H / 2);
+      clipOpen = -1;
       const short = Math.min(boxAt.w, boxAt.h), c = appOnBox(IN_APP.x, IN_APP.y), e = appOnBox(IN_APP.x + IN_APP.r, IN_APP.y);
       spots.home = { x: c.x, y: c.y, scale: Math.hypot(e.x - c.x, e.y - c.y) / (HEAD * short) };
       spots.down = { x: out.x * u - boxAt.x, y: out.y * u - boxAt.y, scale: (out.r * u) / (HEAD * short) };
@@ -215,21 +218,40 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
       scene.dataset.screen = on ? "on" : "off";
       if (on) { try { video.currentTime = 0; } catch { /* not loaded yet */ } if (visible) void video.play()?.catch(() => {}); }
     }
+    /** The glass's clip on his canvas, opened by `open` (0: the glass itself, 1: gone). It grows outward from the
+        glass's centre, eased (heroFrame's orbitClip), so his crossing of the edge is never a cut. */
+    function clipAt(open: number) {
+      if (open >= 1) return "none";
+      const k = 1 + 3 * open;
+      return `polygon(${clipPts.map((p) => `${(clipMid.x + (p.x - clipMid.x) * k).toFixed(1)}px ${(clipMid.y + (p.y - clipMid.y) * k).toFixed(1)}px`).join(",")})`;
+    }
     function paintOrbit(force = false) {
       const f = frameNow();
-      if (f.orbit !== orbitState || force) { orbitState = f.orbit; scene.dataset.orbit = f.orbit; if (actor) actor.canvas.style.clipPath = f.orbit === "inside" ? clip : "none"; }
+      if (f.orbit !== orbitState || force) { orbitState = f.orbit; scene.dataset.orbit = f.orbit; }
+      if (actor && (f.orbitClip !== clipOpen || force)) { clipOpen = f.orbitClip; actor.canvas.style.clipPath = clipAt(clipOpen); }
       if (f.orbitShown !== shown || force) {
         shown = f.orbitShown;
         if (actor) actor.canvas.style.opacity = String(shown);
         if (calmRef.current) calmRef.current.style.opacity = f.orbit === "inside" ? "0" : String(shown);
       }
     }
-    function paint() {
+    /** The phone taking the landings: heroFrame's nudge (board units, degrees) added to a pose. */
+    const withNudge = (p: PhonePose, k: PhoneNudge): PhonePose =>
+      ({ ...p, x: p.x + k.x * u, y: p.y + k.y * u, yaw: p.yaw + k.yaw, pitch: p.pitch + k.pitch });
+    let posed = false;   // the intro's phone is off its rest pose (a nudge): put it back when the nudge ends
+    function paint(pose?: PhonePose) {
       const f = frameNow();
+      if (!pose) {
+        const still = f.nudge.x === 0 && f.nudge.y === 0 && f.nudge.yaw === 0 && f.nudge.pitch === 0;
+        pose = still ? rest : withNudge(rest, f.nudge);
+        if (!still || posed) { stageRef.current?.setPose(pose); posed = !still; }
+      }
       if (!cardsGone) {
+        // the cards live on the glass: they ride the phone's pose this frame (its nudges included)
+        const base = `${screenMatrix(pose, view)} translate(${app.x}px, ${app.y}px) `;
         for (const c of f.cards) {
           const el = cardEls.get(c.id)!;
-          el.style.transform = cardBase + c.transform;
+          el.style.transform = base + c.transform;
           el.style.opacity = String(c.opacity);
         }
         // gone once all have landed and faded (before they appear they are at 0 too)
@@ -264,15 +286,17 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
       if (!done) { t = (now - t0) / 1000; if (t >= HERO_TIMES.end) done = true; }
-      if (!cardsGone || !screenOn || orbitState !== "outside" || shown < 1) paint();
+      const settling = !cardsGone || !screenOn || orbitState !== "outside" || shown < 1 || (actor !== null && clipOpen < 1);
       if (done) {
         idleT += dt;
-        stageRef.current?.setPose(idlePose(dt));
+        const pose = idlePose(dt);
+        stageRef.current?.setPose(pose);
+        if (settling) paint(pose);
         if (actor) {
           const r = pointer && actor.canvas.getBoundingClientRect();
           actor.run.orbit.pose.look = pointer && r ? { x: pointer.x - r.left, y: pointer.y - r.top } : null;
         }
-      }
+      } else if (settling) paint();
       if (visible) raf = requestAnimationFrame(tick);
     }
     const loop = () => { if (!raf && visible && t0 !== null && alive) raf = requestAnimationFrame(tick); };
