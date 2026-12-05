@@ -43,38 +43,30 @@ export async function loadOrbitEngine(base = "/case-studies/orbit/app"): Promise
   return { createOrbit: orbit.createOrbit, MOODS: orbit.MOODS, createMoveRunner: moves.createMoveRunner, DEFAULTS: settings.DEFAULTS };
 }
 
-/** Ends a stopped Orbit's frame loop (see startOrbit). */
-class OrbitStopped extends Error {
-  constructor() { super("Orbit stopped"); this.name = "OrbitStopped"; }
-}
-
 /**
  * Orbit on `canvas`, with the app's own settings (the defaults everyone gets; no line: the page has no words of his).
- * `stop()`: the engine has no off switch (its frame asks for the next one, always), so leaving the page would leave him
- * running. Its frame reads `settings.timeScale` first, so after stop() that read throws: his next frame ends there and
- * asks for no other. The browser would report that throw as an error; it is ours, so it is cancelled (the window's
- * error event, prevented), and nothing shows.
+ * `stop()`: the engine has no off switch. Each frame ends by asking for the next one through the global
+ * requestAnimationFrame, so leaving the page would leave him running. So his frames pass through a gate of ours: while
+ * the engine's own code runs (createOrbit, then each of his frames), the global requestAnimationFrame is ours for that
+ * moment only. It hands the request to the page's own and wraps his callback. Once stopped, the wrapped frame simply
+ * doesn't run him, so his loop ends cleanly: nothing throws and no error event fires. (An earlier version threw from
+ * his settings and cancelled the error, but Next's dev overlay listens on window first and showed every stop.)
  */
 export function startOrbit(engine: OrbitEngine, { canvas, reduceMotion }: { canvas: HTMLCanvasElement; reduceMotion: boolean }) {
   let stopped = false;
   const settings: OrbitSettings = { ...engine.DEFAULTS, cycle: false, interactive: !reduceMotion, eyes: true };
-  Object.defineProperty(settings, "timeScale", {
-    enumerable: false,
-    get() { if (stopped) throw new OrbitStopped(); return 1; },
-  });
-  const orbit = engine.createOrbit({ canvas, lineEl: null, settings, reduceMotion });
-  const swallow = (e: ErrorEvent) => {
-    if (!(e.error instanceof OrbitStopped)) return;
-    e.preventDefault();
-    window.removeEventListener("error", swallow);
+  const g = globalThis as typeof globalThis & { requestAnimationFrame: typeof requestAnimationFrame };
+  // run the engine's own code with our requestAnimationFrame in place, then put the page's back
+  const inside = <T,>(fn: () => T): T => {
+    const page = g.requestAnimationFrame;
+    const gated: typeof requestAnimationFrame = (cb) => page.call(g, (now) => { if (!stopped) inside(() => cb(now)); });
+    g.requestAnimationFrame = gated;
+    try { return fn(); } finally { g.requestAnimationFrame = page; }
   };
+  const orbit = inside(() => engine.createOrbit({ canvas, lineEl: null, settings, reduceMotion }));
   return {
     orbit,
     settings,
-    stop() {
-      if (stopped) return;
-      stopped = true;
-      window.addEventListener("error", swallow);
-    },
+    stop() { stopped = true; },
   };
 }

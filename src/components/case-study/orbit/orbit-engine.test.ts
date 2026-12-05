@@ -21,9 +21,10 @@ function fakeCanvas() {
 }
 
 let frames: FrameRequestCallback[] = [];
+const raf = (cb: FrameRequestCallback) => { frames.push(cb); return frames.length; };
 beforeEach(() => {
   frames = [];
-  vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => { frames.push(cb); return frames.length; });
+  vi.stubGlobal("requestAnimationFrame", raf);
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} unobserve() {} });
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -51,16 +52,45 @@ describe("loadOrbitEngine", () => {
 });
 
 describe("startOrbit", () => {
-  it("runs Orbit's frames until stopped, then his loop ends without an error showing", async () => {
+  it("runs Orbit's frames until stopped, then his loop ends without throwing", async () => {
     const e = await loadOrbitEngine(APP);
     const run = startOrbit(e, { canvas: fakeCanvas(), reduceMotion: false });
     expect(run.orbit.mood).toBe("calm");
+    let drawn = 0;
+    run.orbit.on("frame", () => { drawn++; });
     for (let i = 1; i <= 3; i++) expect(nextFrame(i * 16)).toBe("ran");
+    expect(drawn).toBe(3);
     expect(frames).toHaveLength(1);              // he always asks for his next frame
     run.stop();
-    expect(nextFrame(64)).toBe("silent");         // the frame after stop ends his loop, unreported
+    expect(nextFrame(64)).toBe("ran");            // the frame already asked for passes quietly: no throw, no error event
+    expect(drawn).toBe(3);                        // he isn't drawn again
     expect(frames).toHaveLength(0);               // and nothing is asked for after it
     run.stop();                                   // twice is harmless
+    expect(globalThis.requestAnimationFrame).toBe(raf);   // the page's own requestAnimationFrame, untouched
+  });
+
+  it("his stop never reaches a window error listener registered before him (Next's dev overlay is one)", async () => {
+    const seen: unknown[] = [];
+    const earlier = (ev: ErrorEvent) => seen.push(ev.error);   // as next-devtools' handleGlobalErrors: bubble, at boot
+    window.addEventListener("error", earlier);
+    try {
+      const e = await loadOrbitEngine(APP);
+      const a = startOrbit(e, { canvas: fakeCanvas(), reduceMotion: false });
+      const b = startOrbit(e, { canvas: fakeCanvas(), reduceMotion: false });
+      expect(nextFrame(16)).toBe("ran");
+      expect(nextFrame(16)).toBe("ran");
+      a.stop(); b.stop();
+      expect(nextFrame(32)).toBe("ran");
+      expect(nextFrame(32)).toBe("ran");
+      expect(frames).toHaveLength(0);
+      expect(seen).toEqual([]);
+      // anyone else's error still reaches it
+      const other = new Error("not his");
+      window.dispatchEvent(new ErrorEvent("error", { error: other, cancelable: true }));
+      expect(seen).toEqual([other]);
+    } finally {
+      window.removeEventListener("error", earlier);
+    }
   });
 
   it("gives him the app's own settings, with no line to say (the page has no words of his)", async () => {
