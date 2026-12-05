@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import rects from "../../../../public/case-studies/orbit/loops/swell.rects.json";
 import { HERO_CARDS_DESKTOP, HERO_CARDS_PHONE, HERO_TIMES, cardMotion, heroFrame, landsAt, restTransform, type HeroCard, glassFillGrid } from "./hero-timeline";
+import { ORBIT_TRIP } from "./hero-orbit";
 
 const rectOf = (id: string) => rects.find((r) => r.id === id)!;
 const landing = (card: HeroCard, cards: readonly HeroCard[]) => {
@@ -79,21 +80,24 @@ describe("heroFrame", () => {
     for (const c of end.cards) expect(c.opacity).toBe(0);
   });
 
-  it("Orbit is behind the phone, peeks out, then is outside by the end of the break-out (never inside the glass)", () => {
-    expect(HERO_TIMES.out).toBe(4.2);
+  it("Orbit is behind the phone, peeks out, swings around it, then rests in front (never inside the glass)", () => {
     const at = (t: number) => heroFrame(t, HERO_CARDS_DESKTOP, rects);
     expect(at(0).orbit).toBe("behind");
     expect(at(0).orbitMove).toBe("hidden");
     expect(at(HERO_TIMES.peekAt - 0.01).orbit).toBe("behind");
     expect(at(HERO_TIMES.peekAt).orbitMove).toBe("peek");
     expect(at(HERO_TIMES.peekAt).orbit).toBe("peeking");
-    expect(at(HERO_TIMES.comeOutAt).orbitMove).toBe("out");
+    expect(at(HERO_TIMES.tripAt).orbitMove).toBe("trip");
+    expect(at(HERO_TIMES.tripAt).orbit).toBe("orbiting");
+    expect(at(HERO_TIMES.tripEnd).orbitMove).toBe("rest");
+    expect(at(HERO_TIMES.tripEnd).orbit).toBe("front");
     expect(HERO_TIMES.peekAt).toBeGreaterThan(HERO_TIMES.orbitAt + HERO_TIMES.orbitIn);   // he is there (behind) before he peeks
-    expect(HERO_TIMES.comeOutAt).toBeGreaterThan(HERO_TIMES.peekAt);
-    expect(HERO_TIMES.comeOutAt + 0.7).toBeLessThanOrEqual(HERO_TIMES.out);   // his jump (700 ms, js/moves.js) is over by then
-    expect(at(4.2).orbit).toBe("outside");
-    for (let t = 0; t < 6; t += 0.01) expect(["behind", "peeking", "outside"]).toContain(at(t).orbit);
-    expect(heroFrame(60, HERO_CARDS_DESKTOP, rects).orbit).toBe("outside");
+    // the trip is hero-orbit.ts's, and the idle starts once he has arrived
+    expect(HERO_TIMES.tripAt).toBe(ORBIT_TRIP.start);
+    expect(HERO_TIMES.tripEnd).toBeCloseTo(ORBIT_TRIP.start + ORBIT_TRIP.dur, 9);
+    expect(HERO_TIMES.end).toBeGreaterThanOrEqual(HERO_TIMES.tripEnd);
+    for (let t = 0; t < 7; t += 0.01) expect(["behind", "peeking", "orbiting", "front"]).toContain(at(t).orbit);
+    expect(heroFrame(60, HERO_CARDS_DESKTOP, rects).orbit).toBe("front");
   });
 
   it("is pure: the same moment gives the same frame", () => {

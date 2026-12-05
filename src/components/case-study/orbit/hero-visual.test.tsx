@@ -24,14 +24,15 @@ import { OrbitHeroVisual } from "./hero-visual";
 
 /** A stand-in for the app's engine: records where he is put and which moves play. */
 function fakeEngine() {
-  const places: unknown[] = [], moves: string[] = [];
+  const places: unknown[] = [], moves: string[] = [], moods: string[] = [];
   const engine: OrbitEngine = {
     MOODS: ["calm"],
     DEFAULTS: { field: true, eyes: true },
-    createOrbit: () => ({ mood: "calm", setMood() {}, setPlace: (p) => places.push(p), pose: { look: null }, on: () => () => {} }),
+    createOrbit: () => ({ mood: "calm", setMood: (m) => moods.push(m), setPlace: (p) => places.push(p), pose: { look: null }, on: () => () => {} }),
     createMoveRunner: ({ show, spotOf }) => {
       let where: "home" | "down" = "home";
       return {
+        get now() { return spotOf(where); },
         play: async (id) => {
           moves.push(id);
           if (id === "jumpIn") where = "down"; else if (id === "backOut") where = "home"; else if (id === "glide") where = where === "home" ? "down" : "home";
@@ -43,7 +44,7 @@ function fakeEngine() {
       };
     },
   };
-  return { engine, places, moves };
+  return { engine, places, moves, moods };
 }
 
 let reduce = false;
@@ -88,13 +89,14 @@ describe("OrbitHeroVisual", () => {
     expect(s.dataset.screen).toBe("off");
     const hidden = places.at(-1);
     scrollPast();
-    expect(s.dataset.orbit).toBe("outside");
+    expect(s.dataset.orbit).toBe("front");
+    expect(container.querySelector<HTMLElement>(".hero-orbit-box")!.style.zIndex).toBe("3");   // in front of the phone
     expect(s.dataset.screen).toBe("on");
     const cards = container.querySelectorAll<HTMLElement>(".hero-card");
     expect(cards.length).toBeGreaterThan(0);
     cards.forEach((c) => expect(c).not.toBeVisible());
     expect(container.querySelector(".hero-covers")).not.toBeVisible();   // every piece has landed: the loop shows them
-    expect(moves).toEqual([]);                          // he is simply put on his spot beside the phone
+    expect(moves).toEqual([]);                          // he is simply put on his spot in front of the phone
     expect(places.at(-1)).not.toEqual(hidden);
     expect(screen.queryByAltText(ORBIT_HERO_STILL.alt)).not.toBeVisible();
   });
@@ -115,31 +117,39 @@ describe("OrbitHeroVisual", () => {
     expect(Number(first.style.opacity)).toBeGreaterThan(0.5);
   });
 
-  it("Orbit waits behind the phone, peeks out with his own glide, then comes out with his own jump", async () => {
-    const { engine, moves } = fakeEngine();
+  it("Orbit waits behind the phone, peeks out with his own glide, swings around it and comes to the front, his moods melting", async () => {
+    const { engine, moves, places, moods } = fakeEngine();
     vi.mocked(loadOrbitEngine).mockResolvedValue(engine);
     let now = 1000;
     vi.spyOn(performance, "now").mockImplementation(() => now);
     const { container } = render(<OrbitHeroVisual />);
     await act(async () => { await new Promise((r) => setTimeout(r, 0)); });   // his start runs in a task of its own
     runFrames();
-    const box = container.querySelector(".hero-orbit-box")!, stage = container.querySelector(".hero-stage")!;
+    const box = container.querySelector<HTMLElement>(".hero-orbit-box")!, stage = container.querySelector(".hero-stage")!;
     expect(box.compareDocumentPosition(stage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();   // under the phone: its body covers him
+    expect(box.style.zIndex).toBe("");
     const canvas = container.querySelector<HTMLCanvasElement>(".hero-orbit")!;
     expect(canvas).not.toBeNull();
     expect(canvas.style.clipPath).toBe("");             // never inside the glass, never clipped to it
     expect(moves).toEqual([]);
-    now = 1000 + (HERO_TIMES.peekAt + 0.01) * 1000;
-    runFrames();
+    const at = (s: number) => { now = 1000 + s * 1000; runFrames(); };
+    at(HERO_TIMES.peekAt + 0.01);
     expect(moves).toEqual(["glide"]);
     expect(scene(container).dataset.orbit).toBe("peeking");
-    now = 1000 + (HERO_TIMES.comeOutAt + 0.01) * 1000;
-    runFrames();
+    expect(box.style.zIndex).toBe("");
+    // his trip: the hero carries him (no more moves of his runner), a new place each frame
+    at(HERO_TIMES.tripAt + 0.3);
+    const n0 = places.length;
+    at(HERO_TIMES.tripAt + 0.6);
     await act(async () => {});
-    expect(moves).toEqual(["glide", "backOut", "closer"]);
-    now = 1000 + (HERO_TIMES.out + 0.01) * 1000;
-    runFrames();
-    expect(scene(container).dataset.orbit).toBe("outside");
+    expect(moves).toEqual(["glide"]);
+    expect(places.length).toBeGreaterThan(n0);
+    expect(scene(container).dataset.orbit).toBe("orbiting");
+    at(HERO_TIMES.tripEnd + 0.01);
+    expect(scene(container).dataset.orbit).toBe("front");
+    expect(box.style.zIndex).toBe("3");                  // in front of the phone, its glass and the cards
+    at(HERO_TIMES.end + 0.5);
+    expect(moods).toEqual(["search", "combo", "proud", "calm"]);   // set once each, in order: the engine blends them
   });
 
   it("uses Orbit's still when the engine fails", async () => {

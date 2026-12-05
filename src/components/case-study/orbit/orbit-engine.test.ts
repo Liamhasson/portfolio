@@ -93,6 +93,24 @@ describe("startOrbit", () => {
     }
   });
 
+  it("through the hero's moods (Search, Combo, Proud, Calm) he never shows a line: nothing written to the page or his canvas", async () => {
+    const e = await loadOrbitEngine(APP);
+    const canvas = fakeCanvas(), ctx = canvas.getContext("2d") as unknown as Record<string, unknown>;
+    const written: string[] = [];
+    ctx.fillText = (t: string) => { written.push(t); };
+    ctx.strokeText = (t: string) => { written.push(t); };
+    const before = document.body.innerHTML;
+    const run = startOrbit(e, { canvas, reduceMotion: false });
+    let now = 0;
+    for (const m of ["search", "combo", "proud", "calm"]) {
+      run.orbit.setMood(m);
+      for (let i = 0; i < 30; i++) { now += 16; nextFrame(now); }
+    }
+    expect(written).toEqual([]);
+    expect(document.body.innerHTML).toBe(before);
+    run.stop();
+  });
+
   it("gives him the app's own settings, with no line to say (the page has no words of his)", async () => {
     const e = await loadOrbitEngine(APP);
     const run = startOrbit(e, { canvas: fakeCanvas(), reduceMotion: false });

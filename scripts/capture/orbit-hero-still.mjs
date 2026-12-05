@@ -1,4 +1,4 @@
-// Composes the hero's still (the reduced-motion and no-WebGL2 fallback: the phone on Today, Orbit calm beside it) from
+// Composes the hero's still (the reduced-motion and no-WebGL2 fallback: the phone on Today, Orbit calm in front of it) from
 // the live hero itself, so the still is exactly its final frame. Runs against a production build of this site
 // (`next build && next start`), headless Chrome on the GPU, 2x, on a paused clock: the intro is skipped (as a scroll
 // does), then the idle runs a moment so Orbit has landed and settled. Only the scene is drawn (Liam's words and the
@@ -10,10 +10,12 @@ import sharp from "sharp";
 
 const base = process.argv[2] ?? "http://localhost:3000";
 const OUT = "public/case-studies/orbit";
-// the hero is sized in the board's units (1/1440 or 1/390 of the width), so only the width matters; tall enough for its box
+// the hero is sized in the board's units (1/1440 or 1/390 of the width), so only the width sizes it. Orbit's resting
+// spot also answers to the first view (hero-orbit.ts), so the page is laid out at a real screen's height (`view`) and
+// only then made tall enough for the still's box (the scene's size doesn't change, so nothing is measured again).
 const SHOTS = [
-  { name: "desktop", file: "hero.webp", viewport: { width: 1440, height: 1400 } },
-  { name: "phone", file: "hero-phone.webp", viewport: { width: 390, height: 1400 } },
+  { name: "desktop", file: "hero.webp", view: { width: 1440, height: 900 }, viewport: { width: 1440, height: 1400 } },
+  { name: "phone", file: "hero-phone.webp", view: { width: 390, height: 844 }, viewport: { width: 390, height: 1400 } },
 ];
 const ONLY_SCENE = `
   html, body { background: transparent !important; }
@@ -24,7 +26,7 @@ const ONLY_SCENE = `
 const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-angle=metal", "--ignore-gpu-blocklist"] });
 try {
   for (const s of SHOTS) {
-    const ctx = await browser.newContext({ viewport: s.viewport, deviceScaleFactor: 2 });
+    const ctx = await browser.newContext({ viewport: s.view, deviceScaleFactor: 2 });
     const page = await ctx.newPage();
     await page.clock.install({ time: 0 });
     await page.goto(`${base}/orbit`, { waitUntil: "load" });
@@ -42,9 +44,11 @@ try {
     await page.evaluate(() => { window.scrollTo(0, 200); window.dispatchEvent(new Event("scroll")); });
     await run(64);
     await page.evaluate(() => window.scrollTo(0, 0));
-    for (let i = 0; i < 6; i++) { await run(250); await page.waitForTimeout(60); }   // Orbit lands and settles
-    const state = await page.evaluate(() => { const e = document.querySelector(".hero-scene"); return `${e.dataset.screen}/${e.dataset.orbit}`; });
-    if (state !== "on/outside") throw new Error(`${s.name}: not at the end (${state})`);
+    for (let i = 0; i < 10; i++) { await run(250); await page.waitForTimeout(60); }   // Orbit lands and settles into Calm
+    const state = await page.evaluate(() => { const e = document.querySelector(".hero-scene"); return `${e.dataset.screen}/${e.dataset.orbit}/${document.querySelector(".hero-orbit-box").style.zIndex}`; });
+    if (state !== "on/front/3") throw new Error(`${s.name}: not at the end (${state})`);
+    await page.setViewportSize(s.viewport);
+    await run(250);
     // the screen on Today (its loop runs on real time, not the paused clock): the loop's opening second
     await page.evaluate(() => new Promise((done) => {
       const v = document.querySelector(".hero-screen");

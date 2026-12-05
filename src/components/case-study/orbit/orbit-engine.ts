@@ -26,6 +26,8 @@ export interface MoveRunner {
   settle(): void;
   readonly where: "home" | "down";
   readonly moving: boolean;
+  /** where he was last drawn (null before his first frame) */
+  readonly now: OrbitPlace | null;
 }
 export type CreateMoveRunner = (o: {
   show: (p: OrbitPlace) => void; spotOf: (w: "home" | "down") => OrbitPlace; unit: () => number; reduce?: boolean;

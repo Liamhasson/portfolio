@@ -27,10 +27,10 @@ export const ORBIT_LOOPS: Record<LoopId, Media & { rects: string }> = {
   teach: loop("teach", "Teach Orbit: Orbit says Rome left because Boudicca beat its army. She puts him right."),
 };
 
-/** The hero's composed final frame (the phone on Today, Orbit calm beside it; above it on phones): the reduced-motion and
+/** The hero's composed final frame (the phone on Today, Orbit calm in front of its left edge; its upper-left corner on phones): the reduced-motion and
  *  no-WebGL2 hero, photographed from the live hero's idle (scripts/capture/orbit-hero-still.mjs) on a clear ground. */
 export const ORBIT_HERO_STILL = {
-  alt: "Orbit, calm, beside a phone showing the app's Today screen: your first class is ready.",
+  alt: "Orbit, calm, in front of a phone showing the app's Today screen: your first class is ready.",
   desktop: { src: `${BASE}/hero.webp`, width: 2160, height: 2380 },
   phone: { src: `${BASE}/hero-phone.webp`, width: 780, height: 1740 },
 } as const;

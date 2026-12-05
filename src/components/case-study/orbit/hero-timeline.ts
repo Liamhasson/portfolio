@@ -9,7 +9,8 @@
  *             (a cover) until its card arrives; then the card fades into the video at the identical spot. The phone
  *             takes each landing: a small eased nudge along the push, then back.
  *   from 1 s  Orbit waits behind the phone (its body covers him). 2.2 s: he peeks around its side (its top on phones)
- *             with his own glide; 3 s: he comes out with his own jump (js/move-runner.js), beside it (above it on phones).
+ *             with his own glide; 3 s: he swings out and around the phone (hero-orbit.ts), growing toward the viewer,
+ *             and by 4.8 s rests in front of it, over its edge.
  * The cards live in the glass's own plane: a card's transform is in app px (the 390 x 844 screen), after the glass's
  * matrix3d (phone3d.ts screenMatrix) and a translate to the app's box, so a card at rest IS its rect on the screen.
  */
@@ -35,10 +36,10 @@ export type HeroFrame = {
   cards: { id: HeroCardId; transform: string; opacity: number; landed: boolean }[];
   /** the screen's loop is playing (it comes on as the first card lands) */
   screenOn: boolean;
-  /** behind the phone (its body covers him), peeking out and coming out, outside beside it (above it on phones) */
-  orbit: "behind" | "peeking" | "outside";
-  /** where his moves have him: hidden behind it, peeking around its edge (his glide), out (his jump) */
-  orbitMove: "hidden" | "peek" | "out";
+  /** behind the phone (its body covers him), peeking out, swinging around it, resting in front of it */
+  orbit: "behind" | "peeking" | "orbiting" | "front";
+  /** where his moves have him: hidden behind it, peeking around its edge (his glide), on his trip around it, at rest */
+  orbitMove: "hidden" | "peek" | "trip" | "rest";
   /** how much of Orbit shows (0..1): he appears behind the phone once its body is fully in (still covered) */
   orbitShown: number;
   /** the phone taking the landings, added to its pose */
@@ -61,12 +62,12 @@ export const HERO_TIMES = Object.freeze({
   /** Orbit is there behind the phone from here (fading in over orbitIn, after the phone's own 0.6 s fade-in) */
   orbitAt: 1,
   orbitIn: 0.2,
-  /** he peeks around the phone's edge (his glide), then comes out (his jump, 700 ms) */
+  /** he peeks around the phone's edge (his glide), then swings around it (hero-orbit.ts ORBIT_TRIP) to rest in front */
   peekAt: 2.2,
-  comeOutAt: 3,
-  out: 4.2,
-  /** everything has settled: the idle starts */
-  end: 4.4,
+  tripAt: 3,
+  tripEnd: 4.8,
+  /** everything has settled: the idle starts (and he melts into Calm) */
+  end: 5,
 });
 
 /**
@@ -202,8 +203,8 @@ export function heroFrame(t: number, cards: readonly HeroCard[], rects: readonly
   return {
     cards: out,
     screenOn: t >= firstLanding,
-    orbit: t < T.peekAt ? "behind" : t < T.out ? "peeking" : "outside",
-    orbitMove: t < T.peekAt ? "hidden" : t < T.comeOutAt ? "peek" : "out",
+    orbit: t < T.peekAt ? "behind" : t < T.tripAt ? "peeking" : t < T.tripEnd ? "orbiting" : "front",
+    orbitMove: t < T.peekAt ? "hidden" : t < T.tripAt ? "peek" : t < T.tripEnd ? "trip" : "rest",
     orbitShown: smooth((t - T.orbitAt) / T.orbitIn),
     nudge: phoneNudge(t, cards, rects),
   };

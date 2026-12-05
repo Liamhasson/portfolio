@@ -3,9 +3,10 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "reac
 import rects from "../../../../public/case-studies/orbit/loops/swell.rects.json";
 import { ORBIT_HERO_STILL, ORBIT_LOOPS, ORBIT_POSES } from "@/content/case-studies/orbit-media";
 import { HERO_CARDS_DESKTOP, HERO_CARDS_PHONE, HERO_TIMES, glassFillGrid, heroFrame, type HeroCard, type HeroCardId, type HeroFrame, type PhoneNudge, type ScreenRect } from "./hero-timeline";
+import { HEAD, idlePose as idlePoseAt, inFront, moodAt, orbitGeometry, tripAt, type OrbitGeometry, type OrbitSpot, type StageLayout } from "./hero-orbit";
 import { loadOrbitEngine, startOrbit, type MoveRunner, type OrbitEngine, type OrbitPlace } from "./orbit-engine";
 import { PhoneStage, type PhoneStageHandle } from "./phone-stage";
-import { DIST, GLASS, GLASS_LAYER, PHONE, projectGlass, screenMatrix, type PhonePose, type PhoneView } from "./phone3d";
+import { DIST, GLASS_LAYER, screenMatrix, type PhonePose, type PhoneView } from "./phone3d";
 import "./orbit.css";
 
 /** The seam for the Solution pin (Task 7): the hero phone's pose this frame (stage px) and the stage box it is drawn in. */
@@ -15,17 +16,12 @@ const RECTS = rects as ScreenRect[];
 const rectOf = (id: HeroCardId) => RECTS.find((r) => r.id === id)!;
 
 /**
- * Where things sit, in the board's units (--u: 1/1440 of the frame at desktop, 1/390 on phones), in the scene's box.
- * Desktop: board frame 01 (the lean phone, fitted to the board's glass corners at the camera's distance, DIST; Orbit's
- * head at 702, 712). The board's stills were drawn smaller and scaled up, so its perspective is flatter: at this size
- * a gentler turn (yaw -16, pitch 4, not the stills' -18 / 8) gives the same outline. Phones:
- * the board's Mobile 390 frame (a straighter phone; Orbit steps out above it). The boxes themselves are in orbit.css.
+ * Each layout's cards. Where the phone and Orbit sit is hero-orbit.ts's ORBIT_STAGE (board units: desktop, board frame
+ * 01, the lean phone fitted to the board's glass corners at the camera's distance, DIST, a gentler turn than the stills'
+ * as their flatter perspective needs; phones, the board's Mobile 390 frame). The boxes themselves are in orbit.css.
  */
-const LAYOUTS = {
-  desktop: { cards: HERO_CARDS_DESKTOP, phone: { x: 986, y: 765, scale: 2.45, yaw: -16, pitch: 4 }, out: { x: 702, y: 712, r: 60 } },
-  phone: { cards: HERO_CARDS_PHONE, phone: { x: 195, y: 420, scale: 1.4, yaw: -8, pitch: 8 }, out: { x: 195, y: 75, r: 30 } },
-} as const;
-type LayoutId = keyof typeof LAYOUTS;
+const LAYOUTS = { desktop: { cards: HERO_CARDS_DESKTOP }, phone: { cards: HERO_CARDS_PHONE } } as const;
+type LayoutId = StageLayout;
 
 /** The loop's frames (780 x 1688: the app at 2x). */
 const LOOP_PX = { width: 780, height: 1688 };
@@ -34,14 +30,8 @@ const FILL_FADE = 6;
 /** A column of the loop that is Today's bare ground beside every piece (app x 4; the pieces start at 16.5): a piece's
     cover is painted from it, so the cover is the screen's own colour as this browser shows the loop. */
 const GROUND_COL = 8;
-/** Orbit behind the phone: how far in from its edge his centre sits (hidden, × his head's radius: his calm spheres
-    circle out to 2.6, js/field.js CALM, so 3.6 keeps the farthest well inside), and how far out when he peeks (his
-    head about 60 % past the edge). */
-const HIDDEN_IN = 3.6, PEEK_OUT = 0.25;
 /** calm.png: his head's centre and radius in the picture's px (the moods' shared box, ORBIT_POSES). */
 const CALM_HEAD = { x: 231, y: 214, r: 86 };
-/** The engine draws his head at 0.11 x the canvas's short side x his place's scale (js/orbit.js, R0). */
-const HEAD = 0.11;
 /** px scrolled before the intro gives way to its end */
 const SKIP_AFTER = 24;
 /** Orbit's engine runs within a viewport of the hero and stops past two (as the phone's renderer, phone-stage.tsx). */
@@ -87,8 +77,10 @@ type Actor = { run: ReturnType<typeof startOrbit>; runner: MoveRunner; canvas: H
 /**
  * Board frame 01, the hero (spec §4): the real app on the code-built phone. Pieces of its Today screen float around it,
  * get pushed in and land exactly where each sits on the screen, then fade into the loop. Orbit, live (the app's own
- * engine), waits behind the phone, peeks around its edge with his own glide and comes out with his own jump, beside it
- * (above it on phones). The glass around the app takes the loop's own edge colour, softly, so the screen has no inner frame. Idle: the phone floats and leans to the pointer and his eyes follow it; a click, Enter or Space brings the
+ * engine), waits behind the phone, peeks around its edge with his own glide, then swings out and around the phone and
+ * comes to rest in front of it, over its edge (hero-orbit.ts), his moods melting from Search to Combo to Proud to Calm.
+ * The glass around the app takes the loop's own edge colour, softly, so the screen has no inner frame. Idle: the phone
+ * floats and leans to the pointer and his eyes follow it; a click, Enter or Space brings the
  * phone closer and Escape returns it. Scrolling on before the end shows the end. Reduced motion and no WebGL2: the
  * composed still.
  */
@@ -126,28 +118,24 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;   // the stage reports the still
     let alive = true;
 
-    // ---------- where everything is: the layout, the boxes, the phone's rest pose, Orbit's spots ----------
-    let cards: readonly HeroCard[] = HERO_CARDS_DESKTOP, u = 1, unit = 300;
-    let view: PhoneView = { width: 1, height: 1, distance: DIST }, stageAt = { x: 0, y: 0 }, boxAt = { x: 0, y: 0, w: 1, h: 1 };
+    // ---------- where everything is: the layout, the boxes, the phone's rest pose, Orbit's places and trip ----------
+    let cards: readonly HeroCard[] = HERO_CARDS_DESKTOP, u = 1, unit = 300, layout: LayoutId = "desktop";
+    let view: PhoneView = { width: 1, height: 1, distance: DIST }, shortSide = 1;
     let rest: PhonePose = { yaw: -18, pitch: 8, roll: 0, x: 0, y: 0, scale: 1 };
-    let out: { x: number; y: number; r: number } = LAYOUTS.desktop.out, layout: LayoutId = "desktop";
-    // his three places: hidden behind the phone, peeking around its edge, out beside it. His runner moves him between
-    // two spots, read again every frame: home is where he hides until he comes out, then where he rests; down, his peek.
-    const place: Record<"hidden" | "peek" | "rest", OrbitPlace> = { hidden: { x: 0, y: 0, scale: 0.5 }, peek: { x: 0, y: 0, scale: 0.5 }, rest: { x: 0, y: 0, scale: 0.5 } };
-    let phase: "hidden" | "peek" | "out" = "hidden";
-    const spots = { get home() { return phase === "out" ? place.rest : place.hidden; }, get down() { return place.peek; } };
+    let geo: OrbitGeometry | null = null;
+    // his runner (his own glide) takes him from hidden behind the phone (home) to his peek (down); from there the
+    // hero carries him: around the phone on his trip, then at rest in front of it
+    const place: Record<"hidden" | "peek", OrbitPlace> = { hidden: { x: 0, y: 0, scale: 0.5 }, peek: { x: 0, y: 0, scale: 0.5 } };
+    let phase: HeroFrame["orbitMove"] = "hidden";
+    const spots = { get home() { return place.hidden; }, get down() { return place.peek; } };
     const cardEls = new Map<string, HTMLElement>();
     cardsEl.querySelectorAll<HTMLElement>(".hero-card").forEach((el) => cardEls.set(el.dataset.id!, el));
     const app = GLASS_LAYER.app;
-    const onBox = (p: { x: number; y: number }) => ({ x: p.x + stageAt.x - boxAt.x, y: p.y + stageAt.y - boxAt.y });
-    const glassOnBox = (x: number, y: number) => onBox(projectGlass(rest, view, x, y));
-    const appOnBox = (x: number, y: number) => glassOnBox(app.x + x, app.y + y);
 
     function measure() {
       const id: LayoutId = getComputedStyle(scene).getPropertyValue("--hero-layout").trim() === "phone" ? "phone" : "desktop";
-      const L = LAYOUTS[id];
       const changed = id !== layout || t0 === null;
-      cards = L.cards; out = L.out; layout = id;
+      cards = LAYOUTS[id].cards; layout = id;
       // the covers: this layout's pieces whose cards haven't landed yet (again on a change of layout mid-intro)
       if (changed) {
         covered.clear();
@@ -157,32 +145,19 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
       }
       u = scene.clientWidth / (id === "phone" ? 390 : 1440) || 1;
       const st = scene.querySelector<HTMLElement>(".hero-stage");
-      if (st) { view = { width: st.clientWidth || 1, height: st.clientHeight || 1, distance: DIST }; stageAt = { x: st.offsetLeft, y: st.offsetTop }; }
-      boxAt = { x: orbitBox.offsetLeft, y: orbitBox.offsetTop, w: orbitBox.clientWidth || 1, h: orbitBox.clientHeight || 1 };
-      rest = { yaw: L.phone.yaw, pitch: L.phone.pitch, roll: 0, scale: L.phone.scale * u, x: L.phone.x * u - (stageAt.x + view.width / 2), y: L.phone.y * u - (stageAt.y + view.height / 2) };
-      // Orbit's places, on his canvas: resting beside the phone (the board's spot), and on the line from there to the
-      // phone's body edge (its left side; its top on phones): just past it when he peeks, well behind it when hidden
-      const short = Math.min(boxAt.w, boxAt.h), rH = out.r * u, size = rH / (HEAD * short);
-      const R0 = { x: out.x * u - boxAt.x, y: out.y * u - boxAt.y };
-      const k = GLASS_LAYER.scale, W = GLASS_LAYER.width, H = GLASS_LAYER.height;
-      place.rest = { ...R0, scale: size };
-      if (layout === "phone") {
-        const b = ((PHONE.height - GLASS.height) / 2) * k, p0 = glassOnBox(0, -b), p1 = glassOnBox(W, -b);
-        const edge = p0.y + (p1.y - p0.y) * ((R0.x - p0.x) / (p1.x - p0.x || 1));
-        place.peek = { x: R0.x, y: edge - PEEK_OUT * rH, scale: size };
-        place.hidden = { x: R0.x, y: edge + HIDDEN_IN * rH, scale: size };
-      } else {
-        const b = ((PHONE.width - GLASS.width) / 2) * k, p0 = glassOnBox(-b, 0), p1 = glassOnBox(-b, H);
-        const edge = p0.x + (p1.x - p0.x) * ((R0.y - p0.y) / (p1.y - p0.y || 1));
-        place.peek = { x: edge - PEEK_OUT * rH, y: R0.y, scale: size };
-        place.hidden = { x: edge + HIDDEN_IN * rH, y: R0.y, scale: size };
-      }
-      const a = appOnBox(0, 422), b = appOnBox(390, 422);
-      unit = Math.hypot(b.x - a.x, b.y - a.y) || 300;   // a move's size: the app's width here (in the app, its screen's short side)
+      const stage = st ? { x: st.offsetLeft, y: st.offsetTop, w: st.clientWidth || 1, h: st.clientHeight || 1 } : { x: 0, y: 0, w: 1, h: 1 };
+      const box = { x: orbitBox.offsetLeft, y: orbitBox.offsetTop, w: orbitBox.clientWidth || 1, h: orbitBox.clientHeight || 1 };
+      // the first view: the viewport at the top of the page, in the scene's px
+      const sr = scene.getBoundingClientRect(), de = document.documentElement;
+      const first = { x: -(sr.left + window.scrollX), y: -(sr.top + window.scrollY), w: de.clientWidth || window.innerWidth, h: window.innerHeight };
+      geo = orbitGeometry({ layout: id, u, stage, box, view: first });
+      rest = geo.rest; view = geo.view; unit = geo.unit; shortSide = Math.min(box.w, box.h);
+      place.hidden = geo.place(geo.hidden); place.peek = geo.place(geo.peek);
+      tripFrom = null; atRest = NaN;   // his trip starts again from his peek here; his rest is placed again
       const calm = calmRef.current;
       if (calm) {
-        const k = (out.r * u) / CALM_HEAD.r;
-        Object.assign(calm.style, { left: `${out.x * u - CALM_HEAD.x * k}px`, top: `${out.y * u - CALM_HEAD.y * k}px`, width: `${ORBIT_POSES.calm.width * k}px` });
+        const e = geo.end, k = e.r / CALM_HEAD.r;
+        Object.assign(calm.style, { left: `${box.x + e.x - CALM_HEAD.x * k}px`, top: `${box.y + e.y - CALM_HEAD.y * k}px`, width: `${ORBIT_POSES.calm.width * k}px` });
       }
     }
 
@@ -200,11 +175,15 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
       orbitBox.append(canvas);
       let run: Actor["run"];
       try { run = startOrbit(engine, { canvas, reduceMotion: false }); } catch { canvas.remove(); fail(); return; }
-      // where his moves have him now: hidden (home), peeking (down), or out (home, now beside the phone). Already past
-      // hiding (a late start, back from far down the page): a reduced runner simply puts him there.
+      // where his moves have him now: hidden (home), or peeking (down). Already past his peek (a late start, back from
+      // far down the page): the hero carries him from here, and no runner frame draws him.
       const runner = makeRunner(run, phase !== "hidden");
-      if (phase === "peek") void runner.play("glide"); else runner.settle();
       actor = { run, runner, canvas };
+      mood = "calm"; atRest = NaN;
+      if (phase === "peek") void runner.play("glide");
+      else if (phase === "hidden") runner.settle();
+      else gen++;
+      driveOrbit();
       paintOrbit(true);
     }
     function stopActor() {
@@ -212,22 +191,47 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
       gen++;
       actor.run.stop(); actor.canvas.remove(); actor = null;
     }
-    /** His moves, on time: the peek (his glide, hidden to his peek), then out (his jump from the peek to beside the
-        phone, then his Come closer). Late (the intro skipped, or the page came back to it): he is simply put there. */
+    /** His peek (his own glide, hidden to his peek), on time; late (the intro skipped, or the page came back to it), he
+        is simply put there. From his trip on, the hero carries him (driveOrbit) and his runner draws nothing. */
     function moveOrbit(f: HeroFrame) {
-      const late = done || t - (f.orbitMove === "out" ? HERO_TIMES.comeOutAt : HERO_TIMES.peekAt) > 0.35;
-      if (f.orbitMove === "out" && phase !== "out") {
-        phase = "out";
-        const a = actor;
-        if (!a) return;   // he isn't here yet: startActor puts him there when he is
-        if (late) { a.runner = makeRunner(a.run, true); a.runner.settle(); return; }
-        void a.runner.play("backOut").then((ok) => { if (ok && actor === a) void a.runner.play("closer"); });
-      } else if (f.orbitMove === "peek" && phase === "hidden") {
-        phase = "peek";
-        const a = actor;
-        if (!a) return;
-        if (late) { a.runner = makeRunner(a.run, true); void a.runner.play("glide"); return; }
+      const from = phase;
+      phase = f.orbitMove;
+      const a = actor;
+      if (!a) return;   // he isn't here yet: startActor puts him where he belongs when he is
+      if (phase === "peek" && from === "hidden") {
+        if (done || t - HERO_TIMES.peekAt > 0.35) a.runner = makeRunner(a.run, true);
         void a.runner.play("glide");
+      } else if ((phase === "trip" || phase === "rest") && (from === "hidden" || from === "peek")) {
+        // his trip starts where his glide has him (it has settled by now), so nothing jumps
+        const n = a.runner.now;
+        tripFrom = n && phase === "trip" ? { x: n.x, y: n.y, r: n.scale * HEAD * shortSide } : null;
+        gen++;
+      }
+    }
+    /** Where the hero carries him, each frame: on his trip, then at rest in front (where the phone has come closer, if
+        it has); his layer (in front of the phone from the swap on: the swap is where nothing of him overlaps it); his
+        mood (melting from one to the next, the engine's own blend). */
+    let tripFrom: OrbitSpot | null = null, atRest = NaN, front = false, mood = "calm";
+    function driveOrbit() {
+      if (!geo) return;
+      const tc = done ? HERO_TIMES.end : t;
+      const nowFront = phase === "rest" || (phase === "trip" && inFront(geo.trip, tc));
+      if (nowFront !== front) {
+        front = nowFront;
+        orbitBox.style.zIndex = front ? "3" : "";
+      }
+      const a = actor;
+      if (!a) return;
+      const m = moodAt(tc);
+      if (m !== mood) { mood = m; a.run.orbit.setMood(m); }
+      if (phase === "trip") {
+        a.run.orbit.setPlace(geo.place(tripAt(tripFrom ? { ...geo.trip, from: tripFrom } : geo.trip, tc)));
+      } else if (phase === "rest") {
+        const k = close.cur.k;
+        if (k === atRest) return;
+        atRest = k;
+        const e = geo.end, c = geo.endCloser;
+        a.run.orbit.setPlace(geo.place({ x: e.x + (c.x - e.x) * k, y: e.y + (c.y - e.y) * k, r: e.r }));
       }
     }
     const fail = () => { if (alive) setOrbitFailed(true); };
@@ -369,8 +373,8 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
         shown = f.orbitShown;
         if (actor) actor.canvas.style.opacity = String(shown);
       }
-      // his calm picture (no engine): beside the phone once he would be out
-      if (calmRef.current) calmRef.current.style.opacity = f.orbitMove === "out" ? "1" : "0";
+      // his calm picture (no engine): at his resting spot, in front, once he would be there
+      if (calmRef.current) calmRef.current.style.opacity = f.orbitMove === "rest" ? "1" : "0";
     }
     /** The phone taking the landings: heroFrame's nudge (board units, degrees) added to a pose. */
     const withNudge = (p: PhonePose, k: PhoneNudge): PhonePose =>
@@ -408,15 +412,7 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
       } else { lean.to.x = 0; lean.to.y = 0; }
       close.to.k = closerRef.current ? 1 : 0;
       lean.step(dt); close.step(dt);
-      const k = smooth(idleT / 1.2), s = idleT, ck = close.cur.k;
-      return {
-        yaw: rest.yaw + Math.sin(s * 0.7) * 1.4 * k + lean.cur.x * 6 + (-6 - rest.yaw) * 0.45 * ck,
-        pitch: rest.pitch + Math.sin(s * 0.9 + 1) * 0.8 * k - lean.cur.y * 4,
-        roll: Math.sin(s * 0.5 + 2) * 0.6 * k,
-        x: rest.x,
-        y: rest.y + Math.sin(s * 1.05) * 6 * u * k - 30 * u * ck,
-        scale: rest.scale * (1 + 0.12 * ck),
-      };
+      return idlePoseAt(rest, u, { s: idleT, k: smooth(idleT / 1.2), lean: lean.cur, ck: close.cur.k });
     }
     function tick() {
       raf = 0;
@@ -425,13 +421,14 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
       if (!done) { t = (now - t0) / 1000; if (t >= HERO_TIMES.end) done = true; }
-      const settling = !cardsGone || !screenOn || orbitState !== "outside" || shown < 1 || phase !== "out";
+      const settling = !cardsGone || !screenOn || orbitState !== "front" || shown < 1 || phase !== "rest";
       if (done) {
         idleT += dt;
         const pose = idlePose(dt);
         stageRef.current?.setPose(pose);
         if (settling) paint(pose);
       } else if (settling) paint();
+      driveOrbit();
       // his eyes, from his peek on: on the pointer, or (none) on the visitor
       if (actor) {
         const r = pointer && actor.canvas.getBoundingClientRect();
@@ -445,6 +442,7 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
       if (done || t0 === null) return;
       done = true;
       paint();
+      driveOrbit();
     }
 
     live.current = {
@@ -458,7 +456,7 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
         if (window.scrollY > SKIP_AFTER) finish();
         loop();
       },
-      refresh() { measure(); paintOrbit(true); },
+      refresh() { measure(); paintOrbit(true); driveOrbit(); },
       finish,
     };
 
@@ -474,6 +472,7 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
       if (!done) stageRef.current?.setPose(rest);
       if (t0 !== null) { if (!cardsGone) paint(); paintOrbit(true); }
       actor?.runner.settle();
+      driveOrbit();
     });
     const seen = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
@@ -511,7 +510,8 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
     <div ref={sceneRef} className="hero-scene" data-mode={mode} data-product>
       {mode === "live" && (
         <>
-          {/* Orbit first: under the phone, whose body covers him until he peeks around its edge */}
+          {/* Orbit first: under the phone, whose body covers him until he peeks around its edge; he comes to the top
+              layer (z-index) halfway around his trip, where nothing of him overlaps the phone */}
           <div ref={orbitBoxRef} className="hero-orbit-box" aria-hidden="true" />
           {orbitFailed && (
             // eslint-disable-next-line @next/next/no-img-element -- his calm pose, when his engine can't load
