@@ -1,6 +1,6 @@
 # Orbit case study, round 3 (design)
 
-**Date:** 2026-12-06. **Status:** §3 and the Live Orbit line revised 6 Dec after Liam's second look, awaiting his OK; the rest approved by Liam, 6 Dec 2026 ("Approve, go with yours": all my calls and proposals stand, and A–C below are decided as proposed). **Amends:** `2026-12-05-orbit-case-study-design.md` (the
+**Date:** 2026-12-06. **Status:** §3 merged and approved by Liam 6 Dec ("Yes, merge it"); the Live Orbit line (§5, Open D) awaits his OK; the rest approved by Liam, 6 Dec 2026 ("Approve, go with yours": all my calls and proposals stand, and A–C below are decided as proposed). **Amends:** `2026-12-05-orbit-case-study-design.md` (the
 main spec). Where the two differ, this one wins. Everything the main spec says and this one doesn't touch still holds.
 
 Every line is either **Liam's** (his feedback of 5–6 Dec 2026 on the first full preview) or **my call** (open to
@@ -47,86 +47,48 @@ text, the board and tests on 6 Dec; anything new follows it.
   Orbit stays in the hero. (Liam, 5 Dec.)
 - No impact chip under the hero. (Liam, 5 Dec.)
 
-## 3. Problem, and a new Competitors section (revised 6 Dec, after Liam saw the first build)
+## 3. Problem: one section, the competitors inside it (merged 6 Dec)
 
-**Liam's (6 Dec):** the first build (commit 7001e37) mixed the problem with the competitor analysis. Split them.
-**Problem** shows insights from the research (the App Store reviews) and what they mean Orbit has to do.
-**Competitors** shows the Duolingo and Knowunity recordings, slowed down at each problem, with a bubble naming it. The
-sped-up loops alone show "a lot of screens" and little else. He chose format **A: time-led, all visible** (below):
-nothing can be skipped by scrolling, and everything can be read at once.
-
-### 3.1 Problem
+**History:** the first build (7001e37) put two sped-up loops under the line; Liam said it mixed the problem with the
+competitor analysis and showed little beyond "a lot of screens". A split into Problem + Competitors (8f17dbc) came to
+about 140 of his words plus 78 in quotes, and said things twice. **Liam, 6 Dec: "Yes, merge it":** one section, light.
 
 ```
 Problem
-Most study apps are designed to keep you coming back.              <- the display line (kept)
+Most study apps are designed to keep you coming back.
 
-  4 apps, one complaint: it won't tell me why.     ->  So Orbit explains every answer.
-  5 reviewers: the real UK test didn't match         ->  So Orbit teaches whole classes for understanding.
-  their app's questions.
-  117 of 264 low Knowunity reviews are about         ->  So every class is whole, with nothing locked.
-  paying or limits.
-  App Store reviews read 17 Nov 2026: Knowunity, Duolingo, Life in the UK, Leben in DE, Brilliant   <- source, links
-
-"Went through over 400…"          "when we get a question wrong…"  <- the two store reviews, unchanged
+[Duolingo video]                [Knowunity video]                "Went through over 400 questions
+1 90 seconds of matching        1 One free board every 5 days.     on here just to barely see any
+  word pairs.                   2 It draws and asks nothing.       in the actual test."
+2 17 seconds selling Super.     3 Asking for a quiz hits the      ★ Sasco876 · Life in the UK - 2026
+3 A streak goal that pays         paywall.
+  in gems.
+Duolingo · one lesson,          Knowunity · one class,
+recorded 5 Dec 2026 ↗           recorded 5 Dec 2026 ↗
 ```
 
-- **The insights (my proposal, wording is draft):** three rows, each a finding with its number and the design rule it
-  sets. Every number is from the researcher's `evidence.md` (App Store review feed, read 17 Nov 2026), word for word
-  in meaning:
-  1. "The complaint that actually repeats across all three users is 'it won't tell me why'": Knowunity (Dory0366),
-     Brilliant (hmachell), Leben in DE (Neil by Jesus), Duolingo (evilhammy). → *So Orbit explains every answer.*
-  2. "Five separate reviewers say the real Life in the UK test did not match the app's questions" (of 313 reviews for
-     that app). → *So Orbit teaches whole classes for understanding.* (A claim about the whole handbook would
-     overstate what's built.)
-  3. "117 of 264 reviews rated 3 stars or less mention pro, paying, price or energy" (Knowunity, 1,500 reviews read).
-     → *So every class is whole, with nothing locked.* (The Business design's rule: pay per test, never
-     inside a class. Business says it's designed, not built.)
-- **Sources:** one mono line under the rows saying what was read and when; each app's name links to its App Store page.
-  The quotes keep their own links.
-- **Honest limits (my call):** the small print says once that store reviewers aren't a random sample (the research's
-  own caveat).
-- No loops in Problem any more. The Duolingo and Knowunity loops move to Competitors.
-
-### 3.2 Competitors (new, between Problem and Solution)
-
-```
-Competitors
-One class in each app, recorded on my phone.                        <- display line (draft)
-
- 1 90 seconds of matching word pairs.     [Duolingo ]  [Knowunity]     1 One free board every 5 days.
- 2 It says: “I really missed you!”        [ phone   ]  [ phone   ]     2 It draws for 100 seconds and asks nothing.
- 3 Four screens selling Super.         (bubble)           (bubble)     3 A follow-up question meets the paywall.
- 4 A streak goal with gems as the prize.
- 5 Then a widget, a chest and a promo.
- Duolingo · one lesson, recorded 5 Dec 2026          Knowunity · one class, recorded 5 Dec 2026
-```
-
-- **How it plays (format A, Liam's pick):** each loop is re-cut from the raw recording so it fast-forwards between
-  moments (8–12×, with a small "▶▶ 8×" tag on the screen while it does) and plays each moment at real speed for about
-  3 s. As a moment plays, a speech bubble rises from the phone's edge with its line, then fades as the video moves on.
-  Beside each phone, the same lines sit as a numbered list that is always readable; the current one lights up. The
-  video runs on its own clock; scrolling never moves it. Loops are about 20–25 s.
-- **The moments (from Liam's recordings, checked on a 4-second frame sheet; the builder confirms each against the raw
-  file):**
-  - Duolingo (one lesson, 0–202 s): matching word pairs 4–92 s; "You're back at it! … I really missed you!" ~132 s;
-    the Super screens 136–152 s; the streak goal with gem prizes 156–172 s; the widget, a chest and the Pokémon promo
-    176–198 s; home.
-  - Knowunity (one class, 0–179 s): "You get 1 free whiteboard question every 5 days" ~36 s; the board drawing
-    England's history 56–156 s, with no question put to the learner; a follow-up typed ~160 s, then "You've used your
-    free whiteboard questions", Upgrade to Pro and the 4-day countdown ~168 s.
-- **The lines (draft, plain, each ≤ 9 words):** as in the sketch. Each must be exactly what the screen shows (the
-  builder re-counts "Four screens" and "100 seconds" from the raw file). No opinion on the page.
-- **Sync (my call):** a cue list per loop in `orbit-media.ts` (`{ from, to }` seconds into the loop for each line); a
-  rAF reads `currentTime` while the video plays, so the bubble and the lit list item follow the video exactly, through
-  every loop.
-- **Phones (< 1100 px, my call):** each app is a row: its phone on the left (about 45% wide), its numbered list on the
-  right; the bubble sits over the bottom of the phone.
-- **Reduced motion:** posters, the full list, no bubbles.
-- **Frames:** as before: flat rounded screens with a thin `--line`, the whole screen, the status bar cropped off; no
-  personal details (his Mathematik prompt and typed text are cut or out of frame).
-- The 10 s and 12.7 s loops of commit f870d2d are replaced by these re-cuts.
-- Text budget: ≤ 60 of Liam's words (the lines count).
+- **Three columns, three kinds of study app:** Duolingo, Knowunity, and test-prep question banks (the third is the
+  real review only, no video).
+- **Each line is written once.** The loops run on their own clock: fast-forward between moments with a small
+  "▶▶ 12×" tag on the screen, and each moment slower (1–4×). While a moment plays, its line lights up and a thin
+  orange ring marks the spot on the screen. Every line is readable at all times; scrolling never moves the video.
+- **The moments (Liam's recordings, checked frame by frame on 6 Dec; raw times):**
+  - Duolingo: matching word pairs 4–92 s (shown 20–23.5 s at 1×); the Super pitch 138–155.5 s (two screens, 17 s,
+    shown at 4×); "Let's commit to learning with a Streak Goal!" with gem prizes 169.5–173.8 s (1×). Lesson complete
+    and "I really missed you!" pass in the fast-forward; the loop ends on home.
+  - Knowunity: "You get 1 free whiteboard question every 5 days" 34.5–38.8 s (1×); the board drawing England's history
+    56–150 s, no question put to the learner (shown at 12×); typing "Test about this" 161.5–166 s, then "You've used
+    your free whiteboard questions", Upgrade to Pro and the countdown 166–171.5 s (1×).
+- **Cut from the earlier drafts:** the "So Orbit…" column (the Solution answers it), the research table, the
+  small-print caveat and the Knowunity review quote. **Optional, not built unless Liam asks:** a mono source line under
+  Knowunity, "117 of 264 low reviews mention paying or limits".
+- **Sources:** each app's source line links to its App Store page; the review keeps its own link.
+- **Phones (< 1100 px, my call):** each app is a row, its phone (about 45% wide) beside its numbered lines; the review
+  card under them.
+- **Reduced motion:** posters, every line shown, none lit, no rings.
+- **Word limits (Liam, 6 Dec: "make sure we are not deviating"):** a test caps Liam's own words per section (titles,
+  sources, quotes and labels not counted): Problem and Solution ≤ 60, every other block ≤ 40. After each task the page's
+  word count per section is shown to Liam with the preview. Challenges (101 today) gets trimmed in the last task.
 
 ## 4. Solution
 

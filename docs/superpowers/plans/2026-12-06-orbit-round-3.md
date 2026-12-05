@@ -50,43 +50,30 @@ with the seamless-loop finder shared. Every task ends with a preview Liam sees a
 
 ---
 
-### Task 1: Problem
+### Task 1: Problem (merged, 6 Dec; replaces the first build, 7001e37)
 
 **Files:**
-- Modify: `src/components/case-study/orbit/problem.tsx`, `src/components/case-study/orbit/orbit.css` (Problem rules),
-  `src/content/case-studies/orbit-media.ts`, `src/components/case-study/lazy-video.tsx`
-- Test: `src/components/case-study/orbit/problem.test.tsx` (rewritten), `src/content/case-studies/orbit-media.test.ts`
+- Create: `scripts/capture/orbit-competitor-cuts.mjs` (raw recording paths as arguments, never committed paths):
+  speed-ramped re-cuts of both loops, and `public/case-studies/orbit/problem/<id>.cues.json`
+- Modify: `src/components/case-study/orbit/problem.tsx`, `orbit.css` (Problem), `src/content/case-studies/orbit-media.ts`
+- Create: `src/components/case-study/orbit/problem-clip.tsx` (a loop with its lines, lit in time)
+- Create: `src/components/case-study/orbit/orbit-words.test.tsx` (word limits per section)
+- Test: `src/components/case-study/orbit/problem.test.tsx`, `problem-clip.test.tsx`
 
 **Interfaces:**
-- Produces: `ORBIT_PROBLEM_CLIPS: Record<"duolingo" | "knowunity", Media>` (src `/case-studies/orbit/problem/<id>.mp4`,
-  poster `.jpg`, alt, 780 × 1688) in `orbit-media.ts`; `PROBLEM_LINE`, `PROBLEM_APPS` in `problem.tsx`.
-- `LazyVideo` gains optional `webm?: string; webmType?: string`: when given, the video gets a `<source type={webmType}>`
-  for the webm before the mp4 (load logic unchanged: sources are set on load, as `src` is today).
-- `ProblemLoop` / `ORBIT_PROBLEM_LOOP` leave the page; their files stay (Business, Task 9, decides).
+- Cues file: `{ duration: number, lines: { n: 1|2|3, from: number, to: number, ring: { x, y, w, h } }[], ff: { from,
+  to, speed }[] }` (seconds into the loop; ring in fractions of the 780 × 1688 screen).
+- `activeAt(cues, t): { line: number | null, ff: number | null }` (pure).
 
-- [ ] **Step 1: Measure the Duolingo caption's number.** From the raw recording (Liam's Downloads, not committed), find
-  the first frame of "Lesson complete!" and the first frame of the home screen after it; the whole seconds between
-  them is N. Caption: `"N seconds of rewards after one lesson."`
-- [ ] **Step 2: Check the Duolingo App Store link.** `https://apps.apple.com/app/id570060128` must answer 200 and be
-  Duolingo; if not, find its real App Store page.
-- [ ] **Step 3: Write the failing tests** (replace the old Problem tests):
-  - `"a Problem section, titled, with the problem line"`: `h2` is "Problem"; `.display` is
-    `"Most study apps are designed to keep you coming back."`.
-  - `"two apps in order, Duolingo then Knowunity: label, caption, source link"`: captions are N's line and
-    `"One free board. Next one in 5 days."`; sources `"Duolingo, recorded 5 Dec 2026"` and
-    `"Knowunity, recorded 5 Dec 2026"`, each an `<a target="_blank" rel="noopener noreferrer">` to its store page.
-  - `"each app's loop is a muted, looping, inline video with its poster, webm before mp4, and the files exist"`.
-  - `"no story lines, no fact strip, no Orbit phone"`: no `.story`, `.gap3`, `.us`, no text "remake".
-  - Keep as they are: the two reviews test, the prices test, the text budget (≤ 60 words).
-  - `orbit-media.test.ts`: both problem webms carry `av1Type(AV1_LEVEL.loops)`.
-- [ ] **Step 4: Run them, expect FAIL.** `npx vitest run src/components/case-study/orbit/problem.test.tsx`
-- [ ] **Step 5: Build it.** Layout per spec §3: line; `.apps` grid of two figures (flat rounded screen with a 1u
-  `--line` ring, the whole 780 × 1688 frame, `LazyVideo` with webm); label, caption, source under each; the reviews
-  below. Below 1100 px the two screens stay side by side, the reviews stack.
-- [ ] **Step 6: Run the tests, expect PASS.** Then all Orbit tests: `npx vitest run src/components/case-study/orbit src/content/case-studies`
-- [ ] **Step 7: Own review round** against spec §3 and the Global Constraints; fix what it finds.
-- [ ] **Step 8: Commit** `feat(orbit): Problem shows Duolingo and Knowunity, with the problem line`
-- [ ] **Step 9: Preview.** Screenshots at 1440 × 900 and 390 × 844 (headless), plus the dev link; Liam's go.
+- [ ] Cut both loops per spec §3 (segments, speeds and raw times there), encode per Global Constraints, write cues.
+- [ ] Check frames at every cue boundary: right moment, nothing personal, status bar off.
+- [ ] Tests first: `activeAt` (inside a line, between lines, in a fast-forward, at the loop's end); the clip lights the
+  line and shows the ring while `currentTime` is in it, the ff tag while fast; reduced motion: every line, none lit;
+  Problem renders the line, the three columns in order (Duolingo, Knowunity, the review), six lines verbatim, source
+  links, no "Orbit" or "she/her"; word limits: Problem ≤ 60, Solution ≤ 60, Character ≤ 40.
+- [ ] Build; all tests pass; own review round; commit
+  `feat(orbit): one Problem, the competitors in it, lines lit in time`.
+- [ ] Preview: screenshots desktop and phone, the word count per section, the dev and LAN links; Liam's go.
 
 ### Task 2: The reel
 
