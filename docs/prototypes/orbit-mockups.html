@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+/* ------------------------------------------------------------------
+   Board chrome (real px). Frames use --u = 1/1440 of the frame width
+   (container query units), so each frame keeps exact 1440 proportions.
+   Mobile frames: --u = 1/390.
+   The page is Orbit's night (the app's styles.css): ground #0d1020, panels #151a30,
+   lines #262c48, text #eef0f8, muted #9aa1bd, his orange #ff8a4c, right #7ed6a7.
+   Every word Liam writes is Geist or Geist Mono. Bricolage Grotesque, Inter and Caveat
+   appear only inside the product (the hero's cards, the comic's lettering).
+   No gradients, no glow, no italics.
+   ------------------------------------------------------------------ */
+:root {
+  --bg: #0d1020; --panel: #151a30; --line: #262c48; --line-2: #343b5e;
+  --fg: #eef0f8; --muted: #9aa1bd; --muted-2: #6f7696;
+  --being: #ff8a4c; --front: #ffa774; --good: #7ed6a7; --ink: #171a2e; --pale: #f3eee6;
+  --sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, monospace;
+  --or-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --or-body: "Inter", system-ui, sans-serif;
+  --or-hand: "Caveat", cursive;
+}
+* { box-sizing: border-box; }
+html, body { background: #111113; }
+body { margin: 0; color: #b9b9c0; font: 400 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+.board { max-width: 1536px; margin: 0 auto; padding: 64px 48px 160px; }
+.board-head { display: grid; grid-template-columns: 1fr auto; gap: 24px 48px; align-items: end; padding-bottom: 40px; border-bottom: 1px solid #26262b; }
+.board-head h1 { margin: 0; font: 400 32px/1.1 var(--sans); color: #f2f2f4; letter-spacing: -.01em; }
+.board-head h1 span { color: #8c8c96; }
+.board-head p { margin: 10px 0 0; max-width: 80ch; color: #8c8c96; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font: 400 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: #8c8c96; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 1px dashed #8c8c96; vertical-align: middle; margin-right: 8px; }
+.flags { max-width: 1440px; margin: 32px auto 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 40px; }
+.flags li { border-top: 1px solid #2a2a30; padding-top: 12px; font-size: 14px; line-height: 1.55; color: #a6a6ae; }
+.flags b { display: block; font: 400 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #f0a020; margin-bottom: 6px; }
+.flags b.ok { color: #7ed6a7; }
+.block { margin-top: 80px; }
+.cap { display: flex; justify-content: space-between; gap: 16px; margin: 0 auto 12px; max-width: 1440px; font: 400 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: #8c8c96; }
+.cap b { font-weight: 400; color: #e6e6ea; }
+.cap .wc { color: #7ed6a7; margin-left: 14px; }
+.cap .wc.over { color: #f0a020; }
+.frame { container-type: inline-size; max-width: 1440px; margin: 0 auto; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 30px 80px -40px rgba(0,0,0,.8); }
+.f { --u: calc(100cqw / 1440); position: relative; overflow: hidden; background: var(--bg); color: var(--fg); font-family: var(--sans); font-weight: 400; }
+.f.m { --u: calc(100cqw / 390); }
+.f p { margin: 0; }
+.f h1, .f h2, .f h3 { margin: 0; font-weight: 400; }
+.f a { color: inherit; text-decoration: none; }
+.f img { display: block; }
+.fold { position: absolute; left: 0; right: 0; height: 0; pointer-events: none; z-index: 60; }
+.fold::before, .fold::after { content: ""; position: absolute; top: 0; width: calc(var(--u) * 28); border-top: calc(var(--u) * 1.5) dashed #6a6f8c; }
+.fold::before { left: 0; } .fold::after { right: 0; }
+.fold span { position: absolute; right: calc(var(--u) * 36); top: calc(var(--u) * -6); font: 400 calc(var(--u) * 10)/1 var(--mono); letter-spacing: .08em; color: #6a6f8c; }
+.note { position: absolute; z-index: 50; max-width: calc(var(--u) * 260); padding: calc(var(--u) * 8) calc(var(--u) * 10); border: calc(var(--u) * 1) dashed #f0a020; border-radius: calc(var(--u) * 6); font: 400 calc(var(--u) * 11)/1.4 var(--mono); color: #f0a020; background: rgba(13,16,32,.86); }
+
+/* ------------------------------ Liam's type (Geist 400) ------------------------------ */
+.label { font: 400 calc(var(--u) * 12)/1.15 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.title { font-size: calc(var(--u) * 72); line-height: .95; letter-spacing: -.025em; margin-left: calc(var(--u) * -3); }
+.display { font-size: calc(var(--u) * 44); line-height: 1.14; letter-spacing: -.018em; }
+.quiet { color: var(--muted); }
+.cap6 { font-size: calc(var(--u) * 34); line-height: 1.12; letter-spacing: -.014em; }
+.src { font: 400 calc(var(--u) * 11)/1.45 var(--mono); letter-spacing: .04em; color: var(--muted-2); }
+.g12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: calc(var(--u) * 24); padding: 0 calc(var(--u) * 72); }
+.btn { display: inline-flex; align-items: center; gap: calc(var(--u) * 10); height: calc(var(--u) * 48); padding: 0 calc(var(--u) * 20); border-radius: calc(var(--u) * 999); font: 500 calc(var(--u) * 15)/1 var(--sans); white-space: nowrap; }
+.btn-ghost { color: var(--fg); box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--line-2); }
+.f .btn-solid { background: var(--fg); color: var(--bg); }
+.ic { width: calc(var(--u) * 16); height: calc(var(--u) * 16); fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ph { position: absolute; height: auto; }
+
+/* ------------------------------ shell (the portfolio's, on the night world) ------------------------------ */
+.f .sh-back { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 40); width: calc(var(--u) * 44); height: calc(var(--u) * 44); border-radius: 50%; background: var(--fg); color: var(--bg); display: grid; place-items: center; z-index: 5; }
+.sh-back .ic { width: calc(var(--u) * 18); height: calc(var(--u) * 18); }
+.sh-nav { position: absolute; right: calc(var(--u) * 72); top: calc(var(--u) * 40); display: flex; gap: calc(var(--u) * 8); z-index: 5; }
+.pill { display: flex; align-items: center; height: calc(var(--u) * 44); padding: 0 calc(var(--u) * 20); border-radius: calc(var(--u) * 999); font: 500 calc(var(--u) * 14)/1 var(--sans); color: var(--fg); background: rgba(21,26,48,.72); box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--line-2); }
+.f.m .sh-back { left: calc(var(--u) * 20); top: calc(var(--u) * 20); }
+.f.m .sh-nav { right: calc(var(--u) * 20); top: calc(var(--u) * 20); }
+.f.m .pill { height: calc(var(--u) * 40); padding: 0 calc(var(--u) * 14); font-size: calc(var(--u) * 13); }
+
+/* ------------------------------ 1 hero ------------------------------ */
+.hero { height: calc(var(--u) * 1350); }
+.hero-head { position: absolute; left: calc(var(--u) * 72); right: calc(var(--u) * 72); top: calc(var(--u) * 132); display: flex; justify-content: space-between; align-items: flex-end; z-index: 4; }
+.hero-right { display: flex; align-items: center; gap: calc(var(--u) * 36); padding-bottom: calc(var(--u) * 6); }
+.hero-line { font-size: calc(var(--u) * 28); line-height: 1.2; letter-spacing: -.01em; color: var(--muted); max-width: 22ch; }
+.title.big { font-size: calc(var(--u) * 132); }
+/* the scene: positions in the frame's units, so one markup serves the big frame and the storyboard */
+.scene { position: absolute; left: 0; top: calc(var(--u) * 300); width: calc(var(--u) * 1440); height: calc(var(--u) * 1040); }
+.scene .phone { position: absolute; left: calc(var(--u) * 790); top: calc(var(--u) * 10); height: calc(var(--u) * 980); width: auto; }
+.scene .orbit { position: absolute; width: calc(var(--u) * 330); height: auto; transition: none; }
+.scene .card { position: absolute; font-family: var(--or-body); color: var(--fg); background: rgba(21,26,48,.66); -webkit-backdrop-filter: blur(calc(var(--u) * 10)); backdrop-filter: blur(calc(var(--u) * 10)); box-shadow: inset 0 0 0 calc(var(--u) * 1.5) rgba(238,240,248,.16), 0 calc(var(--u) * 24) calc(var(--u) * 48) calc(var(--u) * -24) rgba(0,0,0,.7); }
+.c-chip { border-radius: calc(var(--u) * 999); padding: calc(var(--u) * 14) calc(var(--u) * 22); font: 500 calc(var(--u) * 20)/1 var(--or-body); white-space: nowrap; display: flex; gap: calc(var(--u) * 10); align-items: center; }
+.c-chip i { width: calc(var(--u) * 9); height: calc(var(--u) * 9); border-radius: 50%; background: var(--being); }
+.c-pill { border-radius: calc(var(--u) * 16); padding: calc(var(--u) * 18) calc(var(--u) * 24); font: 500 calc(var(--u) * 20)/1.2 var(--or-body); white-space: nowrap; }
+.c-pill.right { color: var(--good); box-shadow: inset 0 0 0 calc(var(--u) * 1.5) var(--good), 0 calc(var(--u) * 24) calc(var(--u) * 48) calc(var(--u) * -24) rgba(0,0,0,.7); }
+.c-trip { border-radius: calc(var(--u) * 20); padding: calc(var(--u) * 20) calc(var(--u) * 22); display: flex; gap: calc(var(--u) * 28); align-items: center; box-shadow: inset 0 0 0 calc(var(--u) * 1.5) rgba(255,138,76,.7), 0 calc(var(--u) * 24) calc(var(--u) * 48) calc(var(--u) * -24) rgba(0,0,0,.7) !important; }
+.c-trip small { display: block; font: 600 calc(var(--u) * 13)/1 var(--or-body); letter-spacing: .08em; text-transform: uppercase; color: var(--being); }
+.c-trip strong { display: block; margin-top: calc(var(--u) * 6); font: 700 calc(var(--u) * 24)/1.1 var(--or-display); }
+.c-trip span { background: var(--being); color: var(--ink); border-radius: calc(var(--u) * 999); padding: calc(var(--u) * 12) calc(var(--u) * 20); font: 600 calc(var(--u) * 18)/1 var(--or-body); }
+.c-cut { background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; font: 700 calc(var(--u) * 48)/1 var(--or-display) !important; letter-spacing: -.02em; white-space: nowrap; }
+/* beat states */
+.scene .card { display: none; }
+.b1 .card, .b2 .card.c1, .b2 .card.c4 { display: block; }
+.b1 .c1 { left: calc(var(--u) * 300); top: calc(var(--u) * 120); transform: rotate(-8deg) scale(1.06); }
+.b1 .c2 { left: calc(var(--u) * 470); top: calc(var(--u) * 720); transform: rotate(6deg); }
+.b1 .c3 { left: calc(var(--u) * 1150); top: calc(var(--u) * 300); transform: rotate(9deg) scale(.92); }
+.b1 .c4 { left: calc(var(--u) * 360); top: calc(var(--u) * 420); transform: rotate(-4deg); }
+.b1 .c5 { left: calc(var(--u) * 1130); top: calc(var(--u) * 760); transform: rotate(-6deg); }
+.b2 .c1 { left: calc(var(--u) * 820); top: calc(var(--u) * 440); transform: rotate(-12deg) scale(.7); opacity: .9; }
+.b2 .c4 { left: calc(var(--u) * 640); top: calc(var(--u) * 330); transform: rotate(-6deg) scale(.86); }
+.b1 .orbit, .b2 .orbit { display: none; }
+.b3 .orbit { left: calc(var(--u) * 820); top: calc(var(--u) * 20); width: calc(var(--u) * 250); }
+.b4 .orbit, .b5 .orbit { left: calc(var(--u) * 520); top: calc(var(--u) * 250); width: calc(var(--u) * 360); }
+.b5 .eyes { display: block; }
+.eyes { display: none; position: absolute; left: calc(var(--u) * 470); top: calc(var(--u) * 640); padding: calc(var(--u) * 8) calc(var(--u) * 10); border: calc(var(--u) * 1) dashed #f0a020; border-radius: calc(var(--u) * 6); font: 400 calc(var(--u) * 11)/1.4 var(--mono); color: #f0a020; }
+.eyes svg { width: calc(var(--u) * 14); height: calc(var(--u) * 14); vertical-align: middle; margin-right: calc(var(--u) * 6); fill: #f0a020; stroke: none; }
+.beats { max-width: 1440px; margin: 16px auto 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.beat .frame { border-radius: 3px; }
+.beat .f { height: calc(var(--u) * 1350); }
+.beat > p { margin: 10px 0 0; font: 400 12px/1.45 var(--mono); color: #8c8c96; }
+.beat > p b { font-weight: 400; color: #e6e6ea; }
+
+/* ------------------------------ 2 at a glance ------------------------------ */
+.glance { height: calc(var(--u) * 300); padding-top: calc(var(--u) * 56); }
+.strip { margin: 0 calc(var(--u) * 72); display: grid; grid-template-columns: calc(var(--u) * 300) calc(var(--u) * 210) calc(var(--u) * 230) calc(var(--u) * 300) 1fr; border-top: calc(var(--u) * 1) solid var(--line-2); border-bottom: calc(var(--u) * 1) solid var(--line-2); }
+.strip > div { padding: calc(var(--u) * 28) calc(var(--u) * 24) calc(var(--u) * 30); border-left: calc(var(--u) * 1) solid var(--line); }
+.strip > div:first-child { padding-left: 0; border-left: 0; }
+.strip .label { margin-bottom: calc(var(--u) * 14); }
+.strip p { font-size: calc(var(--u) * 17); line-height: 1.5; }
+.o6 { outline: calc(var(--u) * 1) dashed #f0a020; outline-offset: calc(var(--u) * 6); border-radius: calc(var(--u) * 4); }
+.impact-chip { margin: calc(var(--u) * 22) calc(var(--u) * 72) 0; display: inline-flex; align-items: center; gap: calc(var(--u) * 10); height: calc(var(--u) * 34); padding: 0 calc(var(--u) * 14); border-radius: calc(var(--u) * 999); box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--line-2); font: 400 calc(var(--u) * 12)/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.impact-chip b { font-weight: 500; color: var(--good); }
+
+/* ------------------------------ 3 problem ------------------------------ */
+.problem { height: calc(var(--u) * 1350); padding-top: calc(var(--u) * 112); }
+.story { grid-column: 6 / 13; }
+.gap3 { position: absolute; left: calc(var(--u) * 72); right: calc(var(--u) * 72); top: calc(var(--u) * 420); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 24); }
+.col { border-top: calc(var(--u) * 1) solid var(--line-2); padding-top: calc(var(--u) * 18); }
+.col .k { display: flex; justify-content: space-between; }
+.col .k .label { color: var(--fg); }
+.col .fact { margin-top: calc(var(--u) * 14); font-size: calc(var(--u) * 20); line-height: 1.35; min-height: calc(var(--u) * 54); }
+.col .src { margin-top: calc(var(--u) * 8); }
+.slot { margin-top: calc(var(--u) * 22); height: calc(var(--u) * 470); border-radius: calc(var(--u) * 18); border: calc(var(--u) * 1.5) dashed var(--line-2); display: grid; place-items: center; text-align: center; padding: calc(var(--u) * 24); font: 400 calc(var(--u) * 12)/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted-2); }
+.col.us .vis { margin-top: calc(var(--u) * 22); height: calc(var(--u) * 470); border-radius: calc(var(--u) * 18); background: var(--panel); position: relative; overflow: hidden; }
+.col.us .vis img { position: absolute; left: 50%; top: calc(var(--u) * 26); height: calc(var(--u) * 430); width: auto; transform: translateX(-50%); }
+.reviews { position: absolute; left: calc(var(--u) * 72); right: calc(var(--u) * 72); top: calc(var(--u) * 1060); display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 24); }
+.rev { background: var(--panel); border-radius: calc(var(--u) * 18); padding: calc(var(--u) * 26) calc(var(--u) * 30) calc(var(--u) * 24); }
+.rev q { display: block; font-size: calc(var(--u) * 21); line-height: 1.4; quotes: "\201C" "\201D"; }
+.rev .who { margin-top: calc(var(--u) * 16); display: flex; gap: calc(var(--u) * 14); align-items: center; }
+.stars { letter-spacing: .1em; color: var(--being); font-size: calc(var(--u) * 14); }
+.stars s { text-decoration: none; color: var(--line-2); }
+
+/* ------------------------------ 4 solution ------------------------------ */
+.solution { height: calc(var(--u) * 3600); }
+.sol-open { position: absolute; left: 0; right: 0; top: calc(var(--u) * 120); }
+.sol-open .display { grid-column: 1 / 7; margin-top: calc(var(--u) * 40); }
+.sol-open .src { grid-column: 1 / 7; margin-top: calc(var(--u) * 20); }
+.swell { position: absolute; left: calc(var(--u) * 820); top: calc(var(--u) * 90); width: calc(var(--u) * 548); height: calc(var(--u) * 760); }
+.swell img { position: absolute; left: 50%; top: 0; height: calc(var(--u) * 620); width: auto; transform: translateX(-50%); }
+.capline { position: absolute; font: 400 calc(var(--u) * 12)/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.stepx { position: absolute; left: 0; right: 0; height: calc(var(--u) * 540); border-top: calc(var(--u) * 1) solid var(--line); }
+.stepx .txt { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 64); width: calc(var(--u) * 560); }
+.stepx .n { font: 400 calc(var(--u) * 13)/1 var(--mono); letter-spacing: .08em; color: var(--being); }
+.stepx .cap6 { margin-top: calc(var(--u) * 18); }
+.stepx .phones { position: absolute; left: calc(var(--u) * 760); top: calc(var(--u) * 40); display: flex; gap: calc(var(--u) * 28); align-items: flex-end; }
+.stepx .phones img { height: calc(var(--u) * 460); width: auto; }
+.stepx .phones img.small { height: calc(var(--u) * 400); opacity: 1; }
+.chipr { margin-top: calc(var(--u) * 34); padding: calc(var(--u) * 20) calc(var(--u) * 22) calc(var(--u) * 18); border-radius: calc(var(--u) * 16); background: var(--panel); box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--line); max-width: calc(var(--u) * 480); }
+.chipr .label { color: var(--being); display: flex; gap: calc(var(--u) * 8); align-items: center; }
+.chipr .label svg { width: calc(var(--u) * 14); height: calc(var(--u) * 14); }
+.chipr p { margin-top: calc(var(--u) * 12); font-size: calc(var(--u) * 19); line-height: 1.38; }
+.chipr p.src { margin-top: calc(var(--u) * 12); font: 400 calc(var(--u) * 11)/1.45 var(--mono); letter-spacing: .04em; color: var(--muted-2); }
+
+/* ------------------------------ 5 character ------------------------------ */
+.character { height: calc(var(--u) * 2250); padding-top: calc(var(--u) * 112); }
+.comic { position: absolute; left: calc(var(--u) * 72); right: calc(var(--u) * 72); top: calc(var(--u) * 330); display: grid; grid-template-columns: 1fr 1fr 1fr; gap: calc(var(--u) * 20); }
+.panel { position: relative; height: calc(var(--u) * 520); border-radius: calc(var(--u) * 10); background: var(--panel); box-shadow: inset 0 0 0 calc(var(--u) * 3) var(--fg); overflow: hidden; }
+.panel .say { position: absolute; left: calc(var(--u) * 22); top: calc(var(--u) * 20); padding: calc(var(--u) * 8) calc(var(--u) * 16) calc(var(--u) * 6); background: var(--fg); color: var(--ink); border-radius: calc(var(--u) * 4); font: 600 calc(var(--u) * 32)/1.05 var(--or-hand); }
+.panel img { position: absolute; }
+.moods { background: var(--line); position: absolute; left: calc(var(--u) * 72); right: calc(var(--u) * 72); top: calc(var(--u) * 960); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 2); border-radius: calc(var(--u) * 20); overflow: hidden; }
+.mood { position: relative; height: calc(var(--u) * 210); background: var(--ink); }
+.mood img { position: absolute; left: 50%; top: calc(var(--u) * 4); height: calc(var(--u) * 176); width: auto; transform: translateX(-50%); }
+.mood span { position: absolute; left: calc(var(--u) * 16); bottom: calc(var(--u) * 14); font: 400 calc(var(--u) * 11)/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.moods.pale { background: #e2dbcf; } .moods.pale .mood { background: var(--pale); }
+.moods.pale .mood span { color: #6c6a73; }
+.live { position: absolute; left: 0; right: 0; top: calc(var(--u) * 1650); }
+.live .cap6 { grid-column: 1 / 6; margin-top: calc(var(--u) * 18); }
+.live .label { grid-column: 1 / 6; }
+.live-frame { position: absolute; left: calc(var(--u) * 760); top: 0; width: calc(var(--u) * 608); height: calc(var(--u) * 560); border-radius: calc(var(--u) * 20); overflow: hidden; background: var(--bg) url(orbit-mockups/character.webp) 50% 30% / 60% auto no-repeat; box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--line); }
+.live-frame iframe { position: absolute; left: 0; top: 0; width: 760px; height: 588px; border: 0; transform-origin: 0 0; }
+
+/* ------------------------------ 6 business, 7 built ------------------------------ */
+.business, .built { height: calc(var(--u) * 720); padding-top: calc(var(--u) * 104); }
+.tag { display: inline-flex; align-items: center; height: calc(var(--u) * 28); padding: 0 calc(var(--u) * 12); border-radius: calc(var(--u) * 999); box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--line-2); font: 400 calc(var(--u) * 11)/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.biz-lines { grid-column: 1 / 6; margin-top: calc(var(--u) * 36); }
+.flow { position: absolute; left: calc(var(--u) * 72); right: calc(var(--u) * 470); top: calc(var(--u) * 470); display: flex; align-items: center; gap: calc(var(--u) * 12); }
+.node { padding: calc(var(--u) * 14) calc(var(--u) * 18); border-radius: calc(var(--u) * 14); background: var(--panel); box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--line); font-size: calc(var(--u) * 16); line-height: 1.3; white-space: nowrap; }
+.node.hot { box-shadow: inset 0 0 0 calc(var(--u) * 1.5) var(--being); }
+.arr { color: var(--muted-2); font: 400 calc(var(--u) * 16)/1 var(--mono); }
+.fork { display: flex; flex-direction: column; gap: calc(var(--u) * 10); }
+.biz-phone { position: absolute; left: calc(var(--u) * 1030); top: calc(var(--u) * 40); height: calc(var(--u) * 640); width: auto; }
+.built .lab { position: absolute; left: calc(var(--u) * 720); top: calc(var(--u) * 64); height: calc(var(--u) * 560); width: auto; border-radius: calc(var(--u) * 18); box-shadow: 0 0 0 calc(var(--u) * 1) var(--line); }
+.built .app { position: absolute; left: calc(var(--u) * 1060); top: calc(var(--u) * 50); height: calc(var(--u) * 600); width: auto; }
+.built .studio { grid-column: 1 / 6; margin-top: calc(var(--u) * 30); font-size: calc(var(--u) * 19); line-height: 1.45; color: var(--muted); }
+.repo { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 600); display: flex; gap: calc(var(--u) * 28); font: 400 calc(var(--u) * 13)/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.repo b { font-weight: 400; color: var(--fg); }
+
+/* ------------------------------ 8 challenges ------------------------------ */
+.chal { padding: calc(var(--u) * 112) 0 calc(var(--u) * 96); }
+.chal .intro { grid-column: 1 / 8; margin-top: calc(var(--u) * 22); font-size: calc(var(--u) * 20); color: var(--muted); }
+.chs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); column-gap: calc(var(--u) * 48); margin: calc(var(--u) * 56) calc(var(--u) * 72) 0; }
+.ch { display: grid; grid-row: span 5; grid-template-rows: subgrid; border-top: calc(var(--u) * 1) solid var(--fg); padding-top: calc(var(--u) * 20); }
+.ch-num { font: 400 calc(var(--u) * 12)/1 var(--mono); letter-spacing: .08em; color: var(--muted); }
+.ch-title { margin-top: calc(var(--u) * 16) !important; font-size: calc(var(--u) * 26); line-height: 1.2; letter-spacing: -.012em; }
+.ch-shot { padding: calc(var(--u) * 22) 0 calc(var(--u) * 4); }
+.ch-shot div { background: var(--panel); border-radius: calc(var(--u) * 16); height: calc(var(--u) * 400); position: relative; overflow: hidden; }
+.ch-shot img { position: absolute; left: 50%; top: calc(var(--u) * 20); height: calc(var(--u) * 360); width: auto; transform: translateX(-50%); }
+.step { padding-top: calc(var(--u) * 18); }
+.step .k { font: 400 calc(var(--u) * 11)/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.step p { font-size: calc(var(--u) * 16); line-height: 1.55; color: var(--muted); margin-top: calc(var(--u) * 10); }
+.step.res { margin-top: calc(var(--u) * 18); padding-top: calc(var(--u) * 16); border-top: calc(var(--u) * 1) solid var(--line-2); }
+.step.res .k { color: var(--fg); }
+.step.res p { font-size: calc(var(--u) * 20); line-height: 1.32; color: var(--fg); }
+
+/* ------------------------------ 9 impact, 10 next ------------------------------ */
+.outcome { height: calc(var(--u) * 520); padding-top: calc(var(--u) * 96); }
+.outcome .display { margin-top: calc(var(--u) * 32); }
+.outcome .row-cta { margin-top: calc(var(--u) * 40); }
+.outcome .proud { position: absolute; right: calc(var(--u) * 110); top: calc(var(--u) * 110); width: calc(var(--u) * 300); height: auto; }
+.next { height: calc(var(--u) * 630); background: var(--panel); }
+.peek { position: absolute; left: 0; right: 0; top: calc(var(--u) * 64); bottom: calc(var(--u) * -40); border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
+.peek-text { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 72); width: calc(var(--u) * 520); }
+.peek-next { display: flex; align-items: center; gap: calc(var(--u) * 14); font: 400 calc(var(--u) * 13)/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.peek-next i { display: block; width: calc(var(--u) * 80); height: calc(var(--u) * 1); }
+.peek-title { font-size: calc(var(--u) * 72); line-height: .95; letter-spacing: -.025em; margin-top: calc(var(--u) * 150); }
+.peek-line { font-size: calc(var(--u) * 20); line-height: 1.4; margin-top: calc(var(--u) * 18); max-width: 30ch; }
+.peek-frame { position: absolute; left: calc(var(--u) * 640); top: calc(var(--u) * 72); width: calc(var(--u) * 728); height: calc(var(--u) * 560); border-radius: calc(var(--u) * 20); overflow: hidden; }
+.peek-frame > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.peek.nl { background: #f9f9f8; color: #0c1116; }
+.peek.nl .peek-next { color: #5a6672; } .peek.nl .peek-next i { background: #d4d0c9; }
+.peek.nl .peek-title { color: rgba(12,17,22,.55); } .peek.nl .peek-line { color: #363b40; }
+.peek.nl .peek-frame { background: #efedeb; box-shadow: 0 0 0 calc(var(--u) * 1) #e4e1dc; }
+.next.from-pulse { background: #060b14; }
+.peek.or { background: var(--bg); color: var(--fg); }
+.peek.or .peek-next { color: var(--muted); } .peek.or .peek-next i { background: var(--line-2); }
+.peek.or .peek-title { color: rgba(238,240,248,.55); } .peek.or .peek-line { color: var(--muted); }
+.peek.or .peek-frame { background: var(--panel); }
+.peek.or .peek-frame .pp { position: absolute; left: calc(var(--u) * 400); top: calc(var(--u) * 22); height: calc(var(--u) * 450); width: auto; }
+.peek.or .peek-frame .po { position: absolute; left: calc(var(--u) * 130); top: calc(var(--u) * 110); width: calc(var(--u) * 240); height: auto; }
+
+/* ------------------------------ home grid ------------------------------ */
+.home { height: calc(var(--u) * 1180); background: #f9f9f8; color: #0c1116; padding-top: calc(var(--u) * 72); }
+.hg { margin: 0 calc(var(--u) * 72); display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 24); }
+.hc { height: calc(var(--u) * 240); border-radius: calc(var(--u) * 20); background: #efedeb; position: relative; overflow: hidden; box-shadow: inset 0 0 0 calc(var(--u) * 1) #e4e1dc; }
+.hc .t { position: absolute; left: calc(var(--u) * 24); bottom: calc(var(--u) * 20); font-size: calc(var(--u) * 22); }
+.hc .nn { position: absolute; left: calc(var(--u) * 24); top: calc(var(--u) * 20); font: 400 calc(var(--u) * 12)/1 var(--mono); letter-spacing: .08em; color: #5a6672; }
+.hc.or { background: var(--bg); color: var(--fg); box-shadow: inset 0 0 0 calc(var(--u) * 2) var(--being); }
+.hc.or .nn { color: var(--muted); }
+.hc.or img.p { position: absolute; right: calc(var(--u) * 70); top: calc(var(--u) * 12); height: calc(var(--u) * 216); width: auto; }
+.hc.or img.o { position: absolute; right: calc(var(--u) * 200); top: calc(var(--u) * 50); width: calc(var(--u) * 140); height: auto; }
+.hc.soon { background: transparent; box-shadow: inset 0 0 0 calc(var(--u) * 1.5) #d4d0c9; }
+
+/* ------------------------------ mobile ------------------------------ */
+.phone-row { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: 390px 390px 1fr; gap: 32px; align-items: start; }
+.phone-row .frame { margin: 0; width: 390px; }
+.f.m.mh { height: calc(var(--u) * 1500); }
+.m-hero { position: absolute; left: calc(var(--u) * 20); right: calc(var(--u) * 20); top: calc(var(--u) * 100); }
+.m-hero .title { font-size: calc(var(--u) * 64); margin-top: calc(var(--u) * 14); }
+.m-hero .hero-line { font-size: calc(var(--u) * 20); margin-top: calc(var(--u) * 14); }
+.m-hero .btn { margin-top: calc(var(--u) * 20); }
+.m-stage { position: absolute; left: 0; right: 0; top: calc(var(--u) * 430); height: calc(var(--u) * 760); }
+.m-stage .phone { position: absolute; left: 50%; top: calc(var(--u) * 170); height: calc(var(--u) * 560); width: auto; transform: translateX(-50%); }
+.m-stage .orbit { position: absolute; left: calc(var(--u) * 120); top: 0; width: calc(var(--u) * 160); height: auto; }
+.m-stage .card { position: absolute; }
+.m-stage .c-chip, .m-stage .c-pill { font-size: calc(var(--u) * 13); padding: calc(var(--u) * 10) calc(var(--u) * 14); }
+.m-sol { position: absolute; left: calc(var(--u) * 20); right: calc(var(--u) * 20); top: calc(var(--u) * 1240); }
+.m-sol .title { font-size: calc(var(--u) * 48); }
+.m-sol .display { font-size: calc(var(--u) * 28); margin-top: calc(var(--u) * 16); }
+.f.m.ms { height: calc(var(--u) * 1500); }
+.m-step { position: absolute; left: calc(var(--u) * 20); right: calc(var(--u) * 20); }
+.m-step img { display: block; margin: calc(var(--u) * 20) auto 0; height: calc(var(--u) * 470); width: auto; }
+.m-step .cap6 { font-size: calc(var(--u) * 26); margin-top: calc(var(--u) * 10); }
+.m-step .chipr { max-width: none; margin-top: calc(var(--u) * 18); }
+.m-step .chipr p { font-size: calc(var(--u) * 16); }
+.m-step .chipr p.src { font-size: calc(var(--u) * 11); }
+.phone-notes { color: #a6a6ae; font-size: 14px; line-height: 1.55; }
+.phone-notes h3 { margin: 0 0 10px; font: 400 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: #e6e6ea; }
+.phone-notes ol { margin: 0; padding-left: 18px; }
+.phone-notes li { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M8 7h7"/></symbol>
+  <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z"/></symbol>
+</svg>
+
+<!-- the hero scene, cloned into the big frame and the five storyboard beats -->
+<template id="hero-tpl">
+  <a class="sh-back" href="#" aria-label="Back to projects"><svg class="ic"><use href="#i-chevron-left"/></svg></a>
+  <nav class="sh-nav" aria-label="Primary"><a class="pill" href="#">Projects</a><a class="pill" href="#">About</a><a class="pill" href="#">Contact</a></nav>
+  <div class="hero-head">
+    <div>
+      <div class="label">Mobile app · Product design</div>
+      <h1 class="title big" style="margin-top:calc(var(--u) * 20)">Orbit</h1>
+    </div>
+    <div class="hero-right">
+      <p class="hero-line" data-w>A test-prep app where a character draws every class.</p>
+      <a class="btn btn-ghost" href="https://orbit-git-studio-learning-app-liamhasson-2414s-projects.vercel.app" target="_blank" rel="noopener">Try Orbit<svg class="ic"><use href="#i-arrow-up-right"/></svg></a>
+    </div>
+  </div>
+  <div class="scene">
+    <img class="phone" alt="">
+    <div class="card c-chip c1"><i></i>Life in the UK Test · 14 Mar</div>
+    <div class="card c-pill right c2">Almost all of it</div>
+    <div class="card c-pill c3">A small corner in the south</div>
+    <div class="card c-trip c4"><div><small>What tripped you up</small><strong>2 questions</strong></div><span>Start</span></div>
+    <div class="card c-cut c5">Three in a row!</div>
+    <img class="orbit" src="orbit-mockups/mood-calm.webp" alt="Orbit, calm">
+    <div class="eyes"><svg><use href="#i-cursor"/></svg>Board note: his eyes follow the pointer; the phone leans to it</div>
+  </div>
+</template>
+
+<main class="board">
+
+<header class="board-head">
+  <div>
+    <h1>Orbit case study <span>— mockup board, v1</span></h1>
+    <p>Spec: docs/superpowers/specs/2026-12-05-orbit-case-study-design.md. Same frame as Nordic Logic, Eventread, Cyvore, Marni Came and Pulse, on Orbit's night. Every screen is the real app (public preview of studio/learning-app at be63093), recorded headless on 5 Dec at phone size. The phone is the code-built one from the ScanMySMS 3D study. All copy is a draft for your line-by-line approval. The green count in each caption bar is your words in that block, checked against the budget we set (40, or 60 for Problem and Character).</p>
+  </div>
+  <div class="legend"><span><i></i>End of a 900px screen (board only)</span><span>1440 frames, scaled</span></div>
+</header>
+<ul class="flags">
+  <li><b>Your call · O5, the mood grid's ground</b>Shown twice: his ink #171a2e (05, in the page) and a pale warm ground (05b). He reads well on both; it's taste. The ink keeps the night going; the pale one breaks the page like a gallery wall.</li>
+  <li><b>Your call · O6, Tools</b>Drafted as "Claude Code · Figma · three.js" (dashed in 02). Name the ones you actually used.</li>
+  <li><b>Fixed · the phone shows the whole screen</b>The X, the corner buttons and the bottom buttons were clipped by the phone's round glass and island. Each app screen now sits inside the phone's safe area, under its own status bar, on the app's own night colour. Nothing in the app changed. The phone's pink shadow (from the ScanMySMS page) is now a neutral one.</li>
+  <li><b>Needs your recording · K8</b>The page says nothing yet about when Knowunity's whiteboard asks its questions. Once your K8 clip shows it, a line can go in step 3. Until then the K and D slots in 03 stay hidden on the page.</li>
+  <li><b>Over budget · Challenges</b>About 80 words. The shared frame needs three steps per challenge. I've cut each to one short line; the phones carry the rest. Keep, or cut "What it changed" to the title only?</li>
+  <li><b>Heads-up · the ScanMySMS /3d preview is broken</b>scanmysms-preview.vercel.app/3d/ redirects to /3d, so its CSS and scripts load from the wrong folder (404). I worked around it for these captures. The case study ports the phone's code, so it doesn't depend on that page, but the preview itself needs a fix in that project.</li>
+  <li><b>Board only · the hero screen</b>The board shows the Today screen on the hero phone. In the build, the hero plays a recorded loop made for it, with the five cards landing where each piece sits.</li>
+  <li><b>Left out · two frames</b>The "You said Boudicca's revolt" call-back and "What next?" were caught mid-transition, so they're not on the board. They come back as loops in the build.</li>
+</ul>
+
+<!-- ============================== 1 HERO ============================== -->
+<section class="block" data-block="hero" data-budget="40">
+  <div class="cap"><span><b>01 · Hero</b> — shared; the 3D phone, Orbit breaks out (idle frame)<span class="wc"></span></span><span>1.5 screens · 1440 × 1350</span></div>
+  <div class="frame"><div class="f hero hero-host b5" data-phone="orbit-mockups/hx-home-lean.webp">
+    <div class="fold" style="top:calc(var(--u) * 900)"><span>900</span></div>
+  </div></div>
+  <div class="beats">
+    <div class="beat"><div class="frame"><div class="f hero-host b1" data-phone="orbit-mockups/hx-blank-lean.webp" data-clone></div></div><p><b>1 · Load, 0–0.6 s.</b> Phone tilted, screen dark. Five real pieces of the app float at different depths.</p></div>
+    <div class="beat"><div class="frame"><div class="f hero-host b2" data-phone="orbit-mockups/hx-home-lean.webp" data-clone></div></div><p><b>2 · Snap, 0.6–2.2 s.</b> They fly in one by one and land where they sit on the screen. The loop starts.</p></div>
+    <div class="beat"><div class="frame"><div class="f hero-host b3" data-phone="orbit-mockups/hx-home-lean.webp" data-clone></div></div><p><b>3 · Break-out, 2.2 s.</b> Orbit starts inside the glass, "Jump in" carries him over the bezel.</p></div>
+    <div class="beat"><div class="frame"><div class="f hero-host b4" data-phone="orbit-mockups/hx-home-lean.webp" data-clone></div></div><p><b>4 · Out, 4 s.</b> He settles beside the phone in Calm.</p></div>
+    <div class="beat"><div class="frame"><div class="f hero-host b5" data-phone="orbit-mockups/hx-home-lean.webp" data-clone></div></div><p><b>5 · Idle.</b> The phone floats and leans to the pointer; his eyes follow it. Scrolling on, he walks off and the phone becomes the Solution phone.</p></div>
+  </div>
+</section>
+
+<!-- ============================== 2 AT A GLANCE ============================== -->
+<section class="block" data-block="glance" data-budget="40">
+  <div class="cap"><span><b>02 · At a glance</b> — shared<span class="wc"></span></span><span>0.3 screen · 1440 × 300</span></div>
+  <div class="frame"><div class="f glance">
+    <div class="strip">
+      <div><div class="label">Role</div><p>Product design, character &amp; motion</p></div>
+      <div><div class="label">Timeline</div><p>Nov 2026 – ongoing</p></div>
+      <div><div class="label">Team</div><p>Solo, with Claude Code</p></div>
+      <div><div class="label">Tools</div><p class="o6">Claude Code · Figma · three.js</p></div>
+      <div><div class="label">Type</div><p>Personal project</p></div>
+    </div>
+    <div class="impact-chip"><b>8 of 8</b> simulated testers finished all 6 tasks</div>
+  </div></div>
+</section>
+
+<!-- ============================== 3 PROBLEM ============================== -->
+<section class="block" data-block="problem" data-budget="60">
+  <div class="cap"><span><b>03 · Problem</b> — the story, the gap, two real voices<span class="wc"></span></span><span>1.5 screens · 1440 × 1350</span></div>
+  <div class="frame"><div class="f problem">
+    <div class="fold" style="top:calc(var(--u) * 900)"><span>900</span></div>
+    <div class="g12">
+      <h2 class="title" style="grid-column:1/6">Problem</h2>
+      <div class="story">
+        <p class="display" data-w>It began as a remake of Knowunity's whiteboard, for a job interview.</p>
+        <p class="display quiet" data-w style="margin-top:calc(var(--u) * 10)">The job didn't come. The idea stayed.</p>
+      </div>
+    </div>
+    <div class="gap3">
+      <div class="col">
+        <div class="k"><span class="label">Knowunity</span></div>
+        <p class="fact" data-w>Asks for your exam date and builds a day-by-day plan.</p>
+        <p class="src">Knowunity help: study plans · checked 26 Nov 2026</p>
+        <div class="slot">Slot for your K clip<br>Hidden on the page until it exists</div>
+      </div>
+      <div class="col">
+        <div class="k"><span class="label">Duolingo</span></div>
+        <p class="fact" data-w>Says its own streak runs on loss aversion.</p>
+        <p class="src">Duolingo blog: the streak · checked 26 Nov 2026</p>
+        <div class="slot">Slot for your D clip<br>Hidden on the page until it exists</div>
+      </div>
+      <div class="col us">
+        <div class="k"><span class="label">Orbit</span></div>
+        <p class="fact" data-w>One test, one date, and a plan that ends there.</p>
+        <p class="src">Today: the test, its date, on time</p>
+        <div class="vis"><img src="orbit-mockups/ph-home.webp" alt="Orbit's Today screen: your first class is ready, Path to Mon 4 Jan, on time"></div>
+      </div>
+    </div>
+    <div class="reviews">
+      <div class="rev">
+        <q>Went through over 400 questions on here just to barely see any in the actual test.</q>
+        <div class="who"><span class="stars">★<s>★★★★</s></span><span class="src">Sasco876 · 12 Dec 2024 · Life in the UK – 2026, App Store</span></div>
+      </div>
+      <div class="rev">
+        <q>when we get a question wrong I'd rather it explain and maybe give us a practice question rather than saying wrong or incorrect</q>
+        <div class="who"><span class="stars">★★★★<s>★</s></span><span class="src">Dory0366 · 26 May 2026 · Knowunity, App Store</span></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============================== 4 SOLUTION ============================== -->
+<section class="block" data-block="solution" data-budget="40">
+  <div class="cap"><span><b>04 · Solution</b> — signature; one phone pinned, the class in order, a research chip per step<span class="wc"></span></span><span>4 screens · 1440 × 3600</span></div>
+  <div class="frame"><div class="f solution">
+    <div class="fold" style="top:calc(var(--u) * 900)"><span>900</span></div>
+    <div class="fold" style="top:calc(var(--u) * 1800)"><span>1800</span></div>
+    <div class="fold" style="top:calc(var(--u) * 2700)"><span>2700</span></div>
+    <div class="sol-open">
+      <div class="g12">
+        <h2 class="title" style="grid-column:1/7">Solution</h2>
+        <p class="display" data-w>Built for one date in her calendar.</p>
+        <p class="src">Research on learning, not a test of Orbit.</p>
+      </div>
+      <div class="swell"><img src="orbit-mockups/ph-home.webp" alt="Today: the Up next card for the first class"></div>
+      <div class="capline" style="left:calc(var(--u) * 960);top:calc(var(--u) * 740)">The Up next card swells into the class</div>
+    </div>
+    <div class="note" style="left:calc(var(--u) * 72);top:calc(var(--u) * 760)">On the page: one phone stays pinned and swaps its loop per step. The board lays each step's screens side by side.</div>
+
+    <div class="stepx" style="top:calc(var(--u) * 900)">
+      <div class="txt">
+        <div class="n">01</div>
+        <p class="cap6">A guess before the class.</p>
+        <div class="chipr">
+          <div class="label"><svg class="ic"><use href="#i-book"/></svg>Research</div>
+          <p data-w>Guessing first helps her remember: about 3× more than only reading the question.</p>
+          <p class="src">St. Hilaire, Chan &amp; Ahn 2024 · meta-analysis, 97 effects</p>
+        </div>
+      </div>
+      <div class="phones"><img src="orbit-mockups/ph-guess.webp" alt="Why did the Romans leave? Her guesses as bubbles"><img class="small" src="orbit-mockups/ph-hold.webp" alt="Hold on to that"></div>
+    </div>
+
+    <div class="stepx" style="top:calc(var(--u) * 1440)">
+      <div class="txt">
+        <div class="n">02</div>
+        <p class="cap6">The board draws itself.</p>
+      </div>
+      <div class="phones"><img src="orbit-mockups/ph-board.webp" alt="AD 43: Rome invades, drawn with the eagle and the ships"><img class="small" src="orbit-mockups/ph-magna.webp" alt="1215: Magna Carta, drawn"></div>
+    </div>
+
+    <div class="stepx" style="top:calc(var(--u) * 1980)">
+      <div class="txt">
+        <div class="n">03</div>
+        <p class="cap6">A question one step later.</p>
+        <div class="chipr">
+          <div class="label"><svg class="ic"><use href="#i-book"/></svg>Research</div>
+          <p data-w>Quizzing with feedback beats re-reading.</p>
+          <p class="src">Rowland 2014 · meta-analysis</p>
+        </div>
+      </div>
+      <div class="phones"><img src="orbit-mockups/ph-askq.webp" alt="Back to AD 43: how much of Britain did Rome take?"><img class="small" src="orbit-mockups/ph-cut.webp" alt="Three in a row! A right streak plays the cutout"></div>
+    </div>
+
+    <div class="stepx" style="top:calc(var(--u) * 2520)">
+      <div class="txt">
+        <div class="n">04</div>
+        <p class="cap6">Grades the question, not her.</p>
+        <div class="chipr">
+          <div class="label"><svg class="ic"><use href="#i-book"/></svg>Research</div>
+          <p data-w>Explained feedback works; right or wrong alone barely does.</p>
+          <p class="src">Van der Kleij, Feskens &amp; Eggen 2015 · meta-analysis</p>
+        </div>
+      </div>
+      <div class="phones"><img src="orbit-mockups/ph-wrong.webp" alt="Not a corner. I'd have picked that one too."><img class="small" src="orbit-mockups/ph-right.webp" alt="There it is. The right answer in green, waiting for Next"></div>
+    </div>
+
+    <div class="stepx" style="top:calc(var(--u) * 3060)">
+      <div class="txt">
+        <div class="n">05</div>
+        <p class="cap6">Teach Orbit. She puts him right.</p>
+        <div class="chipr">
+          <div class="label"><svg class="ic"><use href="#i-book"/></svg>Research</div>
+          <p data-w>Inspired by explain-back research.</p>
+          <p class="src">Bisra et al. 2018 · meta-analysis</p>
+        </div>
+      </div>
+      <div class="phones"><img src="orbit-mockups/ph-teach.webp" alt="So in AD 410 Rome left because Boudicca beat its army. Right?"><img class="small" src="orbit-mockups/ph-teachok.webp" alt="Ah. Boudicca fought the invasion, and Rome stayed. Got it."></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============================== 5 CHARACTER ============================== -->
+<section class="block" data-block="character" data-budget="60">
+  <div class="cap"><span><b>05 · Character</b> — supporting; the comic origin, 12 moods (O5: ink), live Orbit<span class="wc"></span></span><span>2.5 screens · 1440 × 2250</span></div>
+  <div class="frame"><div class="f character">
+    <div class="fold" style="top:calc(var(--u) * 900)"><span>900</span></div>
+    <div class="fold" style="top:calc(var(--u) * 1800)"><span>1800</span></div>
+    <div class="g12">
+      <h2 class="title" style="grid-column:1/7">Character</h2>
+      <p class="display" data-w style="grid-column:7/13;margin-top:calc(var(--u) * 14)">An older sibling, not a mascot.</p>
+    </div>
+    <div class="comic">
+      <div class="panel"><span class="say" data-w>A remake, for an interview.</span><img src="orbit-mockups/ph-board.webp" alt="" style="left:50%;top:calc(var(--u) * 96);height:calc(var(--u) * 400);width:auto;transform:translateX(-50%)"></div>
+      <div class="panel"><span class="say" data-w>The job didn't come.</span><img src="orbit-mockups/mood-thinking.webp" alt="Orbit thinking" style="left:50%;top:calc(var(--u) * 110);width:calc(var(--u) * 380);height:auto;transform:translateX(-50%)"></div>
+      <div class="panel"><span class="say" data-w>So I gave him a class to teach.</span><img src="orbit-mockups/mood-explain.webp" alt="Orbit explaining" style="left:calc(var(--u) * 10);top:calc(var(--u) * 170);width:calc(var(--u) * 260);height:auto"><img src="orbit-mockups/ph-board-lean.webp" alt="" style="right:calc(var(--u) * 34);top:calc(var(--u) * 100);height:calc(var(--u) * 396);width:auto"></div>
+    </div>
+    <div class="note" style="left:calc(var(--u) * 72);top:calc(var(--u) * 864)">The comic is new art from his engine's real poses, lettered in Caveat. No earlier versions are shown.</div>
+    <div class="moods" id="moods"></div>
+    <div class="live">
+      <div class="g12">
+        <div class="label" style="margin-top:calc(var(--u) * 80)">Live on the page</div>
+        <p class="cap6">Tap a mood. Watch him blend.</p>
+      </div>
+      <div class="live-frame"><iframe src="https://orbit-git-studio-learning-app-liamhasson-2414s-projects.vercel.app/character.html" title="Orbit, live: tap a mood"></iframe></div>
+    </div>
+  </div></div>
+</section>
+<section class="block">
+  <div class="cap"><span><b>05b · The mood grid on the pale ground</b> — O5's other option</span><span>replaces the grid in 05</span></div>
+  <div class="frame"><div class="f" style="height:calc(var(--u) * 820);padding-top:calc(var(--u) * 60)">
+    <div class="moods pale" id="moods-pale" style="top:calc(var(--u) * 60)"></div>
+  </div></div>
+</section>
+
+<!-- ============================== 6 BUSINESS ============================== -->
+<section class="block" data-block="business" data-budget="40">
+  <div class="cap"><span><b>06 · Business</b> — supporting; designed, not built, and labelled so<span class="wc"></span></span><span>0.8 screen · 1440 × 720</span></div>
+  <div class="frame"><div class="f business">
+    <div class="g12">
+      <div style="grid-column:1/8">
+        <span class="tag">Designed, not built</span>
+        <h2 class="title" style="margin-top:calc(var(--u) * 24)">Business</h2>
+      </div>
+      <div class="biz-lines" style="grid-column:1/8">
+        <p class="display" data-w>No streaks. The test date is the pull.</p>
+        <p class="display quiet" data-w>Pay per test, not forever.</p>
+      </div>
+    </div>
+    <div class="flow" style="top:calc(var(--u) * 540)">
+      <div class="node" data-w>Test date</div><span class="arr">→</span>
+      <div class="node" data-w>Classes until then</div><span class="arr">→</span>
+      <div class="node hot" data-w>Test day: How did it go?</div><span class="arr">→</span>
+      <div class="fork"><div class="node" data-w>Passed: one offer, the next test</div><div class="node" data-w>Didn't pass: no guilt, back to work</div></div>
+    </div>
+    <img class="biz-phone" src="orbit-mockups/ph-home-lean.webp" alt="Today: the path to her test date, on time">
+  </div></div>
+</section>
+
+<!-- ============================== 7 HOW IT WAS BUILT ============================== -->
+<section class="block" data-block="built" data-budget="40">
+  <div class="cap"><span><b>07 · How it was built</b> — supporting; lab first, then the app<span class="wc"></span></span><span>0.8 screen · 1440 × 720</span></div>
+  <div class="frame"><div class="f built">
+    <div class="g12">
+      <h2 class="title" style="grid-column:1/7">How it was built</h2>
+      <p class="display" data-w style="grid-column:1/7;margin-top:calc(var(--u) * 36)">I directed. Claude coded.</p>
+      <p class="studio" data-w>My AI studio did the early research and direction. Building with it needed too much steering and overran its budget, so I directed the rest myself.</p>
+    </div>
+    <img class="lab" src="orbit-mockups/lab-cutouts.webp" alt="The cutouts lab: every cutout on a button, slowed down, reduced motion">
+    <img class="app" src="orbit-mockups/ph-cut.webp" alt="The same cutout in the app: Three in a row!">
+    <div class="capline" style="left:calc(var(--u) * 720);top:calc(var(--u) * 640)">Tuned in the lab</div>
+    <div class="capline" style="left:calc(var(--u) * 1100);top:calc(var(--u) * 670)">Then used in the app</div>
+    <div class="repo"><span><b>237</b> commits</span><span><b>68</b> test files</span><span>re-counted at build</span></div>
+  </div></div>
+</section>
+
+<!-- ============================== 8 CHALLENGES ============================== -->
+<section class="block" data-block="challenges" data-budget="40">
+  <div class="cap"><span><b>08 · Challenges</b> — shared; three, from the simulated round<span class="wc"></span></span><span>1.2 screens · 1440 × ~1080</span></div>
+  <div class="frame"><div class="f chal">
+    <div class="fold" style="top:calc(var(--u) * 900)"><span>900</span></div>
+    <div class="g12">
+      <h2 class="title" style="grid-column:1/10">Challenges</h2>
+      <p class="intro" data-w>8 simulated testers used the real build at phone size.</p>
+    </div>
+    <div class="chs">
+      <article class="ch">
+        <div><span class="ch-num">01</span><h3 class="ch-title">Was I right?</h3></div>
+        <div class="ch-shot"><div><img src="orbit-mockups/ph-right.webp" alt="The right answer stays green and waits for Next"></div></div>
+        <div class="step"><div class="k">What happened</div><p data-w>8 of 8 weren't sure. The answer vanished after 1.3 seconds.</p></div>
+        <div class="step"><div class="k">What I did</div><p data-w>A right answer turns green and waits for her Next.</p></div>
+        <div class="step res"><div class="k">What it changed</div><p data-w>Every class answer waits for her.</p></div>
+      </article>
+      <article class="ch">
+        <div><span class="ch-num">02</span><h3 class="ch-title">The answer was always in one place</h3></div>
+        <div class="ch-shot"><div><img src="orbit-mockups/ph-askq.webp" alt="A class question with shuffled answers"></div></div>
+        <div class="step"><div class="k">What happened</div><p data-w>The right answer sat in the same place in all five questions. 3 of 8 noticed.</p></div>
+        <div class="step"><div class="k">What I did</div><p data-w>Shuffled the answers.</p></div>
+        <div class="step res"><div class="k">What it changed</div><p data-w>No pattern to learn instead of the content.</p></div>
+      </article>
+      <article class="ch">
+        <div><span class="ch-num">03</span><h3 class="ch-title">Where's Next?</h3></div>
+        <div class="ch-shot"><div><img src="orbit-mockups/ph-prac.webp" alt="Practice: the answer explained, Next on screen"></div></div>
+        <div class="step"><div class="k">What happened</div><p data-w>In Practice, 8 of 8 looked for Next below the screen.</p></div>
+        <div class="step"><div class="k">What I did</div><p data-w>Next stays on screen.</p></div>
+        <div class="step res"><div class="k">What it changed</div><p data-w>Practice no longer hides its next step.</p></div>
+      </article>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============================== 9 IMPACT ============================== -->
+<section class="block" data-block="impact" data-budget="40">
+  <div class="cap"><span><b>09 · Impact</b> — shared; only what happened<span class="wc"></span></span><span>0.5 screen · 1440 × 520</span></div>
+  <div class="frame"><div class="f outcome">
+    <div class="g12">
+      <div style="grid-column:1/10">
+        <h2 class="title">Impact</h2>
+        <p class="display" data-w>A working app you can open today.<br><span class="quiet">8 of 8 simulated testers finished all 6 tasks without a hint. The three issues above were fixed the same day.</span></p>
+        <div class="row-cta"><a class="btn btn-solid" href="https://orbit-git-studio-learning-app-liamhasson-2414s-projects.vercel.app" target="_blank" rel="noopener">Try Orbit<svg class="ic"><use href="#i-arrow-up-right"/></svg></a></div>
+      </div>
+    </div>
+    <img class="proud" src="orbit-mockups/mood-proud.webp" alt="Orbit, proud">
+  </div></div>
+</section>
+
+<!-- ============================== 10 NEXT ============================== -->
+<section class="block">
+  <div class="cap"><span><b>10 · Next project</b> — Nordic Logic peeks in; the chain is Orbit → Nordic Logic → Eventread → Cyvore → Marni Came → Pulse → Orbit</span><span>0.7 screen · 1440 × 630</span></div>
+  <div class="frame"><div class="f next">
+    <div class="peek nl">
+      <div class="peek-text">
+        <div class="peek-next">Next project<i></i><svg class="ic"><use href="#i-arrow-right"/></svg></div>
+        <div class="peek-title">Nordic Logic</div>
+        <p class="peek-line">A launch site for a startup with no clients to point to yet.</p>
+      </div>
+      <div class="peek-frame"><img src="orbit-mockups/nl-peek.jpg" alt="Nordic Logic's home page with the client portal overview"></div>
+    </div>
+  </div></div>
+</section>
+<section class="block">
+  <div class="cap"><span><b>10b · On Pulse</b> — Pulse's next project becomes Orbit (was Nordic Logic)</span><span>0.7 screen · 1440 × 630</span></div>
+  <div class="frame"><div class="f next from-pulse">
+    <div class="peek or">
+      <div class="peek-text">
+        <div class="peek-next">Next project<i></i><svg class="ic"><use href="#i-arrow-right"/></svg></div>
+        <div class="peek-title">Orbit</div>
+        <p class="peek-line">A test-prep app where a character draws every class.</p>
+      </div>
+      <div class="peek-frame"><img class="pp" src="orbit-mockups/hx-home-lean.webp" alt=""><img class="po" src="orbit-mockups/mood-calm.webp" alt="Orbit beside the phone"></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============================== HOME GRID ============================== -->
+<section class="block">
+  <div class="cap"><span><b>Home · the work grid</b> — Orbit at 02, Coming soon back at 08 (placement only; real cards stay as they are)</span><span>4 rows of 2</span></div>
+  <div class="frame"><div class="f home">
+    <div class="hg">
+      <div class="hc"><span class="nn">01</span><span class="t">Cyvore · new site (teaser)</span></div>
+      <div class="hc or"><span class="nn">02</span><span class="t">Orbit</span><img class="o" src="orbit-mockups/mood-calm.webp" alt=""><img class="p" src="orbit-mockups/ph-board-lean.webp" alt=""></div>
+      <div class="hc"><span class="nn">03</span><span class="t">Nordic Logic</span></div>
+      <div class="hc"><span class="nn">04</span><span class="t">Eventread</span></div>
+      <div class="hc"><span class="nn">05</span><span class="t">Cyvore</span></div>
+      <div class="hc"><span class="nn">06</span><span class="t">Marni Came</span></div>
+      <div class="hc"><span class="nn">07</span><span class="t">Pulse</span></div>
+      <div class="hc soon"><span class="nn">08</span><span class="t">Coming soon</span></div>
+    </div>
+    <div class="note" style="left:calc(var(--u) * 72);top:calc(var(--u) * 1110)">Orbit's home card: a short loop of the board drawing itself, Orbit beside it. The laptop in the home story is re-captured (separate OK).</div>
+  </div></div>
+</section>
+
+<!-- ============================== MOBILE ============================== -->
+<section class="block">
+  <div class="cap"><span><b>Mobile · 390</b> — the hero, then one Solution step</span><span>stacked, not scaled down</span></div>
+  <div class="phone-row">
+    <div class="frame"><div class="f m mh">
+      <a class="sh-back" href="#" aria-label="Back to projects"><svg class="ic"><use href="#i-chevron-left"/></svg></a>
+      <nav class="sh-nav" aria-label="Primary"><a class="pill" href="#">Projects</a><a class="pill" href="#">About</a><a class="pill" href="#">Contact</a></nav>
+      <div class="m-hero">
+        <div class="label">Mobile app · Product design</div>
+        <h1 class="title">Orbit</h1>
+        <p class="hero-line">A test-prep app where a character draws every class.</p>
+        <a class="btn btn-ghost">Try Orbit<svg class="ic"><use href="#i-arrow-up-right"/></svg></a>
+      </div>
+      <div class="m-stage">
+        <img class="orbit" src="orbit-mockups/mood-calm.webp" alt="Orbit, out above the phone">
+        <img class="phone" src="orbit-mockups/hx-home-straight.webp" alt="The phone, straighter, with the Today screen">
+      </div>
+      <div class="m-sol">
+        <h2 class="title">Solution</h2>
+        <p class="display">Built for one date in her calendar.</p>
+      </div>
+    </div></div>
+    <div class="frame"><div class="f m ms">
+      <div class="m-step" style="top:calc(var(--u) * 40)">
+        <div class="stepx" style="position:static;height:auto;border:0"><div class="n" style="font:400 calc(var(--u) * 13)/1 var(--mono);letter-spacing:.08em;color:var(--being)">01</div></div>
+        <p class="cap6">A guess before the class.</p>
+        <img src="orbit-mockups/ph-guess.webp" alt="Her guesses as bubbles">
+        <div class="chipr">
+          <div class="label" style="color:var(--being)">Research</div>
+          <p>Guessing first helps her remember: about 3× more than only reading the question.</p>
+          <p class="src">St. Hilaire, Chan &amp; Ahn 2024</p>
+        </div>
+      </div>
+      <div class="m-step" style="top:calc(var(--u) * 850)">
+        <div class="n" style="font:400 calc(var(--u) * 13)/1 var(--mono);letter-spacing:.08em;color:var(--being)">02</div>
+        <p class="cap6">The board draws itself.</p>
+        <img src="orbit-mockups/ph-board.webp" alt="AD 43 drawn">
+      </div>
+    </div></div>
+    <div class="phone-notes">
+      <h3>How it stacks at 390</h3>
+      <ol>
+        <li>The hero is the same scene, smaller and straighter: three cards instead of five, and Orbit steps out above the phone.</li>
+        <li>The pin goes away. Each Solution step is its own phone that plays its loop when it's on screen, with the chip under it.</li>
+        <li>The mood grid turns 3 × 4; the comic stacks; the live Orbit fills the width, and a vertical swipe still scrolls the page.</li>
+        <li>Reduced motion: still frames everywhere, and the live Orbit's own still mode.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+</main>
+<script>
+// hero: one scene markup for the big frame and the five beats
+const tpl = document.getElementById('hero-tpl');
+document.querySelectorAll('.hero-host').forEach((host) => {
+  host.appendChild(tpl.content.cloneNode(true));
+  host.querySelector('.phone').src = host.dataset.phone;
+  if (host.hasAttribute('data-clone')) host.querySelectorAll('[data-w]').forEach((e) => e.removeAttribute('data-w'));
+  if (!host.classList.contains('hero')) host.classList.add('hero');
+});
+// the 12 moods, in the app's order, on both grounds
+const MOODS = [['calm','Calm'],['searching','Searching'],['thinking','Thinking'],['combo','Combo'],['explain','Explain'],['proud','Proud'],['sleeping','Sleeping'],['wrong','Wrong'],['again','Again'],['stuck','Stuck'],['still-stuck','Still stuck'],['got-it','Got it']];
+for (const id of ['moods', 'moods-pale']) {
+  document.getElementById(id).innerHTML = MOODS.map(([f, n]) => `<div class="mood"><img src="orbit-mockups/mood-${f}.webp" alt="Orbit, ${n}"><span>${n}</span></div>`).join('');
+}
+// the live character page renders at 760 wide (Orbit and the mood buttons both fit); scale it to the frame
+const fitLive = () => document.querySelectorAll('.live-frame').forEach((fr) => {
+  const ifr = fr.querySelector('iframe'); const s = fr.clientWidth / 760;
+  ifr.style.height = (fr.clientHeight / s) + 'px'; ifr.style.transform = `scale(${s})`;
+});
+fitLive(); addEventListener('resize', fitLive);
+// word count per block: Liam's words only (titles, captions, sources and product text are not marked)
+document.querySelectorAll('[data-block]').forEach((b) => {
+  const n = [...b.querySelectorAll('[data-w]')].reduce((s, e) => s + e.textContent.trim().split(/\s+/).filter((w) => /[\w×]/.test(w)).length, 0);
+  const out = b.querySelector('.wc'); const max = +b.dataset.budget;
+  out.textContent = `${n} words · budget ${max}`; if (n > max) out.classList.add('over');
+});
+</script>
+</body>
+</html>
