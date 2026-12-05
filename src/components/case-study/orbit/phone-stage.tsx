@@ -7,8 +7,9 @@ import {
 } from "./phone3d";
 import "./phone-stage.css";
 
-/** For per-frame motion (the hero, the pinned Solution): moves the phone without a React render. */
-export type PhoneStageHandle = { setPose(p: PhonePose): void };
+/** For per-frame motion (the hero, the pinned Solution): moves the phone without a React render. `pose()`: the pose it holds
+    now, for whoever takes the phone over (the hero hands it to the Solution pin). */
+export type PhoneStageHandle = { setPose(p: PhonePose): void; pose(): PhonePose };
 
 type Mode = "pending" | "3d" | "still";
 
@@ -36,42 +37,57 @@ function StatusBar() {
   );
 }
 
+/** A WebGL canvas's context, given back at once (WEBGL_lose_context), not when the canvas is collected. */
+function loseContext(canvas: HTMLCanvasElement) {
+  try {
+    const gl = canvas.getContext("webgl2") as WebGL2RenderingContext | null;
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  } catch { /* nothing to give back */ }
+}
+
+/** Build the phone within a viewport of the screen; let it go only past two (a margin between, so a scroll that hovers
+    at the edge never builds it over and over). */
+const NEAR = "100% 0px", FAR = "200% 0px";
+
 /**
  * The 3D phone with the app on its glass. `screen` is the app (a 390 x 844 element: a loop, a poster, a still), placed in
  * the glass's safe area, whole and never clipped. `still` is the composed final frame: shown, and nothing built, under
- * reduced motion or without WebGL2, and if the GPU drops the context. One renderer; it draws only while in view, when the
- * pose or the size changes. `onReady`: after the first 3D frame.
+ * reduced motion or without WebGL2, and if the GPU drops the context (`onStill` then tells the owner, which may show its
+ * own still instead and leave `still` out). `priority`: the still is the first view's picture, so it loads at once.
+ * One renderer per mounted stage, on a canvas of its own: built only when the stage is near the viewport, disposed (and
+ * its context given back) when it is far, so a page of phones holds one or two contexts at a time. It draws only while in
+ * view, when the pose or the size changes. `onReady`: after the first 3D frame.
  */
-export function PhoneStage({ pose, screen, still, onReady, className, ref }: {
-  pose: PhonePose; screen: ReactNode; still: Media; onReady?: () => void; className?: string; ref?: Ref<PhoneStageHandle>;
+export function PhoneStage({ pose, screen, still, priority = false, onReady, onStill, className, ref }: {
+  pose: PhonePose; screen: ReactNode; still?: Media; priority?: boolean; onReady?: () => void; onStill?: () => void;
+  className?: string; ref?: Ref<PhoneStageHandle>;
 }) {
-  const rootRef = useRef<HTMLDivElement>(null), canvasRef = useRef<HTMLCanvasElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const glassRef = useRef<HTMLDivElement>(null), sheenRef = useRef<HTMLElement>(null);
   const [mode, setMode] = useState<Mode>("pending");
   const live = useRef<{ apply: (p: PhonePose) => void } | null>(null);
-  const firstPose = useRef(pose);
-  const onReadyRef = useRef(onReady);
-  useEffect(() => { onReadyRef.current = onReady; });
+  const held = useRef(pose);
+  const onReadyRef = useRef(onReady), onStillRef = useRef(onStill);
+  useEffect(() => { onReadyRef.current = onReady; onStillRef.current = onStill; });
 
   useEffect(() => {
-    const root = rootRef.current!, canvas = canvasRef.current!, glass = glassRef.current!, sheen = sheenRef.current!;
+    const root = rootRef.current!, glass = glassRef.current!, sheen = sheenRef.current!;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    let phone: PhoneHandle | null = null;
-    if (!reduce && hasWebGL2()) {
-      try { phone = createPhone(canvas, { reduceMotion: reduce }); } catch { phone = null; }
-    }
-    if (!phone) { setMode("still"); return; }
+    const toStill = () => { setMode("still"); onStillRef.current?.(); };
+    if (reduce || !hasWebGL2()) { toStill(); return; }
 
-    let pose = firstPose.current, width = 0, height = 0, visible = false, ready = false, raf = 0;
+    let phone: PhoneHandle | null = null, canvas: HTMLCanvasElement | null = null;
+    // prepared: the phone's light and shaders are ready (phone.prepare()), so drawing it costs a frame, not a stall
+    let width = 0, height = 0, visible = false, prepared = false, ready = false, failed = false, raf = 0;
     const draw = () => {
       raf = 0;
-      if (!phone || !visible) return;
+      if (!phone || !visible || !prepared) return;
       phone.render();
       if (!ready) { ready = true; setMode("3d"); onReadyRef.current?.(); }
     };
-    const schedule = () => { if (!raf && visible && phone) raf = requestAnimationFrame(draw); };
+    const schedule = () => { if (!raf && visible && phone && prepared) raf = requestAnimationFrame(draw); };
     const apply = (p: PhonePose) => {
-      pose = p;
+      held.current = p;
       phone?.setPose(p);
       const view = { width, height, distance: DIST };
       glass.style.transform = screenMatrix(p, view);
@@ -79,36 +95,57 @@ export function PhoneStage({ pose, screen, still, onReady, className, ref }: {
       sheen.style.transform = `translate3d(${sheenOffset(p)}px,0,0)`;
       schedule();
     };
-    const size = (w: number, h: number) => { width = w; height = h; phone?.setSize(w, h); apply(pose); };
-    phone.onContextLost(() => {
+    // the layout box (untransformed CSS px), the same measure on the first frame and on every resize
+    const measure = () => { width = root.clientWidth; height = root.clientHeight; phone?.setSize(width, height); apply(held.current); };
+    // let the phone go: the renderer, then its context (given back at once), then its canvas
+    const release = (giveBack: boolean) => {
       cancelAnimationFrame(raf); raf = 0;
-      const p = phone; phone = null; p?.dispose();
-      setMode("still");
-    });
+      const p = phone, c = canvas;
+      phone = null; canvas = null; prepared = false;
+      p?.dispose();
+      if (c) { if (giveBack) loseContext(c); c.remove(); }
+    };
+    const build = () => {
+      if (phone || failed) return;
+      const c = document.createElement("canvas");
+      c.className = "phone-stage-canvas";
+      c.setAttribute("aria-hidden", "true");
+      root.prepend(c);
+      try { phone = createPhone(c, { reduceMotion: false }); } catch { phone = null; }
+      if (!phone) { c.remove(); failed = true; toStill(); return; }
+      canvas = c;
+      const p = phone;
+      p.onContextLost(() => { release(false); failed = true; toStill(); });
+      measure();
+      // its light and shaders in steps of their own; a phone let go meanwhile is never drawn
+      p.prepare().then(
+        () => { if (phone === p) { prepared = true; schedule(); } },
+        () => { if (phone === p) { release(true); failed = true; toStill(); } },
+      );
+    };
 
-    const box = root.getBoundingClientRect();
-    size(box.width, box.height);
+    measure();
     live.current = { apply };
-    const ro = new ResizeObserver(([e]) => size(e.contentRect.width, e.contentRect.height));
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; schedule(); });
+    const ro = new ResizeObserver(measure);
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) build(); }, { rootMargin: NEAR });
+    const far = new IntersectionObserver(([e]) => { if (!e.isIntersecting) release(true); }, { rootMargin: FAR });
+    const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; schedule(); });
     ro.observe(root);
-    io.observe(root);
+    near.observe(root); far.observe(root); seen.observe(root);
     return () => {
       live.current = null;
-      ro.disconnect(); io.disconnect();
-      cancelAnimationFrame(raf);
-      phone?.dispose(); phone = null;
+      ro.disconnect(); near.disconnect(); far.disconnect(); seen.disconnect();
+      release(true);
     };
   }, []);
 
   const { yaw, pitch, roll, x, y, scale } = pose;
   useEffect(() => { live.current?.apply({ yaw, pitch, roll, x, y, scale }); }, [yaw, pitch, roll, x, y, scale]);
-  useImperativeHandle(ref, () => ({ setPose: (p) => live.current?.apply(p) }), []);
+  useImperativeHandle(ref, () => ({ setPose: (p) => { held.current = p; live.current?.apply(p); }, pose: () => ({ ...held.current }) }), []);
 
   const L = GLASS_LAYER;
   return (
     <div ref={rootRef} className={["phone-stage", className].filter(Boolean).join(" ")} data-mode={mode}>
-      <canvas ref={canvasRef} className="phone-stage-canvas" aria-hidden="true" hidden={mode === "still"} />
       <div className="phone-stage-css" hidden={mode === "still"}>
         <div className="phone-stage-persp" style={{ perspective: `${DIST}px` }}>
           <div ref={glassRef} className="phone-glass" style={{ width: L.width, height: L.height, borderRadius: L.radius, clipPath: `inset(0 round ${L.radius}px)` }}>
@@ -120,9 +157,11 @@ export function PhoneStage({ pose, screen, still, onReady, className, ref }: {
           </div>
         </div>
       </div>
-      {/* eslint-disable-next-line @next/next/no-img-element -- the composed still, the reduced-motion / no-WebGL fallback */}
-      <img className="phone-stage-still" src={still.src} alt={still.alt} width={still.width} height={still.height}
-        loading="lazy" decoding="async" hidden={mode !== "still"} />
+      {still && (
+        // eslint-disable-next-line @next/next/no-img-element -- the composed still, the reduced-motion / no-WebGL fallback
+        <img className="phone-stage-still" src={still.src} alt={still.alt} width={still.width} height={still.height}
+          loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} decoding="async" hidden={mode !== "still"} />
+      )}
     </div>
   );
 }

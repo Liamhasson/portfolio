@@ -132,6 +132,17 @@ export function screenMatrix(pose: PhonePose, view: PhoneView): string {
   return `matrix3d(${cols.join(",")})`;
 }
 
+/** Where a point of the glass layer (element px, as screenMatrix lays it) shows in the view, after the perspective. */
+export function projectGlass(pose: PhonePose, view: PhoneView, u: number, v: number): { x: number; y: number } {
+  const k = GLASS_LAYER.scale;
+  const L: M4 = [1 / k, 0, 0, -GLASS.width / 2, 0, -1 / k, 0, GLASS.height / 2, 0, 0, 1 / k, 0, 0, 0, 0, 1];
+  const V: M4 = [1, 0, 0, view.width / 2, 0, -1, 0, view.height / 2, 0, 0, 1, 0, 0, 0, 0, 1];
+  const F = mul(mul(V, glassModel(pose)), L);
+  const X = F[0] * u + F[1] * v + F[3], Y = F[4] * u + F[5] * v + F[7], Z = F[8] * u + F[9] * v + F[11];
+  const s = view.distance / (view.distance - Z), ox = view.width / 2, oy = view.height / 2;
+  return { x: ox + (X - ox) * s, y: oy + (Y - oy) * s };
+}
+
 /** Is the glass turned toward the camera (devices3d.js shows the screen layer only then)? */
 export function glassFacesCamera(pose: PhonePose, view: PhoneView): boolean {
   const m = glassModel(pose);
@@ -217,9 +228,18 @@ export interface PhoneHandle {
   /** The view's size in CSS px (the stage's box); the camera follows devices3d.js (fov from DIST). */
   setSize(width: number, height: number): void;
   render(): void;
+  /**
+   * Readies the light (the room's environment, PMREM) and compiles every shader, each in a task of its own after
+   * createPhone, so building a phone never holds the main thread long enough to stall a scroll (the shaders compile in
+   * the background where the browser can: KHR_parallel_shader_compile, renderer.compileAsync). Draw once it resolves.
+   */
+  prepare(): Promise<void>;
   onContextLost(cb: () => void): void;
   dispose(): void;
 }
+
+/** The next task (a macrotask): work after it runs apart from what came before. */
+const nextTask = () => new Promise<void>((r) => setTimeout(r, 0));
 
 /** The contact shadow's colour: neutral, a near-black from Orbit's night (the source tints it by panel colour; never here). */
 const SHADOW = new THREE.Color(APP_BACKGROUND).multiplyScalar(0.32);
@@ -246,11 +266,8 @@ export function createPhone(canvas: HTMLCanvasElement, opts: { reduceMotion: boo
   canvas.addEventListener("webglcontextlost", onLost);
 
   const scene = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment();
-  const env = pmrem.fromScene(room, 0.04).texture;
-  scene.environment = env;
+  let env: THREE.Texture | null = null, prepared: Promise<void> | null = null;   // the light comes in prepare()
   scene.environmentIntensity = 0.75;
-  pmrem.dispose(); room.dispose();
   const key = new THREE.DirectionalLight(0xfff3e6, 2.3); key.position.set(-0.55, 0.85, 1);
   const fill = new THREE.DirectionalLight(0xe2e8ff, 0.6); fill.position.set(1, 0.05, 0.55);
   const rim = new THREE.DirectionalLight(0xffffff, 2.2); rim.position.set(0.6, 0.7, -1);
@@ -300,6 +317,19 @@ export function createPhone(canvas: HTMLCanvasElement, opts: { reduceMotion: boo
       if (lost || disposed) return;
       renderer.render(scene, camera);
     },
+    prepare() {
+      return (prepared ??= (async () => {
+        await nextTask();
+        if (lost || disposed) return;
+        const pmrem = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment();
+        env = pmrem.fromScene(room, 0.04).texture;
+        scene.environment = env;
+        pmrem.dispose(); room.dispose();
+        await nextTask();
+        if (lost || disposed) return;
+        await renderer.compileAsync(scene, camera);
+      })());
+    },
     onContextLost(cb) { lostCbs.add(cb); },
     dispose() {
       if (disposed) return;
@@ -308,7 +338,7 @@ export function createPhone(canvas: HTMLCanvasElement, opts: { reduceMotion: boo
       lostCbs.clear();
       scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); });
       Object.values(M).forEach((m) => m.dispose());
-      (shadow.material as THREE.Material).dispose(); shTex.dispose(); env.dispose();
+      (shadow.material as THREE.Material).dispose(); shTex.dispose(); env?.dispose();
       // (no forceContextLoss: a remount (React's dev double effect, a route back) takes the same canvas's context again; a
       // lost one can't be reused. The context goes with the canvas.)
       renderer.dispose();

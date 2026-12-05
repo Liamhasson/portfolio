@@ -21,9 +21,45 @@
 [data-world="orbit"] .hero .title { font-size: calc(var(--u) * 132); }
 [data-world="orbit"] .hero-right { display: flex; align-items: center; gap: calc(var(--u) * 36); padding-bottom: calc(var(--u) * 6); }
 [data-world="orbit"] .hero-line { font-size: calc(var(--u) * 28); line-height: 1.2; letter-spacing: -.01em; color: var(--ink-3); max-width: 22ch; }
-/* the placeholder still: the board's composed frame, until the hero scene is built */
-[data-world="orbit"] .hero-still { position: absolute; left: calc(var(--u) * 640); top: calc(var(--u) * 360); width: calc(var(--u) * 728); height: calc(var(--u) * 560); border-radius: calc(var(--u) * 20); overflow: hidden; background: var(--panel); }
-[data-world="orbit"] .hero-still img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* the scene (hero-visual.tsx): the phone's stage and the cards' layer share one box (the cards land through the same
+   perspective as the glass), Orbit has a canvas box of his own, the still is the composed final frame. Positions in the
+   board's units; where the phone and Orbit sit inside these boxes is hero-visual.tsx's LAYOUTS. */
+[data-world="orbit"] .hero-scene { --hero-layout: desktop; position: absolute; inset: 0; pointer-events: none; }
+[data-world="orbit"] .hero-stage, [data-world="orbit"] .hero-cards { position: absolute; left: calc(var(--u) * 640); top: calc(var(--u) * 150); width: calc(var(--u) * 712); height: calc(var(--u) * 1200); }
+[data-world="orbit"] .hero-stage { z-index: 1; opacity: 0; transition: opacity .6s var(--settle); }
+[data-world="orbit"] .hero-scene[data-ready="yes"] .hero-stage { opacity: 1; }
+[data-world="orbit"] .hero-screen { opacity: 0; transition: opacity .35s ease-out; }
+[data-world="orbit"] .hero-scene[data-screen="on"] .hero-screen { opacity: 1; }
+[data-world="orbit"] .hero-cards { z-index: 2; perspective: 1100px; perspective-origin: 50% 50%; }
+[data-world="orbit"] .hero-orbit-box { position: absolute; z-index: 3; left: calc(var(--u) * 380); top: calc(var(--u) * 220); width: calc(var(--u) * 820); height: calc(var(--u) * 760); }
+[data-world="orbit"] .hero-orbit { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; }
+[data-world="orbit"] .hero-orbit-still { position: absolute; z-index: 3; display: block; height: auto; opacity: 0; transition: opacity .3s ease-out; }
+[data-world="orbit"] .hero-phone-hit { position: absolute; z-index: 4; left: calc(var(--u) * 800); top: calc(var(--u) * 320); width: calc(var(--u) * 392); height: calc(var(--u) * 895); border: 0; padding: 0; background: transparent; border-radius: calc(var(--u) * 64); cursor: zoom-in; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+[data-world="orbit"] .hero-phone-hit[aria-pressed="true"] { cursor: zoom-out; }
+[data-world="orbit"] .hero-phone-hit:focus-visible { outline: 2px solid var(--being); outline-offset: 6px; }
+[data-world="orbit"] .hero-still { position: absolute; left: calc(var(--u) * 360); top: calc(var(--u) * 160); width: calc(var(--u) * 1080); height: calc(var(--u) * 1190); }
+[data-world="orbit"] .hero-still img { display: block; width: 100%; height: 100%; object-fit: contain; }
+[data-world="orbit"] .hero-scene [hidden] { display: none !important; }
+/* first paint under reduced motion: the still, before any script has run (the stage then confirms it) */
+@media (prefers-reduced-motion: reduce) {
+  [data-world="orbit"] .hero-scene[data-mode="live"] > :not(.hero-still) { display: none !important; }
+  [data-world="orbit"] .hero-scene[data-mode="live"] > .hero-still[hidden] { display: block !important; }
+}
+/* the cards: the board's .c-chip / .c-pill / .c-trip / .c-cut in the app's own type, laid out in app px on the glass's
+   plane (390 x 844), each the size of the rect it lands on */
+[data-world="orbit"] .hero-card { position: absolute; left: 0; top: 0; box-sizing: border-box; display: flex; align-items: center; transform-origin: 0 0; opacity: 0;
+  font-family: var(--font-orbit-inter), system-ui, sans-serif; color: var(--ink); background: rgba(21, 26, 48, .66); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1.5px rgba(238, 240, 248, .16), 0 24px 48px -24px rgba(0, 0, 0, .7); backface-visibility: hidden; will-change: transform, opacity; }
+[data-world="orbit"] .hero-card.c-chip { justify-content: center; gap: 7px; padding: 0 14px; border-radius: 999px; font-weight: 500; font-size: 13.5px; line-height: 1; white-space: nowrap; }
+[data-world="orbit"] .hero-card.c-chip i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--being); }
+[data-world="orbit"] .hero-card.c-pill { padding: 0 18px; border-radius: 16px; font-weight: 500; font-size: 16px; line-height: 1.2; white-space: nowrap; }
+[data-world="orbit"] .hero-card.c-pill.is-right { color: var(--good); box-shadow: inset 0 0 0 1.5px var(--good), 0 24px 48px -24px rgba(0, 0, 0, .7); }
+[data-world="orbit"] .hero-card.c-trip { justify-content: space-between; gap: 16px; padding: 0 14px 0 18px; border-radius: 20px; box-shadow: inset 0 0 0 1.5px rgba(255, 138, 76, .7), 0 24px 48px -24px rgba(0, 0, 0, .7); }
+[data-world="orbit"] .hero-card.c-trip small { display: block; font-weight: 600; font-size: 11.5px; line-height: 1; letter-spacing: .1em; text-transform: uppercase; color: var(--being); }
+[data-world="orbit"] .hero-card.c-trip strong { display: block; margin-top: 6px; font: 700 19px/1.1 var(--font-orbit-bricolage), system-ui, sans-serif; letter-spacing: -.01em; }
+[data-world="orbit"] .hero-card.c-trip span { display: flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 999px; background: var(--being); color: #171a2e; font-weight: 600; font-size: 15px; }
+[data-world="orbit"] .hero-card.c-cut { justify-content: center; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  font: 700 38px/1 var(--font-orbit-bricolage), system-ui, sans-serif; letter-spacing: -.02em; white-space: nowrap; }
 /* ------------------------------ 2 at a glance ------------------------------ */
 [data-world="orbit"] .glance { padding: calc(var(--u) * 56) 0; }
 [data-world="orbit"] .strip { margin: 0 calc(var(--u) * 72); display: grid; grid-template-columns: calc(var(--u) * 300) calc(var(--u) * 210) calc(var(--u) * 230) 1fr; border-top: calc(var(--u) * 1) solid var(--line-2); border-bottom: calc(var(--u) * 1) solid var(--line-2); }
@@ -80,7 +116,13 @@
   [data-world="orbit"] .hero-right { display: block; padding: 0; }
   [data-world="orbit"] .hero-line { font-size: max(15px, calc(var(--u) * 20)); margin-top: calc(var(--u) * 14); max-width: none; }
   [data-world="orbit"] .hero-right .btn { margin-top: calc(var(--u) * 20); }
-  [data-world="orbit"] .hero-still { position: relative; left: auto; top: auto; width: 100%; height: calc(var(--u) * 300); margin-top: calc(var(--u) * 28); }
+  /* the board's Mobile 390 frame: the scene under the words, the full width of the frame; three cards; Orbit above the phone */
+  [data-world="orbit"] .hero-scene { --hero-layout: phone; position: relative; inset: auto; width: calc(var(--u) * 390); height: calc(var(--u) * 780); margin: calc(var(--u) * 110) calc(var(--u) * -16) 0; }
+  [data-world="orbit"] .hero-stage, [data-world="orbit"] .hero-cards { left: 0; top: calc(var(--u) * 130); width: calc(var(--u) * 390); height: calc(var(--u) * 650); }
+  [data-world="orbit"] .hero-orbit-box { left: 0; top: calc(var(--u) * -90); width: calc(var(--u) * 390); height: calc(var(--u) * 420); }
+  [data-world="orbit"] .hero-phone-hit { left: calc(var(--u) * 75); top: calc(var(--u) * 170); width: calc(var(--u) * 240); height: calc(var(--u) * 500); border-radius: calc(var(--u) * 36); }
+  [data-world="orbit"] .hero-still { left: 0; top: calc(var(--u) * -90); width: calc(var(--u) * 390); height: calc(var(--u) * 870); }
+  [data-world="orbit"] .hero-card[data-only="desktop"] { display: none; }
   [data-world="orbit"] .glance { padding: calc(var(--u) * 24) calc(var(--u) * 16); }
   [data-world="orbit"] .strip { margin: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   [data-world="orbit"] .strip > div { padding: calc(var(--u) * 18) calc(var(--u) * 12) calc(var(--u) * 18) 0; border-left: 0; border-top: calc(var(--u) * 1) solid var(--line); }

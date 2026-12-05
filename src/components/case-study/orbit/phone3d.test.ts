@@ -9,6 +9,7 @@ import {
   buildPhone,
   glassFacesCamera,
   insideRoundedRect,
+  projectGlass,
   safeArea,
   screenMatrix,
   type PhonePose,
@@ -147,3 +148,18 @@ describe("glassFacesCamera", () => {
     expect(glassFacesCamera({ ...REST_POSE, yaw: 180 }, VIEW)).toBe(false);
   });
 });
+
+describe("projectGlass", () => {
+  it("puts a point of the glass layer where the browser draws it (the hero aims Orbit and the cards with it)", () => {
+    const view = { width: 712, height: 1200, distance: DIST };
+    for (const pose of [REST_POSE, { yaw: -18, pitch: 8, roll: 0, x: 0, y: 17, scale: 2.55 }, { yaw: 12, pitch: -6, roll: -3, x: -40, y: 60, scale: 1.4 }]) {
+      const m = screenMatrix(pose, view);
+      for (const [u, v] of [[0, 0], [GLASS_LAYER.width, GLASS_LAYER.height], [GLASS_LAYER.app.x + 195, GLASS_LAYER.app.y + 85]] as Pt[]) {
+        const [x, y] = cssProject(m, view, u, v), p = projectGlass(pose, view, u, v);
+        expect(Math.abs(p.x - x)).toBeLessThan(0.01);
+        expect(Math.abs(p.y - y)).toBeLessThan(0.01);
+      }
+    }
+  });
+});
+

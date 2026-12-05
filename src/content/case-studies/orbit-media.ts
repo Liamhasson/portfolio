@@ -27,6 +27,14 @@ export const ORBIT_LOOPS: Record<LoopId, Media & { rects: string }> = {
   teach: loop("teach", "Teach Orbit: Orbit says Rome left because Boudicca beat its army. She puts him right."),
 };
 
+/** The hero's composed final frame (the phone on Today, Orbit calm beside it; above it on phones): the reduced-motion and
+ *  no-WebGL2 hero, photographed from the live hero's idle (scripts/capture/orbit-hero-still.mjs) on a clear ground. */
+export const ORBIT_HERO_STILL = {
+  alt: "Orbit, calm, beside a phone showing the app's Today screen: your first class is ready.",
+  desktop: { src: `${BASE}/hero.webp`, width: 2160, height: 2380 },
+  phone: { src: `${BASE}/hero-phone.webp`, width: 780, height: 1740 },
+} as const;
+
 /** Orbit's twelve moods as transparent PNGs, all cut to one shared box so they line up in a grid. */
 const POSE = { width: 463, height: 439 } as const;
 const pose = (id: Mood, label: string, alt: string): Media & { label: string } => ({ src: `${BASE}/poses/${id}.png`, alt, label, ...POSE });
