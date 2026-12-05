@@ -140,7 +140,7 @@ showing the reel's poster.
 
 - **The stroke:** the panel's inset ring (`.panel::after`) goes.
 - **Comic loops (my call):** each panel is re-recorded from Orbit's own engine in the same pose and framing as today's
-  still, for about 4 s, made seamless (the tail fades into the head), with the panel's ground baked in so no
+  still, for about 4 s, made seamless the way the Today loop is (orbit-clip.mjs `matchLoop`: a long take, the closest start and end pair, a hard cut; a fade would show two Orbits), with the panel's ground baked in so no
   transparency is needed. Panel 1's phone plays the board drawing on its screen. The Caveat lettering stays as HTML on
   top. Files: `comic/panel-{1,2,3}.{mp4,webm,jpg}`.
 - **Moving moods (my proposal: all of them moving while on screen):** each tile is a seamless ~3 s loop of that mood
