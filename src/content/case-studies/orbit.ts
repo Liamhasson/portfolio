@@ -11,7 +11,7 @@ export const orbit: CaseStudy = {
   slug: "orbit",
   title: "Orbit",
   descriptor: "Mobile app · Product design",
-  line: "A test-prep app where a character draws every class.",
+  line: "Every class in Orbit is built on how people really learn.",
   liveUrl: ORBIT_PREVIEW_URL,
   liveLabel: "Try Orbit",
   atAGlance: {
