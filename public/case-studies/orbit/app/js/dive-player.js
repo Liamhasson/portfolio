@@ -21,11 +21,11 @@
 // being shoved (shoving under a still picture would leave ghosts); otherwise it shoves, as without it.
 // The way out always shoves things home. Start presses in while Orbit hops, its button goes first,
 // and the words lift as they fade; what is shoved dims as it goes. Each swell is a little different
-// (random: its unevenness).
+// (random: its unevenness). tune: the swell's timing and wave front (js/dive.js SWELL; the lab tries others).
 // A tap anywhere while a dive runs (or play again, either way) hurries it to its end: one dive at a
 // time. play resolves with the direction that finished; a play toward where it already is resolves
 // at once ('today' or 'board') and moves nothing. start: 'board' for a player made again there.
-import { swellAt, pushFor, ringPath, dimFor, CARD_RADIUS, PUSH_FROM, DIVE_IN_MS, DIVE_OUT_MS } from './dive.js';
+import { swellAt, pushFor, ringPath, dimFor, CARD_RADIUS, PUSH_FROM, SWELL } from './dive.js';
 import { jumpAt } from './moves.js';
 
 const FADE_MS = 150;                     // reduced motion: a crossfade, nothing moves
@@ -39,7 +39,7 @@ const blend = (a, b, t) => a.map((c, i) => lerp(c, b[i], t));
 const rgb = c => `rgb(${c.map(Math.round).join(', ')})`;
 const view = () => ({ w: innerWidth, h: innerHeight });
 
-export function createDive({ panel, board, orbit, reduce = false, slow = 1, words = null, edge = null, push = [], onFull = null, wave = null, boardRGB = TILE_RGB, start = 'today', random = Math.random }) {
+export function createDive({ panel, board, orbit, reduce = false, slow = 1, words = null, edge = null, push = [], onFull = null, wave = null, boardRGB = TILE_RGB, start = 'today', random = Math.random, tune = SWELL }) {
   const cardAt = e => blend(CARD_RGB, boardRGB, e);           // the card turning into the board (the app's: its page colour)
   let state = start === 'board' ? 'board' : 'today', run = null;
   const button = words && words.querySelector ? words.querySelector('button') : null;
@@ -74,7 +74,7 @@ export function createDive({ panel, board, orbit, reduce = false, slow = 1, word
   const place = (el, r) => { el.style.left = px(r.x); el.style.top = px(r.y); el.style.width = px(r.w); el.style.height = px(r.h); };
 
   function apply(u, m, r) {
-    const v = view(), d = swellAt(u, m.card, v, m.src, r.seed), w = d.win, c = m.card;
+    const v = view(), d = swellAt(u, m.card, v, m.src, r.seed, tune), w = d.win, c = m.card;
     board.style.visibility = 'visible';
     // still the card exactly (Start pressing in), then the water's edge
     const path = ringPath(d.ring);
@@ -85,7 +85,7 @@ export function createDive({ panel, board, orbit, reduce = false, slow = 1, word
     if (edge) { edge.setAttribute('d', path); edge.style.opacity = String(d.edge); }
     // bend or shove: decided once, as the card starts to swell, and kept to the end of this dive
     if (!r.mode && u >= PUSH_FROM) r.mode = r.dir === 'in' && wave && wave.ready ? 'wave' : 'push';
-    if (r.mode === 'wave') wave.render(d, v, r.t);
+    if (r.mode === 'wave') wave.render(d, v, r.t, tune);
     else push.forEach((el, i) => { const dy = pushFor(m.push[i], m.card, w); el.style.transform = dy ? `translateY(${px(dy)})` : ''; el.style.opacity = d.e > 0 ? String(dimFor(d.e)) : ''; });
     orbit.setPlace(orbitAt(u, m));
     if (r.dir === 'in' && d.full && !r.full) { r.full = true; if (onFull) onFull(); }
@@ -137,7 +137,7 @@ export function createDive({ panel, board, orbit, reduce = false, slow = 1, word
     if (dir === 'out') panel.style.visibility = '';
     r.m = measure(opts);
     if (wave && !reduce && dir === 'in') wave.prepare();          // a picture of Today, while Orbit hops
-    const dur = reduce ? FADE_MS * slow : (dir === 'in' ? DIVE_IN_MS : DIVE_OUT_MS) * slow;
+    const dur = reduce ? FADE_MS * slow : (dir === 'in' ? tune.inMs : tune.outMs) * slow;
     if (!reduce) parts('visible');
     const at = k => (reduce ? fade(k, dir) : apply(dir === 'in' ? k : 1 - k, r.m, r));
     if (reduce) orbit.setPlace(val(dir === 'in' ? opts.to : opts.from));   // otherwise the jump is the arc itself

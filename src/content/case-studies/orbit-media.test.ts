@@ -6,7 +6,60 @@ import { ORBIT_CHALLENGE_MEDIA, ORBIT_COMIC_MEDIA, ORBIT_LOOPS, ORBIT_POSES } fr
 const pub = (p: string) => path.join(process.cwd(), "public", p);
 const exists = (p: string) => fs.existsSync(pub(p));
 
+/** A video's colour tags, from its container: the MP4's `colr` nclx box, or the WebM's Colour element. */
+function colourTags(file: string) {
+  const b = fs.readFileSync(file);
+  if (file.endsWith(".mp4")) {
+    const i = b.indexOf("colrnclx");
+    if (i < 0) return null;
+    return { primaries: b.readUInt16BE(i + 8), transfer: b.readUInt16BE(i + 10), matrix: b.readUInt16BE(i + 12), fullRange: (b[i + 14] & 0x80) !== 0 };
+  }
+  const el = (a: number, c: number) => { const j = b.indexOf(Buffer.from([a, c, 0x81])); return j < 0 ? null : b[j + 3]; };
+  // Matroska: MatrixCoefficients 55B1, Range 55B9 (1 broadcast, 2 full), TransferCharacteristics 55BA, Primaries 55BB
+  return { primaries: el(0x55, 0xbb), transfer: el(0x55, 0xba), matrix: el(0x55, 0xb1), fullRange: el(0x55, 0xb9) === 2 };
+}
+
+/** A WebP's pixel size, from its header (VP8X, VP8L or VP8). */
+function webpSize(file: string) {
+  const b = fs.readFileSync(file);
+  const kind = b.toString("ascii", 12, 16);
+  if (kind === "VP8X") return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+  if (kind === "VP8L") { const v = b.readUInt32LE(21); return { w: 1 + (v & 0x3fff), h: 1 + ((v >> 14) & 0x3fff) }; }
+  return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+}
+
 describe("Orbit media", () => {
+  test("the app snapshot is the commit the captures are pinned to", () => {
+    const pin = fs.readFileSync(path.join(process.cwd(), "scripts/capture/orbit-pin.mjs"), "utf8").match(/SNAPSHOT_COMMIT = "([0-9a-f]{40})"/)?.[1];
+    const snap = fs.readFileSync(pub("/case-studies/orbit/app/SNAPSHOT.txt"), "utf8").split("\n")[0];
+    expect(pin).toBe("2cd7e3702466988d7ad778c3df8b6fc877de6ce7");   // the slower, softer swell (5 Dec)
+    expect(snap).toBe(pin);
+  });
+
+  test("each hero piece's picture is exactly its box in swell.rects.json, at 3x (drawn 1:1, never stretched)", () => {
+    const swell = JSON.parse(fs.readFileSync(pub(ORBIT_LOOPS.swell.rects), "utf8"));
+    for (const r of swell) {
+      const s = webpSize(pub(`/case-studies/orbit/hero-pieces/${r.id}.webp`));
+      expect(r.img, r.id).toBeDefined();
+      expect({ w: s.w / 3, h: s.h / 3 }, r.id).toEqual({ w: r.img.w, h: r.img.h });
+      // the box holds the rect: it starts at or before it (by under a px) and ends at or after it
+      expect(r.img.dx).toBeLessThanOrEqual(0); expect(r.img.dx).toBeGreaterThan(-1);
+      expect(r.img.dy).toBeLessThanOrEqual(0); expect(r.img.dy).toBeGreaterThan(-1);
+      expect(r.img.dx + r.img.w).toBeGreaterThanOrEqual(r.w - 0.05);
+      expect(r.img.dy + r.img.h).toBeGreaterThanOrEqual(r.h - 0.05);
+    }
+  });
+
+  test("every loop and challenge clip is limited range, BT.709 matrix and primaries, sRGB transfer, tagged as such", () => {
+    // full range, Chrome showed the AV1 twin range-expanded (Today's ground 0,1,20 for the app's 13,16,33)
+    const want = { primaries: 1, transfer: 13, matrix: 1, fullRange: false };
+    const files = [
+      ...Object.values(ORBIT_LOOPS).flatMap((l) => [l.src, l.src.replace(/\.mp4$/, ".webm")]),
+      ...ORBIT_CHALLENGE_MEDIA.map((c) => c.src),
+    ];
+    for (const f of files) expect(colourTags(pub(f)), f).toEqual(want);
+  });
+
   test("every loop has its video, webm, poster and rects file", () => {
     for (const [id, loop] of Object.entries(ORBIT_LOOPS)) {
       expect(exists(loop.src), `${id} mp4`).toBe(true);

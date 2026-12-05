@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import rects from "../../../../public/case-studies/orbit/loops/swell.rects.json";
-import { HERO_CARDS_DESKTOP, HERO_CARDS_PHONE, HERO_TIMES, cardMotion, heroFrame, landsAt, restTransform, type HeroCard } from "./hero-timeline";
+import { HERO_CARDS_DESKTOP, HERO_CARDS_PHONE, HERO_TIMES, cardMotion, heroFrame, landsAt, restTransform, type HeroCard, glassFillGrid } from "./hero-timeline";
 
 const rectOf = (id: string) => rects.find((r) => r.id === id)!;
 const landing = (card: HeroCard, cards: readonly HeroCard[]) => {
@@ -228,5 +228,40 @@ describe("a card hands over to the screen", () => {
       expect(heroFrame(landsAt(c), HERO_CARDS_DESKTOP, rects).cards[i].landed).toBe(true);
       expect(heroFrame(landsAt(c), HERO_CARDS_DESKTOP, rects).cards[i].opacity).toBe(1);   // it is still all there as the piece appears under it
     });
+  });
+});
+
+describe("glassFillGrid: the glass's margins, from the loop averaged into cells", () => {
+  const glass = { width: 441.307, height: 937.778, app: { x: 25.654, y: 66.196, width: 390, height: 844 } };
+  const g = glassFillGrid(glass, { width: 780, height: 1688 });
+  it("averages by halving (each step after the first an exact 2x2 box average) to cells of about 16 app px", () => {
+    expect(780 / 2 - g.steps[0].w).toBeGreaterThanOrEqual(0); expect(780 / 2 - g.steps[0].w).toBeLessThan(16);
+    expect(1688 / 2 - g.steps[0].h).toBeGreaterThanOrEqual(0); expect(1688 / 2 - g.steps[0].h).toBeLessThan(16);
+    for (let i = 1; i < g.steps.length; i++) expect(g.steps[i]).toEqual({ w: g.steps[i - 1].w / 2, h: g.steps[i - 1].h / 2 });
+    expect(g.cells).toEqual(g.steps.at(-1));
+    expect(g.cw).toBeGreaterThan(12); expect(g.cw).toBeLessThan(20);
+    expect(g.ch).toBeGreaterThan(12); expect(g.ch).toBeLessThan(20);
+    expect(g.cw * g.cells.w).toBeCloseTo(390, 6); expect(g.ch * g.cells.h).toBeCloseTo(844, 6);
+  });
+  it("lays the cells exactly on the app, and its carried-out edges reach past every edge of the glass", () => {
+    expect(g.at.x + g.pad.left * g.cw).toBeCloseTo(glass.app.x, 6);
+    expect(g.at.y + g.pad.top * g.ch).toBeCloseTo(glass.app.y, 6);
+    expect(g.grid).toEqual({ w: g.cells.w + g.pad.left + g.pad.right, h: g.cells.h + g.pad.top + g.pad.bottom });
+    // a smooth draw reads a cell past its last: a cell and a half beyond the glass on every side
+    expect(g.at.x).toBeLessThanOrEqual(-1.5 * g.cw);
+    expect(g.at.y).toBeLessThanOrEqual(-1.5 * g.ch);
+    expect(g.at.x + g.grid.w * g.cw).toBeGreaterThanOrEqual(glass.width + 1.5 * g.cw);
+    expect(g.at.y + g.grid.h * g.ch).toBeGreaterThanOrEqual(glass.height + 1.5 * g.ch);
+  });
+});
+
+describe("the cards against the swell loop", () => {
+  it("every card has landed and faded into the loop while it still holds Today at rest (1.5 s before Start, orbit-clip.mjs)", () => {
+    const TODAY_HOLD = 1.5;   // the loop starts on Today at rest and taps Start 1.5 s in (the class's swell follows)
+    for (const cards of [HERO_CARDS_DESKTOP, HERO_CARDS_PHONE]) {
+      const first = Math.min(...cards.map(landsAt)), last = Math.max(...cards.map(landsAt));
+      // the loop starts at the first landing (the screen comes on); the last card has faded by last + fade
+      expect(last + HERO_TIMES.fade - first).toBeLessThan(TODAY_HOLD);
+    }
   });
 });

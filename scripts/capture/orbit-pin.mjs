@@ -1,13 +1,14 @@
 // The capture scripts record the preview's branch-alias URL, which moves when that branch is pushed. Before recording,
-// check that the preview still serves the snapshot's commit (be63093): js/flow.js and js/orbit.js must be byte-identical
-// to the same files at that commit in the Orbit repo (read only: `git show`, never a change there). If the Orbit repo is
-// not on this machine, the snapshot copy in public/case-studies/orbit/app (that same commit) stands in.
+// check that the preview still serves the snapshot's commit (2cd7e37; be63093 until the slower swell, 5 Dec): js/flow.js,
+// js/orbit.js and the swell's own files (all 2cd7e37 changed in the snapshot) must be byte-identical to the same files at
+// that commit in the Orbit repo (read only: `git show`, never a change there). If the Orbit repo is not on this machine,
+// the snapshot copy in public/case-studies/orbit/app (that same commit) stands in.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 
-export const SNAPSHOT_COMMIT = "be63093d4b4b3400aa73012fbcb161a96b5f75e0";
+export const SNAPSHOT_COMMIT = "2cd7e3702466988d7ad778c3df8b6fc877de6ce7";
 const ORBIT_REPO = process.env.ORBIT_REPO ?? `${process.env.HOME}/Documents/Case studies assets/My AI Agent/products/orbit/build`;
-const FILES = ["js/flow.js", "js/orbit.js"];
+const FILES = ["js/flow.js", "js/orbit.js", "js/dive.js", "js/dive-player.js", "js/swell-wave.js"];
 
 function pinned(file) {
   try {

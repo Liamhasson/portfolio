@@ -7,8 +7,17 @@
 //
 // Nothing is stretched: the water's edge moves (a clip on the board), so words stay sharp while they
 // fade and the outline stays thin. It only ever spreads: no part of its edge comes back in.
-export const DIVE_IN_MS = 700;
-export const DIVE_OUT_MS = 600;
+// The swell's timing and the wave's front, in one place so the lab (dive.html) can try others side by
+// side before the app takes one. inMs / outMs: the dive each way; ease: how the water spreads (a cubic
+// bezier); lead: how far the wave's front runs outside the water's edge (px); rise / fade: the wave
+// comes up over e 0..rise and dies away over e fade..1.
+// Liam, 5 Dec 2026: 700 ms went too fast; of the lab's tries he took B, 1100 ms with a gentle
+// ease-in-out (it starts soft and lands soft; its fastest moment is about 40% slower than before).
+export const SWELL = { inMs: 1100, outMs: 800, ease: [0.42, 0, 0.4, 1], lead: 18, rise: 0.2, fade: 0.7 };
+// the swell before 5 Dec, kept for the lab's before / after
+export const SWELL_BEFORE = { inMs: 700, outMs: 600, ease: [0.4, 0.05, 0.3, 1], lead: 18, rise: 0.2, fade: 0.7 };
+export const DIVE_IN_MS = SWELL.inMs;
+export const DIVE_OUT_MS = SWELL.outMs;
 export const PUSH_FROM = 0.15;      // the swell waits for Orbit's hop to begin
 export const CARD_RADIUS = 20;      // the card's corners (styles.css .up-next)
 export const WORDS_GONE = 0.3;      // the words have faded by this far into the swell
@@ -17,7 +26,7 @@ const SHOVE_GAP = 12;               // what gets shoved keeps this much room fro
 export const PRESS = 0.04;          // Start presses in by this much while Orbit hops (Liam, 27 Nov)
 export const BUTTON_GONE = 0.04;    // the orange button is gone in a frame or two: half-faded orange reads brown
 export const RISE = 14;             // the words lift this many px as they fade
-export const SKIN_LEAD = 18;        // the wave's front runs this far outside the card's edge
+export const SKIN_LEAD = SWELL.lead; // the wave's front runs this far outside the card's edge
 
 export const RING = 96;             // points round the water's edge (one every 3.75°)
 const SOURCE_PULL = 0.6;            // it spreads from between her finger and the card's middle
@@ -31,8 +40,10 @@ function bezier(x1, y1, x2, y2) {
   const b = (t, p, q) => { const a = 1 - t; return 3 * a * a * t * p + 3 * a * t * t * q + t * t * t; };
   return x => { if (x <= 0) return 0; if (x >= 1) return 1; let lo = 0, hi = 1; for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; if (b(m, x1, x2) < x) lo = m; else hi = m; } return b((lo + hi) / 2, y1, y2); };
 }
-// a quick surge as Start lets go, then it slows as it spreads, like water losing its push
-const spread = bezier(0.4, 0.05, 0.3, 1);
+// how the water spreads (SWELL.ease: it gathers as Start lets go, spreads, then slows into the walls,
+// like water losing its push); one curve per ease, made once
+const eases = new Map();
+function easeFor(p) { const key = p.join(); if (!eases.has(key)) eases.set(key, bezier(...p)); return eases.get(key); }
 const fract = x => x - Math.floor(x);
 const hash = (seed, j) => fract(Math.sin((seed + 1) * 12.9898 + j * 78.233) * 43758.5453);
 // how much each way lags (0 leads, 1 lags most): a few broad lobes, set by the seed, drifting with k
@@ -72,7 +83,8 @@ function toWalls(o, dx, dy, v) {
 // swell's own unevenness. ring: the water's edge, { x, y, r }: r[i] is how far it reaches from (x, y)
 // at the angle 2πi/RING (screen angles: y down). win: the box round it, kept to the screen; e: how far it has spread
 // (0..1); words / edge: the opacity of the card's words and of its outline; full: it covers the screen.
-export function swellAt(u, card, view, src = null, seed = 0) {
+export function swellAt(u, card, view, src = null, seed = 0, tune = SWELL) {
+  const spread = easeFor(tune.ease);
   const k = clamp01((clamp01(u) - PUSH_FROM) / (1 - PUSH_FROM));
   const mid = { x: card.x + card.w / 2, y: card.y + card.h / 2 };
   const inset = CARD_RADIUS;
@@ -114,15 +126,15 @@ export function swellAt(u, card, view, src = null, seed = 0) {
 export const dimFor = e => 1 - 0.65 * clamp01(e);
 
 // The distortion wave (js/wavegl.js, Orbit's one signature motif) riding the water's edge: its front
-// runs SKIN_LEAD px ahead of it all the way round (ring), so what the water reaches bends, blurs and
+// runs tune.lead px ahead of it all the way round (ring), so what the water reaches bends, blurs and
 // splits into colour, then the water covers it. d: swellAt's result; t: seconds since the dive began.
 // The state is the one js/wavegl.js render() takes; with a ring its front follows the ring.
 function smooth(a, b, x) { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
-export function skinAt(d, view, t) {
-  const energy = smooth(0, 0.2, d.e) * (1 - smooth(0.7, 1, d.e));
+export function skinAt(d, view, t, tune = SWELL) {
+  const energy = smooth(0, tune.rise, d.e) * (1 - smooth(tune.fade, 1, d.e));
   return {
     ox: d.ring.x, oy: d.ring.y, ring: Float32Array.from(d.ring.r), tilt: 0, squash: 1,
-    spine: 0, spineY: 0, radius: SKIN_LEAD,
+    spine: 0, spineY: 0, radius: tune.lead,
     time: t, energy, swell: 10 * energy, width: view.w, height: view.h,
     gravity: 0, glow: 0.85 * energy, clearRadius: 0, rim: 0,
   };

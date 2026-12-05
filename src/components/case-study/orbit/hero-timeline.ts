@@ -14,8 +14,13 @@
  * matrix3d (phone3d.ts screenMatrix) and a translate to the app's box, so a card at rest IS its rect on the screen.
  */
 
-/** A piece of the recorded screen (scripts/capture/orbit-clip.mjs, `<loop>.rects.json`), in app px (390 x 844). */
-export type ScreenRect = { id: string; x: number; y: number; w: number; h: number; onScreen?: boolean; text?: string };
+/** A piece of the recorded screen, in app px (390 x 844), from `<loop>.rects.json`: swell's are Today's pieces, measured
+    and pictured by scripts/capture/orbit-hero-pieces.mjs; `img` is its picture's box (offset from the rect, and size:
+    the picture covers whole px, so it is a little larger than the rect), drawn there at 1:1. */
+export type ScreenRect = {
+  id: string; x: number; y: number; w: number; h: number; onScreen?: boolean; text?: string;
+  img?: { dx: number; dy: number; w: number; h: number };
+};
 
 /** Today's pieces (scripts/capture/orbit-hero-pieces.mjs): its title line, the class card, the test chip, the path card. */
 export type HeroCardId = "title" | "class-card" | "test-chip" | "path-card";
@@ -201,5 +206,36 @@ export function heroFrame(t: number, cards: readonly HeroCard[], rects: readonly
     orbitMove: t < T.peekAt ? "hidden" : t < T.comeOutAt ? "peek" : "out",
     orbitShown: smooth((t - T.orbitAt) / T.orbitIn),
     nudge: phoneNudge(t, cards, rects),
+  };
+}
+
+/**
+ * The glass around the app (hero-visual.tsx): the loop's frame averaged into cells of about 16 app px (halved step by
+ * step: a smooth half-size draw is a 2x2 box average, so every pixel counts), laid on the app in a small grid whose
+ * edge cells are carried out past the glass's edge. The hero keeps those only within a few px of the app, fading into
+ * the screen's ground (the darkest cell), so what crosses the app's edge eases off and never smears across the margin.
+ * Pure geometry: sizes in px of the loop, positions in the glass layer's (app) px.
+ */
+export function glassFillGrid(
+  glass: { width: number; height: number; app: { x: number; y: number; width: number; height: number } },
+  loop: { width: number; height: number }, halvings = 5,
+) {
+  // the first step to the largest size near half that halves exactly every step after (so each later step is a true
+  // 2x2 average, and no sample ever falls outside its source)
+  const f = 2 ** (halvings - 1);
+  const steps: { w: number; h: number }[] = [];
+  let w = Math.floor(loop.width / 2 / f) * f, h = Math.floor(loop.height / 2 / f) * f;
+  for (let i = 0; i < halvings; i++) { steps.push({ w, h }); w /= 2; h /= 2; }
+  const cells = steps[steps.length - 1];
+  const A = glass.app, cw = A.width / cells.w, ch = A.height / cells.h;
+  // enough carried-out cells to pass the glass's edge by a cell and a half (a smooth draw reads a cell past its last)
+  const pad = {
+    left: Math.ceil(A.x / cw + 1.5), top: Math.ceil(A.y / ch + 1.5),
+    right: Math.ceil((glass.width - A.x - A.width) / cw + 1.5), bottom: Math.ceil((glass.height - A.y - A.height) / ch + 1.5),
+  };
+  return {
+    steps, cells, cw, ch, pad,
+    grid: { w: cells.w + pad.left + pad.right, h: cells.h + pad.top + pad.bottom },
+    at: { x: A.x - pad.left * cw, y: A.y - pad.top * ch },
   };
 }

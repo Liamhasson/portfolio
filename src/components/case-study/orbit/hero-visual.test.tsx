@@ -192,6 +192,8 @@ describe("OrbitHeroVisual", () => {
       const img = card.querySelector("img")!;
       expect(img.getAttribute("src")).toBe(`/case-studies/orbit/hero-pieces/${id}.webp`);
       expect(img).toHaveAttribute("alt", "");
+      // the picture at its own box, 1:1 (not stretched into the rect)
+      expect([img.style.left, img.style.top, img.style.width, img.style.height]).toEqual([`${r.img!.dx}px`, `${r.img!.dy}px`, `${r.img!.w}px`, `${r.img!.h}px`]);
       expect(fs.existsSync(path.resolve(__dirname, `../../../../public/case-studies/orbit/hero-pieces/${id}.webp`))).toBe(true);
     }
     // the covers: one canvas the loop's size on the app, over the loop, in the screen's box (they fade in with it)

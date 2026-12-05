@@ -1,10 +1,13 @@
 // The hero's cards: pieces of the app's own Today screen, as the swell loop shows it (Liam, 5 Dec: only what is on the
-// shown screen). Served locally from the snapshot (public/case-studies/orbit/app, the app's code at be63093) with the
+// shown screen). Served locally from the snapshot (public/case-studies/orbit/app, the app's code at SNAPSHOT_COMMIT, orbit-pin.mjs) with the
 // app's own page shell (index.html at that commit, read from the Orbit repo with `git show`, never a change there),
 // at 390x844, on Today (?screen=home, the same link the swell loop was recorded from), at rest.
 // For each piece: its rect and its words, measured from the DOM, then lined up with the loop's own Today frame (the
 // recording was made on the preview, whose type can sit up to a pixel apart), and a picture of the piece alone (3x,
 // transparent around it): the card IS the element it lands on, so its landing hands over to the video seamlessly.
+// A picture covers whole CSS px (the rect's start floored, its end ceiled: whole device px at 3x), so its box is not the
+// rect's: each rect carries its picture's box (img: offset from the rect and size, app px), and the card draws the
+// picture there, at 1:1, never stretched into the rect.
 // Headless Chrome on the GPU.
 // Usage: node scripts/capture/orbit-hero-pieces.mjs
 //   -> public/case-studies/orbit/hero-pieces/<id>.webp and public/case-studies/orbit/loops/swell.rects.json
@@ -87,12 +90,21 @@ try {
   await pieces.evaluate(() => document.fonts.ready);
   await pieces.waitForTimeout(2500);
   await pieces.addStyleTag({ content: "html,body{background:transparent!important} body *{visibility:hidden!important} [data-piece],[data-piece] *{visibility:visible!important}" });
-  for (const p of PIECES) {
-    await pieces.evaluate((sel) => { document.querySelectorAll("[data-piece]").forEach((e) => e.removeAttribute("data-piece")); document.querySelector(sel).setAttribute("data-piece", ""); }, p.sel);
+  for (const [i, p] of PIECES.entries()) {
+    const r = await pieces.evaluate((sel) => {
+      document.querySelectorAll("[data-piece]").forEach((e) => e.removeAttribute("data-piece"));
+      const el = document.querySelector(sel); el.setAttribute("data-piece", "");
+      const b = el.getBoundingClientRect();
+      return { x: b.x, y: b.y, w: b.width, h: b.height };
+    }, p.sel);
     await pieces.waitForTimeout(100);
-    const png = await pieces.locator(p.sel).screenshot({ omitBackground: true, animations: "disabled" });
+    const clip = { x: Math.floor(r.x), y: Math.floor(r.y), width: Math.ceil(r.x + r.w) - Math.floor(r.x), height: Math.ceil(r.y + r.h) - Math.floor(r.y) };
+    const png = await pieces.screenshot({ clip, omitBackground: true, animations: "disabled" });
     const info = await sharp(png).webp({ quality: 92, alphaQuality: 100, effort: 6 }).toFile(`${OUT}/${p.id}.webp`);
-    console.log(`  ${OUT}/${p.id}.webp ${info.width}x${info.height} ${(info.size / 1024).toFixed(1)} KB`);
+    if (info.width !== clip.width * SCALE || info.height !== clip.height * SCALE) throw new Error(`${p.id}: picture ${info.width}x${info.height}, clip ${clip.width}x${clip.height}`);
+    const r3 = (v) => Math.round(v * 1000) / 1000;
+    rects[i].img = { dx: r3(clip.x - r.x), dy: r3(clip.y - r.y), w: clip.width, h: clip.height };
+    console.log(`  ${OUT}/${p.id}.webp ${info.width}x${info.height} ${(info.size / 1024).toFixed(1)} KB, box ${JSON.stringify(rects[i].img)}`);
   }
   fs.writeFileSync(RECTS, JSON.stringify(rects, null, 2) + "\n");
   console.log(`wrote ${RECTS}`);

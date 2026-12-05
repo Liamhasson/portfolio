@@ -2,7 +2,7 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import rects from "../../../../public/case-studies/orbit/loops/swell.rects.json";
 import { ORBIT_HERO_STILL, ORBIT_LOOPS, ORBIT_POSES } from "@/content/case-studies/orbit-media";
-import { HERO_CARDS_DESKTOP, HERO_CARDS_PHONE, HERO_TIMES, heroFrame, type HeroCard, type HeroCardId, type HeroFrame, type PhoneNudge, type ScreenRect } from "./hero-timeline";
+import { HERO_CARDS_DESKTOP, HERO_CARDS_PHONE, HERO_TIMES, glassFillGrid, heroFrame, type HeroCard, type HeroCardId, type HeroFrame, type PhoneNudge, type ScreenRect } from "./hero-timeline";
 import { loadOrbitEngine, startOrbit, type MoveRunner, type OrbitEngine, type OrbitPlace } from "./orbit-engine";
 import { PhoneStage, type PhoneStageHandle } from "./phone-stage";
 import { DIST, GLASS, GLASS_LAYER, PHONE, projectGlass, screenMatrix, type PhonePose, type PhoneView } from "./phone3d";
@@ -29,6 +29,8 @@ type LayoutId = keyof typeof LAYOUTS;
 
 /** The loop's frames (780 x 1688: the app at 2x). */
 const LOOP_PX = { width: 780, height: 1688 };
+/** The glass's margins: how far (app px) what touches the app's edge carries out before it is the screen's ground. */
+const FILL_FADE = 6;
 /** A column of the loop that is Today's bare ground beside every piece (app x 4; the pieces start at 16.5): a piece's
     cover is painted from it, so the cover is the screen's own colour as this browser shows the loop. */
 const GROUND_COL = 8;
@@ -65,14 +67,16 @@ function follower<K extends string>(keys: readonly K[], omega: number) {
   };
 }
 
-/** A card: a picture of one of Today's pieces (scripts/capture/orbit-hero-pieces.mjs), the size of the rect it lands on,
-    so on landing it is the piece on the screen, pixel for pixel. */
+/** A card: a picture of one of Today's pieces (scripts/capture/orbit-hero-pieces.mjs). The card is its rect; the
+    picture sits in its own box around it (whole px, so a little larger), at 1:1: on landing it is the piece on the
+    screen, pixel for pixel. */
 function Card({ id }: { id: HeroCardId }) {
-  const r = rectOf(id);
+  const r = rectOf(id), b = r.img ?? { dx: 0, dy: 0, w: r.w, h: r.h };
   return (
     <div className="hero-card" data-id={id} data-only={id === "title" ? "desktop" : undefined} style={{ width: r.w, height: r.h }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- a piece of the app, drawn in 3D by its parent's matrix */}
-      <img src={`/case-studies/orbit/hero-pieces/${id}.webp`} alt="" draggable={false} decoding="async" />
+      <img src={`/case-studies/orbit/hero-pieces/${id}.webp`} alt="" draggable={false} decoding="async"
+        width={b.w} height={b.h} style={{ left: b.dx, top: b.dy, width: b.w, height: b.h }} />
     </div>
   );
 }
@@ -84,7 +88,7 @@ type Actor = { run: ReturnType<typeof startOrbit>; runner: MoveRunner; canvas: H
  * Board frame 01, the hero (spec §4): the real app on the code-built phone. Pieces of its Today screen float around it,
  * get pushed in and land exactly where each sits on the screen, then fade into the loop. Orbit, live (the app's own
  * engine), waits behind the phone, peeks around its edge with his own glide and comes out with his own jump, beside it
- * (above it on phones). The glass around the app is filled from the loop's own edges, so the screen has no inner frame. Idle: the phone floats and leans to the pointer and his eyes follow it; a click, Enter or Space brings the
+ * (above it on phones). The glass around the app takes the loop's own edge colour, softly, so the screen has no inner frame. Idle: the phone floats and leans to the pointer and his eyes follow it; a click, Enter or Space brings the
  * phone closer and Escape returns it. Scrolling on before the end shows the end. Reduced motion and no WebGL2: the
  * composed still.
  */
@@ -142,8 +146,15 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
     function measure() {
       const id: LayoutId = getComputedStyle(scene).getPropertyValue("--hero-layout").trim() === "phone" ? "phone" : "desktop";
       const L = LAYOUTS[id];
+      const changed = id !== layout || t0 === null;
       cards = L.cards; out = L.out; layout = id;
-      if (t0 === null) { covered.clear(); for (const c of cards) covered.add(c.id); }
+      // the covers: this layout's pieces whose cards haven't landed yet (again on a change of layout mid-intro)
+      if (changed) {
+        covered.clear();
+        for (const c of frameNow().cards) if (!c.landed) covered.add(c.id);
+        if (covers) covers.hidden = covered.size === 0;
+        paintCovers();
+      }
       u = scene.clientWidth / (id === "phone" ? 390 : 1440) || 1;
       const st = scene.querySelector<HTMLElement>(".hero-stage");
       if (st) { view = { width: st.clientWidth || 1, height: st.clientHeight || 1, distance: DIST }; stageAt = { x: st.offsetLeft, y: st.offsetTop }; }
@@ -234,29 +245,89 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
       scene.dataset.screen = on ? "on" : "off";
       if (on) { try { video.currentTime = 0; } catch { /* not loaded yet */ } if (visible) void video.play()?.catch(() => {}); }
     }
-    // ---------- the glass around the app: the loop's own edges, carried out to the glass's edge ----------
-    // The app sits in the glass's safe area; around it, the glass must read as the same screen on every frame (Today's
-    // navy, the class's near-black, the swell between). So each new frame of the loop paints its outermost rows and
-    // columns, stretched, into the margin on a canvas under the app (requestVideoFrameCallback: only when a frame
-    // changes, about 8 tiny draws). It is the browser's own decode of that frame, so the join is exact in every browser,
-    // and it follows an edge that changes along its length.
+    // ---------- the glass around the app: the screen's own ground, with what touches the app's edge fading into it ----------
+    // The app sits in the glass's safe area; around it, the glass must read as the same screen on every frame and never
+    // show a line. On each new frame of the loop (requestVideoFrameCallback):
+    //  - the frame is averaged down to cells of ~16 app px (five half-size draws: each a 2x2 average);
+    //  - the screen's ground is the darkest cell (a per-channel min, folded on the GPU with "darken": no read-back), as
+    //    everything the app puts on its ground (cards, words, Orbit, the swell's wave) is lighter than it;
+    //  - the margins are that ground, and the edge cells, carried out, fade into it within FILL_FADE app px of the app.
+    // On Today and in the class the edges are the ground, so the glass is exactly the screen's colour (the browser's own
+    // decode). What crosses the edge (the wave, Orbit's hop) eases off softly instead of being smeared across the margin.
+    // About 25 small draws a frame, all inside one work canvas: kept large so the browser holds it on the GPU (small
+    // canvases stay in software, and drawing a GPU canvas into one forces a read-back each frame).
     const fctx = fill?.getContext("2d") ?? null;
     if (fill) { fill.width = Math.round(GLASS_LAYER.width); fill.height = Math.round(GLASS_LAYER.height); }
-    function paintFill() {
-      if (!fctx || !fill || video.readyState < 2) return;
-      const W = fill.width, H = fill.height, A = GLASS_LAYER.app;
-      const vw = video.videoWidth || LOOP_PX.width, vh = video.videoHeight || LOOP_PX.height;
-      // each band reaches 1 px under the app, so no seam shows between them and it
-      const ax = A.x + 1, ay = A.y + 1, rx = A.x + A.width - 1, by = A.y + A.height - 1;
-      const d = (sx: number, sy: number, sw: number, sh: number, dx: number, dy: number, dw: number, dh: number) => {
-        if (dw > 0 && dh > 0) fctx.drawImage(video, sx, sy, sw, sh, dx, dy, dw, dh);
+    const FG = glassFillGrid(GLASS_LAYER, LOOP_PX);
+    const canvasOf = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+    // the work canvas's regions: the first half on the left, the smaller halves and the grid stacked beside it, 4 px apart
+    // (every halving is exact, so a smooth draw samples only its own region)
+    const GAP = 4;
+    type Box = { x: number; y: number; w: number; h: number };
+    const steps: Box[] = [];
+    let wy = 0;
+    FG.steps.forEach((st, i) => {
+      if (i === 0) { steps.push({ x: 0, y: 0, ...st }); return; }
+      steps.push({ x: FG.steps[0].w + GAP, y: wy, ...st }); wy += st.h + GAP;
+    });
+    const gridBox: Box = { x: FG.steps[0].w + GAP, y: wy + GAP, w: FG.grid.w, h: FG.grid.h };
+    const cellBox = steps[steps.length - 1];
+    const work = fctx ? canvasOf(
+      FG.steps[0].w + GAP + Math.max(FG.steps[1]?.w ?? 0, FG.grid.w) + GAP,
+      Math.max(FG.steps[0].h, gridBox.y + gridBox.h + GAP),
+    ) : null;
+    const wctx = work?.getContext("2d") ?? null;
+    // the fade: opaque on the app, falling to nothing FILL_FADE px out (sides: linear; corners: round)
+    const mask = fctx && fill ? canvasOf(fill.width, fill.height) : null;
+    const mctx = mask?.getContext("2d") ?? null;
+    if (mctx && fill) {
+      const k = fill.width / GLASS_LAYER.width, A = GLASS_LAYER.app, F = FILL_FADE * k;
+      const x0 = A.x * k, y0 = A.y * k, x1 = (A.x + A.width) * k, y1 = (A.y + A.height) * k;
+      mctx.fillStyle = "#000"; mctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+      const side = (gx0: number, gy0: number, gx1: number, gy1: number, rx: number, ry: number, rw: number, rh: number) => {
+        const g = mctx.createLinearGradient(gx0, gy0, gx1, gy1); g.addColorStop(0, "#000"); g.addColorStop(1, "rgba(0,0,0,0)");
+        mctx.fillStyle = g; mctx.fillRect(rx, ry, rw, rh);
       };
-      d(0, 0, vw, 1, A.x, 0, A.width, ay);                  // above: the top row (the status band's ground)
-      d(0, vh - 1, vw, 1, A.x, by, A.width, H - by);        // below: the bottom row
-      d(0, 0, 1, vh, 0, A.y, ax, A.height);                 // left: the first column
-      d(vw - 1, 0, 1, vh, rx, A.y, W - rx, A.height);       // right: the last column
-      d(0, 0, 1, 1, 0, 0, ax, ay); d(vw - 1, 0, 1, 1, rx, 0, W - rx, ay);
-      d(0, vh - 1, 1, 1, 0, by, ax, H - by); d(vw - 1, vh - 1, 1, 1, rx, by, W - rx, H - by);
+      side(x0, 0, x0 - F, 0, x0 - F, y0, F, y1 - y0); side(x1, 0, x1 + F, 0, x1, y0, F, y1 - y0);
+      side(0, y0, 0, y0 - F, x0, y0 - F, x1 - x0, F); side(0, y1, 0, y1 + F, x0, y1, x1 - x0, F);
+      for (const [cx, cy, sx, sy] of [[x0, y0, -1, -1], [x1, y0, 1, -1], [x0, y1, -1, 1], [x1, y1, 1, 1]] as const) {
+        const g = mctx.createRadialGradient(cx, cy, 0, cx, cy, F); g.addColorStop(0, "#000"); g.addColorStop(1, "rgba(0,0,0,0)");
+        mctx.fillStyle = g; mctx.fillRect(sx < 0 ? cx - F : cx, sy < 0 ? cy - F : cy, F, F);
+      }
+    }
+    function paintFill() {
+      if (!fctx || !fill || !wctx || !work || !mask || video.readyState < 2) return;
+      // the loop is opaque, so every draw below simply replaces what was there
+      wctx.globalCompositeOperation = "source-over";
+      wctx.imageSmoothingEnabled = true; wctx.imageSmoothingQuality = "low";   // bilinear at half size: a 2x2 average
+      const v0 = steps[0];
+      wctx.drawImage(video, 0, 0, video.videoWidth || LOOP_PX.width, video.videoHeight || LOOP_PX.height, v0.x, v0.y, v0.w, v0.h);
+      for (let i = 1; i < steps.length; i++) {
+        const a = steps[i - 1], b = steps[i];
+        wctx.drawImage(work, a.x, a.y, a.w, a.h, b.x, b.y, b.w, b.h);
+      }
+      // the edge cells, carried out past the glass
+      const c = cellBox, { left: L, top: T, right: R, bottom: B } = FG.pad, G = gridBox;
+      wctx.imageSmoothingEnabled = false;
+      wctx.drawImage(work, c.x, c.y, c.w, c.h, G.x + L, G.y + T, c.w, c.h);
+      wctx.drawImage(work, G.x + L, G.y + T, 1, c.h, G.x, G.y + T, L, c.h);                       // the first column, left
+      wctx.drawImage(work, G.x + L + c.w - 1, G.y + T, 1, c.h, G.x + L + c.w, G.y + T, R, c.h);   // the last, right
+      wctx.drawImage(work, G.x, G.y + T, G.w, 1, G.x, G.y, G.w, T);                               // the top row, up
+      wctx.drawImage(work, G.x, G.y + T + c.h - 1, G.w, 1, G.x, G.y + T + c.h, G.w, B);           // the bottom row, down
+      // the ground: the darkest cell, folded to the cells' first by halving shifts (left, then up)
+      wctx.globalCompositeOperation = "darken";
+      for (let d = 1; d < c.w; d *= 2) wctx.drawImage(work, c.x + d, c.y, c.w - d, c.h, c.x, c.y, c.w - d, c.h);
+      for (let d = 1; d < c.h; d *= 2) wctx.drawImage(work, c.x, c.y + d, 1, c.h - d, c.x, c.y, 1, c.h - d);
+      wctx.globalCompositeOperation = "source-over";
+      // drawn up smoothly, kept only near the app, over the ground
+      const kx = fill.width / GLASS_LAYER.width, ky = fill.height / GLASS_LAYER.height;
+      fctx.imageSmoothingEnabled = true; fctx.imageSmoothingQuality = "high";
+      fctx.globalCompositeOperation = "copy";
+      fctx.drawImage(work, G.x, G.y, G.w, G.h, FG.at.x * kx, FG.at.y * ky, G.w * FG.cw * kx, G.h * FG.ch * ky);
+      fctx.globalCompositeOperation = "destination-in"; fctx.drawImage(mask, 0, 0);
+      fctx.imageSmoothingEnabled = false;
+      fctx.globalCompositeOperation = "destination-over"; fctx.drawImage(work, c.x, c.y, 1, 1, 0, 0, fill.width, fill.height);
+      fctx.globalCompositeOperation = "source-over";
     }
     // ---------- each piece's place on the screen, until its card lands: the loop's own ground, painted over it ----------
     const cctx = covers?.getContext("2d") ?? null;

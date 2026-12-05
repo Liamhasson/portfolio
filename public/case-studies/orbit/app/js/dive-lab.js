@@ -1,5 +1,5 @@
 // The dive lab page (dive.html): a copy of Today's first-class card, the class board behind it, and
-// js/dive-player.js between them: the card spreads like water from Start and becomes the board. The lab strip (Replay, Slow ×4, Reduced motion) is for review only.
+// js/dive-player.js between them: the card spreads like water from Start and becomes the board. The lab strip (Try, Replay, Slow ×4, Reduced motion) is for review only.
 import { createOrbit } from './orbit.js';
 import { DEFAULTS } from './settings.js';
 import { spotFor, visibleRect, restDown } from './place.js';
@@ -9,6 +9,15 @@ import { HISTORY_ART_V2 } from './lessons/history-art-v2.js';
 import { createDive } from './dive-player.js';
 import { buzzOnce } from './haptics.js';
 import { createSwellWave } from './swell-wave.js';
+import { SWELL, SWELL_BEFORE } from './dive.js';
+
+// ---------- the swell's timing: the app's, and the one before (Liam, 5 Dec 2026) ----------
+// Now: the app's (js/dive.js SWELL: 1100 ms, gentle in and out; Liam's pick, B of the lab's tries).
+// Before: 700 ms with a quick surge ("goes too fast"). ?try=before picks it on load; Try switches.
+const TRIES = { now: SWELL, before: SWELL_BEFORE };
+const ORDER = Object.keys(TRIES);
+let tryKey = new URLSearchParams(location.search).get('try') || 'now';
+if (!TRIES[tryKey]) tryKey = 'now';
 
 let reduce = false;
 try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { /* old browser */ }
@@ -71,8 +80,9 @@ function makeDive() {
     onFull: () => buzzOnce(),                              // a light tap when the card reaches the walls
     wave: waveOn ? wave : null,
     start: dive ? dive.state : 'today',
+    tune: TRIES[tryKey],
   });
-  window.diveLab = { get active() { return dive.active; }, get onBoard() { return onBoard(); }, get dive() { return dive; } };
+  window.diveLab = { get try() { return tryKey; }, get wave() { return wave; }, go: (dir, src) => go(dir, src), get active() { return dive.active; }, get onBoard() { return onBoard(); }, get dive() { return dive; } };
 }
 makeDive();
 addEventListener('resize', layout);
@@ -105,5 +115,8 @@ $('rm').addEventListener('click', () => { reduce = !reduce; toggle('rm', reduce)
 // before / after: the spheres glued to him, as in the app before the Orbit lab
 $('old').addEventListener('click', () => { settings.follow = !settings.follow; toggle('old', !settings.follow); });
 $('wv').addEventListener('click', () => { waveOn = !waveOn; toggle('wv', waveOn); makeDive(); });
+const showTry = () => { $('try').textContent = `Try: ${tryKey === 'now' ? 'Now' : 'Before'} · ${TRIES[tryKey].inMs} ms`; };
+$('try').addEventListener('click', () => { tryKey = ORDER[(ORDER.indexOf(tryKey) + 1) % ORDER.length]; showTry(); makeDive(); });
+showTry();
 if (!wave) $('wv').hidden = true;                    // no WebGL here: it always shoves
 toggle('rm', reduce);

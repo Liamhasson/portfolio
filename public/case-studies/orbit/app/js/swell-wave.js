@@ -6,7 +6,7 @@
 //
 //   const wave = createSwellWave({ canvas, root, hide });   // null without WebGL: the dive shoves instead
 //   wave.prepare()   take the picture (about 40 ms once the fonts are in); resolves true when ready
-//   wave.render(d, view, t) / wave.stop()
+//   wave.render(d, view, t, tune) / wave.stop()   tune: js/dive.js SWELL, or the lab's try
 import { snap, embedFonts } from './snap.js';
 import { createWaveGL, waveStyle } from './wavegl.js';
 import { skinAt } from './dive.js';
@@ -35,10 +35,10 @@ export function createSwellWave({ canvas, root, hide = () => [] }) {
       return (pending = take());
     },
     get ready() { return ready; },
-    render(d, view, t) {
+    render(d, view, t, tune) {
       if (!ready) return;
       canvas.style.opacity = '1';
-      gl.render(skinAt(d, view, t), STYLE);
+      gl.render(skinAt(d, view, t, tune), STYLE);
     },
     stop() { run++; ready = false; pending = null; gl.clear(); canvas.style.opacity = '0'; },
   };
