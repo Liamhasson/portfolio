@@ -1,26 +1,32 @@
 import { describe, expect, it } from "vitest";
 import { HERO_TIMES } from "./hero-timeline";
 import {
-  CALM_RING, FIGURE, GROW, MOOD_BLEND, ringClearance, ORBIT_MOODS, ORBIT_TRIP, figureClearance, figureInside, headClearance, idleExtremes, idlePose,
-  inFront, moodAt, orbitGeometry, tripAt, type HeroBoxes,
+  CALM_RING, FIGURE, GROW, HEAD_IN, MOOD_BLEND, ringClearance, ORBIT_MOODS, ORBIT_TRIP, centreDistance, figureClearance, figureInside,
+  headClearance, idleExtremes, idlePose, inFront, moodAt, moodsFor, orbitGeometry, tripAt, tripFrom, type HeroBoxes,
 } from "./hero-orbit";
 
-/** The hero's boxes as the built page lays them out (page px at the top of the page; scripts measured them headless). */
+/** The hero's boxes as the built page lays them out (page px at the top of the page; scripts measured them headless).
+    `text`: the hero's words (its title, line and button). The last two are short phones: his corner is below their fold. */
 const SIZES = [
-  { vw: 1280, vh: 720, layout: "desktop", scene: { x: 0, y: 0, w: 1280 }, stage: { x: 568.88, y: 133.33, w: 632.88, h: 1066.66 }, box: { x: 266.66, y: 177.77, w: 800, h: 693.33 } },
-  { vw: 1440, vh: 900, layout: "desktop", scene: { x: 0, y: 0, w: 1440 }, stage: { x: 640, y: 150, w: 712, h: 1200 }, box: { x: 300, y: 200, w: 900, h: 780 } },
-  { vw: 1920, vh: 1080, layout: "desktop", scene: { x: 0, y: 0, w: 1920 }, stage: { x: 853.33, y: 200, w: 949.33, h: 1600 }, box: { x: 400, y: 266.66, w: 1200, h: 1040 } },
-  { vw: 390, vh: 844, layout: "phone", scene: { x: 0, y: 428.59, w: 390 }, stage: { x: 0, y: 558.59, w: 390, h: 650 }, box: { x: 0, y: 338.59, w: 390, h: 420 } },
-  { vw: 430, vh: 932, layout: "phone", scene: { x: 0, y: 472.5, w: 430 }, stage: { x: 0, y: 615.83, w: 430, h: 716.66 }, box: { x: 0, y: 373.28, w: 430, h: 463.06 } },
+  { vw: 1280, vh: 720, layout: "desktop", scene: { x: 0, y: 0, w: 1280 }, stage: { x: 568.88, y: 133.33, w: 632.88, h: 1066.66 }, box: { x: 266.66, y: 177.77, w: 800, h: 693.33 }, text: { x: 64, y: 117.33, w: 1152, h: 141.86 } },
+  { vw: 1440, vh: 900, layout: "desktop", scene: { x: 0, y: 0, w: 1440 }, stage: { x: 640, y: 150, w: 712, h: 1200 }, box: { x: 300, y: 200, w: 900, h: 780 }, text: { x: 72, y: 132, w: 1296, h: 159.19 } },
+  { vw: 1920, vh: 1080, layout: "desktop", scene: { x: 0, y: 0, w: 1920 }, stage: { x: 853.33, y: 200, w: 949.33, h: 1600 }, box: { x: 400, y: 266.66, w: 1200, h: 1040 }, text: { x: 96, y: 176, w: 1728, h: 212.23 } },
+  { vw: 390, vh: 844, layout: "phone", scene: { x: 0, y: 428.59, w: 390 }, stage: { x: 0, y: 558.59, w: 390, h: 650 }, box: { x: 0, y: 338.59, w: 390, h: 420 }, text: { x: 16, y: 100, w: 358, h: 218.59 } },
+  { vw: 430, vh: 932, layout: "phone", scene: { x: 0, y: 472.5, w: 430 }, stage: { x: 0, y: 615.83, w: 430, h: 716.66 }, box: { x: 0, y: 373.28, w: 430, h: 463.06 }, text: { x: 17.64, y: 110.25, w: 394.72, h: 240.97 } },
+  { vw: 375, vh: 548, layout: "phone", scene: { x: 0, y: 412.03, w: 375 }, stage: { x: 0, y: 537.03, w: 375, h: 625 }, box: { x: 0, y: 325.5, w: 375, h: 403.84 }, text: { x: 15.38, y: 96.14, w: 344.25, h: 210.13 } },
+  { vw: 360, vh: 560, layout: "phone", scene: { x: 0, y: 395.58, w: 360 }, stage: { x: 0, y: 515.58, w: 360, h: 600 }, box: { x: 0, y: 312.52, w: 360, h: 387.69 }, text: { x: 14.77, y: 92.3, w: 330.47, h: 201.75 } },
 ] as const;
 const boxesOf = (m: (typeof SIZES)[number]): HeroBoxes => {
   const rel = (b: { x: number; y: number; w: number; h: number }) => ({ x: b.x - m.scene.x, y: b.y - m.scene.y, w: b.w, h: b.h });
   return {
     layout: m.layout, u: m.scene.w / (m.layout === "phone" ? 390 : 1440),
-    stage: rel(m.stage), box: rel(m.box), view: { x: -m.scene.x, y: -m.scene.y, w: m.vw, h: m.vh },
+    stage: rel(m.stage), box: rel(m.box), view: { x: -m.scene.x, y: -m.scene.y, w: m.vw, h: m.vh }, text: rel(m.text),
   };
 };
 const ALL = SIZES.map((m) => ({ name: `${m.vw}x${m.vh}`, m, g: orbitGeometry(boxesOf(m)) }));
+/** the sizes whose first view has room for him (all Liam's sheet sizes); the short phones rest below their fold */
+const ROOMY = ALL.filter((a) => a.m.vh >= 720);
+const SHORT = ALL.filter((a) => a.m.vh < 720);
 const { start, dur } = ORBIT_TRIP;
 
 describe("Orbit's trip around the phone", () => {
@@ -67,6 +73,7 @@ describe("Orbit's trip around the phone", () => {
   it.each(ALL)("$name: he swaps to the front only where nothing of him overlaps the phone's outline, once", ({ g }) => {
     const T = g.trip;
     expect(T.swapAt).toBeGreaterThan(start); expect(T.swapAt).toBeLessThan(start + dur);
+    expect(T.swapAt).toBeLessThanOrEqual(4);   // the trip's middle: Proud keeps its place (no slip to the trip's end)
     // at the swap his whole figure (spheres and all) is clear of the phone, with room to spare
     expect(figureClearance(tripAt(T, T.swapAt), g.body)).toBeGreaterThan(0.4 * T.from.r);
     // and for a few frames around it (a frame either way at 60 fps), so a late frame never pops him through
@@ -78,6 +85,23 @@ describe("Orbit's trip around the phone", () => {
     // he starts the trip overlapping the phone (peeking from behind it) and ends overlapping it (in front)
     expect(figureClearance(T.from, g.body)).toBeLessThan(0);
     expect(headClearance(T.to, g.body)).toBeLessThan(0);
+  });
+
+  it.each(ALL)("$name: a trip begun from where he really is swaps where that path is clear; from hidden, the planned one", ({ g }) => {
+    const lerp = (k: number) => ({ x: g.peek.x + (g.hidden.x - g.peek.x) * k, y: g.peek.y + (g.hidden.y - g.peek.y) * k, r: g.peek.r });
+    const near = lerp(-0.04);   // just past his peek (a glide that overshoots a little)
+    for (const from of [g.hidden, g.peek, near, lerp(0.1), lerp(0.5), lerp(0.9)]) {
+      const T = tripFrom(g.trip, from, g.body);
+      expect(T.to).toEqual(g.trip.to); expect(T.bulge).toBe(g.trip.bulge);
+      // wherever it starts, at its swap nothing of him overlaps the phone, nor a frame either side
+      expect(figureClearance(tripAt(T, T.swapAt), g.body)).toBeGreaterThan(0.4 * T.from.r);
+      for (const d of [-1 / 30, -1 / 60, 1 / 60, 1 / 30]) expect(figureClearance(tripAt(T, T.swapAt + d), g.body)).toBeGreaterThan(0);
+    }
+    // from just off his peek: his own path, its swap moved to fit it
+    expect(tripFrom(g.trip, near, g.body).from).toEqual(near);
+    // from hidden (no frame ran while he peeked): the planned trip, whose swap the plan made clear
+    expect(tripFrom(g.trip, g.hidden, g.body)).toBe(g.trip);
+    expect(tripFrom(g.trip, g.peek, g.body).swapAt).toBeCloseTo(g.trip.swapAt, 9);   // from his peek: the planned swap
   });
 
   it.each(ALL)("$name: his whole trip stays inside his canvas's box (no clipped spheres)", ({ m, g }) => {
@@ -100,6 +124,7 @@ describe("his moods: Search → Combo → Proud → Calm", () => {
     expect(at.search).toBe(HERO_TIMES.peekAt);
     expect(at.search + MOOD_BLEND).toBeLessThanOrEqual(HERO_TIMES.tripAt);   // fully searching before he swings
     expect(at.combo).toBe(HERO_TIMES.tripAt);
+    for (const { g } of ALL) expect(moodsFor(g.trip.swapAt)).toEqual(ORBIT_MOODS);   // the planned trips keep the schedule
     for (const { g } of ALL) expect(at.proud).toBeGreaterThanOrEqual(g.trip.swapAt);   // proud once he is in front
     expect(at.proud + MOOD_BLEND).toBeLessThanOrEqual(HERO_TIMES.tripEnd);   // fully proud as he arrives
     expect(at.calm).toBeGreaterThanOrEqual(HERO_TIMES.tripEnd);
@@ -107,10 +132,32 @@ describe("his moods: Search → Combo → Proud → Calm", () => {
     expect(moodAt(0)).toBe("calm"); expect(moodAt(2.5)).toBe("search"); expect(moodAt(3.5)).toBe("combo");
     expect(moodAt(4.5)).toBe("proud"); expect(moodAt(HERO_TIMES.end)).toBe("calm"); expect(moodAt(1e6)).toBe("calm");
   });
+
+  it("a late swap (a trip from where he really is) moves Proud to it, and Calm after it: still no two blends stacked", () => {
+    for (let swap = 3; swap <= 4.8; swap += 0.05) {
+      const ms = moodsFor(swap);
+      expect(ms.map((s) => s.mood)).toEqual(["search", "combo", "proud", "calm"]);
+      expect(ms[2].at).toBeGreaterThanOrEqual(swap); expect(ms[2].at).toBeGreaterThanOrEqual(4);
+      for (let i = 1; i < ms.length; i++) expect(ms[i].at - ms[i - 1].at).toBeGreaterThanOrEqual(MOOD_BLEND);
+      expect(moodAt(swap - 0.01, swap)).not.toBe("proud");
+    }
+  });
 });
 
 describe("his resting spot", () => {
-  it.each(ALL)("$name: fully inside the first view, and inside his box", ({ m, g }) => {
+  it.each(ALL)("$name: inside his box, clear of the hero's words, never parked in the middle of the view", ({ m, g }) => {
+    const box = { x: 0, y: 0, w: m.box.w, h: m.box.h }, b = boxesOf(m);
+    expect(figureInside(g.end, box)).toBeGreaterThanOrEqual(0);
+    expect(figureInside(g.endCloser, box)).toBeGreaterThanOrEqual(0);
+    const t = b.text!, words = { x: t.x - b.box.x, y: t.y - b.box.y, w: t.w, h: t.h };
+    const rect = [{ x: words.x, y: words.y }, { x: words.x + words.w, y: words.y }, { x: words.x + words.w, y: words.y + words.h }, { x: words.x, y: words.y + words.h }];
+    expect(figureClearance(g.end, rect)).toBeGreaterThanOrEqual(0);
+    expect(figureClearance(g.endCloser, rect)).toBeGreaterThanOrEqual(0);
+    // on the phone, not wherever the middle of the first view happens to be
+    expect(headClearance(g.end, g.body)).toBeLessThan(0);
+  });
+
+  it.each(ROOMY)("$name: fully inside the first view, and inside his box", ({ m, g }) => {
     expect(figureInside(g.end, g.firstView)).toBeGreaterThanOrEqual(0);
     expect(figureInside(g.end, { x: 0, y: 0, w: m.box.w, h: m.box.h })).toBeGreaterThanOrEqual(0);
   });
@@ -123,10 +170,25 @@ describe("his resting spot", () => {
     const closer = idlePose(g.rest, u, { s: 0, k: 0, lean: { x: 0, y: 0 }, ck: 1 });
     for (const pose of [closer, ...idleExtremes(g.rest, u, 1)]) for (const q of g.ui(pose)) expect(headClearance(g.endCloser, q)).toBeGreaterThanOrEqual(0);
     expect(headClearance(g.endCloser, g.outline(closer))).toBeLessThan(0);
-    expect(figureInside(g.endCloser, g.firstView)).toBeGreaterThanOrEqual(0);
+    if (m.vh >= 720) expect(figureInside(g.endCloser, g.firstView)).toBeGreaterThanOrEqual(0);
   });
 
-  it.each(ALL)("$name: his calm ring of spheres stays off the status bar's 9:41 and icons", ({ m, g }) => {
+  it.each(ALL.filter((a) => a.m.layout === "phone"))("$name: the head you see (radius r, not its ears) overlaps the phone", ({ g }) => {
+    // its centre within HEAD_IN of the phone's outline: the drawn head reaches 1 - HEAD_IN of its radius over the phone
+    expect(HEAD_IN).toBeLessThanOrEqual(0.6);
+    expect(centreDistance(g.end, g.body)).toBeLessThanOrEqual(HEAD_IN * g.end.r + 1e-6);
+    expect(centreDistance(g.end, g.body)).toBeLessThan(g.end.r);
+  });
+
+  it.each(SHORT)("$name: a short phone: his corner is below the fold, and he rests on it all the same", ({ g }) => {
+    const left = Math.min(...g.body.map((p) => p.x)), top = Math.min(...g.body.map((p) => p.y));
+    expect(Math.hypot(g.end.x - left, g.end.y - top)).toBeLessThan(3 * g.end.r);
+    expect(g.end.y).toBeGreaterThan(g.firstView.y + g.firstView.h / 2);   // not pulled up to the view's middle
+    expect(figureInside(g.end, g.firstView)).toBeLessThan(0);   // (so this case is really the short one)
+  });
+
+  // phones: his head over the phone wins over his ring (the corner sits right by 9:41: both can't hold there)
+  it.each(ROOMY.filter((a) => a.m.layout === "desktop"))("$name: his calm ring of spheres stays off the status bar's 9:41 and icons", ({ m, g }) => {
     const u = boxesOf(m).u;
     for (const pose of [g.rest, ...idleExtremes(g.rest, u, 0)]) for (const q of g.status(pose)) expect(ringClearance(g.end, q)).toBeGreaterThanOrEqual(0);
     expect(CALM_RING.rx).toBeGreaterThanOrEqual(2.7);
@@ -142,9 +204,10 @@ describe("his resting spot", () => {
     expect(Math.abs(g.end.y - mid)).toBeLessThan(0.15 * g.firstView.h);
   });
 
-  it.each(ALL.filter((a) => a.m.layout === "phone"))("$name: over the phone's upper-left corner", ({ g }) => {
-    const left = Math.min(...g.body.map((p) => p.x)), top = Math.min(...g.body.map((p) => p.y));
-    expect(Math.hypot(g.end.x - left, g.end.y - top)).toBeLessThan(2.5 * g.end.r);
+  it.each(ALL.filter((a) => a.m.layout === "phone"))("$name: over the phone's top edge by its upper-left corner, just past 9:41", ({ g }) => {
+    const left = Math.min(...g.body.map((p) => p.x)), top = Math.min(...g.body.map((p) => p.y)), right = Math.max(...g.body.map((p) => p.x));
+    expect(Math.hypot(g.end.x - left, g.end.y - top)).toBeLessThan(3 * g.end.r);
+    expect(g.end.x).toBeLessThan((left + right) / 2);   // the left half
     expect(g.end.y).toBeLessThan(top + g.end.r);
   });
 

@@ -3,7 +3,7 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "reac
 import rects from "../../../../public/case-studies/orbit/loops/swell.rects.json";
 import { ORBIT_HERO_STILL, ORBIT_LOOPS, ORBIT_POSES } from "@/content/case-studies/orbit-media";
 import { HERO_CARDS_DESKTOP, HERO_CARDS_PHONE, HERO_TIMES, glassFillGrid, heroFrame, type HeroCard, type HeroCardId, type HeroFrame, type PhoneNudge, type ScreenRect } from "./hero-timeline";
-import { HEAD, idlePose as idlePoseAt, inFront, moodAt, orbitGeometry, tripAt, type OrbitGeometry, type OrbitSpot, type StageLayout } from "./hero-orbit";
+import { HEAD, idlePose as idlePoseAt, inFront, moodAt, orbitGeometry, tripAt, tripFrom, type OrbitGeometry, type OrbitSpot, type StageLayout, type Trip } from "./hero-orbit";
 import { loadOrbitEngine, startOrbit, type MoveRunner, type OrbitEngine, type OrbitPlace } from "./orbit-engine";
 import { PhoneStage, type PhoneStageHandle } from "./phone-stage";
 import { DIST, GLASS_LAYER, screenMatrix, type PhonePose, type PhoneView } from "./phone3d";
@@ -34,6 +34,8 @@ const GROUND_COL = 8;
 const CALM_HEAD = { x: 231, y: 214, r: 86 };
 /** px scrolled before the intro gives way to its end */
 const SKIP_AFTER = 24;
+/** A phone's URL bar showing or hiding changes the viewport's height by less than this (px): not a new screen. */
+const URL_BAR = 160;
 /** Orbit's engine runs within a viewport of the hero and stops past two (as the phone's renderer, phone-stage.tsx). */
 const NEAR = "100% 0px", FAR = "200% 0px";
 
@@ -147,13 +149,19 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
       const st = scene.querySelector<HTMLElement>(".hero-stage");
       const stage = st ? { x: st.offsetLeft, y: st.offsetTop, w: st.clientWidth || 1, h: st.clientHeight || 1 } : { x: 0, y: 0, w: 1, h: 1 };
       const box = { x: orbitBox.offsetLeft, y: orbitBox.offsetTop, w: orbitBox.clientWidth || 1, h: orbitBox.clientHeight || 1 };
-      // the first view: the viewport at the top of the page, in the scene's px
+      // the first view: the viewport at the top of the page, in the scene's px; the hero's words (he never rests on them)
       const sr = scene.getBoundingClientRect(), de = document.documentElement;
       const first = { x: -(sr.left + window.scrollX), y: -(sr.top + window.scrollY), w: de.clientWidth || window.innerWidth, h: window.innerHeight };
-      geo = orbitGeometry({ layout: id, u, stage, box, view: first });
+      const words = header.querySelector<HTMLElement>(".hero-head")?.getBoundingClientRect();
+      const text = words && words.width > 0 ? { x: words.left - sr.left, y: words.top - sr.top, w: words.width, h: words.height } : undefined;
+      measured = { w: first.w, h: first.h, scene: scene.clientWidth, sh: scene.clientHeight };
+      const shownAt = actor && phase === "rest" && geo ? restSpot() : null;
+      geo = orbitGeometry({ layout: id, u, stage, box, view: first, text });
       rest = geo.rest; view = geo.view; unit = geo.unit; shortSide = Math.min(box.w, box.h);
       place.hidden = geo.place(geo.hidden); place.peek = geo.place(geo.peek);
-      tripFrom = null; atRest = NaN;   // his trip starts again from his peek here; his rest is placed again
+      trip = null; atRest = NaN;   // his trip starts again from his peek here; his rest is placed again
+      // at rest already (a resize): he eases to his new spot instead of jumping there
+      moving = shownAt ? { from: shownAt, at: performance.now() } : null;
       const calm = calmRef.current;
       if (calm) {
         const e = geo.end, k = e.r / CALM_HEAD.r;
@@ -202,36 +210,54 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
         if (done || t - HERO_TIMES.peekAt > 0.35) a.runner = makeRunner(a.run, true);
         void a.runner.play("glide");
       } else if ((phase === "trip" || phase === "rest") && (from === "hidden" || from === "peek")) {
-        // his trip starts where his glide has him (it has settled by now), so nothing jumps
+        // after his peek, his trip starts where his glide has him (it has settled by now), so nothing jumps, and swaps
+        // where that path is clear of the phone. No frame while he peeked (from hidden): the planned trip, whose swap
+        // is clear (he is still covered by the phone until it).
         const n = a.runner.now;
-        tripFrom = n && phase === "trip" ? { x: n.x, y: n.y, r: n.scale * HEAD * shortSide } : null;
+        trip = n && phase === "trip" && from === "peek" && geo ? tripFrom(geo.trip, { x: n.x, y: n.y, r: n.scale * HEAD * shortSide }, geo.body) : null;
         gen++;
       }
     }
     /** Where the hero carries him, each frame: on his trip, then at rest in front (where the phone has come closer, if
         it has); his layer (in front of the phone from the swap on: the swap is where nothing of him overlaps it); his
         mood (melting from one to the next, the engine's own blend). */
-    let tripFrom: OrbitSpot | null = null, atRest = NaN, front = false, mood = "calm";
+    let trip: Trip | null = null, atRest = NaN, front = false, mood = "calm";
+    // a re-measure while he rests: where he was shown, and when he set off for his new spot
+    let moving: { from: OrbitSpot; at: number } | null = null;
+    const MOVE_S = 0.35;
+    /** his resting spot now: between his spot and the closer one, as far as the phone has come closer */
+    const restSpot = (): OrbitSpot => {
+      const e = geo!.end, c = geo!.endCloser, k = close.cur.k;
+      return { x: e.x + (c.x - e.x) * k, y: e.y + (c.y - e.y) * k, r: e.r };
+    };
+    let measured = { w: 0, h: 0, scene: 0, sh: 0 };
     function driveOrbit() {
       if (!geo) return;
-      const tc = done ? HERO_TIMES.end : t;
-      const nowFront = phase === "rest" || (phase === "trip" && inFront(geo.trip, tc));
+      const tc = done ? HERO_TIMES.end : t, T = trip ?? geo.trip;
+      const nowFront = phase === "rest" || (phase === "trip" && inFront(T, tc));
       if (nowFront !== front) {
         front = nowFront;
         orbitBox.style.zIndex = front ? "3" : "";
       }
       const a = actor;
       if (!a) return;
-      const m = moodAt(tc);
+      // his moods on the intro's clock, then the idle's (a late swap puts Calm a blend after Proud, past the intro's end)
+      const m = moodAt(done ? HERO_TIMES.end + idleT : tc, T.swapAt);
       if (m !== mood) { mood = m; a.run.orbit.setMood(m); }
       if (phase === "trip") {
-        a.run.orbit.setPlace(geo.place(tripAt(tripFrom ? { ...geo.trip, from: tripFrom } : geo.trip, tc)));
+        a.run.orbit.setPlace(geo.place(tripAt(T, tc)));
       } else if (phase === "rest") {
         const k = close.cur.k;
+        if (moving) {
+          // eased from where he was to his new spot (a resize), the engine's own body motion carrying on
+          const e = Math.min(1, (performance.now() - moving.at) / 1000 / MOVE_S), s = e * e * (3 - 2 * e), to = restSpot(), f = moving.from;
+          a.run.orbit.setPlace(geo.place({ x: f.x + (to.x - f.x) * s, y: f.y + (to.y - f.y) * s, r: f.r + (to.r - f.r) * s }));
+          if (e >= 1) { moving = null; atRest = k; }
+          return;
+        }
         if (k === atRest) return;
         atRest = k;
-        const e = geo.end, c = geo.endCloser;
-        a.run.orbit.setPlace(geo.place({ x: e.x + (c.x - e.x) * k, y: e.y + (c.y - e.y) * k, r: e.r }));
+        a.run.orbit.setPlace(geo.place(restSpot()));
       }
     }
     const fail = () => { if (alive) setOrbitFailed(true); };
@@ -467,13 +493,22 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
     const onScroll = () => { if (!done && window.scrollY > SKIP_AFTER) finish(); };
     const onMove = (e: PointerEvent) => { pointer = { x: e.clientX, y: e.clientY }; };
     const onLeave = () => { pointer = null; };
-    const ro = new ResizeObserver(() => {
+    /** Laid out again: the scene's size changed (its width sizes it), or the viewport's (its height places Orbit's
+        resting spot in the first view; a height-only change never resizes the scene). On phones the URL bar showing and
+        hiding changes the height a little as the visitor scrolls: that is not a new screen, so it moves nothing. */
+    function relayout(force: boolean) {
+      const w = document.documentElement.clientWidth || window.innerWidth, h = window.innerHeight;
+      const dh = Math.abs(h - measured.h);
+      const same = w === measured.w && scene.clientWidth === measured.scene && scene.clientHeight === measured.sh && (dh === 0 || (layout === "phone" && dh < URL_BAR));
+      if (same && !force) return;
       measure();
       if (!done) stageRef.current?.setPose(rest);
       if (t0 !== null) { if (!cardsGone) paint(); paintOrbit(true); }
       actor?.runner.settle();
       driveOrbit();
-    });
+    }
+    const ro = new ResizeObserver(() => relayout(false));
+    const onResize = () => relayout(false);
     const seen = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       if (visible) { loop(); if (screenOn) void video.play()?.catch(() => {}); }
@@ -485,6 +520,7 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
     ro.observe(scene);
     seen.observe(scene); nearIO.observe(scene); farIO.observe(scene);
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
     header.addEventListener("pointermove", onMove);
     header.addEventListener("pointerleave", onLeave);
     loadOrbitEngine().then((e) => { if (!alive) return; engine = e; startActor(); }, fail);
@@ -495,6 +531,7 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
       cancelAnimationFrame(raf);
       ro.disconnect(); seen.disconnect(); nearIO.disconnect(); farIO.disconnect();
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
       header.removeEventListener("pointermove", onMove);
       header.removeEventListener("pointerleave", onLeave);
       stopActor();

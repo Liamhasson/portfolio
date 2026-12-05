@@ -3,7 +3,8 @@
  * out and around it in a wide eased arc, growing as he comes toward the viewer, and curves back in over its edge, now in
  * front of it. He swaps from under the phone to the top layer only while nothing of him overlaps the phone's projected
  * outline, so he never pops through its body. His resting spot overlaps the phone's edge (lower left on desktop, held
- * near the middle of the first view; upper left on phones), fully in the first view and clear of the app's words and
+ * near the middle of the first view; upper left on phones), fully in the first view (a phone too short for that: on the
+ * corner all the same, below the fold, never over the hero's words) and clear of the app's words and
  * buttons. His moods melt along the trip: Search, Combo, Proud, then Calm.
  *
  * Pure geometry, in px of the scene's box (the hero's own coordinates), from the phone's pose (phone3d.ts).
@@ -56,10 +57,22 @@ export const ORBIT_MOODS: readonly { at: number; mood: "search" | "combo" | "pro
   { at: 4, mood: "proud" },
   { at: 5, mood: "calm" },
 ]);
-/** His mood at t (before the first: calm, as the engine starts him). */
-export function moodAt(t: number): string {
+/** His moods for a trip that swaps him to the front at `swapAt` (s): Proud never before he is in front, and Calm never
+    before Proud has melted in (no two blends stacked). */
+export function moodsFor(swapAt: number): { at: number; mood: (typeof ORBIT_MOODS)[number]["mood"] }[] {
+  const out = ORBIT_MOODS.map((s) => ({ ...s }));
+  for (let i = 1; i < out.length; i++) {
+    if (out[i].mood === "proud") out[i].at = Math.max(out[i].at, swapAt);
+    out[i].at = Math.max(out[i].at, out[i - 1].at + MOOD_GAP);
+  }
+  return out;
+}
+/** The least time between two moods: one blend, and a little to spare. */
+export const MOOD_GAP = 0.8;
+/** His mood at t (before the first: calm, as the engine starts him), for a trip that swaps at `swapAt`. */
+export function moodAt(t: number, swapAt = -Infinity): string {
   let m = "calm";
-  for (const s of ORBIT_MOODS) if (t >= s.at) m = s.mood;
+  for (const s of moodsFor(swapAt)) if (t >= s.at) m = s.mood;
   return m;
 }
 
@@ -100,8 +113,9 @@ export function figureInside(p: OrbitSpot, b: Box): number {
 }
 
 /** The scene's boxes, as measured (scene px): the stage the phone is drawn in, his canvas's box, the first view (the
-    viewport at the top of the page). `u`: px per board unit. */
-export type HeroBoxes = { layout: StageLayout; u: number; stage: Box; box: Box; view: Box };
+    viewport at the top of the page), and the hero's words (its title, line and button: he never rests on them).
+    `u`: px per board unit. */
+export type HeroBoxes = { layout: StageLayout; u: number; stage: Box; box: Box; view: Box; text?: Box };
 
 /** The phone's pose at rest in its stage (px), from the board's numbers. */
 export function restPose(b: HeroBoxes): PhonePose {
@@ -172,8 +186,14 @@ function statusShapes(project: Project, pose: PhonePose): Pt[][] {
 
 // ---------------------------------------------------------------- his resting spot
 
-/** How much his head must overlap the phone at rest (× his head's radius), and the least gap to the app's words (px per u). */
+/** How much his head must overlap the phone at rest (× his head's radius), and the least gap to the app's words (px per u).
+    Desktop counts his head with its ears (HEAD_CLEAR); phones count the head you see (radius 1): its centre within
+    HEAD_IN of the phone's outline, so the drawn head itself is over the phone (Liam: overlapping its corner). */
 const OVERLAP = 0.2, UI_GAP = 4;
+export const HEAD_IN = 0.6;
+/** How far his centre is from a polygon's outline, px (0 inside it). */
+export const centreDistance = (p: Pt, poly: readonly Pt[]) => polyDist(p, poly);
+const rectPoly = (b: Box): Pt[] => [{ x: b.x, y: b.y }, { x: b.x + b.w, y: b.y }, { x: b.x + b.w, y: b.y + b.h }, { x: b.x, y: b.y + b.h }];
 
 /**
  * Where he rests in front, for a phone pose (box px; r: his head there). The spot nearest the layout's target that
@@ -182,10 +202,11 @@ const OVERLAP = 0.2, UI_GAP = 4;
  * toward its lower left, but no lower than the middle of the first view. Phones: the phone's upper-left corner.
  */
 function endSpot(
-  layout: StageLayout, project: Project, pose: PhonePose, poses: PhonePose[], r: number, view: Box, box: Box, u: number,
+  layout: StageLayout, project: Project, pose: PhonePose, poses: PhonePose[], r: number, view: Box, box: Box, u: number, text: Box | null,
 ): OrbitSpot {
   const body = bodyOutline(project, pose);
   const ui = poses.flatMap((p) => uiShapes(project, p)), status = poses.flatMap((p) => statusShapes(project, p));
+  const words = text ? rectPoly(text) : null;
   let T: Pt;
   if (layout === "desktop") {
     const top = project(pose, -BEZEL.x, 0), bot = project(pose, -BEZEL.x, GLASS_LAYER.height);
@@ -193,28 +214,40 @@ function endSpot(
     const f = (y - top.y) / (bot.y - top.y || 1);
     T = { x: top.x + (bot.x - top.x) * f, y };
   } else T = project(pose, -BEZEL.x, -BEZEL.y);
-  const ok = (p: OrbitSpot, overlap: number, ring: boolean) =>
-    figureInside(p, view) >= 0 && figureInside(p, box) >= 0 && headClearance(p, body) <= -overlap * r &&
-    ui.every((q) => headClearance(p, q) >= UI_GAP * u) && (!ring || status.every((q) => ringClearance(p, q) >= 0));
+  // over the phone: desktop, his head and ears by OVERLAP; phones, the head you see (its centre within HEAD_IN of the outline)
+  const over = (p: OrbitSpot, strict: boolean) => layout === "phone"
+    ? polyDist(p, body) <= (strict ? HEAD_IN : 1) * r
+    : headClearance(p, body) <= -(strict ? OVERLAP : 0) * r;
+  type Rule = { strict: boolean; ring: boolean; inView: boolean };
+  const ok = (p: OrbitSpot, k: Rule) =>
+    figureInside(p, box) >= 0 && (!k.inView || figureInside(p, view) >= 0) && over(p, k.strict) &&
+    (!words || figureClearance(p, words) >= 0) &&
+    ui.every((q) => headClearance(p, q) >= UI_GAP * u) && (!k.ring || status.every((q) => ringClearance(p, q) >= 0));
   // the nearest spot that fits: candidates in order of their distance from the target, coarse, then fine around it
-  const nearest = (c: Pt, span: number, step: number, overlap: number, ring: boolean): OrbitSpot | null => {
+  const nearest = (c: Pt, span: number, step: number, k: Rule): OrbitSpot | null => {
     const cand: { x: number; y: number; d: number }[] = [];
     for (let dy = -span; dy <= span + 1e-9; dy += step) for (let dx = -span; dx <= span + 1e-9; dx += step) {
       const x = c.x + dx, y = c.y + dy;
       cand.push({ x, y, d: Math.hypot(x - T.x, y - T.y) });
     }
     cand.sort((a, b) => a.d - b.d);
-    for (const q of cand) { const p = { x: q.x, y: q.y, r }; if (ok(p, overlap, ring)) return p; }
+    for (const q of cand) { const p = { x: q.x, y: q.y, r }; if (ok(p, k)) return p; }
     return null;
   };
-  // his calm ring off the status bar if he can still overlap the phone; else his head alone (a phone's corner is
-  // right by its 9:41); last, just near it
-  for (const [overlap, ring] of [[OVERLAP, true], [OVERLAP, false], [0, false]] as const) {
-    const step = Math.max(2, r / 10), coarse = nearest(T, 6 * r, step, overlap, ring);
-    if (coarse) return nearest(coarse, step, 0.5, overlap, ring) ?? coarse;
+  // in the first view if he can be, his calm ring off the status bar if he can still overlap the phone (a phone's corner
+  // is right by its 9:41), then his head alone; on a screen too short for him in its first view (a short phone), on the
+  // phone all the same, below the fold; last, just touching it
+  // (none fits in the first view if it ends above where his figure would reach, over the phone at the least: skip those)
+  const bodyTop = Math.min(...body.map((q) => q.y)), viewFits = view.y + view.h >= bodyTop + (FIGURE.ry - HEAD_CLEAR) * r;
+  const rules: Rule[] = [];
+  for (const inView of viewFits ? [true, false] : [false]) for (const [strict, ring] of [[true, true], [true, false], [false, false]] as const) rules.push({ strict, ring, inView });
+  for (const k of rules) {
+    const step = Math.max(2, r / 10), coarse = nearest(T, 6 * r, step, k);
+    if (coarse) return nearest(coarse, step, 0.5, k) ?? coarse;
   }
-  // nothing fits (a tiny viewport): the middle of the first view
-  return { x: view.x + view.w / 2, y: view.y + view.h / 2, r };
+  // nothing fits (a tiny box): on the target, kept inside his box (never out over the words)
+  const cx = FIGURE.rx * r, cy = FIGURE.ry * r;
+  return { x: Math.min(Math.max(T.x, box.x + cx), box.x + box.w - cx), y: Math.min(Math.max(T.y, box.y + cy), box.y + box.h - cy), r };
 }
 
 // ---------------------------------------------------------------- the trip
@@ -251,18 +284,32 @@ function planTrip(from: OrbitSpot, to: OrbitSpot, body: Pt[], box: Box): Trip {
   let fallback: Trip | null = null, fallbackClear = -Infinity;
   for (let B = 2 * from.r; B <= 12 * from.r; B += from.r / 4) {
     const trip: Trip = { from, to, away: n, bulge: B, start, dur, swapAt: start };
-    let best = -Infinity, bestS = 0, inside = Infinity;
-    for (let i = 0; i <= SAMPLES; i++) {
-      const s = i / SAMPLES, p = tripAt(trip, start + s * dur);
-      const cl = figureClearance(p, body) / p.r;
-      if (cl > best) { best = cl; bestS = s; }
-      inside = Math.min(inside, figureInside(p, box));
-    }
-    trip.swapAt = start + bestS * dur;
-    if (best >= SWAP_PAD && inside >= 0) return trip;
-    if (best > fallbackClear) { fallbackClear = best; fallback = trip; }
+    const { at, clear } = widest(trip, body);
+    let inside = Infinity;
+    for (let i = 0; i <= SAMPLES; i++) inside = Math.min(inside, figureInside(tripAt(trip, start + (i / SAMPLES) * dur), box));
+    trip.swapAt = at;
+    if (clear >= SWAP_PAD && inside >= 0) return trip;
+    if (clear > fallbackClear) { fallbackClear = clear; fallback = trip; }
   }
   return fallback!;
+}
+/** Where on a trip he is farthest from the phone's outline (s), and how far (× his head's radius). */
+function widest(trip: Trip, body: readonly Pt[]): { at: number; clear: number } {
+  let clear = -Infinity, at = trip.start;
+  for (let i = 0; i <= SAMPLES; i++) {
+    const t = trip.start + (i / SAMPLES) * trip.dur, p = tripAt(trip, t), cl = figureClearance(p, body) / p.r;
+    if (cl > clear) { clear = cl; at = t; }
+  }
+  return { at, clear };
+}
+/** His trip from where he really is (his glide's last place): the same arc to the same spot, its swap moved to where
+    this path is farthest from the phone. If that path never clears the phone (he never got to peek: a late frame, a
+    start from hidden), the planned trip from his peek instead, whose swap is clear: never a pop through the phone. */
+export function tripFrom(trip: Trip, from: OrbitSpot, body: readonly Pt[]): Trip {
+  const t: Trip = { ...trip, from }, w = widest(t, body);
+  if (w.clear < SWAP_PAD) return trip;
+  t.swapAt = w.at;
+  return t;
 }
 
 // ---------------------------------------------------------------- everything, from the measured boxes
@@ -291,13 +338,14 @@ export function orbitGeometry(b: HeroBoxes) {
   const firstView: Box = { x: b.view.x - b.box.x, y: b.view.y - b.box.y, w: b.view.w, h: b.view.h };
   const rEnd = r * GROW;
   const closer = idlePose(rest, b.u, { s: 0, k: 0, lean: { x: 0, y: 0 }, ck: 1 });
-  const end = endSpot(b.layout, project, rest, [rest, ...idleExtremes(rest, b.u, 0)], rEnd, firstView, box, b.u);
-  const endCloser = endSpot(b.layout, project, closer, [closer, ...idleExtremes(rest, b.u, 1)], rEnd, firstView, box, b.u);
+  const text: Box | null = b.text ? { x: b.text.x - b.box.x, y: b.text.y - b.box.y, w: b.text.w, h: b.text.h } : null;
+  const end = endSpot(b.layout, project, rest, [rest, ...idleExtremes(rest, b.u, 0)], rEnd, firstView, box, b.u, text);
+  const endCloser = endSpot(b.layout, project, closer, [closer, ...idleExtremes(rest, b.u, 1)], rEnd, firstView, box, b.u, text);
   const body = bodyOutline(project, rest);
   const trip = planTrip(peek, end, body, box);
   const A = GLASS_LAYER.app, a = project(rest, A.x, A.y + A.height / 2), c = project(rest, A.x + A.width, A.y + A.height / 2);
   return {
-    rest, view, peek, hidden, end, endCloser, trip, body,
+    rest, view, peek, hidden, end, endCloser, trip, body, text,
     /** the app's words and buttons, projected (for checks) */
     ui: (pose: PhonePose) => uiShapes(project, pose),
     status: (pose: PhonePose) => statusShapes(project, pose),

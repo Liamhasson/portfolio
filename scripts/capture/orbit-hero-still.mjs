@@ -10,9 +10,10 @@ import sharp from "sharp";
 
 const base = process.argv[2] ?? "http://localhost:3000";
 const OUT = "public/case-studies/orbit";
-// the hero is sized in the board's units (1/1440 or 1/390 of the width), so only the width sizes it. Orbit's resting
-// spot also answers to the first view (hero-orbit.ts), so the page is laid out at a real screen's height (`view`) and
-// only then made tall enough for the still's box (the scene's size doesn't change, so nothing is measured again).
+// the hero is sized in the board's units (1/1440 or 1/390 of the width). Orbit's resting spot also answers to the first
+// view (hero-orbit.ts), so the page is laid out at a real screen's height (`view`); then, for the still's taller box,
+// the viewport grows while the page is still told the screen's height (the hero finds his spot again whenever the
+// viewport's height changes: it must not here, the still is that screen's composition).
 const SHOTS = [
   { name: "desktop", file: "hero.webp", view: { width: 1440, height: 900 }, viewport: { width: 1440, height: 1400 } },
   { name: "phone", file: "hero-phone.webp", view: { width: 390, height: 844 }, viewport: { width: 390, height: 1400 } },
@@ -47,8 +48,9 @@ try {
     for (let i = 0; i < 10; i++) { await run(250); await page.waitForTimeout(60); }   // Orbit lands and settles into Calm
     const state = await page.evaluate(() => { const e = document.querySelector(".hero-scene"); return `${e.dataset.screen}/${e.dataset.orbit}/${document.querySelector(".hero-orbit-box").style.zIndex}`; });
     if (state !== "on/front/3") throw new Error(`${s.name}: not at the end (${state})`);
+    await page.evaluate((h) => Object.defineProperty(window, "innerHeight", { get: () => h, configurable: true }), s.view.height);
     await page.setViewportSize(s.viewport);
-    await run(250);
+    await run(500);
     // the screen on Today (its loop runs on real time, not the paused clock): the loop's opening second
     await page.evaluate(() => new Promise((done) => {
       const v = document.querySelector(".hero-screen");
