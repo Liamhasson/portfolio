@@ -10,10 +10,11 @@ export interface Project {
 }
 
 /** Order = order on the home grid (Liam, 2026-10-19: Nordic Logic, Eventread, Cyvore, Pulse; 2026-10-20: Marni Came
- *  before Pulse; 2026-11-25: the Cyvore new website teaser first), and of the next-project banners at the foot of each
+ *  before Pulse; 2026-11-25: the Cyvore new website teaser first; 2026-12-05: Orbit second, the first finished study), and of the next-project banners at the foot of each
  *  case study. */
 export const projects: readonly Project[] = [
   { slug: "cyvore-new", name: "Cyvore · New website", status: "preview", tags: ["Web design", "Brand"] },
+  { slug: "orbit", name: "Orbit", status: "live", tags: ["Mobile app", "Character & motion", "Product design"] },
   {
     slug: "nordic-logic",
     name: "Nordic Logic",

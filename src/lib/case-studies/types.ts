@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 
-export type CaseSlug = "eventread" | "cyvore" | "pulse" | "nordic-logic" | "marni-came";
+export type CaseSlug = "eventread" | "cyvore" | "pulse" | "nordic-logic" | "marni-came" | "orbit";
 
 /** Spec §2: the eight blocks of the frame, in page order. */
 export type BlockId =
@@ -66,8 +66,12 @@ export interface CaseStudy {
   /** The one line approved for the home page. */
   line: string;
   liveUrl?: string;
+  /** The hero's link text where the board words it (Orbit: "Try Orbit"); "Visit site" otherwise. */
+  liveLabel?: string;
   atAGlance: AtAGlance;
   challenges: readonly Challenge[];
+  /** One line under the Challenges title, where the board has one (Orbit: who the testers were). */
+  challengesIntro?: string;
   outcome: Outcome;
   /** What the previous study shows of this one when it "peeks in" (Part C: next-project block). */
   peek: Media;

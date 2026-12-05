@@ -83,7 +83,7 @@ test("the page: in progress, no results, the way on", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cyvore · New website");
   await expect(page.locator("article .tag", { hasText: "In progress" })).toBeVisible();
   await expect(page.getByText("Full case study coming soon.")).toBeVisible();
-  await expect(page.getByRole("link", { name: /Next project: Nordic Logic/ })).toHaveAttribute("href", "/nordic-logic");
+  await expect(page.getByRole("link", { name: /Next project: Orbit/ })).toHaveAttribute("href", "/orbit");
   await expect(page.getByRole("link", { name: /open the site/i })).toHaveCount(0);
   await expectNoSeriousA11y(page);
   await noAddedGlow(page);

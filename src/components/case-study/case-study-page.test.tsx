@@ -14,12 +14,12 @@ test("the frame in order: hero, at a glance, middle, challenges, impact, next", 
   expect(landmarks).toEqual(["Middle", "Challenges", "Impact"]);
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Pulse");
   expect(screen.getByRole("link", { name: "Back to projects" })).toHaveAttribute("href", "/#projects"); // Back goes to the projects index, in the story (Liam, 2026-10-11)
-  expect(screen.getByRole("link", { name: /Next project: Nordic Logic/ })).toBeInTheDocument(); // Pulse → Nordic Logic since 2026-10-13
+  expect(screen.getByRole("link", { name: /Next project: Orbit/ })).toBeInTheDocument(); // Pulse → Orbit since 2026-12-05
   expect(document.querySelector("article")).toHaveAttribute("data-world", "pulse");
   expect(screen.getByText("visual")).toBeInTheDocument();
   expect(screen.getByText("extras 2")).toBeInTheDocument();
   expect(screen.getAllByText("What happened")).toHaveLength(pulse.challenges.length);
-  expect(screen.getByRole("img", { name: /Nordic Logic.s home page/ })).toBeInTheDocument(); // the next study peeks in
+  expect(screen.getByRole("img", { name: /Orbit beside a phone/ })).toBeInTheDocument(); // the next study peeks in
 });
 
 test("an entry's Shell renders inside the article, after Back", () => {

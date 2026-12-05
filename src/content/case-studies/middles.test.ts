@@ -7,6 +7,8 @@ import { expect, test } from "vitest";
 const MIDDLES: Record<string, [string, string][]> = {
   eventread: [["problem", "Problem"], ["signature", "Solution"], ["supporting", "How it works"], ["supporting", "Design system"]],
   cyvore: [["problem", "Problem"], ["signature", "Solution"], ["supporting", "How it works"]],
+  // placeholders until the later tasks build each block (Problem, Solution, Character, Business, How it was built)
+  orbit: [["problem", "Problem"], ["signature", "Solution"], ["supporting", "Character"], ["supporting", "Business"], ["supporting", "How it was built"]],
   pulse: [["problem", "Problem"], ["signature", "Solution"], ["supporting", "How it works"]],
   "nordic-logic": [["problem", "Problem"], ["signature", "Solution"], ["supporting", "How it works"], ["supporting", "Brand"]],
   // the brand book as its middle (spec 2026-10-20 §3)

@@ -17,7 +17,7 @@ export function CaseStudyPage({ study, Middle, HeroVisual, ChallengeExtras, Chal
       <CaseHero study={study} visual={<HeroVisual />} />
       <AtAGlance data={study.atAGlance} />
       <Middle />
-      <ChallengeList challenges={study.challenges} Extras={ChallengeExtras} After={ChallengesAfter} />
+      <ChallengeList challenges={study.challenges} intro={study.challengesIntro} Extras={ChallengeExtras} After={ChallengesAfter} />
       <Outcome outcome={study.outcome} Visual={OutcomeVisual} />
       <NextProject from={study.slug} />
     </article>

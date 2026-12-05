@@ -15,7 +15,7 @@ test("the teaser: its world, the title, in progress, the frame, no results and t
   expect(screen.getAllByText("In progress").length).toBeGreaterThan(0);
   expect(screen.getByText(/I'm designing and building Cyvore's new website/)).toBeInTheDocument();
   expect(screen.getByText("Full case study coming soon.")).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Next project: Nordic Logic" })).toHaveAttribute("href", "/nordic-logic");
+  expect(screen.getByRole("link", { name: "Next project: Orbit" })).toHaveAttribute("href", "/orbit");
   expect(screen.getByRole("link", { name: "Back to projects" }).getAttribute("href")).toMatch(/#projects$/);
   expect(screen.queryByRole("link", { name: /open the site/i })).toBeNull();
 });

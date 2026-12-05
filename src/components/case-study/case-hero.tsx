@@ -17,7 +17,7 @@ export function CaseHero({ study, visual }: { study: CaseStudy; visual?: ReactNo
           <p className="hero-line">{study.line}</p>
           {study.liveUrl && (
             <a href={study.liveUrl} target="_blank" rel="noreferrer" className="btn btn-ghost">
-              Visit site<span className="sr-only"> (opens in a new tab)</span>
+              {study.liveLabel ?? "Visit site"}<span className="sr-only"> (opens in a new tab)</span>
               <Icon name="arrow-up-right" />
             </a>
           )}

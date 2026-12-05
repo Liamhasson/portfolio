@@ -1,0 +1,103 @@
+/* orbit: the frame's CSS in the board's units (docs/prototypes/orbit-mockups.html), scoped to the Orbit case study:
+   board chrome and mock shell dropped, selectors under [data-world="orbit"], Liam's text floored as on the other
+   studies. Every word Liam writes is Geist; Bricolage Grotesque, Inter and Caveat only inside the product pieces the
+   later blocks add. No glow, no gradients. The middle blocks bring their own rules as they are built. */
+/* ------------------------------ Liam's type (Geist 400) ------------------------------ */
+[data-world="orbit"] .label { font: 400 max(11px, calc(var(--u) * 12))/1.15 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+[data-world="orbit"] .title { font-size: calc(var(--u) * 72); line-height: .95; letter-spacing: -.025em; }
+[data-world="orbit"] .display { font-size: calc(var(--u) * 44); line-height: 1.14; letter-spacing: -.018em; }
+[data-world="orbit"] .quiet { color: var(--muted); }
+[data-world="orbit"] .body { font-size: max(15px, calc(var(--u) * 18)); line-height: 1.55; color: var(--ink-2); max-width: 46ch; }
+[data-world="orbit"] .body .lead { color: var(--ink); }
+[data-world="orbit"] .g12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: calc(var(--u) * 24); padding: 0 calc(var(--u) * 72); }
+[data-world="orbit"] .ic { width: calc(var(--u) * 16); height: calc(var(--u) * 16); fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+[data-world="orbit"] .btn { display: inline-flex; align-items: center; gap: calc(var(--u) * 10); height: calc(var(--u) * 48); padding: 0 calc(var(--u) * 20); border-radius: calc(var(--u) * 999); font: 500 max(15px, calc(var(--u) * 15))/1 var(--sans); white-space: nowrap; }
+[data-world="orbit"] .f .btn-ghost { color: var(--ink); box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--line-2); }
+[data-world="orbit"] .f .btn-ink { background: var(--ink); color: var(--night); }
+[data-world="orbit"] .btn:focus-visible { outline: 2px solid var(--being); outline-offset: 3px; }
+/* ------------------------------ 1 hero (the 3D scene replaces the still) ------------------------------ */
+[data-world="orbit"] .hero { height: calc(var(--u) * 1350); }
+[data-world="orbit"] .hero-head { position: absolute; left: calc(var(--u) * 72); right: calc(var(--u) * 72); top: calc(var(--u) * 132); display: flex; justify-content: space-between; align-items: flex-end; z-index: 4; }
+[data-world="orbit"] .hero .title { font-size: calc(var(--u) * 132); }
+[data-world="orbit"] .hero-right { display: flex; align-items: center; gap: calc(var(--u) * 36); padding-bottom: calc(var(--u) * 6); }
+[data-world="orbit"] .hero-line { font-size: calc(var(--u) * 28); line-height: 1.2; letter-spacing: -.01em; color: var(--ink-3); max-width: 22ch; }
+/* the placeholder still: the board's composed frame, until the hero scene is built */
+[data-world="orbit"] .hero-still { position: absolute; left: calc(var(--u) * 640); top: calc(var(--u) * 360); width: calc(var(--u) * 728); height: calc(var(--u) * 560); border-radius: calc(var(--u) * 20); overflow: hidden; background: var(--panel); }
+[data-world="orbit"] .hero-still img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* ------------------------------ 2 at a glance ------------------------------ */
+[data-world="orbit"] .glance { padding: calc(var(--u) * 56) 0; }
+[data-world="orbit"] .strip { margin: 0 calc(var(--u) * 72); display: grid; grid-template-columns: calc(var(--u) * 300) calc(var(--u) * 210) calc(var(--u) * 230) 1fr; border-top: calc(var(--u) * 1) solid var(--line-2); border-bottom: calc(var(--u) * 1) solid var(--line-2); }
+[data-world="orbit"] .strip > div { padding: calc(var(--u) * 28) calc(var(--u) * 24) calc(var(--u) * 30); border-left: calc(var(--u) * 1) solid var(--line); }
+[data-world="orbit"] .strip > div:first-child { padding-left: 0; border-left: 0; }
+[data-world="orbit"] .strip .label { margin-bottom: calc(var(--u) * 14); }
+[data-world="orbit"] .strip p { font-size: max(15px, calc(var(--u) * 17)); line-height: 1.5; max-width: 30ch; }
+[data-world="orbit"] .tools { display: flex; flex-wrap: wrap; gap: 0 calc(var(--u) * 20); font-size: max(15px, calc(var(--u) * 17)); line-height: 1.55; }
+[data-world="orbit"] .tools li { position: relative; white-space: nowrap; }
+[data-world="orbit"] .tools li:not(:last-child)::after { content: ""; position: absolute; right: calc(var(--u) * -12); top: .74em; width: calc(var(--u) * 3); height: calc(var(--u) * 3); border-radius: 50%; background: var(--ink-3); }
+/* the one headline result, as the board's chip under the strip */
+[data-world="orbit"] .strip.has-impact { border-bottom: 0; }
+[data-world="orbit"] .strip.has-impact > div:last-child { grid-column: 1 / -1; display: flex; align-items: center; gap: calc(var(--u) * 14); padding: calc(var(--u) * 6) 0 0; border-left: 0; }
+[data-world="orbit"] .strip.has-impact > div:last-child .label { margin: 0; }
+[data-world="orbit"] .strip.has-impact > div:last-child p { display: inline-flex; align-items: center; min-height: calc(var(--u) * 34); padding: 0 calc(var(--u) * 14); border-radius: calc(var(--u) * 999); box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--line-2); font: 400 max(11px, calc(var(--u) * 12))/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--good); max-width: none; }
+/* ------------------------------ 8 challenges (the screens arrive with each challenge's extras) ------------------------------ */
+[data-world="orbit"] .chal { padding: calc(var(--u) * 112) 0 calc(var(--u) * 96); }
+[data-world="orbit"] .chal .intro { grid-column: 1 / 8; margin-top: calc(var(--u) * 22); font-size: max(15px, calc(var(--u) * 20)); color: var(--muted); }
+[data-world="orbit"] .chs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); column-gap: calc(var(--u) * 48); margin: calc(var(--u) * 56) calc(var(--u) * 72) 0; }
+[data-world="orbit"] .ch { display: grid; grid-row: span 5; grid-template-rows: subgrid; border-top: calc(var(--u) * 1) solid var(--ink); padding-top: calc(var(--u) * 20); }
+[data-world="orbit"] .ch-head { display: flex; flex-direction: column; gap: calc(var(--u) * 16); }
+[data-world="orbit"] .ch-num { font: 400 max(11px, calc(var(--u) * 12))/1 var(--mono); letter-spacing: .08em; color: var(--muted); }
+[data-world="orbit"] .ch-title { font-size: calc(var(--u) * 26); line-height: 1.2; letter-spacing: -.012em; padding-right: calc(var(--u) * 24); }
+[data-world="orbit"] .step { padding-top: calc(var(--u) * 18); }
+[data-world="orbit"] .step .k { font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+[data-world="orbit"] .step p { font-size: max(15px, calc(var(--u) * 16)); line-height: 1.55; color: var(--muted); margin-top: calc(var(--u) * 10); }
+[data-world="orbit"] .step.res { margin-top: calc(var(--u) * 18); padding-top: calc(var(--u) * 16); border-top: calc(var(--u) * 1) solid var(--line-2); }
+[data-world="orbit"] .step.res .k { color: var(--ink); }
+[data-world="orbit"] .step.res p { font-size: max(15px, calc(var(--u) * 20)); line-height: 1.32; color: var(--ink); }
+/* ------------------------------ 9 impact ------------------------------ */
+[data-world="orbit"] .outcome { padding: calc(var(--u) * 96) 0; }
+[data-world="orbit"] .outcome .display { margin-top: calc(var(--u) * 32); }
+[data-world="orbit"] .outcome .row-cta { margin-top: calc(var(--u) * 40); }
+/* ------------------------------ 10 next: Nordic Logic peeks in, in its Daylight (as at the foot of Pulse) ------------------------------ */
+[data-world="orbit"] .f.next { height: calc(var(--u) * 630); background: var(--panel); }
+[data-world="orbit"] .nl { position: absolute; left: 0; right: 0; top: calc(var(--u) * 64); bottom: calc(var(--u) * -40); background: #f9f9f8; color: #0c1116; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
+[data-world="orbit"] .nl-text { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 72); width: calc(var(--u) * 520); }
+[data-world="orbit"] .nl-next { display: flex; align-items: center; gap: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #5a6672; }
+[data-world="orbit"] .nl-next i { display: block; width: calc(var(--u) * 80); height: calc(var(--u) * 1); background: #d4d0c9; }
+[data-world="orbit"] .nl-title { font-size: calc(var(--u) * 72); line-height: .95; letter-spacing: -.025em; color: rgba(12,17,22,.55); margin-top: calc(var(--u) * 150); }
+[data-world="orbit"] .nl-line { font-size: max(15px, calc(var(--u) * 20)); line-height: 1.4; color: #363b40; margin-top: calc(var(--u) * 18); max-width: 30ch; }
+[data-world="orbit"] .nl-frame { position: absolute; left: calc(var(--u) * 640); top: calc(var(--u) * 72); width: calc(var(--u) * 728); height: calc(var(--u) * 560); border-radius: calc(var(--u) * 20); overflow: hidden; background: #efedeb; box-shadow: 0 0 0 calc(var(--u) * 1) #e4e1dc; }
+[data-world="orbit"] .nl-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
+
+/* ------------------------------ phones and tablets (< 1100px): the board's phone frames ------------------------------ */
+@container (max-width: 1099px) {
+  [data-world="orbit"] .g12 { grid-template-columns: minmax(0, 1fr); padding: 0 calc(var(--u) * 16); }
+  [data-world="orbit"] .g12 > * { grid-column: 1 / -1 !important; }
+  [data-world="orbit"] .title { font-size: calc(var(--u) * 44); }
+  [data-world="orbit"] .display { font-size: calc(var(--u) * 28); }
+  [data-world="orbit"] .hero { height: auto; padding: calc(var(--u) * 100) calc(var(--u) * 16) calc(var(--u) * 32); }
+  [data-world="orbit"] .hero-head { position: static; display: block; }
+  [data-world="orbit"] .hero .title { font-size: calc(var(--u) * 64); margin-top: calc(var(--u) * 14) !important; }
+  [data-world="orbit"] .hero-right { display: block; padding: 0; }
+  [data-world="orbit"] .hero-line { font-size: max(15px, calc(var(--u) * 20)); margin-top: calc(var(--u) * 14); max-width: none; }
+  [data-world="orbit"] .hero-right .btn { margin-top: calc(var(--u) * 20); }
+  [data-world="orbit"] .hero-still { position: relative; left: auto; top: auto; width: 100%; height: calc(var(--u) * 300); margin-top: calc(var(--u) * 28); }
+  [data-world="orbit"] .glance { padding: calc(var(--u) * 24) calc(var(--u) * 16); }
+  [data-world="orbit"] .strip { margin: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  [data-world="orbit"] .strip > div { padding: calc(var(--u) * 18) calc(var(--u) * 12) calc(var(--u) * 18) 0; border-left: 0; border-top: calc(var(--u) * 1) solid var(--line); }
+  [data-world="orbit"] .strip > div:nth-child(-n + 2) { border-top: 0; }
+  [data-world="orbit"] .strip > div:nth-child(3) { grid-column: 1 / -1; }
+  [data-world="orbit"] .strip.has-impact > div:last-child { flex-wrap: wrap; padding-top: calc(var(--u) * 16); }
+  [data-world="orbit"] .strip p, [data-world="orbit"] .tools { font-size: max(15px, calc(var(--u) * 15)); }
+  [data-world="orbit"] .chal { padding: calc(var(--u) * 64) 0 calc(var(--u) * 56); }
+  [data-world="orbit"] .chal .intro { margin-top: calc(var(--u) * 14); }
+  [data-world="orbit"] .chs { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: calc(var(--u) * 48); margin: calc(var(--u) * 32) calc(var(--u) * 16) 0; }
+  [data-world="orbit"] .ch { grid-row: auto; grid-template-rows: none; }
+  [data-world="orbit"] .ch-title { font-size: calc(var(--u) * 24); }
+  [data-world="orbit"] .outcome { padding: calc(var(--u) * 64) 0; }
+  [data-world="orbit"] .f.next { height: auto; padding-bottom: calc(var(--u) * 40); }
+  [data-world="orbit"] .nl { position: relative; inset: auto; display: block; padding: calc(var(--u) * 40) calc(var(--u) * 16) calc(var(--u) * 24); margin-top: calc(var(--u) * 24); }
+  [data-world="orbit"] .nl-text { position: static; width: auto; }
+  [data-world="orbit"] .nl-title { font-size: calc(var(--u) * 48); margin-top: calc(var(--u) * 24); }
+  [data-world="orbit"] .nl-line { margin-top: calc(var(--u) * 16); }
+  [data-world="orbit"] .nl-frame { position: relative; left: auto; top: auto; width: 100%; height: calc(var(--u) * 240); margin-top: calc(var(--u) * 28); }
+}

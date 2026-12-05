@@ -5,9 +5,10 @@ import { cyvore } from "./cyvore";
 import { eventread } from "./eventread";
 import { marniCame } from "./marni-came";
 import { nordicLogic } from "./nordic-logic";
+import { ORBIT_TOOLS, orbit } from "./orbit";
 import { pulse } from "./pulse";
 
-const studies = [nordicLogic, eventread, cyvore, marniCame, pulse];
+const studies = [orbit, nordicLogic, eventread, cyvore, marniCame, pulse];
 
 describe("case-study content", () => {
   test.each(studies)("$slug fits the frame", (study) => {
@@ -44,6 +45,18 @@ describe("case-study content", () => {
     expect(total).toBeGreaterThan(9);
     expect(cyvore.screenCap).toBeUndefined();
     expect(pulse.screenCap).toBeUndefined();
+  });
+
+  test("Orbit runs to 14 screens, reports counts, never a quote mark around a simulated tester, and keeps off the Don't-say list", () => {
+    const total = Object.values(orbit.budget).reduce((a, n) => a + n, 0);
+    expect(orbit.screenCap).toBe(14);
+    expect(Math.round(total * 10) / 10).toBe(13.8);
+    expect(orbit.challenges.every((c) => c.kind === "user")).toBe(true);
+    const text = JSON.stringify(orbit);
+    expect(text).toContain("8 of 8");
+    expect(text).not.toMatch(/\d+%/);
+    expect(text).not.toMatch(/langdock/i);
+    expect(orbit.atAGlance.tools).toEqual(ORBIT_TOOLS);
   });
 
   test("Pulse reports counts, not percentages", () => {

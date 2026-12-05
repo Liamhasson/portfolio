@@ -3,7 +3,7 @@ import type { Challenge } from "@/lib/case-studies/types";
 
 /** Board frame 06 · Challenges: numbered, each with its chips (and final screen) from the study, then what happened,
     what I did and what it changed. */
-export function ChallengeList({ challenges, Extras, After }: { challenges: readonly Challenge[]; Extras?: ComponentType<{ index: number }>; After?: ComponentType }) {
+export function ChallengeList({ challenges, intro, Extras, After }: { challenges: readonly Challenge[]; intro?: string; Extras?: ComponentType<{ index: number }>; After?: ComponentType }) {
   const headingId = useId();
   return (
     <section aria-labelledby={headingId} className="f chal">
@@ -11,6 +11,7 @@ export function ChallengeList({ challenges, Extras, After }: { challenges: reado
         <h2 id={headingId} className="title" style={{ gridColumn: "1 / 10", marginLeft: "calc(var(--u) * -3)" }}>
           Challenges
         </h2>
+        {intro && <p className="intro">{intro}</p>}
       </div>
       <ol role="list" className={challenges.length === 2 ? "chs two" : "chs"}>
         {challenges.map((c, i) => (
