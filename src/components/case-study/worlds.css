@@ -43,6 +43,7 @@
   --nav-ink: #0d1020; --nav-canvas: #eef0f8; /* the site nav and Back in this world (ink = the dark, canvas = the light) */
   --night: #0d1020; --panel: #151a30; --line: #262c48; --line-2: #343b5e;
   --ink: #eef0f8; --ink-2: #b9bed3; --ink-3: #9aa1bd; --muted: #9aa1bd; --being: #ff8a4c; --good: #7ed6a7;
+  --muted-2: #7f87a8; /* the board's sources (#6f7696) lifted to AA: 5.3:1 on the night, 4.9:1 on a panel */
   --hair: #262c48; --hair-2: #343b5e; --settle: cubic-bezier(0.22, 1, 0.36, 1);
   background: var(--night); color: var(--ink);
 }

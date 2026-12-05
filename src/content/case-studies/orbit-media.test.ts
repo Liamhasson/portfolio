@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
-import { ORBIT_CHALLENGE_MEDIA, ORBIT_COMIC_MEDIA, ORBIT_LOOPS, ORBIT_POSES } from "./orbit-media";
+import { ORBIT_CHALLENGE_MEDIA, ORBIT_COMIC_MEDIA, ORBIT_LOOPS, ORBIT_POSES, ORBIT_PROBLEM_PHONE } from "./orbit-media";
 
 const pub = (p: string) => path.join(process.cwd(), "public", p);
 const exists = (p: string) => fs.existsSync(pub(p));
@@ -116,5 +116,14 @@ describe("Orbit media", () => {
       expect(c.alt.length).toBeGreaterThan(10);
       expect(fs.statSync(pub(c.src)).size).toBeLessThanOrEqual(1_500_000);
     }
+  });
+  test("Problem's phone still: a transparent WebP of the size its constant says", () => {
+    const P = ORBIT_PROBLEM_PHONE;
+    expect(P.src).toMatch(/\.webp$/);
+    expect(exists(P.src)).toBe(true);
+    const b = fs.readFileSync(pub(P.src));
+    expect(b.toString("ascii", 12, 16)).toBe("VP8X");
+    expect(b[20] & 0x10).toBe(0x10);   // VP8X's alpha flag
+    expect(webpSize(pub(P.src))).toEqual({ w: P.width, h: P.height });
   });
 });

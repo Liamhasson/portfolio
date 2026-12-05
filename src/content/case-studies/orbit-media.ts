@@ -35,6 +35,14 @@ export const ORBIT_HERO_STILL = {
   phone: { src: `${BASE}/hero-phone.webp`, width: 780, height: 1740 },
 } as const;
 
+/** Problem's Orbit column: the hero's own phone (PhoneStage, its phone layout's rest pose) on Today, the swell loop's
+ *  opening frame, as a still picture on a clear ground (scripts/capture/orbit-problem-phone.mjs): no second renderer. */
+export const ORBIT_PROBLEM_PHONE: Media = {
+  src: `${BASE}/problem-today.webp`,
+  alt: "Orbit's Today screen on a phone: your first class is ready, the Life in the UK Test on Mon 4 Jan, and the path to it, on time.",
+  width: 484, height: 1000,
+};
+
 /** Orbit's twelve moods as transparent PNGs, all cut to one shared box so they line up in a grid. */
 const POSE = { width: 463, height: 439 } as const;
 const pose = (id: Mood, label: string, alt: string): Media & { label: string } => ({ src: `${BASE}/poses/${id}.png`, alt, label, ...POSE });
