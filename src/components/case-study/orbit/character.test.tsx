@@ -123,3 +123,10 @@ describe("live Orbit", () => {
     expect(observers.every((o) => o.disconnected)).toBe(true);
   });
 });
+
+test("the comic panels have no ring around them (Liam, round 3: no white stroke)", () => {
+  const css = fs.readFileSync(path.join(process.cwd(), "src/components/case-study/orbit/orbit.css"), "utf8");
+  expect(css).not.toMatch(/\.panel::after/);
+  const panelRules = [...css.matchAll(/\.panel \{([^}]*)\}/g)].map((m) => m[1]).join(" ");
+  expect(panelRules).not.toMatch(/border:|box-shadow|outline/);
+});

@@ -9,7 +9,7 @@ import {
 } from "./solution-pin";
 
 /* Board 04 · Solution (docs/prototypes/orbit-mockups.html): one phone pinned while the class plays in order. The swell
-   first (Today opening the class, beside the opening line), then the five steps, each a recorded loop of the real app on
+   first (Today opening the class, beside the opening line), then the four steps (round 3: the board step is out), each a recorded loop of the real app on
    the phone's glass, with its caption and, where learning research backs the step, one research chip. Captions,
    chips and the small print are the board's wording (ruling R6). Each chip's source links to the paper.
    From 1100 px the steps scroll on the left and the phone stays pinned on the right, swapping its loop (a 300 ms
@@ -23,10 +23,9 @@ export const SOLUTION_SMALL_PRINT = "Research on learning, not a test of Orbit."
 
 export const SOLUTION_STEPS: readonly { id: Step; n: string; caption: string }[] = [
   { id: "guess", n: "01", caption: "A guess before the class." },
-  { id: "board", n: "02", caption: "The board draws itself." },
-  { id: "ask", n: "03", caption: "A question one step later." },
-  { id: "explain", n: "04", caption: "Grades the question, not them." },
-  { id: "teach", n: "05", caption: "Teach Orbit. They put him right." },
+  { id: "ask", n: "02", caption: "A question one step later." },
+  { id: "explain", n: "03", caption: "Grades the question, not them." },
+  { id: "teach", n: "04", caption: "Teach Orbit. They put him right." },
 ];
 
 type Research = { line: string; source: string; href: string };

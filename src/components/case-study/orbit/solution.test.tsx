@@ -46,24 +46,24 @@ const flush = () => act(() => { const f = frames; frames = []; f.forEach((cb) =>
 const pinLoops = (c: HTMLElement) => [...c.querySelectorAll<HTMLVideoElement>(".sol-pin video")];
 
 describe("the words", () => {
-  test("the five steps, in order, with the board's captions", () => {
+  test("the four steps, in order, with the board's captions; the board step is gone", () => {
     const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
     const steps = [...container.querySelectorAll(".sol-step")];
-    expect(steps.map((s) => s.getAttribute("data-step"))).toEqual(["guess", "board", "ask", "explain", "teach"]);
+    expect(steps.map((s) => s.getAttribute("data-step"))).toEqual(["guess", "ask", "explain", "teach"]);
     expect(steps.map((s) => s.querySelector(".cap6")?.textContent)).toEqual([
-      "A guess before the class.", "The board draws itself.", "A question one step later.",
+      "A guess before the class.", "A question one step later.",
       "Grades the question, not them.", "Teach Orbit. They put him right.",
     ]);
-    expect(steps.map((s) => s.querySelector(".sol-n")?.textContent)).toEqual(["01", "02", "03", "04", "05"]);
+    expect(steps.map((s) => s.querySelector(".sol-n")?.textContent)).toEqual(["01", "02", "03", "04"]);
+    expect(container.textContent).not.toMatch(/draws itself/);
     expect(container.querySelector("h2")?.textContent).toBe("Solution");
     expect(container.querySelector(".sol-open .display")?.textContent).toBe(SOLUTION_OPEN);
   });
 
-  test("a research chip on guess, ask, explain and teach, none on board; the small print once", () => {
+  test("a research chip on each of the four steps; the small print once", () => {
     const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
     for (const s of SOLUTION_STEPS) {
       const chip = container.querySelector(`.sol-step[data-step="${s.id}"] .chipr`);
-      if (s.id === "board") { expect(chip).toBeNull(); continue; }
       const r = ORBIT_RESEARCH[s.id];
       expect(chip?.querySelector(".chip-line")?.textContent).toBe(r.line);
       expect(chip?.querySelector(".src a")?.textContent).toContain(r.source);
@@ -96,7 +96,7 @@ describe("the words", () => {
 });
 
 describe("the loops", () => {
-  test("the pinned phone holds the swell, then the five steps' loops, each muted, inline, looping, with its poster", () => {
+  test("the pinned phone holds the swell, then the four steps' loops, each muted, inline, looping, with its poster", () => {
     const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
     const vids = pinLoops(container);
     expect(vids.map((v) => v.dataset.loop)).toEqual([...SOLUTION_CHAPTERS]);
@@ -140,11 +140,11 @@ describe("the pin", () => {
     tops = [900, 1500, 2100, 2700, 3300];
     act(() => near.cb([{ isIntersecting: true, intersectionRatio: 1 }]));
     flush();
-    expect(pinLoops(container).map((v) => v.dataset.on ?? "")).toEqual(["yes", "", "", "", "", ""]);
-    tops = [-700, -100, 300, 900, 1500];   // ask's top is above the line (55% of 768)
+    expect(pinLoops(container).map((v) => v.dataset.on ?? "")).toEqual(["yes", "", "", "", ""]);
+    tops = [-100, 300, 900, 1500, 2100];   // ask's top is above the line (55% of 768)
     act(() => { window.dispatchEvent(new Event("scroll")); });
     flush();
-    expect(pinLoops(container).map((v) => v.dataset.on ?? "")).toEqual(["", "", "", "yes", "", ""]);
+    expect(pinLoops(container).map((v) => v.dataset.on ?? "")).toEqual(["", "", "yes", "", ""]);
     expect(container.querySelector(".sol-step[data-on=yes]")?.getAttribute("data-step")).toBe("ask");
   });
 
@@ -171,14 +171,14 @@ describe("the pin", () => {
     flush();
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
     // the stacked phones show their stills (PhoneStage's still mode)
-    expect(container.querySelectorAll(".sol-phone .phone-stage[data-mode=still]")).toHaveLength(5);
+    expect(container.querySelectorAll(".sol-phone .phone-stage[data-mode=still]")).toHaveLength(4);
   });
 
   test("no WebGL2 for the pinned phone (as in jsdom): the steps stack, each phone on its still", () => {
     const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
     expect(container.querySelector(".sol")?.classList.contains("is-stacked")).toBe(true);
     expect(container.querySelector(".sol-pin .phone-stage")?.getAttribute("data-mode")).toBe("still");
-    expect(container.querySelectorAll(".sol-phone img.phone-stage-still")).toHaveLength(5);
+    expect(container.querySelectorAll(".sol-phone img.phone-stage-still")).toHaveLength(4);
   });
 
   test("unmount lets go of the listeners and pauses the loops", () => {

@@ -1,12 +1,12 @@
 /* The Solution's pinned phone, as numbers (solution.tsx draws it). The class plays in order while the page scrolls: the
-   swell first (Today opening the class), then the five steps. The phone is the hero's, taken over in the hero's own pose
+   swell first (Today opening the class), then the four steps (the board step left in round 3: a UI choice, not a solution). The phone is the hero's, taken over in the hero's own pose
    (hero-orbit.ts ORBIT_STAGE.desktop: the hero hands its phone on at the pose it rests in), and it turns a little toward
    us as the class goes on. Pure: no DOM. */
 import type { PhonePose } from "./phone3d";
 import { PHONE } from "./phone3d";
 import { ORBIT_STAGE } from "./hero-orbit";
 
-export const SOLUTION_CHAPTERS = ["swell", "guess", "board", "ask", "explain", "teach"] as const;
+export const SOLUTION_CHAPTERS = ["swell", "guess", "ask", "explain", "teach"] as const;
 export type Chapter = (typeof SOLUTION_CHAPTERS)[number];
 export type Step = Exclude<Chapter, "swell">;
 
