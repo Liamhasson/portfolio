@@ -135,9 +135,9 @@
 [data-world="orbit"] .nl-frame { position: absolute; left: calc(var(--u) * 640); top: calc(var(--u) * 72); width: calc(var(--u) * 728); height: calc(var(--u) * 560); border-radius: calc(var(--u) * 20); overflow: hidden; background: #efedeb; box-shadow: 0 0 0 calc(var(--u) * 1) #e4e1dc; }
 [data-world="orbit"] .nl-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
 
-/* ------------------------------ 4 solution: one phone pinned, the class in order (solution.tsx) ------------------------------ */
-/* From 1100 px: the opening and the five steps scroll in the left column; the phone stays pinned in the right one, centred
-   below the site's nav, as tall as the screen allows. A step is lit while it is the one on the phone. */
+/* ------------------------------ 4 solution: one floating phone, one reel (solution.tsx) ------------------------------ */
+/* From 1100 px: the opening and the four steps scroll in the left column; the phone stays in the right one (sticky, centred
+   below the site's nav, as tall as the screen allows) and plays one reel. The step under the reading line is lit. */
 [data-world="orbit"] .solution { padding: calc(var(--u) * 112) 0 calc(var(--u) * 140); }
 [data-world="orbit"] .sol { display: grid; grid-template-columns: calc(var(--u) * 560) minmax(0, 1fr); column-gap: calc(var(--u) * 96); padding: 0 calc(var(--u) * 72); }
 [data-world="orbit"] .sol-steps { grid-column: 1; grid-row: 1; }
@@ -160,60 +160,9 @@
 [data-world="orbit"] .chipr .src { margin-top: calc(var(--u) * 12); }
 [data-world="orbit"] .sol-pin { --sol-h: min(calc(100svh - 140px), calc(var(--u) * 860)); grid-column: 2; grid-row: 1; align-self: start; position: sticky; top: max(116px, calc((100svh - var(--sol-h)) / 2)); height: var(--sol-h); }
 [data-world="orbit"] .sol-pin .sol-stage { position: absolute; inset: 0; }
-[data-world="orbit"] .sol-loops { position: absolute; inset: 0; }
-[data-world="orbit"] .sol-loops > .sol-loop { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .3s linear; }
-[data-world="orbit"] .sol-loops > .sol-loop[data-on="yes"] { opacity: 1; }
+[data-world="orbit"] .sol-reel { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
 [data-world="orbit"] .sol-fill { display: block; }
-/* each step's own phone: only without the pin (below 1100 px, and under reduced motion) */
-[data-world="orbit"] .sol-phone { display: none; position: relative; }
-[data-world="orbit"] .sol-phone .sol-stage { position: absolute; inset: 0; }
-/* reduced motion: no pin; each step beside its phone's still, everything lit */
-@media (prefers-reduced-motion: reduce) {
-  [data-world="orbit"] .sol { display: block; }
-  [data-world="orbit"] .sol-pin { display: none; }
-  [data-world="orbit"] .sol-open { min-height: 0; padding-bottom: calc(var(--u) * 64); }
-  [data-world="orbit"] .sol-step .cap6 { color: var(--ink); }
-  [data-world="orbit"] .sol-step, [data-world="orbit"] .sol-step:last-child { min-height: 0; display: grid; grid-template-columns: calc(var(--u) * 560) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: calc(var(--u) * 96); padding: calc(var(--u) * 48) 0; }
-  [data-world="orbit"] .sol-step > :not(.sol-phone) { grid-column: 1; align-self: start; }
-  [data-world="orbit"] .sol-phone { display: block; grid-column: 2; grid-row: 1 / span 3; height: calc(var(--u) * 620); }
-}
 
-/* no WebGL2 for the pinned phone: the same stack, on the stills (solution.tsx is-stacked); below 1100 px the
-   phone layout already stacks */
-@container (min-width: 1100px) {
-  [data-world="orbit"] .sol.is-stacked { display: block; }
-  [data-world="orbit"] .sol.is-stacked .sol-pin { display: none; }
-  [data-world="orbit"] .sol.is-stacked .sol-open { min-height: 0; padding-bottom: calc(var(--u) * 64); }
-  [data-world="orbit"] .sol.is-stacked .sol-step .cap6 { color: var(--ink); }
-  [data-world="orbit"] .sol.is-stacked .sol-step, [data-world="orbit"] .sol.is-stacked .sol-step:last-child { min-height: 0; display: grid; grid-template-columns: calc(var(--u) * 560) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: calc(var(--u) * 96); padding: calc(var(--u) * 48) 0; }
-  [data-world="orbit"] .sol.is-stacked .sol-step > :not(.sol-phone) { grid-column: 1; align-self: start; }
-  [data-world="orbit"] .sol.is-stacked .sol-phone { display: block; grid-column: 2; grid-row: 1 / span 3; height: calc(var(--u) * 620); }
-}
-
-/* ------------------------------ 5 character (character.tsx) ------------------------------ */
-/* the board's 1440 × 2250 frame in flow: the comic at 330, the moods at 960, live Orbit at 1650. The comic's frames and
-   lettering box are the light ink on the ink ground (#171a2e, the board's --ink, O5 / R1); the lettering is Caveat. */
-[data-world="orbit"] .character { --ground: #171a2e; padding: calc(var(--u) * 112) 0 calc(var(--u) * 40); }
-[data-world="orbit"] .chr-head .title { grid-column: 1 / 7; }
-[data-world="orbit"] .chr-head .display { grid-column: 7 / 13; margin-top: calc(var(--u) * 14); }
-[data-world="orbit"] .comic { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 20); margin: calc(var(--u) * 150) calc(var(--u) * 72) 0; padding: 0; }
-[data-world="orbit"] .panel { position: relative; height: calc(var(--u) * 520); border-radius: calc(var(--u) * 10); background: var(--panel); overflow: hidden; }
-[data-world="orbit"] .panel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-[data-world="orbit"] .panel .say { position: absolute; z-index: 1; left: calc(var(--u) * 22); top: calc(var(--u) * 20); margin: 0; padding: calc(var(--u) * 8) calc(var(--u) * 16) calc(var(--u) * 6); background: var(--ink); color: var(--ground); border-radius: calc(var(--u) * 4); font: 600 calc(var(--u) * 32)/1.05 var(--or-hand), cursive; max-width: calc(100% - var(--u) * 44); }
-[data-world="orbit"] .moods { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 2); margin: calc(var(--u) * 110) calc(var(--u) * 72) 0; padding: 0; background: var(--line); border-radius: calc(var(--u) * 20); overflow: hidden; }
-[data-world="orbit"] .mood { position: relative; height: calc(var(--u) * 210); background: var(--ground); }
-[data-world="orbit"] .mood img { position: absolute; left: 50%; top: calc(var(--u) * 4); height: calc(var(--u) * 176); width: auto; transform: translateX(-50%); }
-[data-world="orbit"] .mood-name { position: absolute; left: calc(var(--u) * 16); bottom: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-/* live Orbit: until the page comes near, the frame holds him calm (his own render); the embed lays out at 760 × 700 and
-   is scaled to the frame (character.tsx sets --live-k), so every button row shows (R9) */
-[data-world="orbit"] .live { position: relative; height: calc(var(--u) * 560); margin-top: calc(var(--u) * 56); }
-[data-world="orbit"] .live .label { grid-column: 1 / 6; margin-top: calc(var(--u) * 80); }
-[data-world="orbit"] .live .cap6 { grid-column: 1 / 6; }
-[data-world="orbit"] .live-frame { position: absolute; left: calc(var(--u) * 760); top: 0; width: calc(var(--u) * 608); height: calc(var(--u) * 560); border-radius: calc(var(--u) * 20); overflow: hidden; background: var(--night) url(/case-studies/orbit/poses/calm.png) 50% 30% / 34% auto no-repeat; }
-[data-world="orbit"] .live-frame::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--line); pointer-events: none; }
-[data-world="orbit"] .live-frame iframe { position: absolute; left: 0; top: 0; width: 760px; height: 700px; border: 0; background: var(--night); transform: scale(var(--live-k, 1)); transform-origin: 0 0; }
-
-/* ------------------------------ phones and tablets (< 1100px): the board's phone frames ------------------------------ */
 @container (max-width: 1099px) {
   [data-world="orbit"] .g12 { grid-template-columns: minmax(0, 1fr); padding: 0 calc(var(--u) * 16); }
   [data-world="orbit"] .g12 > * { grid-column: 1 / -1 !important; }
@@ -254,16 +203,17 @@
   [data-world="orbit"] .rev { display: block; padding: calc(var(--u) * 22) calc(var(--u) * 20) calc(var(--u) * 20); }
   [data-world="orbit"] .rev q { font-size: max(15px, calc(var(--u) * 18)); line-height: 1.4; letter-spacing: 0; }
   [data-world="orbit"] .rev .who { margin-top: calc(var(--u) * 16); }
-  /* the Solution without a pin: each step its own phone, the chip under it (the board's Mobile 390) */
+  /* the Solution below 1100 px: the opening, then the one phone (floating, playing the reel), then the steps */
   [data-world="orbit"] .solution { padding: calc(var(--u) * 64) 0; }
-  [data-world="orbit"] .sol { display: block; padding: 0 calc(var(--u) * 16); }
-  [data-world="orbit"] .sol-pin { display: none; }
-  [data-world="orbit"] .sol-open { min-height: 0; padding-bottom: 0; }
+  [data-world="orbit"] .sol { display: flex; flex-direction: column; padding: 0 calc(var(--u) * 16); }
+  [data-world="orbit"] .sol-steps { display: contents; }
+  [data-world="orbit"] .sol-open { order: 0; min-height: 0; padding-bottom: 0; }
+  [data-world="orbit"] .sol-pin { order: 1; align-self: stretch; position: relative; top: auto; height: calc(var(--u) * 560); margin: calc(var(--u) * 24) calc(var(--u) * -16) 0; }
+  [data-world="orbit"] .sol-step { order: 2; }
   [data-world="orbit"] .sol-open .display { margin-top: calc(var(--u) * 16); }
-  [data-world="orbit"] .sol-step, [data-world="orbit"] .sol-step:last-child { display: block; min-height: 0; border-top: 0; padding: 0; margin-top: calc(var(--u) * 64); }
+  [data-world="orbit"] .sol-step, [data-world="orbit"] .sol-step:last-child { display: block; min-height: 0; border-top: 0; padding: 0; margin-top: calc(var(--u) * 48); }
   [data-world="orbit"] .cap6 { font-size: calc(var(--u) * 26); margin-top: calc(var(--u) * 10); }
   [data-world="orbit"] .sol-step .cap6 { color: var(--ink); }
-  [data-world="orbit"] .sol-phone { display: block; height: calc(var(--u) * 560); margin: calc(var(--u) * 20) calc(var(--u) * -16) 0; }
   [data-world="orbit"] .chipr { max-width: none; margin-top: calc(var(--u) * 18); }
   [data-world="orbit"] .chipr .chip-line { font-size: max(15px, calc(var(--u) * 16)); }
   [data-world="orbit"] .chal { padding: calc(var(--u) * 64) 0 calc(var(--u) * 56); }

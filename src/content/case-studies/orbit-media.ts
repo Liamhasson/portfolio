@@ -79,16 +79,11 @@ export const ORBIT_PROBLEM_LOOP: Media = {
   width: 1476, height: 1668,
 };
 
-/** The Solution's steps without a pin (below 1100 px, reduced motion, no WebGL2): each step's phone, in the hero's phone
- *  layout's lean, on its loop's opening frame (scripts/capture/orbit-solution-stills.mjs), on a clear ground. */
-const SOL_STILL = { width: 780, height: 1122 } as const;
-const solStill = (id: Exclude<LoopId, "swell">, alt: string): Media => ({ src: `${BASE}/solution/${id}.webp`, alt, ...SOL_STILL });
-export const ORBIT_SOLUTION_STILLS: Record<Exclude<LoopId, "swell">, Media> = {
-  guess: solStill("guess", "A phone in Orbit's class: Orbit asks why the Romans left, and their guesses wait as bubbles."),
-  board: solStill("board", "A phone in Orbit's class: the AD 43 board, drawn, and Orbit says Rome took almost all of Britain."),
-  ask: solStill("ask", "A phone in Orbit's class: back on the timeline, their answer, almost all of it, turns green."),
-  explain: solStill("explain", "A phone in Orbit's class: after a wrong try, the right answer in green, and Orbit says: There it is."),
-  teach: solStill("teach", "A phone in Orbit's class: they have put Orbit right, and he says Boudicca fought the invasion and Rome stayed."),
+/** The Solution's phone, still (reduced motion, no WebGL2): the phone in the hero's phone layout's lean on the reel's
+ *  poster (scripts/capture/orbit-solution-stills.mjs), on a clear ground. */
+export const ORBIT_SOLUTION_STILL: Media = {
+  src: `${BASE}/solution/reel.webp`, width: 780, height: 1122,
+  alt: "A phone in Orbit's class: Orbit asks why the Romans left, and their guesses wait as bubbles.",
 };
 
 /** Orbit's twelve moods as transparent PNGs, all cut to one shared box so they line up in a grid. */

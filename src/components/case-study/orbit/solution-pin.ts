@@ -1,62 +1,70 @@
-/* The Solution's pinned phone, as numbers (solution.tsx draws it). The class plays in order while the page scrolls: the
-   swell first (Today opening the class), then the four steps (the board step left in round 3: a UI choice, not a solution). The phone is the hero's, taken over in the hero's own pose
-   (hero-orbit.ts ORBIT_STAGE.desktop: the hero hands its phone on at the pose it rests in), and it turns a little toward
-   us as the class goes on. Pure: no DOM. */
+/* The Solution's phone, as numbers (solution.tsx draws it). Round 3 (spec 2026-12-06 §4): one phone that plays one reel
+   on its own clock. It is the hero's phone, taken over in the hero's rest pose; as the page scrolls through the four
+   steps it comes a little closer and swings slowly round toward us, chasing that pose with a soft spring, and it floats
+   gently on top, so it is never fully still. The steps never touch the screen. Pure: no DOM. */
 import type { PhonePose } from "./phone3d";
 import { PHONE } from "./phone3d";
 import { ORBIT_STAGE } from "./hero-orbit";
 
-export const SOLUTION_CHAPTERS = ["swell", "guess", "ask", "explain", "teach"] as const;
-export type Chapter = (typeof SOLUTION_CHAPTERS)[number];
-export type Step = Exclude<Chapter, "swell">;
+export const SOLUTION_CHAPTERS = ["guess", "ask", "explain", "teach"] as const;
+export type Step = (typeof SOLUTION_CHAPTERS)[number];
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const easeInOut = (t: number) => t * t * (3 - 2 * t);
 
-/** Which chapter is on: the last step whose top has passed `line` (the viewport's reading line), or the swell before
- *  the first. `stepTops`: each step's top in viewport px, in order. */
+/** Which step is under the reading line: 1 to 4 for the last step whose top has passed `line`, 0 before the first.
+ *  `stepTops`: each step's top in viewport px, in order. It only brightens that step's caption. */
 export function chapterAt(stepTops: readonly number[], line: number): number {
   let c = 0;
   stepTops.forEach((t, i) => { if (t <= line) c = i + 1; });
   return c;
 }
 
-/** How far through the class the page is, 0 to 1: from the steps' top reaching the reading line to their end reaching it. */
+/** How far through the steps the page is, 0 to 1: from the first step's top reaching the reading line to the last's. */
 export function pinProgress(top: number, height: number, line: number): number {
   return height > 0 ? clamp01((line - top) / height) : 0;
 }
 
-/** The phone's size in its stage: as tall as the stage allows (84%) and never wider than 78% of it. */
+/** The phone's base size in its stage: as tall as the stage allows (84%) and never wider than 78% of it. */
 export function phoneScale(box: { width: number; height: number }): number {
   return Math.max(0.1, Math.min((box.height * 0.84) / PHONE.height, (box.width * 0.78) / PHONE.width));
 }
 
-/** The hero's rest pose: where the pin takes the phone over. */
+/** The hero's rest pose: where the Solution takes the phone over. */
 export const HANDOFF = { yaw: ORBIT_STAGE.desktop.phone.yaw, pitch: ORBIT_STAGE.desktop.phone.pitch } as const;
-/** Where it ends, after the last step: turned most of the way to us, still leaning. */
-export const PIN_END = { yaw: -6, pitch: 3 } as const;
-/** A loop change nudges the phone (degrees of yaw), settling within about half a second, as the hero's landings do. */
-export const SWAP_NUDGE = 2.2;
-export const SWAP_SETTLE_S = 0.55;
+/** Where the scroll takes it by the last step: turned a little the other way, closer. */
+export const SCROLL_END = { yaw: 8, pitch: 3, grow: 1.15 } as const;
 
-/** The swap's nudge `t` seconds after a change: out fast, back softly, nothing left at SWAP_SETTLE_S. */
-export function swapNudge(t: number): number {
-  if (t <= 0 || t >= SWAP_SETTLE_S) return 0;
-  const k = t / SWAP_SETTLE_S;
-  return SWAP_NUDGE * Math.sin(Math.PI * Math.min(1, k * 1.6)) * (1 - k) ** 1.4;
-}
-
-/** The pinned phone's pose at `progress` (0 to 1), centred in a stage of this size, plus a swap's nudge. */
-export function pinPose(progress: number, box: { width: number; height: number }, nudge = 0): PhonePose {
-  const k = easeInOut(clamp01(progress));
+/** The pose the scroll asks for at `p` (0 to 1): one slow S-curve from the hand-off to SCROLL_END. */
+export function scrollPose(p: number, box: { width: number; height: number }): PhonePose {
+  const k = easeInOut(clamp01(p));
+  const base = phoneScale(box);
   return {
-    yaw: HANDOFF.yaw + (PIN_END.yaw - HANDOFF.yaw) * k + nudge,
-    pitch: HANDOFF.pitch + (PIN_END.pitch - HANDOFF.pitch) * k,
-    roll: 0, x: 0, y: 0, scale: phoneScale(box),
+    yaw: HANDOFF.yaw + (SCROLL_END.yaw - HANDOFF.yaw) * k,
+    pitch: HANDOFF.pitch + (SCROLL_END.pitch - HANDOFF.pitch) * k,
+    roll: 0, x: 0, y: 0,
+    scale: base * (1 + (SCROLL_END.grow - 1) * k),
   };
 }
 
-/** A stacked step's phone (below 1100 px, and under reduced motion): the hero's phone layout's lean. */
+/** The float on top, `t` seconds in: a few px up and down and a little yaw and roll, on periods that never line up. */
+export function drift(t: number): { y: number; yaw: number; roll: number } {
+  const w = (period: number) => (2 * Math.PI * t) / period;
+  return { y: 6 * Math.sin(w(5.3)), yaw: 1.5 * Math.sin(w(6.1) + 1), roll: 0.8 * Math.sin(w(7.3) + 2) };
+}
+
+/** The spring's stiffness: critically damped, it settles within 2% in about 0.65 s. */
+export const SPRING_W = 9;
+/** One step of a critically damped spring from `x` (moving at `v`) toward `target`, `dt` seconds on, clamped to 1/20 s so
+ *  a long gap (a hidden tab, a slow frame) can't throw it. Exact for the step: from rest it never passes the target. */
+export function springStep(x: number, v: number, target: number, dt: number): [x: number, v: number] {
+  const h = Math.min(Math.max(dt, 0), 1 / 20);
+  const d = x - target, w = SPRING_W, e = Math.exp(-w * h);
+  const c = v + w * d;
+  return [target + (d + c * h) * e, (v - w * c * h) * e];
+}
+
+/** The phone below 1100 px (above the steps): the hero's phone layout's lean. */
 export function stackPose(box: { width: number; height: number }): PhonePose {
   const P = ORBIT_STAGE.phone.phone;
   return { yaw: P.yaw, pitch: P.pitch, roll: 0, x: 0, y: 0, scale: phoneScale(box) };

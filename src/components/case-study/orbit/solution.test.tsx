@@ -2,11 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { AV1_LEVEL, ORBIT_LOOPS, ORBIT_SOLUTION_STILLS, av1Type } from "@/content/case-studies/orbit-media";
+import { AV1_LEVEL, ORBIT_REEL, ORBIT_SOLUTION_STILL, av1Type } from "@/content/case-studies/orbit-media";
 import { ORBIT_STAGE } from "./hero-orbit";
 import { ORBIT_RESEARCH, OrbitSolution, SOLUTION_OPEN, SOLUTION_SMALL_PRINT, SOLUTION_STEPS } from "./solution";
 import {
-  HANDOFF, PIN_END, SOLUTION_CHAPTERS, SWAP_SETTLE_S, chapterAt, phoneScale, pinPose, pinProgress, stackPose, swapNudge,
+  HANDOFF, SCROLL_END, SOLUTION_CHAPTERS, chapterAt, drift, phoneScale, pinProgress, scrollPose, springStep, stackPose,
 } from "./solution-pin";
 
 type IOEntry = { isIntersecting: boolean; intersectionRatio: number };
@@ -15,9 +15,11 @@ let observers: Obs[] = [];
 let reduce = false;
 let frames: FrameRequestCallback[] = [];
 let tops: number[] = [];
+let wide = true;
+let mqListeners: (() => void)[] = [];
 
 beforeEach(() => {
-  observers = []; reduce = false; frames = []; tops = [];
+  observers = []; reduce = false; frames = []; tops = []; wide = true; mqListeners = [];
   vi.stubGlobal("IntersectionObserver", class {
     o: Obs;
     constructor(cb: (e: IOEntry[]) => void, opts?: IntersectionObserverInit) { this.o = { cb, opts, targets: [], disconnected: false }; observers.push(this.o); }
@@ -25,8 +27,16 @@ beforeEach(() => {
   });
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   vi.stubGlobal("matchMedia", (q: string) => ({
-    matches: reduce && q.includes("prefers-reduced-motion"), media: q, addEventListener() {}, removeEventListener() {},
+    get matches() { return reduce && q.includes("prefers-reduced-motion"); }, media: q,
+    addEventListener(_: string, f: () => void) { mqListeners.push(f); }, removeEventListener(_: string, f: () => void) { mqListeners = mqListeners.filter((x) => x !== f); },
   }));
+  // the 1100 px layout is the pin's sticky position (orbit.css); jsdom has no CSS, so the test says which layout it is
+  const real = window.getComputedStyle.bind(window);
+  vi.spyOn(window, "getComputedStyle").mockImplementation((el: Element, pseudo?: string | null) => {
+    const cs = real(el, pseudo);
+    if ((el as HTMLElement).classList?.contains("sol-pin")) return new Proxy(cs, { get: (t, k) => (k === "position" ? (wide ? "sticky" : "relative") : Reflect.get(t, k)) });
+    return cs;
+  });
   vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => { frames.push(cb); return frames.length; });
   vi.stubGlobal("cancelAnimationFrame", () => {});
   vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
@@ -42,8 +52,12 @@ beforeEach(() => {
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
-const flush = () => act(() => { const f = frames; frames = []; f.forEach((cb) => cb(0)); });
-const pinLoops = (c: HTMLElement) => [...c.querySelectorAll<HTMLVideoElement>(".sol-pin video")];
+let clock = 0;
+/** Runs the frames asked for, `ms` later than the last. */
+const flush = (ms = 16) => act(() => { clock += ms; const f = frames; frames = []; f.forEach((cb) => cb(clock)); });
+const reelOf = (c: HTMLElement) => c.querySelector<HTMLVideoElement>(".sol-pin video")!;
+const nearOf = () => observers.find((o) => o.opts?.rootMargin === "100% 0px" && o.targets[0]?.classList.contains("sol"))!;
+const seenOf = () => observers.find((o) => o.targets[0]?.classList.contains("sol-pin") && !o.opts?.rootMargin)!;
 
 describe("the words", () => {
   test("the four steps, in order, with the board's captions; the board step is gone", () => {
@@ -95,146 +109,193 @@ describe("the words", () => {
   });
 });
 
-describe("the loops", () => {
-  test("the pinned phone holds the swell, then the four steps' loops, each muted, inline, looping, with its poster", () => {
+describe("the reel", () => {
+  test("one reel on the phone: muted, inline, looping, webm before mp4, its poster; no other video in the section", () => {
     const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
-    const vids = pinLoops(container);
-    expect(vids.map((v) => v.dataset.loop)).toEqual([...SOLUTION_CHAPTERS]);
-    expect(SOLUTION_CHAPTERS[0]).toBe("swell");
-    for (const v of vids) {
-      const m = ORBIT_LOOPS[v.dataset.loop as keyof typeof ORBIT_LOOPS];
-      expect(v.getAttribute("aria-label")).toBe(m.alt);
-      expect(v.muted).toBe(true);
-      expect(v.hasAttribute("playsinline")).toBe(true);
-      expect(v.loop).toBe(true);
-      expect(v.getAttribute("poster")).toBe(m.poster);   // the poster shows until the loop can play
-      expect(v.getAttribute("preload")).toBe("none");
-      const types = [...v.querySelectorAll("source")].map((s) => s.getAttribute("type"));
-      expect(types).toEqual([av1Type(AV1_LEVEL.loops), "video/mp4"]);
-    }
+    const vids = container.querySelectorAll("video");
+    expect(vids).toHaveLength(1);
+    const v = reelOf(container);
+    expect(v.muted).toBe(true);
+    expect(v.hasAttribute("playsinline")).toBe(true);
+    expect(v.loop).toBe(true);
+    expect(v.getAttribute("poster")).toBe(ORBIT_REEL.poster);
+    expect(v.getAttribute("aria-label")).toBe(ORBIT_REEL.alt);
+    expect([...v.querySelectorAll("source")].map((x) => [x.getAttribute("src"), x.getAttribute("type")])).toEqual([
+      [ORBIT_REEL.src.replace(/\.mp4$/, ".webm"), av1Type(AV1_LEVEL.loops)], [ORBIT_REEL.src, "video/mp4"],
+    ]);
+    expect(container.querySelectorAll(".sol-step video, .sol-step .phone-stage")).toHaveLength(0);
   });
 
-  test("each step also has its own phone (the layout without a pin) with its loop and its still", () => {
-    const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
-    for (const s of SOLUTION_STEPS) {
-      const box = container.querySelector(`.sol-step[data-step="${s.id}"] .sol-phone`)!;
-      expect(box.querySelector("video")?.dataset.loop).toBe(s.id);
-      expect(box.querySelector("img.phone-stage-still")?.getAttribute("src")).toBe(ORBIT_SOLUTION_STILLS[s.id].src);
-    }
+  test("the reel, its poster and the phone's still exist on disk", () => {
+    const pub = (p: string) => path.join(process.cwd(), "public", p);
+    for (const f of [ORBIT_REEL.src, ORBIT_REEL.poster!, ORBIT_SOLUTION_STILL.src]) expect(fs.existsSync(pub(f)), f).toBe(true);
   });
 
-  test("every loop, poster and still exists on disk", () => {
-    const pub = path.join(process.cwd(), "public");
-    for (const id of SOLUTION_CHAPTERS) {
-      const m = ORBIT_LOOPS[id];
-      for (const f of [m.src, m.src.replace(/\.mp4$/, ".webm"), m.poster!]) expect(fs.existsSync(path.join(pub, f)), f).toBe(true);
-    }
-    for (const m of Object.values(ORBIT_SOLUTION_STILLS)) expect(fs.existsSync(path.join(pub, m.src)), m.src).toBe(true);
-  });
-});
-
-describe("the pin", () => {
-  test("the step that has reached the reading line is on the phone; before the first, the swell", async () => {
+  test("the screen never changes with the steps: the same reel, never sought, its source unchanged", () => {
     const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
-    const near = observers.find((o) => o.opts?.rootMargin === "100% 0px" && o.targets[0]?.classList.contains("sol"))!;
-    tops = [900, 1500, 2100, 2700, 3300];
-    act(() => near.cb([{ isIntersecting: true, intersectionRatio: 1 }]));
+    const v = reelOf(container);
+    const set = vi.fn();
+    Object.defineProperty(v, "currentTime", { configurable: true, get: () => 3, set });
+    act(() => nearOf().cb([{ isIntersecting: true, intersectionRatio: 1 }]));
+    act(() => seenOf().cb([{ isIntersecting: true, intersectionRatio: 1 }]));
+    for (const t of [[900, 1500, 2100, 2700], [-100, 300, 900, 1500], [-1500, -900, -300, 300]]) {
+      tops = t;
+      act(() => { window.dispatchEvent(new Event("scroll")); });
+      flush();
+    }
+    expect(reelOf(container)).toBe(v);
+    expect(set).not.toHaveBeenCalled();
+    expect(v.querySelector("source:last-child")?.getAttribute("src")).toBe(ORBIT_REEL.src);
+  });
+
+  test("on screen the reel plays and the motion runs; off screen both stop", () => {
+    const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
+    const v = reelOf(container);
+    const play = vi.mocked(HTMLMediaElement.prototype.play), pause = vi.mocked(HTMLMediaElement.prototype.pause);
+    act(() => nearOf().cb([{ isIntersecting: true, intersectionRatio: 1 }]));
+    act(() => seenOf().cb([{ isIntersecting: true, intersectionRatio: 1 }]));
+    expect(play.mock.contexts).toContain(v);
+    expect(v.preload).toBe("auto");
     flush();
-    expect(pinLoops(container).map((v) => v.dataset.on ?? "")).toEqual(["yes", "", "", "", ""]);
-    tops = [-100, 300, 900, 1500, 2100];   // ask's top is above the line (55% of 768)
-    act(() => { window.dispatchEvent(new Event("scroll")); });
+    expect(frames.length).toBe(1);          // the float keeps asking for frames
+    pause.mockClear();
+    act(() => seenOf().cb([{ isIntersecting: false, intersectionRatio: 0 }]));
+    act(() => nearOf().cb([{ isIntersecting: false, intersectionRatio: 0 }]));
+    expect(pause.mock.contexts).toContain(v);
     flush();
-    expect(pinLoops(container).map((v) => v.dataset.on ?? "")).toEqual(["", "", "yes", "", ""]);
-    expect(container.querySelector(".sol-step[data-on=yes]")?.getAttribute("data-step")).toBe("ask");
+    expect(frames.length).toBe(0);
   });
 
-  test("while the pin is on screen the loop on show plays from its start; off screen it pauses", () => {
+  test("reduced motion, even switched on while here: no float, no loop of frames, the reel paused", () => {
     const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
-    const seen = observers.find((o) => o.targets[0]?.classList.contains("sol-pin") && !o.opts?.rootMargin)!;
-    const swell = pinLoops(container)[0];
-    const play = vi.mocked(HTMLMediaElement.prototype.play);
-    play.mockClear();
-    act(() => seen.cb([{ isIntersecting: true, intersectionRatio: 1 }]));
-    expect(play.mock.contexts).toContain(swell);
-    expect(swell.preload).toBe("auto");
+    const v = reelOf(container);
+    act(() => nearOf().cb([{ isIntersecting: true, intersectionRatio: 1 }]));
+    act(() => seenOf().cb([{ isIntersecting: true, intersectionRatio: 1 }]));
+    flush();
     const pause = vi.mocked(HTMLMediaElement.prototype.pause);
     pause.mockClear();
-    act(() => seen.cb([{ isIntersecting: false, intersectionRatio: 0 }]));
-    expect(pause.mock.contexts).toContain(swell);
+    reduce = true;
+    act(() => mqListeners.forEach((f) => f()));
+    expect(pause.mock.contexts).toContain(v);
+    flush(); flush();
+    expect(frames.length).toBe(0);
   });
 
-  test("reduced motion: no pin runs and nothing plays", () => {
+  test("reduced motion from the start: nothing plays", () => {
     reduce = true;
-    const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
-    expect(observers.some((o) => o.targets[0]?.classList.contains("sol"))).toBe(false);
+    render(<OrbitSolution kind="signature" title="Solution" />);
     for (const o of observers) act(() => o.cb([{ isIntersecting: true, intersectionRatio: 1 }]));
     flush();
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
-    // the stacked phones show their stills (PhoneStage's still mode)
-    expect(container.querySelectorAll(".sol-phone .phone-stage[data-mode=still]")).toHaveLength(4);
   });
 
-  test("no WebGL2 for the pinned phone (as in jsdom): the steps stack, each phone on its still", () => {
+  test("no WebGL2 (as in jsdom): the phone shows its still, the reel's poster in the phone", () => {
     const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
-    expect(container.querySelector(".sol")?.classList.contains("is-stacked")).toBe(true);
     expect(container.querySelector(".sol-pin .phone-stage")?.getAttribute("data-mode")).toBe("still");
-    expect(container.querySelectorAll(".sol-phone img.phone-stage-still")).toHaveLength(4);
+    expect(container.querySelector(".sol-pin img.phone-stage-still")?.getAttribute("src")).toBe(ORBIT_SOLUTION_STILL.src);
   });
 
-  test("unmount lets go of the listeners and pauses the loops", () => {
+  test("beside the steps, the step under the reading line lights its caption; above them (below 1100 px) none is tied", () => {
+    const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
+    act(() => nearOf().cb([{ isIntersecting: true, intersectionRatio: 1 }]));
+    tops = [-100, 300, 900, 1500];   // ask's top is above the line (55% of 768)
+    flush();
+    expect(container.querySelector(".sol-step[data-on=yes]")?.getAttribute("data-step")).toBe("ask");
+    wide = false;
+    act(() => { window.dispatchEvent(new Event("resize")); });
+    flush();
+    expect(container.querySelector(".sol-step[data-on=yes]")).toBeNull();
+  });
+
+  test("unmount lets go of the listeners and pauses the reel", () => {
     const remove = vi.spyOn(window, "removeEventListener");
     const { container, unmount } = render(<OrbitSolution kind="signature" title="Solution" />);
-    const near = observers.find((o) => o.opts?.rootMargin === "100% 0px" && o.targets[0]?.classList.contains("sol"))!;
-    act(() => near.cb([{ isIntersecting: true, intersectionRatio: 1 }]));
-    const vids = pinLoops(container);
+    act(() => nearOf().cb([{ isIntersecting: true, intersectionRatio: 1 }]));
+    const v = reelOf(container);
     const pause = vi.mocked(HTMLMediaElement.prototype.pause);
     pause.mockClear();
     unmount();
     expect(remove.mock.calls.map((c) => c[0])).toEqual(expect.arrayContaining(["scroll", "resize"]));
     expect(observers.filter((o) => !o.disconnected)).toHaveLength(0);
-    for (const v of vids) expect(pause.mock.contexts).toContain(v);
+    expect(mqListeners).toHaveLength(0);
+    expect(pause.mock.contexts).toContain(v);
   });
 });
 
-describe("the pinned phone's numbers", () => {
-  test("chapterAt: the swell until the first step reaches the line, then the last step past it", () => {
-    expect(chapterAt([500, 900], 400)).toBe(0);
-    expect(chapterAt([400, 900], 400)).toBe(1);
-    expect(chapterAt([-900, -300, 100], 400)).toBe(3);
+describe("the phone's numbers", () => {
+  const box = { width: 600, height: 760 };
+  test("four chapters, the steps; chapterAt lights the last step past the line, none before the first", () => {
+    expect([...SOLUTION_CHAPTERS]).toEqual(["guess", "ask", "explain", "teach"]);
+    expect(chapterAt([900, 1500, 2100, 2700], 420)).toBe(0);
+    expect(chapterAt([-100, 300, 900, 1500], 420)).toBe(2);
+    expect(chapterAt([-2000, -1500, -900, -300], 420)).toBe(4);
   });
 
   test("pinProgress is clamped and moves with the scroll", () => {
-    expect(pinProgress(600, 2000, 400)).toBe(0);
-    expect(pinProgress(-600, 2000, 400)).toBeCloseTo(0.5, 6);
-    expect(pinProgress(-9000, 2000, 400)).toBe(1);
+    expect(pinProgress(500, 1000, 400)).toBe(0);
+    expect(pinProgress(-100, 1000, 400)).toBeCloseTo(0.5);
+    expect(pinProgress(-2000, 1000, 400)).toBe(1);
     expect(pinProgress(0, 0, 400)).toBe(0);
   });
 
-  test("the pin takes the phone over in the hero's rest pose and turns toward us as the class goes on", () => {
+  test("scrollPose: the hero's pose at 0; yaw 8 and 1.15x at 1; |yaw| within 35 and no step over 1 degree per 0.01 of p", () => {
     expect(HANDOFF).toEqual({ yaw: ORBIT_STAGE.desktop.phone.yaw, pitch: ORBIT_STAGE.desktop.phone.pitch });
-    const box = { width: 600, height: 760 };
-    expect(pinPose(0, box)).toMatchObject({ yaw: HANDOFF.yaw, pitch: HANDOFF.pitch, roll: 0, x: 0, y: 0 });
-    expect(pinPose(1, box)).toMatchObject({ yaw: PIN_END.yaw, pitch: PIN_END.pitch });
-    let last = -Infinity;
-    for (let p = 0; p <= 1; p += 0.05) { const y = pinPose(p, box).yaw; expect(y).toBeGreaterThanOrEqual(last); last = y; }
-    expect(pinPose(-1, box).yaw).toBe(HANDOFF.yaw);
-    expect(pinPose(2, box).yaw).toBe(PIN_END.yaw);
+    const a = scrollPose(0, box), b = scrollPose(1, box);
+    expect([a.yaw, a.pitch, a.scale]).toEqual([HANDOFF.yaw, HANDOFF.pitch, phoneScale(box)]);
+    expect(b.yaw).toBeCloseTo(SCROLL_END.yaw);
+    expect(b.pitch).toBeCloseTo(3);
+    expect(b.scale / phoneScale(box)).toBeCloseTo(1.15);
+    let prev = a.yaw;
+    for (let i = 1; i <= 100; i++) {
+      const y = scrollPose(i / 100, box).yaw;
+      expect(Math.abs(y)).toBeLessThanOrEqual(35);
+      expect(Math.abs(y - prev)).toBeLessThanOrEqual(1);
+      prev = y;
+    }
+    expect(scrollPose(-1, box)).toEqual(a);
+    expect(scrollPose(2, box)).toEqual(b);
   });
 
-  test("the phone fits its stage: 84% of its height, at most 78% of its width", () => {
-    expect(phoneScale({ width: 600, height: 760 }) * 352).toBeCloseTo(760 * 0.84, 6);
-    expect(phoneScale({ width: 200, height: 760 }) * 172).toBeCloseTo(200 * 0.78, 6);
-    expect(stackPose({ width: 390, height: 560 })).toMatchObject({ yaw: ORBIT_STAGE.phone.phone.yaw, pitch: ORBIT_STAGE.phone.phone.pitch });
+  test("springStep: reaches 98% of a jump in 0.6 +/- 0.1 s at 60 fps and never passes the target", () => {
+    let x = 0, v = 0, t = 0, at98 = -1;
+    while (t < 2) {
+      [x, v] = springStep(x, v, 10, 1 / 60);
+      t += 1 / 60;
+      expect(x).toBeLessThanOrEqual(10 + 1e-9);
+      if (at98 < 0 && x >= 9.8) at98 = t;
+    }
+    expect(at98).toBeGreaterThan(0.5);
+    expect(at98).toBeLessThan(0.7);
   });
 
-  test("a swap's nudge: none at the change, small, gone when it settles", () => {
-    expect(swapNudge(0)).toBe(0);
-    expect(swapNudge(SWAP_SETTLE_S)).toBe(0);
-    expect(swapNudge(-1)).toBe(0);
-    let max = 0;
-    for (let t = 0; t < SWAP_SETTLE_S; t += 0.01) max = Math.max(max, Math.abs(swapNudge(t)));
-    expect(max).toBeGreaterThan(1);
-    expect(max).toBeLessThanOrEqual(2.2);
-    expect(Math.abs(swapNudge(SWAP_SETTLE_S - 0.01))).toBeLessThan(0.05);
+  test("springStep: a 2 s frame gap moves no further than a 1/20 s step", () => {
+    expect(springStep(0, 0, 10, 2)).toEqual(springStep(0, 0, 10, 1 / 20));
+    expect(springStep(0, 0, 10, -1)).toEqual([0, 0]);
+  });
+
+  test("drift stays within 6 px, 1.5 and 0.8 degrees and doesn't repeat inside 30 s", () => {
+    const S: { t: number; d: ReturnType<typeof drift> }[] = [];
+    for (let i = 0; i <= 900; i++) { const t = i / 30; S.push({ t, d: drift(t) }); }
+    for (const { d } of S) {
+      expect(Math.abs(d.y)).toBeLessThanOrEqual(6);
+      expect(Math.abs(d.yaw)).toBeLessThanOrEqual(1.5);
+      expect(Math.abs(d.roll)).toBeLessThanOrEqual(0.8);
+    }
+    // a 2 s stretch of the float, started anywhere in the first 30 s, never plays again within 30 s: at some moment of
+    // the two stretches, one of the three moves is off by at least 10% of its range
+    const off = (p: ReturnType<typeof drift>, q: ReturnType<typeof drift>) =>
+      Math.max(Math.abs(p.y - q.y) / 12, Math.abs(p.yaw - q.yaw) / 3, Math.abs(p.roll - q.roll) / 1.6);
+    for (let start = 0; start < 30; start += 0.5) for (let lag = 1; lag <= 30; lag += 1 / 30) {
+      let worst = 0;
+      for (let k = 0; k <= 60; k += 3) worst = Math.max(worst, off(drift(start + k / 30), drift(start + lag + k / 30)));
+      expect(worst, `${start} s and ${start + lag} s`).toBeGreaterThan(0.1);
+    }
+  });
+
+  test("the phone fits its stage: 84% of its height, at most 78% of its width; the phone layout's lean below 1100 px", () => {
+    expect(phoneScale({ width: 2000, height: 760 })).toBeCloseTo((760 * 0.84) / 352);
+    expect(phoneScale({ width: 300, height: 2000 })).toBeCloseTo((300 * 0.78) / 172);
+    const P = ORBIT_STAGE.phone.phone;
+    expect(stackPose(box)).toMatchObject({ yaw: P.yaw, pitch: P.pitch, roll: 0, scale: phoneScale(box) });
   });
 });
