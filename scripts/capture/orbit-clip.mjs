@@ -505,6 +505,18 @@ const SPECS = {
   onboard: {
     dir: PERSONAL, rects: false,
     async run({ page, p, rec }) {
+      // Liam (round 4): the recording shows the app as finished, so what isn't built yet isn't marked: the subjects'
+      // "Soon" and "1 ready" pills, "Ready now:" and "2 coming soon" are hidden on the page while it records. The app
+      // itself is untouched (its snapshot stays read-only); only this recording's page changes.
+      await page.addInitScript(() => {
+        const hide = () => {
+          for (const e of document.querySelectorAll(".level-row .pill, p.lede, .more-row span")) {
+            if (/soon|ready/i.test(e.textContent || "") && e.style.visibility !== "hidden") e.style.visibility = "hidden";
+          }
+        };
+        new MutationObserver(hide).observe(document, { subtree: true, childList: true, characterData: true });
+        document.addEventListener("DOMContentLoaded", hide);
+      });
       await openAt(page, "pick");
       await rec.begin();
       rec.mark("a");

@@ -143,8 +143,9 @@
 [data-world="orbit"] .ch-side { display: flex; flex-direction: column; align-items: center; min-width: 0; }
 [data-world="orbit"] .ch-side .pm { width: min(100%, calc(var(--u) * 160)); }
 [data-world="orbit"] .ch-side figcaption { align-self: stretch; margin-top: calc(var(--u) * 16); }
-[data-world="orbit"] .ch-side .tag { height: calc(var(--u) * 24); margin: 0 0 calc(var(--u) * 10); }
-[data-world="orbit"] .ch-side.after .tag { color: var(--ink); box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--ink); }
+/* round 4 (Liam: the framed pills looked bad): the two words plain, no frame; After in Orbit's orange */
+[data-world="orbit"] .ch-side .tag { display: block; height: auto; padding: 0; border-radius: 0; box-shadow: none; margin: 0 0 calc(var(--u) * 8); }
+[data-world="orbit"] .ch-side.after .tag { color: var(--being); }
 [data-world="orbit"] .ch-side p { font-size: max(14px, calc(var(--u) * 15)); line-height: 1.45; color: var(--muted); }
 [data-world="orbit"] .ch-side.after p { color: var(--ink); }
 [data-world="orbit"] .step { padding-top: calc(var(--u) * 18); }
