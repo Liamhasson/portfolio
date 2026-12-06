@@ -20,6 +20,19 @@ export const PROBLEM_STATEMENT = [
 ] as const;
 export const PROBLEM_TEXT = PROBLEM_STATEMENT.map((p) => p.lead + p.key + p.rest).join("");
 
+/** The two tests in numbers (round 4, Liam's approved draft of 6 Dec 2026), each from its own publisher's figures.
+ *  Life in the UK: the Home Office's table LUK_01, Jul to Sep 2026: 103,267 tests taken, 78,707 passed, so 24,560 failed
+ *  (24%; it counts tests, so a resit counts again). The SAT: the College Board, 30 Sep 2025: 39% of the class of 2025's
+ *  takers met both college-readiness benchmarks, so 61% missed at least one. */
+export const PROBLEM_STATS = [
+  { n: "1 in 4", line: "Life in the UK tests are failed.", source: "Home Office · Jul–Sep 2026",
+    href: "https://assets.publishing.service.gov.uk/media/6b0581e965ba947e5dc0504a/visas-status-and-immigration-data-jul-to-sep-2026.ods",
+    note: ": its table LUK_01, a spreadsheet, opens in a new tab" },
+  { n: "6 in 10", line: "SAT takers miss a college-ready score.", source: "College Board · class of 2025",
+    href: "https://newsroom.collegeboard.org/sat-participation-class-2025-surpasses-2-million-test-takers-first-time-2020",
+    note: ": its release of 30 Sep 2025, opens in a new tab" },
+] as const;
+
 /** Real store reviews: their own words, case and punctuation, untouched (evidence.md; its "..." are the researcher's cuts). */
 type Review = { quote: string; stars: 1 | 2 | 3 | 4 | 5; name?: string; date: string; app: string; store: string; href: string };
 
@@ -95,6 +108,15 @@ export function OrbitProblem({ kind, title }: { kind: "problem"; title: string }
         <p className="statement">
           {PROBLEM_STATEMENT.map((p) => <span key={p.key}>{p.lead}<b>{p.key}</b>{p.rest}</span>)}
         </p>
+        <ul className="pr-stats" aria-label="The two tests in numbers">
+          {PROBLEM_STATS.map((x) => (
+            <li key={x.n}>
+              <p className="pr-n">{x.n}</p>
+              <p className="pr-l">{x.line}</p>
+              <p className="src"><SourceLink href={x.href} note={x.note}>{x.source}</SourceLink></p>
+            </li>
+          ))}
+        </ul>
       </div>
       <div className="pr-row">
         {PROBLEM_APPS.map((a) => (

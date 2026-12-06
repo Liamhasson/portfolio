@@ -134,12 +134,12 @@ describe("Orbit Problem", () => {
     });
   });
 
-  test("nothing else: no story, no fact strip, no Orbit phone; three reviews, five links in all", () => {
+  test("nothing else: no story, no fact strip, no Orbit phone; three reviews, seven links in all (round 4: the two stats' sources)", () => {
     const section = renderBlock();
     expect(section.querySelector(".story, .gap3, .row2, .vis, canvas, img")).toBeNull();
     expect(section.querySelectorAll("figure.rev")).toHaveLength(3);
     expect(section.querySelectorAll("video")).toHaveLength(2);
-    expect(within(section).getAllByRole("link")).toHaveLength(5);
+    expect(within(section).getAllByRole("link")).toHaveLength(7);
     expect(section.textContent).not.toMatch(/Orbit|remake/);
   });
 

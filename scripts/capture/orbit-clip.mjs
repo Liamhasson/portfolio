@@ -25,7 +25,8 @@ const CHALLENGES = "public/case-studies/orbit/challenges";
 // parent ac77883, served locally from the Orbit repo: `git archive ac77883 | tar -x -C <dir>` then a static server on
 // this address. Never the public preview (that is the fixed app).
 const BEFORE = process.env.ORBIT_BEFORE_URL || "http://127.0.0.1:4188";
-const MORE = "public/case-studies/orbit/more";   // the date step and the two other classes (Business, Impact)
+const MORE = "public/case-studies/orbit/more";   // the two other classes (Impact)
+const PERSONAL = "public/case-studies/orbit/personal";   // Personalization (round 4): onboarding, teaching, wrong twice, practice
 const BUILT = "public/case-studies/orbit/built"; // the cutouts lab (How it was built)
 
 // ---- the page, and how a student plays it -----------------------------------------------------------------------
@@ -330,57 +331,7 @@ const SPECS = {
     },
   },
 
-  // ---- more of the app (round 3, for Business and Impact): the date step, and the two other classes ----
-  // Business: their test date is the pull. The date step from the test chip: "When is your test?", I've booked it, the
-  // date typed in (Tue 5 Jan 2027, the date the other loops show), Save date, and Today with the path to it.
-  date: {
-    dir: MORE, rects: false,
-    async run({ page, p, rec }) {
-      await openAt(page, "date");
-      await rec.begin();
-      rec.mark("a");
-      await sleep(1400);                       // "Let's plan the way there. When is your test?"
-      await page.locator("button", { hasText: "I've booked it" }).first().click();
-      await sleep(900);
-      const field = page.locator("input[type=date]").first();
-      await field.click();
-      await field.pressSequentially("05012027", { delay: 140 });
-      await sleep(700);
-      await page.locator("button", { hasText: "Save date" }).first().click();
-      await p.waitFor(() => page.evaluate(() => /Path to Tue 5 Jan/.test(document.body.innerText)), 10000, "Today with the path to the date");
-      await sleep(3000);                       // Today: the test chip and the path to Tue 5 Jan
-      rec.mark("b");
-      return { segments: [["a", "b"]], poster: "end", tail: 0.4 };
-    },
-  },
-  // Business (round 4): the road to the date. The same date saved off camera, then from Today the Path tab: "Our road to
-  // Tue 5 Jan", On time, and a slow scroll down the classes to the mock test and the test itself.
-  path: {
-    dir: MORE, rects: false,
-    async run({ page, p, rec }) {
-      await openAt(page, "date");
-      await page.locator("button", { hasText: "I've booked it" }).first().click();
-      await sleep(700);
-      const field = page.locator("input[type=date]").first();
-      await field.click();
-      await field.pressSequentially("05012027", { delay: 60 });
-      await page.locator("button", { hasText: "Save date" }).first().click();
-      await p.waitFor(() => page.evaluate(() => /Path to Tue 5 Jan/.test(document.body.innerText)), 10000, "Today with the path to the date");
-      await sleep(2200);
-      await rec.begin();
-      rec.mark("a");
-      await sleep(1200);                       // Today, the path to Tue 5 Jan
-      await page.getByText("Path", { exact: true }).first().click();
-      await p.waitFor(() => page.evaluate(() => /Our road to Tue 5 Jan/.test(document.body.innerText)), 10000, "the Path tab");
-      await sleep(2600);                       // On time: the days, the classes and the mock test to go
-      await page.mouse.move(195, 560);
-      for (let i = 0; i < 40; i++) { await page.mouse.wheel(0, 22); await sleep(40); }
-      await sleep(2600);                       // the mock test, then the test itself
-      rec.mark("b");
-      return { segments: [["a", "b"]], poster: 2.8, tail: 0.5 };
-    },
-  },
-
+  // ---- more of the app (round 3, for Impact): the two other classes ----
   // The SAT's first class, "Where two lines meet", from the first screen: the university door, the SAT, Algebra still
   // tricky, straight in. Recorded from its guess: a guess, the two lines drawn, two questions answered right.
   sat: {
@@ -545,6 +496,138 @@ const SPECS = {
       await sleep(2800);                       // the answer explained, Next on screen
       rec.mark("b");
       return { segments: [["a", "b"]], poster: 4.0 };
+    },
+  },
+
+  // ---- Personalization (round 4, Liam's approved draft of 6 Dec 2026): four moments, each its own loop ----
+  // 1: the first run for Life in the UK: their goal, the country and its test, English as a second language (a word tapped
+  // to show what that turns on), where they are with each of the Guide's four parts, and straight into the first class.
+  onboard: {
+    dir: PERSONAL, rects: false,
+    async run({ page, p, rec }) {
+      await openAt(page, "pick");
+      await rec.begin();
+      rec.mark("a");
+      await sleep(1600);                       // "Hi, I'm Orbit. What brings you here?"
+      await page.locator("button", { hasText: "moving to a new country" }).first().click();
+      await sleep(1500);
+      await page.locator("button", { hasText: "Life in the UK Test" }).first().click();
+      await sleep(1700);                       // "Is English your first language?"
+      await page.locator("button.word", { hasText: "invaded" }).first().click();
+      await sleep(1800);                       // the word's plain meaning
+      await page.locator("button", { hasText: "No, it's my second language" }).first().click();
+      await page.locator(".level-row").first().waitFor({ state: "visible" });
+      await sleep(1300);                       // "Let's find where to start."
+      for (const [i, v] of [[0, 0], [1, 1], [2, 2], [3, 3]]) {
+        await page.locator(".level-row").nth(i).locator(`[data-level="${v}"]`).click();
+        await sleep(650);
+      }
+      await sleep(1100);                       // "We start with History."
+      await page.locator("button", { hasText: "Continue" }).first().click();
+      await p.waitBubble(/Boudicca/);
+      await sleep(1600);                       // their first class opens on its guess
+      rec.mark("b");
+      return { segments: [["a", "b"]], poster: 9.0, tail: 0.4 };
+    },
+  },
+  // 2: he teaches by drawing: a guess, the AD 43 board drawn, and the guess answered later in the class, never marked.
+  drawn: {
+    dir: PERSONAL, rects: false,
+    async run({ page, p, rec }) {
+      await openClass(page);
+      await start(page);
+      await p.waitBubble(/Boudicca/);
+      await sleep(1600);
+      await rec.begin();
+      rec.mark("a");
+      await sleep(900);
+      await p.tap(/Boudicca/);
+      await p.waitLine(/In AD 43/);
+      await p.waitBubble(/^Next$/);            // the board is drawn
+      await sleep(900);
+      rec.mark("b");
+      await p.tap(/^Next$/);
+      await p.waitLine(/You said/);
+      await sleep(300);
+      rec.mark("c");
+      await sleep(3600);                       // "You said "Boudicca's revolt". She fought, but Rome stayed." as the next board starts
+      rec.mark("d");
+      return { segments: [["a", "b"], ["c", "d"]], poster: 6.0, tail: 0.4 };
+    },
+  },
+  // 3: wrong twice: back to the sketch with why, then another way in (an example), then right.
+  twice: {
+    dir: PERSONAL, rects: false,
+    async run({ page, p, rec }) {
+      await openClass(page);
+      await start(page);
+      await p.tap(/Boudicca/, 500);
+      await p.toQuestion(/None: the invasion failed/);
+      await rec.begin();
+      rec.mark("a");
+      await sleep(900);
+      await p.tap(/A small corner/);
+      await p.waitLine(/Not a corner/);
+      await p.waitBubble(/^Next$/);
+      await sleep(1700);
+      await p.tap(/^Next$/);
+      await p.waitBubble(/None: the invasion failed/);
+      await sleep(900);
+      await p.tap(/None: the invasion failed/);
+      await p.waitLine(/Another way in/);
+      await p.waitBubble(/^Next$/);
+      await sleep(2200);                       // the other way in: Caesar's try failed, Claudius's worked
+      await p.tap(/^Next$/);
+      await p.waitBubble(RIGHT.q1);
+      await sleep(700);
+      await p.tap(RIGHT.q1);
+      await sleep(1900);
+      rec.mark("b");
+      return { segments: [["a", "b"]], poster: 7.5, tail: 0.4 };
+    },
+  },
+  // 4: Practice for you: five from their trickiest skills; a wrong pick moves that skill to the next question ("The
+  // trickiest one right now"); the last two off camera; then what moved.
+  practice: {
+    dir: PERSONAL, rects: false,
+    async run({ page, p, rec }) {
+      await openAt(page, "home-review");
+      await page.getByText("Practice", { exact: true }).last().click();
+      await sleep(1500);
+      const choice = (re) => page.locator("button.choice:visible").filter({ hasText: re }).first();
+      const next = (re = /^(Next|See what moved)$/) => page.locator("button:visible").filter({ hasText: re }).first();
+      await rec.begin();
+      rec.mark("a");
+      await sleep(1300);                       // Practice for you: 5 questions from where you are now
+      await page.getByRole("button", { name: "Start" }).first().click();
+      await choice(/Almost all of it/).waitFor({ state: "visible" });
+      await sleep(1300);
+      await choice(/Almost all of it/).click();
+      await sleep(1300);
+      await next().click();
+      await choice(/The Normans/).waitFor({ state: "visible" });
+      await sleep(1200);
+      await choice(/The Normans/).click();      // wrong: the skill drops
+      await sleep(1800);
+      await choice(/Angles, Saxons and Jutes/).click();
+      await sleep(1100);
+      await next().click();
+      await page.getByText("The trickiest one right now").first().waitFor({ state: "visible" });
+      await sleep(2000);                       // the next question is on that skill
+      rec.mark("b");
+      for (let i = 0; i < 3; i++) {
+        const right = page.locator("button.choice:visible").filter({ hasText: /^(AD 410|Unite under King Alfred|He was killed, and William won|Almost all of it|Angles, Saxons and Jutes|His nobles)$/ }).first();
+        await right.click();
+        await sleep(700);
+        await next().click();
+        await sleep(900);
+      }
+      await page.getByText("What moved").first().waitFor({ state: "visible" });
+      await sleep(300);
+      rec.mark("c");
+      await sleep(3000);                       // what moved, skill by skill
+      rec.mark("d");
+      return { segments: [["a", "b"], ["c", "d"]], poster: 3.6, tail: 0.4 };
     },
   },
 

@@ -123,15 +123,24 @@ export const ORBIT_CHALLENGE_BEFORE: readonly Media[] = [
   before(3, "Before: Practice, a right answer explained, and no Next button in view."),
 ];
 
-/** More of the app (orbit-clip.mjs date, government, sat; round 3): the date step for Business, and the two other classes
- *  for Impact, each the whole screen (780 x 1688) with an AV1 twin and a poster. */
-export type MoreId = "date" | "path" | "government" | "sat";
+/** More of the app (orbit-clip.mjs government, sat; round 3): the two other classes for Impact, each the whole screen
+ *  (780 x 1688) with an AV1 twin and a poster. */
+export type MoreId = "government" | "sat";
 const more = (id: MoreId, alt: string): Media => ({ src: `${BASE}/more/${id}.mp4`, poster: `${BASE}/more/${id}.jpg`, alt, ...SCREEN });
 export const ORBIT_MORE: Record<MoreId, Media> = {
-  date: more("date", "They tell Orbit they've booked their test, type the date, Tue 5 Jan 2027, and Today shows the path to it."),
-  path: more("path", "From Today to the Path tab: Our road to Tue 5 Jan, on time with 30 days, two classes and the mock test to go, then down the classes to the mock test and the test itself."),
   government: more("government", "The UK government class: a guess on who chooses the government, the first part drawn, then two right answers."),
   sat: more("sat", "The SAT class Where two lines meet: a guess on how many answers two equations share, the lines drawn, then two right answers."),
+};
+
+/** Personalization (round 4, replacing Business; orbit-clip.mjs onboard, drawn, twice, practice): four moments of the app
+ *  as it is, each the whole screen with an AV1 twin and a poster. */
+export type PersonalId = "onboard" | "drawn" | "twice" | "practice";
+const personal = (id: PersonalId, alt: string): Media => ({ src: `${BASE}/personal/${id}.mp4`, poster: `${BASE}/personal/${id}.jpg`, alt, ...SCREEN });
+export const ORBIT_PERSONAL: Record<PersonalId, Media> = {
+  onboard: personal("onboard", "The first run: moving to a new country, the Life in the UK Test, English as a second language with a word tapped for its meaning, a level for each of the Guide's four parts, and the first class opens."),
+  drawn: personal("drawn", "A guess before the class, the AD 43 board drawn as Orbit explains, then the guess answered: Boudicca fought, but Rome stayed."),
+  twice: personal("twice", "Wrong once: why it isn't a corner, on the sketch. Wrong twice: Orbit explains it another way. Then the right answer."),
+  practice: personal("practice", "Practice for you: five questions from the trickiest skills. A wrong pick makes that skill the next question, then what moved."),
 };
 
 /** How it was built: Orbit's character lab, wide (round 4: the lab isn't the app, so no phone), the same shape as the

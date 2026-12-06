@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ChallengeList } from "@/components/case-study/challenge-list";
 import { orbit } from "@/content/case-studies/orbit";
 import { OrbitBuilt } from "./built";
-import { OrbitBusiness } from "./business";
+import { OrbitPersonal } from "./personal";
 import { OrbitChallengeExtras } from "./challenge-extras";
 import { OrbitCharacter } from "./character";
 import { OrbitProblem } from "./problem";
@@ -28,14 +28,15 @@ afterEach(() => { vi.unstubAllGlobals(); });
 /** Liam's own words in a rendered section. */
 export function ownWords(section: Element) {
   const c = section.cloneNode(true) as Element;
-  c.querySelectorAll("h2, q, blockquote, .src, .vh, .label, .tag, .mood-name, .sol-n, .ff, .ch-num, .ch-title, .k").forEach((e) => e.remove());
+  c.querySelectorAll("h2, q, blockquote, .src, .vh, .label, .tag, .mood-name, .sol-n, .ff, .ch-num, .ch-title, .k, .pz-n, .pz-t").forEach((e) => e.remove());
   return (c.textContent ?? "").split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 }
 
 describe("word limits per section", () => {
-  test("Problem: at most 110", () => {
+  // round 4: the two tests in numbers (Liam's approved stats, 6 Dec 2026) add their two lines, so Problem at most 120
+  test("Problem: at most 120", () => {
     const { container } = render(<OrbitProblem kind="problem" title="Problem" />);
-    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(110);
+    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(120);
   });
   test("Solution: at most 60", () => {
     const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
@@ -45,10 +46,11 @@ describe("word limits per section", () => {
     const { container } = render(<OrbitCharacter kind="supporting" title="Character" />);
     expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(40);
   });
-  // round 4: Liam asked for more on Business; the road's four steps and the measure raised it to 50 (approved 6 Dec 2026)
-  test("Business: at most 50", () => {
-    const { container } = render(<OrbitBusiness kind="supporting" title="Business" />);
-    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(50);
+  // round 4: Personalization replaces Business; Liam asked for descriptions that aren't evasive, four moments with a line
+  // or two each (draft approved 6 Dec 2026), so at most 110; their titles aren't counted, as Challenges' aren't
+  test("Personalization: at most 110", () => {
+    const { container } = render(<OrbitPersonal kind="supporting" title="Personalization" />);
+    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(110);
   });
   test("How it was built: at most 40", () => {
     const { container } = render(<OrbitBuilt kind="supporting" title="How it was built" />);

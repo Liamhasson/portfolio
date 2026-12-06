@@ -1,12 +1,12 @@
 import { act, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { ORBIT_CHALLENGE_BEFORE, ORBIT_CHALLENGE_MEDIA, ORBIT_LAB, ORBIT_MORE } from "@/content/case-studies/orbit-media";
+import { ORBIT_CHALLENGE_BEFORE, ORBIT_CHALLENGE_MEDIA, ORBIT_LAB, ORBIT_PERSONAL } from "@/content/case-studies/orbit-media";
 import { OrbitBuilt, BUILT_LINE, BUILT_REPO, BUILT_STUDIO_SHOT } from "./built";
-import { OrbitBusiness, BUSINESS_BUILT, BUSINESS_FORK, BUSINESS_LINES, BUSINESS_MEASURE, BUSINESS_TAG, BUSINESS_TEST_DAY } from "./business";
+import { OrbitPersonal, PERSONAL_LINE, PERSONAL_STEPS } from "./personal";
 import { OrbitChallengeExtras } from "./challenge-extras";
 import { OrbitOutcomeVisual, ORBIT_CLASSES } from "./outcome-visual";
 
-/* Round 3's last blocks: Business, How it was built, each challenge's screen and Impact's three classes. Every one shows
+/* Round 3's last blocks (round 4: Personalization in place of Business): How it was built, each challenge's screen and Impact's three classes. Every one shows
    the app moving (a LazyVideo: it loads near the screen, plays while on it, and stays on its poster under reduced motion). */
 
 let reduce = false;
@@ -29,40 +29,29 @@ afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 const videos = (el: Element) => [...el.querySelectorAll("video")];
 const allOn = () => act(() => seen.forEach((cb) => cb([{ isIntersecting: true }])));
 
-describe("Business", () => {
-  test("its two lines, the road from the test date, and the measure", () => {
-    const { container } = render(<OrbitBusiness kind="supporting" title="Business" />);
-    expect(screen.getByRole("heading", { level: 2, name: "Business" })).toBeTruthy();
-    for (const l of BUSINESS_LINES) expect(container.textContent).toContain(l);
-    const road = screen.getByRole("list", { name: "From their test date to test day and after" });
-    const steps = [...road.children];
+describe("Personalization", () => {
+  test("its line, then four moments in order, each numbered with its title and words", () => {
+    const { container } = render(<OrbitPersonal kind="supporting" title="Personalization" />);
+    expect(screen.getByRole("heading", { level: 2, name: "Personalization" })).toBeTruthy();
+    expect(screen.getByText(PERSONAL_LINE)).toBeTruthy();
+    const steps = [...container.querySelectorAll(".pz-step")];
     expect(steps).toHaveLength(4);
-    expect(steps.slice(0, 2).map((s) => s.querySelector(".rd-l")?.textContent)).toEqual(BUSINESS_BUILT.map((b) => b.label));
-    expect(steps[2].textContent).toContain(BUSINESS_TEST_DAY);
-    for (const f of BUSINESS_FORK) expect(within(steps[3] as HTMLElement).getByText(f)).toBeTruthy();
-    expect(screen.getByText(BUSINESS_MEASURE)).toBeTruthy();
+    expect(steps.map((s) => s.querySelector(".pz-n")?.textContent)).toEqual(["01", "02", "03", "04"]);
+    expect(steps.map((s) => s.querySelector("h3")?.textContent)).toEqual(PERSONAL_STEPS.map((p) => p.title));
+    expect(steps.map((s) => s.querySelector(".pz-p")?.textContent)).toEqual(PERSONAL_STEPS.map((p) => p.text));
   });
-  test("only the two steps not in the app are tagged not built yet, and they show no phone", () => {
-    const { container } = render(<OrbitBusiness kind="supporting" title="Business" />);
-    expect(BUSINESS_TAG).toBe("Not built yet");
-    const later = [...container.querySelectorAll(".rd-later")];
-    expect(later).toHaveLength(2);
-    for (const l of later) { expect(l.querySelector(".tag")?.textContent).toBe(BUSINESS_TAG); expect(l.querySelector(".pm")).toBeNull(); }
-    expect(screen.getAllByText(BUSINESS_TAG)).toHaveLength(2);
-  });
-  test("the date step and the Path tab play from the app, each in the page's phone mockup", () => {
-    const { container } = render(<OrbitBusiness kind="supporting" title="Business" />);
+  test("each moment plays from the app, whole, in the page's phone mockup", () => {
+    const { container } = render(<OrbitPersonal kind="supporting" title="Personalization" />);
     const vs = videos(container);
-    expect(vs.map((v) => v.dataset.src)).toEqual([ORBIT_MORE.date.src, ORBIT_MORE.path.src]);
-    for (const v of vs) { expect(v.closest(".pm")).toBeTruthy(); expect(v.getAttribute("poster")).toBeNull(); }
+    expect(vs.map((v) => v.dataset.src)).toEqual(PERSONAL_STEPS.map((p) => ORBIT_PERSONAL[p.id].src));
+    for (const v of vs) expect(v.closest(".pm")).toBeTruthy();
     allOn();
-    expect(vs[1].getAttribute("poster")).toBe(ORBIT_MORE.path.poster);
     for (const v of vs) expect(v.querySelectorAll("source")).toHaveLength(2);
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
   });
-  test("no prices and no other apps", () => {
-    const { container } = render(<OrbitBusiness kind="supporting" title="Business" />);
-    expect(container.textContent).not.toMatch(/[$£€]|\d+(\.\d+)?\s?(usd|eur|gbp)|Duolingo|Knowunity/i);
+  test("nothing unbuilt, no prices and no other apps", () => {
+    const { container } = render(<OrbitPersonal kind="supporting" title="Personalization" />);
+    expect(container.textContent).not.toMatch(/not built|coming soon|[$£€]|Duolingo|Knowunity/i);
   });
 });
 
@@ -122,13 +111,13 @@ describe("all four, under reduced motion", () => {
   test("every screen shows its poster once near, and nothing loads or plays", () => {
     reduce = true;
     const { container } = render(<>
-      <OrbitBusiness kind="supporting" title="Business" />
+      <OrbitPersonal kind="supporting" title="Personalization" />
       <OrbitBuilt kind="supporting" title="How it was built" />
       <OrbitChallengeExtras index={0} />
       <OrbitOutcomeVisual />
     </>);
     allOn();
-    expect(videos(container)).toHaveLength(8); // Business 2, Built 1, a challenge's before and after 2, Impact 3
+    expect(videos(container)).toHaveLength(10); // Personalization 4, Built 1, a challenge's before and after 2, Impact 3
     for (const v of videos(container)) {
       expect(v.getAttribute("poster")).toBeTruthy();
       expect(v.querySelector("source")).toBeNull();
@@ -137,7 +126,7 @@ describe("all four, under reduced motion", () => {
   });
   test("no she or her anywhere in their words", () => {
     const { container } = render(<>
-      <OrbitBusiness kind="supporting" title="Business" />
+      <OrbitPersonal kind="supporting" title="Personalization" />
       <OrbitBuilt kind="supporting" title="How it was built" />
       <OrbitOutcomeVisual />
     </>);
