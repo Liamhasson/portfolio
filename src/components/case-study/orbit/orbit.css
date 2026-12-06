@@ -208,10 +208,11 @@
 [data-world="orbit"] .sketch .an-right { transform: translate(calc(var(--u) * 16), -50%); }
 [data-world="orbit"] .sketch .an-right.st-step { align-items: flex-start; text-align: left; transform: translate(calc(var(--u) * 20), calc(var(--u) * -9)); }
 [data-world="orbit"] .sketch .an-below-start { transform: translate(0, calc(var(--u) * 16)); }
-/* Challenge 02's diagram (drift-diagram.tsx): the plan faint and straight, the AI's drifts, my nudges and fixes */
-[data-world="orbit"] .drift .st-plan path { stroke: var(--ink-3); stroke-opacity: .55; }
-[data-world="orbit"] .drift .st-lane path { stroke: var(--ink-3); stroke-opacity: .18; }
-[data-world="orbit"] .drift .st-off path { stroke: var(--ink-3); }
+/* Challenge 02's diagram (drift-diagram.tsx): the plan a road of long lines, the AI's thick line drifting off it, mine
+   taking over and merging back in */
+[data-world="orbit"] .drift .st-plan path { stroke: var(--ink-3); stroke-opacity: .6; }
+[data-world="orbit"] .drift .st-lane path { stroke: var(--ink-3); stroke-opacity: .3; }
+[data-world="orbit"] .drift .st-ghost path { stroke-opacity: .32; stroke-dasharray: 5 8; }
 [data-world="orbit"] .sketch .st-key { display: flex; gap: calc(var(--u) * 20); margin: 0 0 calc(var(--u) * 8); font: 400 max(11px, calc(var(--u) * 12))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 [data-world="orbit"] .sketch .st-key span { display: inline-flex; align-items: center; gap: calc(var(--u) * 8); }
 [data-world="orbit"] .sketch .st-key span::before { content: ""; width: calc(var(--u) * 26); height: 3px; border-radius: 2px; background: var(--pencil); }

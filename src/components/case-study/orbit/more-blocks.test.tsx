@@ -117,7 +117,7 @@ describe("Challenges' examples (round 5)", () => {
       expect(n.querySelector(".st-drift .st-stage")?.textContent).toBe("Off plan");
       expect(n.querySelector(".st-fixed .st-stage")?.textContent).toBe("Back on plan");
     });
-    expect(wide.querySelectorAll(".st-plan path").length).toBeGreaterThanOrEqual(4);   // the lane's two edges, in pencil
+    expect(wide.querySelectorAll(".st-plan path").length).toBeGreaterThanOrEqual(4);   // the road's two edges, in pencil
     expect(container.querySelector(".st-key")?.textContent).toBe("AIMe");
     expect(wide.querySelectorAll("g[data-ex] .st-try").length).toBeGreaterThanOrEqual(6);   // each drift in two or three passes
     expect(wide.querySelectorAll("g[data-ex] .st-mine").length).toBeGreaterThanOrEqual(6);  // and each nudge
