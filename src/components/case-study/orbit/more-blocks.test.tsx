@@ -73,7 +73,7 @@ describe("Challenges' screens", () => {
   test("each challenge shows its fix's loop, whole, on the panel", () => {
     ORBIT_CHALLENGE_MEDIA.forEach((m, i) => {
       const { container, unmount } = render(<OrbitChallengeExtras index={i} />);
-      const v = container.querySelector(".ch-shot .screen video") as HTMLVideoElement;
+      const v = container.querySelector(".ch-shot .pm-screen video") as HTMLVideoElement;
       expect(v.dataset.src).toBe(m.src);
       expect(v.getAttribute("aria-label")).toBe(m.alt);
       unmount();

@@ -3,11 +3,13 @@ import { useEffect, useRef, useState } from "react";
 import { LazyVideo } from "@/components/case-study/lazy-video";
 import { AV1_LEVEL, av1Type } from "@/content/case-studies/orbit-media";
 import type { Media } from "@/lib/case-studies/types";
+import { PhoneMock } from "./phone-mock";
 
 /* A competitor's recording in Problem (spec 2026-12-06 §3): the loop runs on its own clock, fast between moments and
    slower on each; its lines sit under it, all readable at once, and while a moment plays its line lights, a thin ring
    marks the spot on the screen, and a small tag says how fast it runs. Scrolling never moves it (LazyVideo plays it while
    it's on screen and pauses it off). The timing comes from its cues file (scripts/capture/orbit-competitor-cuts.mjs).
+   The recording is the phone's whole screen, so it fills the page's phone mockup as on a real phone (phone-mock.tsx).
    Reduced motion: the poster, every line, none lit. */
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -59,12 +61,12 @@ export function ProblemClip({ media, cues, lines }: { media: Media; cues: Cues; 
   const r = on.ring;
   return (
     <>
-      <div ref={screenRef} className="screen">
+      <PhoneMock fit="full" screen={{ width: media.width, height: media.height }} screenRef={screenRef}>
         <LazyVideo src={media.src} webm={media.src.replace(/\.mp4$/, ".webm")} webmType={av1Type(AV1_LEVEL.loops)} poster={media.poster!} label={media.alt} />
         <span className="ring" aria-hidden="true" hidden={!r}
           style={r ? { left: pct(r.x), top: pct(r.y), width: pct(r.w), height: pct(r.h) } : undefined} />
         <span className="ff" aria-hidden="true" hidden={!on.ff}>{on.ff ? `▶▶ ${on.ff}×` : ""}</span>
-      </div>
+      </PhoneMock>
       <ol className="moments">
         {lines.map((l, i) => <li key={l} data-on={on.line === i + 1 ? "yes" : undefined}>{l}</li>)}
       </ol>

@@ -11,7 +11,8 @@ import { OrbitSolution } from "./solution";
 
 /* Word limits (Liam, 6 Dec 2026: "make sure we are not deviating"; spec 2026-12-06 §3): Liam's own words per section,
    titles, labels, sources, quotes and step numbers not counted. Problem, Solution and Challenges (three stories in one
-   block, round 3) at most 60, every other block 40. */
+   block, round 3) at most 60, every other block 40. Round 4: Problem at most 110, as its statement is Liam's approved
+   template sentence (75 words, 6 Dec 2026) and its six problem lines stay beside the recordings. */
 
 vi.mock("next/font/google", () => ({ Caveat: () => ({ className: "caveat", variable: "or-hand", style: { fontFamily: "Caveat" } }) }));
 
@@ -32,9 +33,9 @@ export function ownWords(section: Element) {
 }
 
 describe("word limits per section", () => {
-  test("Problem: at most 60", () => {
+  test("Problem: at most 110", () => {
     const { container } = render(<OrbitProblem kind="problem" title="Problem" />);
-    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(60);
+    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(110);
   });
   test("Solution: at most 60", () => {
     const { container } = render(<OrbitSolution kind="signature" title="Solution" />);

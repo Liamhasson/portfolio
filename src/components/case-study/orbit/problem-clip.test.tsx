@@ -58,7 +58,7 @@ describe("ProblemClip", () => {
     expect(container.querySelector("li[data-on]")).toBeNull();
     expect(container.querySelector(".ring")?.hasAttribute("hidden")).toBe(true);
     expect(container.querySelector(".ff")?.hasAttribute("hidden")).toBe(true);
-    const v = container.querySelector(".screen video")!;
+    const v = container.querySelector(".pm-screen video")!;
     expect(v.getAttribute("aria-label")).toBe(MEDIA.alt);
     expect(v.getAttribute("poster")).toBe(MEDIA.poster);
   });

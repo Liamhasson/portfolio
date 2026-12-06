@@ -3,7 +3,7 @@ import path from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import { AV1_LEVEL, ORBIT_PROBLEM_CLIPS, ORBIT_PROBLEM_CUES } from "@/content/case-studies/orbit-media";
-import { OrbitProblem, PROBLEM_APPS, PROBLEM_LINE } from "./problem";
+import { OrbitProblem, PROBLEM_APPS, PROBLEM_TEXT } from "./problem";
 
 /* Problem, merged (docs/superpowers/specs/2026-12-06-orbit-round-3-design.md §3): the line, then three kinds of study
    app. Duolingo and Knowunity are Liam's own recordings of 5 Dec 2026, each line exactly what its moment shows (checked
@@ -16,6 +16,15 @@ const APPS = [
     source: "Duolingo · one lesson, recorded 5 Dec 2026", href: "https://apps.apple.com/us/app/id570060128" },
   { name: "Knowunity", lines: ["One free board every 5 days.", "It draws and asks nothing.", "Asking for a quiz hits the paywall."],
     source: "Knowunity · one class, recorded 5 Dec 2026", href: "https://apps.apple.com/us/app/id1484296272" },
+] as const;
+/** Liam's approved draft (6 Dec 2026), word for word. */
+const STATEMENT = "People with a test date, like the Life in the UK test or the SAT, are trying to learn the material before that day, but their study apps drill the same question banks and chase daily streaks, because they're built to keep people coming back. This leads to learners who know the answers by heart but meet questions they've never seen on test day, which we can measure by how many pass on their first try.";
+/** Each app's review, from evidence.md word for word (the Knowunity one has no name recorded). */
+const APP_REVIEWS = [
+  { quote: "Has become difficult to use since the introduction of new non-learning related features... the mountain of post-lesson animations now break concentration.",
+    stars: "2 of 5 stars", who: "flat_D · 11 Nov 2026 · Duolingo, App Store", href: "https://apps.apple.com/gb/app/id570060128" },
+  { quote: "now everything is behind a paywall and the ai is very inaccurate I dont use it anymore",
+    stars: "3 of 5 stars", who: "23 Oct 2026 · Knowunity, App Store", href: "https://apps.apple.com/us/app/id1484296272" },
 ] as const;
 const REVIEW = {
   quote: "Went through over 400 questions on here just to barely see any in the actual test.",
@@ -38,12 +47,16 @@ function renderBlock() {
 }
 
 describe("Orbit Problem", () => {
-  test("a Problem section, titled, with the problem line", () => {
+  test("a Problem section, titled, with Liam's approved problem statement, its key words in ink", () => {
     const section = renderBlock();
     expect(screen.getByRole("region", { name: "Problem" })).toBe(section);
     expect(section.dataset.block).toBe("problem");
-    expect(section.querySelector(".display")?.textContent).toBe("Most study apps are designed to keep you coming back.");
-    expect(PROBLEM_LINE).toBe("Most study apps are designed to keep you coming back.");
+    expect(PROBLEM_TEXT).toBe(STATEMENT);
+    expect(section.querySelector(".statement")?.textContent).toBe(STATEMENT);
+    expect([...section.querySelectorAll(".statement b")].map((b) => b.textContent)).toEqual([
+      "People with a test date", "drill the same question banks and chase daily streaks", "built to keep people coming back",
+      "meet questions they've never seen on test day", "how many pass on their first try",
+    ]);
   });
 
   test("three columns in order: Duolingo, Knowunity, test-prep apps", () => {
@@ -57,8 +70,8 @@ describe("Orbit Problem", () => {
     cols.forEach((col, i) => {
       const a = APPS[i];
       expect([...col.querySelectorAll("ol.moments li")].map((li) => li.textContent)).toEqual(a.lines);
-      expect(visible(col.querySelector(".src"))).toBe(a.source);
-      const link = col.querySelector(".src a")!;
+      expect(visible(col.querySelector(":scope > .src"))).toBe(a.source);
+      const link = col.querySelector(":scope > .src a")!;
       expect(link.getAttribute("href")).toBe(a.href);
       expect(link.getAttribute("target")).toBe("_blank");
       expect(link.getAttribute("rel")).toBe("noopener noreferrer");
@@ -70,7 +83,7 @@ describe("Orbit Problem", () => {
     const cols = [...renderBlock().querySelectorAll(".pr-row > .pr-col")].slice(0, 2);
     (["duolingo", "knowunity"] as const).forEach((id, i) => {
       const m = ORBIT_PROBLEM_CLIPS[id];
-      const v = cols[i].querySelector(".screen video") as HTMLVideoElement;
+      const v = cols[i].querySelector(".pm-screen video") as HTMLVideoElement;
       expect(v.muted).toBe(true);
       expect(v.loop).toBe(true);
       expect(v.hasAttribute("playsinline")).toBe(true);
@@ -106,12 +119,27 @@ describe("Orbit Problem", () => {
     expect(col.querySelector("video")).toBeNull();
   });
 
-  test("nothing else: no story, no fact strip, no Orbit phone, no second review; three links in all", () => {
+  test("each app's recording is in the page's phone mockup, whole (the phone's full screen), with its store review", () => {
+    const cols = [...renderBlock().querySelectorAll(".pr-row > .pr-col")].slice(0, 2);
+    cols.forEach((col, i) => {
+      const pm = col.querySelector(".pr-app > .pm") as HTMLElement;
+      expect(pm.dataset.fit).toBe("full");
+      expect(pm.querySelector(".pm-screen video")).not.toBeNull();
+      const rev = col.querySelector(".pr-app > figure.rev.sm")!;
+      const r = APP_REVIEWS[i];
+      expect(rev.querySelector("q")?.textContent).toBe(r.quote);
+      within(rev as HTMLElement).getByRole("img", { name: r.stars });
+      expect(visible(rev.querySelector(".who .src"))).toBe(r.who);
+      expect(within(rev as HTMLElement).getByRole("link").getAttribute("href")).toBe(r.href);
+    });
+  });
+
+  test("nothing else: no story, no fact strip, no Orbit phone; three reviews, five links in all", () => {
     const section = renderBlock();
     expect(section.querySelector(".story, .gap3, .row2, .vis, canvas, img")).toBeNull();
-    expect(section.querySelectorAll("figure.rev")).toHaveLength(1);
+    expect(section.querySelectorAll("figure.rev")).toHaveLength(3);
     expect(section.querySelectorAll("video")).toHaveLength(2);
-    expect(within(section).getAllByRole("link")).toHaveLength(3);
+    expect(within(section).getAllByRole("link")).toHaveLength(5);
     expect(section.textContent).not.toMatch(/Orbit|remake/);
   });
 

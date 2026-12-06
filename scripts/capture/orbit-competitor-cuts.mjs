@@ -10,12 +10,16 @@ import fs from "node:fs";
 const OUT = "public/case-studies/orbit/problem";
 const SCRATCH = "test-results/orbit-competitor-cuts";
 const FPS = 30;
-// the recordings are 1284 x 2778: the status bar off the top, the home indicator's strip off the bottom, then 780 wide
-const FRAME = `crop=1218:2637:33:141,scale=780:1688:flags=lanczos,setsar=1,fps=${FPS},format=yuv420p`;
+// the recordings are 1284 x 2778, the iPhone's whole screen: kept whole (round 4), status bar and all, so the page's phone
+// mockup shows them as on a phone and no side of the app is cut (the old crop took 33 px off each side and the status bar
+// off the top). Then 780 wide: 780 x 1688, the loops' size.
+const FRAME = `scale=780:1688:flags=lanczos,setsar=1,fps=${FPS},format=yuv420p`;
+/** The rings below were measured on the old crop (1218 x 2637 from x 33, y 141): move them onto the whole screen. */
+const wholeScreen = ([x, y, w, h]) => [(x * 1218 + 33) / 1284, (y * 2637 + 141) / 2778, (w * 1218) / 1284, (h * 2637) / 2778];
 
 /** [from, to] seconds of the recording, its speed, the line it shows (if any), and where on the screen to ring it
  *  if not the line's own place. `ring`: where on the screen each line's moment is, as [x, y, w, h] in fractions of the
- *  780 x 1688 frame. `poster`: the line whose middle is the poster. */
+ *  old 780 x 1688 frame (wholeScreen() moves them onto the new one). `poster`: the line whose middle is the poster. */
 const CUTS = {
   duolingo: {
     segs: [
@@ -76,7 +80,7 @@ for (const [id, raw] of [["duolingo", duoRaw], ["knowunity", knoRaw]]) {
     if (line) {
       const l = lines.get(line) ?? { n: line, from: t, to: t, rings: [] };
       l.to = t + d;
-      const [x, y, w, h] = at ?? cut.ring[line];
+      const [x, y, w, h] = wholeScreen(at ?? cut.ring[line]);
       const last = l.rings.at(-1);
       if (last && last.x === x && last.y === y && last.w === w && last.h === h) last.to = t + d;
       else l.rings.push({ from: t, to: t + d, x, y, w, h });
