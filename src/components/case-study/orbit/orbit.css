@@ -248,19 +248,28 @@
 [data-world="orbit"] .pb-card .pb-say { display: block; margin-top: calc(var(--u) * 10); font-size: max(17px, calc(var(--u) * 21)); }
 [data-world="orbit"] .pb-why { display: block; margin: calc(var(--u) * 10) 0 0; font-size: max(13px, calc(var(--u) * 14)); line-height: 1.35; color: var(--ink-2); }
 [data-world="orbit"] .pb-card.other .pb-tag { color: var(--ink-2); }
-/* his look: stills of the real Orbit, the same size; the dropped ones faded and crossed, today's circled */
-[data-world="orbit"] .pb-looks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 28); }
-[data-world="orbit"] .pb-lk figure { margin: 0; }
-[data-world="orbit"] .pb-lk-img { position: relative; }
-[data-world="orbit"] .pb-lk-img img { display: block; width: 100%; height: auto; }
-[data-world="orbit"] .pb-lk[data-state="dropped"] .pb-lk-img img { opacity: .7; }
-[data-world="orbit"] .pb-lk-img .pb-loop { inset: 6% 14%; width: 72%; height: 88%; }
-[data-world="orbit"] .pb-lk figcaption { display: grid; justify-items: start; row-gap: calc(var(--u) * 6); margin-top: calc(var(--u) * 6); }
-[data-world="orbit"] .pb-lk .k { font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-[data-world="orbit"] .pb-lk .pb-t { font-size: max(15px, calc(var(--u) * 17)); line-height: 1.25; color: var(--ink); }
-[data-world="orbit"] .pb-lk[data-state="dropped"] .pb-t { color: var(--ink-2); }
-[data-world="orbit"] .pb-lk .pb-why { margin: 0; }
-[data-world="orbit"] .pb-lk .pb-say { font-size: max(17px, calc(var(--u) * 20)); margin-top: 0; }
+/* his look (round 6): a rough sketchbook of the looks he had and lost on the left, pieces overlapping, tilted, some
+   traced in pencil, some half inked, some in colour, a chalk loop round what was wrong or a cross through it, each with a
+   note in the app's hand; on the right, today's Orbit big on his own ground. Plenty of empty space round both. */
+[data-world="orbit"] .pb-look { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--u) * 430); column-gap: calc(var(--u) * 64); align-items: start; }
+[data-world="orbit"] .pb-look > .label { grid-column: 1 / -1; }
+[data-world="orbit"] .lk-book { position: relative; list-style: none; margin: 0; padding: 0; height: calc(var(--u) * 680); }
+[data-world="orbit"] .lk-sk { position: absolute; left: calc(var(--u) * var(--x)); top: calc(var(--u) * var(--y)); width: calc(var(--u) * var(--w)); transform: rotate(var(--r)); }
+[data-world="orbit"] .lk-sk figure { margin: 0; }
+[data-world="orbit"] .lk-img { position: relative; }
+[data-world="orbit"] .lk-img img { display: block; width: 100%; height: auto; }
+[data-world="orbit"] .lk-mark { position: absolute; overflow: visible; fill: none; stroke: #e9ebf5; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: .9; }
+[data-world="orbit"] .lk-mark.cross { stroke-width: 2.4; opacity: .75; }
+[data-world="orbit"] .lk-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(var(--u) * 4) calc(var(--u) * 10); margin-top: calc(var(--u) * 2); font: 600 max(19px, calc(var(--u) * 24))/1.15 var(--or-hand), cursive; color: #dfe2ef; }
+[data-world="orbit"] .lk-note q { quotes: "\201C" "\201D"; }
+[data-world="orbit"] .lk-note .k, [data-world="orbit"] .lk-final .k { font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+[data-world="orbit"] .lk-sk[data-id="wave"] .lk-img img, [data-world="orbit"] .lk-sk[data-id="burst"] .lk-img img { opacity: .8; }
+[data-world="orbit"] .lk-final { margin: calc(var(--u) * 12) 0 0; }
+[data-world="orbit"] .lk-stage { aspect-ratio: 462 / 438; border-radius: calc(var(--u) * 22); overflow: clip; background: #171a2e; box-shadow: 0 0 0 1px var(--line); }
+[data-world="orbit"] .lk-stage video, [data-world="orbit"] .lk-stage img { display: block; width: 100%; height: 100%; object-fit: cover; }
+[data-world="orbit"] .lk-final figcaption { display: grid; justify-items: start; row-gap: calc(var(--u) * 8); margin-top: calc(var(--u) * 18); }
+[data-world="orbit"] .lk-final .pb-t { font-size: max(18px, calc(var(--u) * 26)); }
+[data-world="orbit"] .lk-final .pb-why { margin: 0; font-size: max(15px, calc(var(--u) * 17)); }
 [data-world="orbit"] .pb-st > .label { margin: 0 0 calc(var(--u) * 20); }
 [data-world="orbit"] .pb-st ul { list-style: none; margin: 0; padding: 0; }
 [data-world="orbit"] .pb-arrow { width: calc(var(--u) * 52); height: calc(var(--u) * 34); margin-top: calc(var(--u) * 58); fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -444,7 +453,9 @@
   [data-world="orbit"] .pb-persona { grid-template-columns: minmax(0, 1fr); }
   [data-world="orbit"] .pb-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 14); }
   [data-world="orbit"] .pb-options .pick { grid-column: 1 / -1; }
-  [data-world="orbit"] .pb-looks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 20) calc(var(--u) * 14); }
+  [data-world="orbit"] .pb-look { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--u) * 28); }
+  [data-world="orbit"] .lk-book { height: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 22) calc(var(--u) * 14); }
+  [data-world="orbit"] .lk-sk { position: relative; left: auto; top: auto; width: auto; transform: rotate(calc(var(--r) * .6)); }
   [data-world="orbit"] .pb-arrow { justify-self: center; margin: calc(var(--u) * 14) 0; transform: rotate(90deg); }
   [data-world="orbit"] .pb-traits ul { flex-direction: row; flex-wrap: wrap; }
   [data-world="orbit"] .pb-traits li:nth-child(n) { margin-left: 0; }

@@ -3,7 +3,7 @@ import path from "node:path";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { AV1_LEVEL, ORBIT_POSES, av1Type } from "@/content/case-studies/orbit-media";
-import { CHARACTER_LINE, DEBATE, DROPPED, LIVE_SRC, LOOK, LOOK_SIZE, OrbitCharacter, PERSONA, PERSONA_SKETCH, PLAY_LABEL, lookSrc } from "./character";
+import { CHARACTER_LINE, DEBATE, DROPPED, FINAL, LIVE_SRC, OrbitCharacter, PERSONA, PERSONA_SKETCH, PLAY_LABEL, SKETCHES, sketchSrc } from "./character";
 
 vi.mock("next/font/google", () => ({ Caveat: () => ({ className: "caveat", variable: "or-hand", style: { fontFamily: "Caveat" } }) }));
 
@@ -59,24 +59,30 @@ describe("the persona board (round 4)", () => {
     expect(DEBATE.dropped).toHaveLength(4);
   });
 
-  test("round 5: his look in four stills of the real Orbit, the dropped two struck through and tagged, today's circled", () => {
+  test("round 6: his look as a sketchbook of the real looks he lost, today's Orbit big beside it, no circle round him", () => {
     const { container } = render(<OrbitCharacter kind="supporting" title="Character" />);
-    const looks = [...container.querySelectorAll(".pb-look .pb-lk")];
-    expect(looks.map((l) => [l.getAttribute("data-state"), l.querySelector(".pb-t")?.textContent])).toEqual([
-      ["start", "The fourth pass"], ["dropped", "Lids and a shine"], ["dropped", "Spheres behind him"], ["kept", "Full eyes, solid spheres"],
-    ]);
-    looks.forEach((l, i) => {
-      const img = l.querySelector("img")!;
-      expect(img.getAttribute("src")).toBe(lookSrc(LOOK[i].id));
-      expect(img.getAttribute("alt")).toBe(LOOK[i].alt);
-      expect([img.getAttribute("width"), img.getAttribute("height")]).toEqual([String(LOOK_SIZE.width), String(LOOK_SIZE.height)]);
-      expect(fs.existsSync(pub(lookSrc(LOOK[i].id))), LOOK[i].id).toBe(true);
-      const dropped = l.getAttribute("data-state") === "dropped";
-      expect(!!l.querySelector(".pb-t s")).toBe(dropped);
-      expect(l.querySelector(".k")?.textContent?.includes(DROPPED)).toBe(dropped);
-      expect(!!l.querySelector("svg.pb-loop")).toBe(l.getAttribute("data-state") === "kept");
+    const look = container.querySelector(".pb-look")!;
+    const sk = [...look.querySelectorAll(".lk-book .lk-sk")];
+    expect(sk.map((l) => l.getAttribute("data-id"))).toEqual(["start", "mouth", "chevron", "spiral", "burst", "wave", "lids", "behind"]);
+    sk.forEach((l, i) => {
+      const img = l.querySelector("img")!, k = SKETCHES[i];
+      expect(img.getAttribute("src")).toBe(sketchSrc(k.id));
+      expect(img.getAttribute("alt")).toBe(k.alt);
+      expect(img.getAttribute("alt")!.length).toBeGreaterThan(20);
+      expect([img.getAttribute("width"), img.getAttribute("height")]).toEqual(k.size.map(String));
+      expect(fs.existsSync(pub(sketchSrc(k.id))), k.id).toBe(true);
+      // the picture's own size on disk is the size it says (no stretched sketch)
+      expect(!!l.querySelector("svg.lk-mark")).toBe(!!k.mark);
     });
-    expect(looks.map((l) => l.querySelector(".k")?.textContent?.slice(0, 6))).toEqual(["12 Nov", "27 Nov", "27 Nov", "28 Nov"]);
+    // every note is big enough to read, in the hand, and dated
+    expect(sk.filter((l) => l.querySelector(".lk-note")).map((l) => l.querySelector(".lk-note .k")?.textContent)).toEqual(
+      ["12 Nov", "12 Nov", "12 Nov", "12 Nov", "12 Nov", "27 Nov", "27 Nov"]);
+    // the final: his loop on his own ground, named, and nothing drawn round him
+    const fin = look.querySelector(".lk-final")!;
+    expect(fin.querySelector("video")?.getAttribute("src") ?? fin.querySelector("[data-src]")?.getAttribute("data-src") ?? fin.innerHTML).toContain(FINAL.mood);
+    expect(fin.querySelector(".pb-t")?.textContent).toBe(FINAL.name);
+    expect(fin.querySelector("svg")).toBeNull();
+    expect(look.querySelector(".pb-loop")).toBeNull();
   });
 
   test("the sheet's words: five traits, four moments with his pose and line, four nevers", () => {

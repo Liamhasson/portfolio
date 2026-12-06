@@ -1,5 +1,5 @@
 "use client";
-import { useId } from "react";
+import { useId, type CSSProperties } from "react";
 import { LazyVideo } from "@/components/case-study/lazy-video";
 import { ORBIT_POSES, av1Type, type Mood } from "@/content/case-studies/orbit-media";
 import { orbitHand } from "./fonts";
@@ -20,7 +20,9 @@ import { orbitHand } from "./fonts";
    "3 mistakes to practise"), which he pulled back; the fourth pass (12 Nov, the build's starting point; Liam on 27 Nov: "It
    cannot be just a plain ball with eyes"); lids and a shine (27 Nov, commit 0650bd1; the shine "read as anime", 89ae702,
    and clipped lids made him "look angry or judging", 8765c8c); spheres that sat behind him, see-through (27 Nov, be54e60;
-   28 Nov: he must stand inside them, 8d76c69 and bca63f6); and today's Orbit (28 Nov on). */
+   28 Nov: he must stand inside them, 8d76c69 and bca63f6); and today's Orbit (28 Nov on).
+   Round 6 (Liam, 6 Dec 2026): the circle round today's look read as part of his spheres, so it's gone. His look is now a
+   rough sketchbook of the real looks he had and lost (SKETCHES), today's Orbit big and moving beside it (FINAL). */
 
 export const CHARACTER_LINE = "Orbit is their older sibling.";
 
@@ -36,22 +38,42 @@ export const DEBATE = {
   ],
 } as const satisfies { dropped: readonly ({ name: string; why: string } | { name: string; say: string })[]; [k: string]: unknown };
 
-/** How he got his look: stills of the real Orbit at each step (public/case-studies/orbit/character/look-*.webp, 336 x 276,
- *  his body the same size in each), the first the starting point, the middle two crossed out, the last circled. */
-export const LOOK = [
-  { id: "start", date: "12 Nov", name: "The fourth pass", say: "It cannot be just a plain ball with eyes.", state: "start",
-    alt: "The fourth pass: a plain orange ball with two dot eyes, a few spheres drifting round him." },
-  { id: "lids", date: "27 Nov", name: "Lids and a shine", why: "The shine read as anime. Angry lids.", state: "dropped",
-    alt: "Orbit with half-closed lids and a white shine in each eye, looking cross." },
-  { id: "behind", date: "27 Nov", name: "Spheres behind him", why: "He belongs inside them.", state: "dropped",
-    alt: "Orbit in a ring of faint, see-through spheres, all of them behind him." },
-  { id: "now", date: "28 Nov", name: "Full eyes, solid spheres", why: "One action per mood.", state: "kept",
-    alt: "Orbit today: full round eyes, solid orange spheres passing in front of him and behind." },
-] as const;
+/** How he got his look (round 6, Liam, 6 Dec 2026: "a rough sketchbook to the left, the chosen look big on the right"):
+ *  every sketch is a look the real Orbit had, rendered from the app's own code at its date and only then drawn over as
+ *  a pencil trace, half inked, or left in colour (public/case-studies/orbit/character/sk-*.webp). The 12 Nov looks come
+ *  from the first Orbit (its repo at 0bad651^): the lab's Mouth switch (left off ever since), spiral eyes when shaken
+ *  (d1caef8: wide eyes instead), > < eyes when squeezed (0bad651: a calmer squint), and the proud burst and stadium wave
+ *  (the halo is still his default). Lids and a shine, and the spheres behind him, are 27 Nov (0650bd1, be54e60). `at`:
+ *  its place on the sketchbook in board units, and its tilt; `mark`: a chalk loop round the flaw, or a cross through
+ *  it (x, y, w, h in % of the picture). */
+type Sketch = {
+  id: string; date: string; alt: string; size: readonly [number, number];
+  at: { x: number; y: number; w: number; r: number };
+  mark?: { kind: "loop" | "cross"; box: readonly [number, number, number, number] };
+} & ({ say: string } | { note: string });
+export const SKETCHES: readonly Sketch[] = [
+  { id: "start", date: "12 Nov", say: "It cannot be just a plain ball with eyes.", size: [668, 364], at: { x: 0, y: 0, w: 330, r: -2.5 },
+    alt: "A pencil trace of the fourth pass: a plain ball with two dot eyes and a few spheres." },
+  { id: "mouth", date: "12 Nov", note: "No mouth.", size: [577, 299], at: { x: 372, y: 6, w: 250, r: 3 }, mark: { kind: "loop", box: [38, 38, 24, 22] },
+    alt: "Orbit in colour with a small smiling mouth, from the first lab's Mouth switch." },
+  { id: "chevron", date: "12 Nov", note: "> < → a squint", size: [580, 296], at: { x: 505, y: 214, w: 215, r: -3.5 }, mark: { kind: "loop", box: [35, 22, 32, 26] },
+    alt: "A pencil trace of Orbit squeezed, his eyes drawn as two chevrons." },
+  { id: "spiral", date: "12 Nov", note: "Spirals → wide eyes", size: [580, 291], at: { x: 6, y: 254, w: 262, r: 2 }, mark: { kind: "loop", box: [36, 25, 28, 28] },
+    alt: "Orbit half traced, half in colour, with spiral eyes from being shaken." },
+  { id: "burst", date: "12 Nov", note: "Burst? Wave? Halo won.", size: [580, 291], at: { x: 292, y: 236, w: 236, r: -5 }, mark: { kind: "cross", box: [25, 10, 50, 80] },
+    alt: "A pencil trace of Orbit proud, his spheres bursting out to both sides." },
+  { id: "wave", date: "12 Nov", size: [580, 318], at: { x: 292, y: 418, w: 215, r: 4 }, mark: { kind: "cross", box: [25, 10, 50, 80] }, note: "",
+    alt: "A pencil trace of Orbit proud, his spheres in a stadium wave around him." },
+  { id: "lids", date: "27 Nov", note: "Too anime.", size: [622, 364], at: { x: 24, y: 462, w: 240, r: -2 }, mark: { kind: "loop", box: [30, 20, 32, 28] },
+    alt: "Orbit in colour with half-closed lids and a white shine in each eye, looking cross." },
+  { id: "behind", date: "27 Nov", note: "Behind → inside.", size: [606, 572], at: { x: 505, y: 398, w: 215, r: 2.5 },
+    alt: "Orbit half traced, half in colour, inside a ring of faint see-through spheres, all behind him." },
+];
 /** The tag on everything crossed out (counted as a label, as "My pick" is). */
 export const DROPPED = "Dropped";
-export const LOOK_SIZE = { width: 336, height: 276 } as const;
-export const lookSrc = (id: string) => `/case-studies/orbit/character/look-${id}.webp`;
+export const sketchSrc = (id: string) => `/case-studies/orbit/character/sk-${id}.webp`;
+/** Today's Orbit, big: his Searching loop (every sphere around him), the 28 Nov look. */
+export const FINAL = { date: "28 Nov", name: "Full eyes, solid spheres", why: "One action per mood.", mood: "search" } as const satisfies { mood: Mood; [k: string]: string };
 
 /** The persona sheet's parts, in its own words (cut down; "her" is "them", "exam" is "test"). */
 export const PERSONA = {
@@ -76,6 +98,19 @@ function Loop() {
   return (
     <svg className="pb-loop" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <path d="M150 8 C 236 6, 292 40, 291 100 C 290 160, 230 193, 146 192 C 60 191, 9 158, 10 98 C 11 40, 70 9, 158 12 C 196 13, 222 19, 240 28" />
+    </svg>
+  );
+}
+
+/** A chalk mark on a sketch: a loose loop round what was wrong, or a cross through it (box: x, y, w, h in %). */
+function Mark({ kind, box }: { kind: "loop" | "cross"; box: readonly [number, number, number, number] }) {
+  const [x, y, w, h] = box;
+  return (
+    <svg className={`lk-mark ${kind}`} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }}
+      viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      {kind === "loop"
+        ? <path d="M52 4 C 82 3, 98 24, 97 50 C 96 78, 76 97, 48 96 C 20 95, 3 76, 4 49 C 5 22, 26 5, 56 7 C 70 8, 80 13, 86 19" />
+        : <><path d="M8 10 C 35 38, 62 64, 93 92" /><path d="M90 8 C 64 36, 38 64, 10 94" /></>}
     </svg>
   );
 }
@@ -153,24 +188,37 @@ export function OrbitCharacter({ kind, title }: { kind: "supporting"; title: str
         </div>
         <div className="pb-row pb-look">
           <p className="label">His look</p>
-          <ol className="pb-looks">
-            {LOOK.map((l) => (
-              <li key={l.id} className="pb-lk" data-state={l.state}>
+          <ol className="lk-book" aria-label="Looks he had and lost, 12 to 27 Nov">
+            {SKETCHES.map((k) => (
+              <li key={k.id} className="lk-sk" data-id={k.id}
+                style={{ "--x": k.at.x, "--y": k.at.y, "--w": k.at.w, "--r": `${k.at.r}deg` } as CSSProperties}>
                 <figure>
-                  <div className="pb-lk-img">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- a still of the real Orbit at that step, transparent */}
-                    <img src={lookSrc(l.id)} alt={l.alt} width={LOOK_SIZE.width} height={LOOK_SIZE.height} loading="lazy" decoding="async" />
-                    {l.state === "kept" && <Loop />}
+                  <div className="lk-img">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a look the real Orbit had, drawn over, transparent */}
+                    <img src={sketchSrc(k.id)} alt={k.alt} width={k.size[0]} height={k.size[1]} loading="lazy" decoding="async" />
+                    {k.mark && <Mark kind={k.mark.kind} box={k.mark.box} />}
                   </div>
-                  <figcaption>
-                    <span className="k">{l.date}{l.state === "dropped" && <> · <span className="pb-dropped">{DROPPED}</span></>}</span>
-                    <span className="pb-t">{l.state === "dropped" ? <s>{l.name}</s> : l.name}</span>
-                    {"say" in l ? <q className="pb-why">{l.say}</q> : <span className="pb-why">{l.why}</span>}
-                  </figcaption>
+                  {("say" in k || k.note) && (
+                    <figcaption className="lk-note">
+                      <span className="k">{k.date}</span>
+                      {"say" in k ? <q>{k.say}</q> : <span>{k.note}</span>}
+                    </figcaption>
+                  )}
                 </figure>
               </li>
             ))}
           </ol>
+          <figure className="lk-final">
+            <div className="lk-stage">
+              <LazyVideo deferPoster src={ORBIT_POSES[FINAL.mood].video} poster={ORBIT_POSES[FINAL.mood].poster} label={ORBIT_POSES[FINAL.mood].alt}
+                webm={ORBIT_POSES[FINAL.mood].video.replace(/\.mp4$/, ".webm")} webmType={av1Type(ORBIT_POSES[FINAL.mood].av1Level)} />
+            </div>
+            <figcaption>
+              <span className="k">{FINAL.date} · Final</span>
+              <span className="pb-t">{FINAL.name}</span>
+              <span className="pb-why">{FINAL.why}</span>
+            </figcaption>
+          </figure>
         </div>
       </div>
 
