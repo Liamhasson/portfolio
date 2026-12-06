@@ -113,7 +113,12 @@ describe("Challenges' examples (round 5)", () => {
       expect(n.querySelector(".ex-t")?.textContent).toBe(story.examples![i].title);
       expect(n.querySelector(".ex-happened")?.textContent).toBe(story.examples![i].happened);
       expect(n.querySelector(".ex-fix")?.textContent).toBe(story.examples![i].fix);
+      // round 2: it reads as leaving the plan and being put back on it
+      expect(n.querySelector(".st-drift .st-stage")?.textContent).toBe("Off plan");
+      expect(n.querySelector(".st-fixed .st-stage")?.textContent).toBe("Back on plan");
     });
+    expect(wide.querySelectorAll(".st-plan path").length).toBeGreaterThanOrEqual(4);   // the lane's two edges, in pencil
+    expect(container.querySelector(".st-key")?.textContent).toBe("AIMe");
     expect(wide.querySelectorAll("g[data-ex] .st-try").length).toBeGreaterThanOrEqual(6);   // each drift in two or three passes
     expect(wide.querySelectorAll("g[data-ex] .st-mine").length).toBeGreaterThanOrEqual(6);  // and each nudge
     expect(wide.querySelector(".st-stage")?.textContent).toBe("The plan");

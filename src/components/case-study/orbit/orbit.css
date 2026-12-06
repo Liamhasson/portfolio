@@ -209,11 +209,17 @@
 [data-world="orbit"] .sketch .an-right.st-step { align-items: flex-start; text-align: left; transform: translate(calc(var(--u) * 20), calc(var(--u) * -9)); }
 [data-world="orbit"] .sketch .an-below-start { transform: translate(0, calc(var(--u) * 16)); }
 /* Challenge 02's diagram (drift-diagram.tsx): the plan faint and straight, the AI's drifts, my nudges and fixes */
-[data-world="orbit"] .drift .st-plan path { stroke: var(--ink-3); stroke-opacity: .4; }
+[data-world="orbit"] .drift .st-plan path { stroke: var(--ink-3); stroke-opacity: .55; }
+[data-world="orbit"] .drift .st-lane path { stroke: var(--ink-3); stroke-opacity: .18; }
+[data-world="orbit"] .drift .st-off path { stroke: var(--ink-3); }
+[data-world="orbit"] .sketch .st-key { display: flex; gap: calc(var(--u) * 20); margin: 0 0 calc(var(--u) * 8); font: 400 max(11px, calc(var(--u) * 12))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+[data-world="orbit"] .sketch .st-key span { display: inline-flex; align-items: center; gap: calc(var(--u) * 8); }
+[data-world="orbit"] .sketch .st-key span::before { content: ""; width: calc(var(--u) * 26); height: 3px; border-radius: 2px; background: var(--pencil); }
+[data-world="orbit"] .sketch .st-key .me::before { background: var(--being); }
 [data-world="orbit"] .sketch .st-small { width: 15em; white-space: normal; font-size: max(14px, calc(var(--u) * 15)); line-height: 1.4; color: var(--muted); }
 [data-world="orbit"] .sketch .st-fixed .st-note { display: block; width: 10em; white-space: normal; }
 [data-world="orbit"] .sketch .ex-t, [data-world="orbit"] .sketch .ex-happened, [data-world="orbit"] .sketch .ex-fix { margin: 0; padding: 0; border: 0; }
-[data-world="orbit"] .st-proof { position: absolute; z-index: 1; left: 73%; top: 63%; width: 16%; margin: 0; padding: 0; background: none; column-gap: calc(var(--u) * 12); }
+[data-world="orbit"] .st-proof { position: absolute; z-index: 1; left: 73%; top: 67%; width: 16%; margin: 0; padding: 0; background: none; column-gap: calc(var(--u) * 12); }
 [data-world="orbit"] .st-proof .ch-side .pm { width: 100%; }
 [data-world="orbit"] .st-proof .ch-side figcaption { margin-top: calc(var(--u) * 8); text-align: center; }
 [data-world="orbit"] .st-card { position: absolute; z-index: 1; left: 49.17%; top: 2.59%; width: 25%; margin: 0; }
@@ -227,7 +233,7 @@
   [data-world="orbit"] .st-proof { position: relative; left: auto; top: auto; width: min(64%, 260px); margin: calc(var(--u) * 24) auto 0; }
   [data-world="orbit"] .sketch .st-v .st-small { width: 12.5em; }
   [data-world="orbit"] .sketch .st-v .st-drift .st-note, [data-world="orbit"] .sketch .st-v .st-fixed .st-note { display: block; width: 9em; white-space: normal; text-align: left; }
-  [data-world="orbit"] .sketch .st-v .st-note.mine { white-space: normal; width: 8em; text-align: right; }
+  [data-world="orbit"] .stall .st-v .st-note.mine { white-space: normal; width: 8em; text-align: right; }
   [data-world="orbit"] .st-card figcaption { position: static; transform: none; width: auto; margin-top: calc(var(--u) * 12); }
 }
 [data-world="orbit"] .step { padding-top: calc(var(--u) * 18); }
