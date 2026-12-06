@@ -422,7 +422,9 @@ const SPECS = {
   // How it was built (round 4, Liam: the lab isn't the app, so no phone): Orbit's character lab, wide, the same shape as
   // the studio shot beside it (1210 x 800 ≈ 1600 x 1058). Calm, then a run through his moods from the lab's own buttons.
   lab: {
-    dir: BUILT, rects: false, viewport: { width: 1210, height: 800 }, encodeWidth: 1600,
+    // round 4 (Liam picked A, 6 Dec 2026): closer, so the lab fills the frame: Orbit large over every mood button, the
+    // Everyday, Struggle and Moves rows (800 x 529 at 2x = 1600 x 1058, the studio shot's shape)
+    dir: BUILT, rects: false, viewport: { width: 800, height: 529 }, encodeWidth: 1600,
     async run({ page, rec }) {
       await page.goto(`${PREVIEW}/character.html`, { waitUntil: "load" });
       await page.getByText("Ready when you are.").waitFor({ state: "visible", timeout: 20000 });
