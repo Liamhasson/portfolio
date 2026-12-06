@@ -118,10 +118,12 @@ const SPECS = {
       await openClass(page);
       // the hero's pieces (swell.rects.json) are measured against this loop by orbit-hero-pieces.mjs: rerun it after this
       files.keepRects = true;
-      // round 4 (Liam: "continue with the class... show the sketching, show the question afterwards and only then go back
-      // to home screen"): one run, three stretches with 0.25 s fades: Today and into the class, the guess, to "Hold on to
-      // that."; the board drawing; the first question answered right, then Leave the class, back on Today at rest. The
-      // loop starts on Today, at rest, where the hero's cards land (orbit-hero-pieces.mjs measures them at 0.5 s).
+      // round 5 (Liam, 6 Dec 2026: "the hero's video should be longer and consistent in one flow. continue with the class.
+      // show a mistake in the first question, and then a corrected answer following the explanation. and then loop back to
+      // the beginning"): one take, no cuts, at the app's own pace: Today at rest, into the class, their guess, the whole
+      // board drawn, the first question answered wrong, Orbit's explanation, the same question answered right, then Leave
+      // the class and Today at rest again, so the loop closes on the screen it opened on. The cards land on Today at 0.5 s
+      // (orbit-hero-pieces.mjs measures them there).
       await rec.begin();
       rec.mark("a");
       await sleep(1500);                       // Today, at rest
@@ -130,25 +132,32 @@ const SPECS = {
       await sleep(2400);                       // the question writes itself and its options settle
       await p.tap(/Boudicca/);
       await p.waitLine(/Hold on to that/);
-      await sleep(1300);
-      rec.mark("b");
-      await p.waitLine(/In AD 43/);
-      await sleep(1600);                       // the guess screen has faded and the first lines are down
-      rec.mark("board");
-      await sleep(4600);                       // the sketching
-      rec.mark("boardEnd");
-      await p.toQuestion(RIGHT.q1);
-      rec.mark("q1");
-      await sleep(900);                        // "Back to AD 43. How much of Britain did Rome take?"
-      await p.tap(RIGHT.q1);
-      await p.waitLine(/^Yes\./);
-      await sleep(1600);                       // the right answer is green
+      await p.waitLine(/In AD 43/);            // the board draws
+      // on through the class as a student reads it: Next only once it's up and its line has been read, never "Tap to
+      // skip", so nothing in the take jumps
+      for (let i = 0; ; i++) {
+        if (i > 600) throw new Error("never reached the first question");
+        const b = await p.bubbles();
+        if (b.some((x) => /small corner/.test(x))) break;
+        if (b.some((x) => /^Next$/.test(x))) { await sleep(1200); await p.tap(/^Next$/); await sleep(300); } else await sleep(60);
+      }
+      await sleep(2000);                       // "Back to AD 43. How much of Britain did Rome take?", long enough to read
+      await p.tap(/small corner/);             // the mistake
+      await p.waitLine(/Not a corner/);        // Orbit explains why, on the sketch
+      await p.waitBubble(/^Next$/);
+      await sleep(2200);                       // long enough to read his explanation
+      await p.tap(/^Next$/);                   // the same question again, the answers in a new order
+      await p.waitBubble(RIGHT.q1);
+      await sleep(1200);
+      await p.tap(RIGHT.q1);                   // the corrected answer
+      await p.waitLine(/There it is/);
+      await sleep(2200);                       // the right answer is green
       await page.getByRole("button", { name: "Leave the class" }).click();
       await page.waitForFunction(() => document.querySelector("button.leave")?.hidden === true, null, { timeout: 12000 });
-      await sleep(2200);                       // back on Today, at rest
+      await sleep(1500);                       // back on Today, at rest
       await page.screenshot({ path: "test-results/orbit-clip/swell-home.png" });
       rec.mark("home");
-      return { segments: [["a", "b"], ["board", "boardEnd"], ["q1", "home"]], poster: 0.9 };
+      return { segments: [["a", "home"]], poster: 0.9, tail: 0.4 };
     },
   },
 

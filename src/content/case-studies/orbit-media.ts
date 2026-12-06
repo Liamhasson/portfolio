@@ -23,7 +23,7 @@ const loop = (id: LoopId, alt: string): Media & { rects: string } => ({
 });
 
 export const ORBIT_LOOPS: Record<LoopId, Media & { rects: string }> = {
-  swell: loop("swell", "Orbit's Today screen, then the class: their guess, Orbit sketching the AD 43 board, a question answered right, and back to Today."),
+  swell: loop("swell", "Orbit's Today screen, then the class in one take: their guess, Orbit sketching the board, the first question answered wrong, his explanation, the same question answered right, and back to Today."),
   board: loop("board", "The AD 43 board draws itself, line by line, as Orbit says Rome took almost all of Britain."),
   guess: loop("guess", "Before the class, Orbit asks why the Romans left. They pick Boudicca's revolt, a guess, and Orbit says Hold on to that."),
   ask: loop("ask", "A right answer turns green. Three right in a row, and Orbit's Three in a row cutout plays."),
