@@ -105,13 +105,22 @@ export const ORBIT_POSES: Record<Mood, Pose> = {
   recovered: pose("recovered", "Got it", "Orbit, got it: a wink and a big smile, orbs bouncing away."),
 };
 
-/** The final screen of each fix, as a short loop with a poster. */
+/** The final screen of each fix (the after), as a short loop with a poster. */
 const challenge = (n: 1 | 2 | 3, alt: string): Media => ({ src: `${BASE}/challenges/${n}.mp4`, poster: `${BASE}/challenges/${n}.jpg`, alt, ...SCREEN });
 
 export const ORBIT_CHALLENGE_MEDIA: readonly Media[] = [
   challenge(1, "A right answer turns green, and the screen waits for them to press Next."),
   challenge(2, "A class question with its three answers in a shuffled order."),
   challenge(3, "Practice: the right answer is green and explained, with Next on the screen."),
+];
+
+/** Each challenge's before (round 4): the same moment in the app before the usability round's fixes (its commit before
+ *  f3f87ea, orbit-clip.mjs before-n), whole, as a short loop with a poster. */
+const before = (n: 1 | 2 | 3, alt: string): Media => ({ src: `${BASE}/challenges/before-${n}.mp4`, poster: `${BASE}/challenges/before-${n}.jpg`, alt, ...SCREEN });
+export const ORBIT_CHALLENGE_BEFORE: readonly Media[] = [
+  before(1, "Before: a right answer shows for a moment, then the class moves on by itself."),
+  before(2, "Before: three class questions in a row, the right answer in the middle each time."),
+  before(3, "Before: Practice, a right answer explained, and no Next button in view."),
 ];
 
 /** More of the app (orbit-clip.mjs date, government, sat; round 3): the date step for Business, and the two other classes

@@ -126,13 +126,20 @@
 /* ------------------------------ 8 challenges (the screens arrive with each challenge's extras) ------------------------------ */
 [data-world="orbit"] .chal { padding: calc(var(--u) * 112) 0 calc(var(--u) * 96); }
 [data-world="orbit"] .chal .intro { grid-column: 1 / 8; margin-top: calc(var(--u) * 22); font-size: max(15px, calc(var(--u) * 20)); color: var(--muted); }
-[data-world="orbit"] .chs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); column-gap: calc(var(--u) * 48); margin: calc(var(--u) * 56) calc(var(--u) * 72) 0; }
-[data-world="orbit"] .ch { display: grid; grid-row: span 5; grid-template-rows: subgrid; border-top: calc(var(--u) * 1) solid var(--ink); padding-top: calc(var(--u) * 20); }
+[data-world="orbit"] .chs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, auto); column-gap: calc(var(--u) * 48); margin: calc(var(--u) * 56) calc(var(--u) * 72) 0; }
+[data-world="orbit"] .ch { display: grid; grid-row: span 2; grid-template-rows: subgrid; border-top: calc(var(--u) * 1) solid var(--ink); padding-top: calc(var(--u) * 20); }
 [data-world="orbit"] .ch-head { display: flex; flex-direction: column; gap: calc(var(--u) * 16); }
 [data-world="orbit"] .ch-num { font: 400 max(11px, calc(var(--u) * 12))/1 var(--mono); letter-spacing: .08em; color: var(--muted); }
 [data-world="orbit"] .ch-title { font-size: calc(var(--u) * 26); line-height: 1.2; letter-spacing: -.012em; padding-right: calc(var(--u) * 24); }
-[data-world="orbit"] .ch-shot { display: flex; justify-content: center; margin-top: calc(var(--u) * 22); padding: calc(var(--u) * 20) 0; border-radius: calc(var(--u) * 16); background: var(--panel); }
-[data-world="orbit"] .ch-shot .pm { width: calc(var(--u) * 172); }
+/* round 4: each challenge is a before and an after, side by side on the panel, a tag and one line under each phone */
+[data-world="orbit"] .ch-shot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 16); margin-top: calc(var(--u) * 22); padding: calc(var(--u) * 20) calc(var(--u) * 16) calc(var(--u) * 22); border-radius: calc(var(--u) * 16); background: var(--panel); }
+[data-world="orbit"] .ch-side { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+[data-world="orbit"] .ch-side .pm { width: min(100%, calc(var(--u) * 160)); }
+[data-world="orbit"] .ch-side figcaption { align-self: stretch; margin-top: calc(var(--u) * 16); }
+[data-world="orbit"] .ch-side .tag { height: calc(var(--u) * 24); margin: 0 0 calc(var(--u) * 10); }
+[data-world="orbit"] .ch-side.after .tag { color: var(--ink); box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--ink); }
+[data-world="orbit"] .ch-side p { font-size: max(14px, calc(var(--u) * 15)); line-height: 1.45; color: var(--muted); }
+[data-world="orbit"] .ch-side.after p { color: var(--ink); }
 [data-world="orbit"] .step { padding-top: calc(var(--u) * 18); }
 [data-world="orbit"] .step .k { font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 [data-world="orbit"] .step p { font-size: max(15px, calc(var(--u) * 16)); line-height: 1.55; color: var(--muted); margin-top: calc(var(--u) * 10); }
@@ -368,7 +375,7 @@
   [data-world="orbit"] .ov { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--u) * 24); margin-top: calc(var(--u) * 40); }
   [data-world="orbit"] .ov .scr { display: grid; grid-template-columns: 44% minmax(0, 1fr); column-gap: calc(var(--u) * 16); align-items: center; }
   [data-world="orbit"] .ov .scr figcaption { margin: 0; }
-  [data-world="orbit"] .ch-shot .pm { width: calc(var(--u) * 200); }
+  [data-world="orbit"] .ch-side .pm { width: min(100%, calc(var(--u) * 160)); }
   /* Character: the board's stations stack, each arrow pointing down; the moods turn 3 × 4 */
   [data-world="orbit"] .character { padding: calc(var(--u) * 64) 0; }
   [data-world="orbit"] .chr-head .display { margin-top: calc(var(--u) * 16); }

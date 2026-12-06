@@ -6,7 +6,7 @@
 // first and last frame are the same picture. Except `today` (tail 0): Orbit alone, idling, where any fade shows two of
 // him; its take is searched for the closest start and end pair and closed with a hard cut (bestLoop).
 //
-// Usage: node scripts/capture/orbit-clip.mjs <today|swell|guess|board|ask|explain|teach|reel|date|path|sat|government|lab|challenge-1|challenge-2|challenge-3|all>
+// Usage: node scripts/capture/orbit-clip.mjs <today|swell|guess|board|ask|explain|teach|reel|date|path|sat|government|lab|challenge-1|challenge-2|challenge-3|before-1|before-2|before-3|all>
 // Writes public/case-studies/orbit/loops/<id>.{mp4,webm,jpg} (+ the other .rects.json; swell.rects.json is orbit-hero-pieces.mjs's), or
 // public/case-studies/orbit/more/<id>.{mp4,webm,jpg}, or public/case-studies/orbit/built/lab.{mp4,webm,jpg}, or public/case-studies/orbit/challenges/<n>.{mp4,jpg}. Scratch frames go to test-results/orbit-clip/<id>/.
 import { chromium } from "playwright";
@@ -21,6 +21,10 @@ const XFADE = 0.25;   // between two stretches of one loop
 const TAIL = 0.6;     // the end-to-first-frame fade that closes the loop
 const LOOPS = "public/case-studies/orbit/loops";
 const CHALLENGES = "public/case-studies/orbit/challenges";
+// Challenges' before screens (round 4): the app as it was before the usability round's fixes (f3f87ea, 26 Nov), i.e. its
+// parent ac77883, served locally from the Orbit repo: `git archive ac77883 | tar -x -C <dir>` then a static server on
+// this address. Never the public preview (that is the fixed app).
+const BEFORE = process.env.ORBIT_BEFORE_URL || "http://127.0.0.1:4188";
 const MORE = "public/case-studies/orbit/more";   // the date step and the two other classes (Business, Impact)
 const BUILT = "public/case-studies/orbit/built"; // the cutouts lab (How it was built)
 
@@ -71,8 +75,8 @@ function player(page) {
   return { bubbles, line, cut, waitFor, waitBubble, waitLine, tap, toQuestion, toLine };
 }
 
-async function openClass(page) {
-  await page.goto(`${PREVIEW}/?screen=home`, { waitUntil: "networkidle" });
+async function openClass(page, base = PREVIEW) {
+  await page.goto(`${base}/?screen=home`, { waitUntil: "networkidle" });
   await sleep(1800);
 }
 const start = (page) => page.getByRole("button", { name: "Start" }).first().click();
@@ -543,6 +547,65 @@ const SPECS = {
       return { segments: [["a", "b"]], poster: 4.0 };
     },
   },
+
+  // ---- the befores: the same three moments in the app before the fixes (BEFORE above) ----
+  // 1: a right answer showed for 1.3 s, then the class moved on by itself.
+  "before-1": {
+    dir: CHALLENGES, name: "before-1", webm: false, before: true,
+    async run({ page, p, rec }) {
+      await openClass(page, BEFORE);
+      await start(page);
+      await p.tap(/Boudicca/, 500);
+      await p.toQuestion(RIGHT.q1);
+      await rec.begin();
+      rec.mark("a");
+      await sleep(1000);
+      await p.tap(RIGHT.q1);
+      await p.waitLine(/^Yes\./);
+      await p.waitFor(async () => !/^Yes\./.test(await p.line()), 6000, "the class moving on");
+      await sleep(1600);                       // already the next part
+      rec.mark("b");
+      return { segments: [["a", "b"]], poster: 1.4 };
+    },
+  },
+  // 2: the right answer sat in the middle every time: three questions, each as it comes up.
+  "before-2": {
+    dir: CHALLENGES, name: "before-2", webm: false, before: true,
+    async run({ page, p, rec }) {
+      await openClass(page, BEFORE);
+      await start(page);
+      await p.tap(/Boudicca/, 500);
+      await rec.begin();
+      for (const [k, q] of [["1", RIGHT.q1], ["2", RIGHT.q2], ["3", RIGHT.q3]]) {
+        await p.toQuestion(q);
+        await sleep(300);
+        rec.mark(`q${k}`);
+        await sleep(2000);
+        rec.mark(`e${k}`);
+        await p.tap(q);
+      }
+      return { segments: [["q1", "e1"], ["q2", "e2"], ["q3", "e3"]], poster: 1.0 };
+    },
+  },
+  // 3: Practice for you, a right answer: its Next sat under the screen's edge, only the grey "Next: ..." line in view.
+  "before-3": {
+    dir: CHALLENGES, name: "before-3", webm: false, before: true,
+    async run({ page, rec }) {
+      await page.goto(`${BEFORE}/?screen=home-review`, { waitUntil: "networkidle" });
+      await page.waitForFunction(() => document.documentElement.dataset.link !== "opening", null, { timeout: 30000 }).catch(() => {});
+      await sleep(1500);
+      await page.getByRole("button", { name: "Start" }).first().click();
+      await page.getByText("Almost all of it", { exact: true }).first().waitFor({ state: "visible" });
+      await sleep(1500);
+      await rec.begin();
+      rec.mark("a");
+      await sleep(1100);
+      await page.getByText("Almost all of it", { exact: true }).first().click();
+      await sleep(3400);                       // explained, and no Next in view
+      rec.mark("b");
+      return { segments: [["a", "b"]], poster: 3.6 };
+    },
+  },
 };
 
 // ---- recording ----------------------------------------------------------------------------------------------------
@@ -650,8 +713,8 @@ async function main() {
     }
     return;
   }
-  await assertPinned(PREVIEW);
   const spec = SPECS[arg];
+  if (!spec.before) await assertPinned(PREVIEW);
   const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-angle=metal", "--ignore-gpu-blocklist", "--force-device-scale-factor=2"] });
   try {
     const { scratch, segs, poster, speed, files, matchLoop, tail } = await recordOne(browser, arg);

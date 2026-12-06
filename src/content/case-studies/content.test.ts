@@ -7,6 +7,7 @@ import { marniCame } from "./marni-came";
 import { nordicLogic } from "./nordic-logic";
 import { ORBIT_TOOLS, orbit } from "./orbit";
 import { pulse } from "./pulse";
+import { challengeTexts } from "@/lib/case-studies/types";
 
 const studies = [orbit, nordicLogic, eventread, cyvore, marniCame, pulse];
 
@@ -60,7 +61,7 @@ describe("case-study content", () => {
   });
 
   test("Pulse reports counts, not percentages", () => {
-    const text = [...pulse.challenges.map((c) => c.happened), ...pulse.outcome.lines].join(" ");
+    const text = [...pulse.challenges.flatMap(challengeTexts), ...pulse.outcome.lines].join(" ");
     expect(text).toContain("4 of 6");
     expect(text).toContain("5 of 6");
     expect(text).toContain("6 of 6");

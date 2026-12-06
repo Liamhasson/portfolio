@@ -22,30 +22,27 @@ export const orbit: CaseStudy = {
     type: "Personal project",
   },
   challengesIntro: "8 simulated testers tried the real build at phone size.",
-  // Trimmed for round 3 (Challenges at most 60 of Liam's words; the titles and labels aren't counted). The facts as the
-  // board has them: the answer gone after 1.3 s, 8 of 8 unsure; the right answer in one place in all five questions, 3 of
-  // 8 noticed; 8 of 8 looked for Next below the screen in Practice.
+  // Round 4 (Liam: told from the users' side, each a visual before and after with a short note; draft approved 6 Dec
+  // 2026). The facts: the answer gone after 1.3 s, 8 of 8 unsure; the right answer in the middle in all five class
+  // questions (the class file at ac77883), 3 of 8 noticed; in Practice, Next under the screen's edge, 8 of 8 looked for it.
   challenges: [
     {
       kind: "user",
-      title: "Was I right?",
-      happened: "The answer vanished in 1.3 s. 8 of 8 weren't sure.",
-      did: "It turns green and waits.",
-      changed: "Every answer waits for them.",
+      title: "Users didn't know if they were right.",
+      before: "The answer vanished after 1.3 s. 8 of 8 weren't sure.",
+      after: "Now it turns green and waits.",
     },
     {
       kind: "user",
-      title: "The answer was always in one place",
-      happened: "Same spot in all five questions. 3 of 8 noticed.",
-      did: "Shuffled the answers.",
-      changed: "Only the content to learn.",
+      title: "Users could guess without reading.",
+      before: "The right answer was always in the middle. 3 of 8 noticed.",
+      after: "Now the order changes every time.",
     },
     {
       kind: "user",
-      title: "Where's Next?",
-      happened: "In Practice, 8 of 8 looked below the screen.",
-      did: "Next stays on screen.",
-      changed: "No more hunting for it.",
+      title: "Users couldn't find Next.",
+      before: "Next sat under the screen's edge. 8 of 8 looked for it.",
+      after: "Now Next comes on screen.",
     },
   ],
   outcome: {

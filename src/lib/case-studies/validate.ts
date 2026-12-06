@@ -1,5 +1,5 @@
 import { SCREEN_CAP } from "./budget";
-import type { CaseStudy } from "./types";
+import { challengeTexts, type CaseStudy } from "./types";
 
 // Spec §3.2: small samples are counts ("5 of 6"), never percentages.
 const SAMPLE_PERCENT =
@@ -21,7 +21,7 @@ export function validateCaseStudy(study: CaseStudy): string[] {
   const total = Math.round(Object.values(budget).reduce((s, n) => s + n, 0) * 10) / 10;
   if (total > cap) problems.push(`${slug}: ${total} screens (cap ${cap})`);
 
-  const texts = [...challenges.flatMap((c) => [c.title, c.happened, c.did, c.changed]), ...outcome.lines];
+  const texts = [...challenges.flatMap(challengeTexts), ...outcome.lines];
   for (const text of texts) {
     if (SAMPLE_PERCENT.test(text)) problems.push(`${slug}: percentage of a small sample: "${text}"`);
   }

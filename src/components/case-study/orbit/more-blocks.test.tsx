@@ -1,6 +1,6 @@
 import { act, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { ORBIT_CHALLENGE_MEDIA, ORBIT_LAB, ORBIT_MORE } from "@/content/case-studies/orbit-media";
+import { ORBIT_CHALLENGE_BEFORE, ORBIT_CHALLENGE_MEDIA, ORBIT_LAB, ORBIT_MORE } from "@/content/case-studies/orbit-media";
 import { OrbitBuilt, BUILT_LINE, BUILT_REPO, BUILT_STUDIO_SHOT } from "./built";
 import { OrbitBusiness, BUSINESS_BUILT, BUSINESS_FORK, BUSINESS_LINES, BUSINESS_MEASURE, BUSINESS_TAG, BUSINESS_TEST_DAY } from "./business";
 import { OrbitChallengeExtras } from "./challenge-extras";
@@ -89,12 +89,19 @@ describe("How it was built", () => {
 });
 
 describe("Challenges' screens", () => {
-  test("each challenge shows its fix's loop, whole, on the panel", () => {
-    ORBIT_CHALLENGE_MEDIA.forEach((m, i) => {
-      const { container, unmount } = render(<OrbitChallengeExtras index={i} />);
-      const v = container.querySelector(".ch-shot .pm-screen video") as HTMLVideoElement;
-      expect(v.dataset.src).toBe(m.src);
-      expect(v.getAttribute("aria-label")).toBe(m.alt);
+  test("each challenge shows its before and its after, whole, each with its tag and line", () => {
+    ORBIT_CHALLENGE_MEDIA.forEach((after, i) => {
+      const before = ORBIT_CHALLENGE_BEFORE[i];
+      const { container, unmount } = render(<OrbitChallengeExtras index={i} pair={{ before: "b line", after: "a line" }} />);
+      const sides = container.querySelectorAll(".ch-shot .ch-side");
+      expect(sides).toHaveLength(2);
+      const [b, a] = [...sides].map((f) => f.querySelector(".pm-screen video") as HTMLVideoElement);
+      expect(b.dataset.src).toBe(before.src);
+      expect(b.dataset.src).toMatch(/before-\d\.mp4$/);
+      expect(a.dataset.src).toBe(after.src);
+      expect(a.getAttribute("aria-label")).toBe(after.alt);
+      expect([...sides].map((f) => f.querySelector(".tag")?.textContent)).toEqual(["Before", "After"]);
+      expect([...sides].map((f) => f.querySelector("figcaption p")?.textContent)).toEqual(["b line", "a line"]);
       unmount();
     });
     const { container } = render(<OrbitChallengeExtras index={7} />);
@@ -121,7 +128,7 @@ describe("all four, under reduced motion", () => {
       <OrbitOutcomeVisual />
     </>);
     allOn();
-    expect(videos(container)).toHaveLength(7);
+    expect(videos(container)).toHaveLength(8); // Business 2, Built 1, a challenge's before and after 2, Impact 3
     for (const v of videos(container)) {
       expect(v.getAttribute("poster")).toBeTruthy();
       expect(v.querySelector("source")).toBeNull();
