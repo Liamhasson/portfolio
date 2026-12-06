@@ -5,7 +5,7 @@ import { orbit } from "@/content/case-studies/orbit";
 import { isStoryChallenge } from "@/lib/case-studies/types";
 import { OrbitBuilt, BUILT_LINE, BUILT_REPO, BUILT_STUDIO_SHOT } from "./built";
 import { OrbitPersonal, PERSONAL_LINE, PERSONAL_STEPS } from "./personal";
-import { FACT_CHECK, OrbitChallengeExtras } from "./challenge-extras";
+import { FACT_CHECK, OrbitChallengeExtras, STUDIO_BUDGET_SHOT } from "./challenge-extras";
 
 const second = orbit.challenges[1];
 const EXAMPLES = isStoryChallenge(second) ? second.examples ?? [] : [];
@@ -105,8 +105,14 @@ describe("Challenges' examples (round 5)", () => {
     const sides = [...items[2].querySelectorAll(".ch-side")];
     expect(sides.map((f) => (f.querySelector(".pm-screen video") as HTMLVideoElement).dataset.src)).toEqual([ORBIT_CHALLENGE_BEFORE[0].src, ORBIT_CHALLENGE_MEDIA[0].src]);
     expect(sides.map((f) => f.querySelector(".tag")?.textContent)).toEqual(["Before", "After"]);
-    // the first challenge has no examples, so nothing extra
-    expect(render(<OrbitChallengeExtras index={0} />).container.innerHTML).toBe("");
+    // the first challenge shows the studio's dashboard: its stages and the tokens it burned
+    const studio = render(<OrbitChallengeExtras index={0} />).container;
+    const img = studio.querySelector(".ch-studio img")!;
+    expect(img.getAttribute("src")).toBe(STUDIO_BUDGET_SHOT.src);
+    expect(img.getAttribute("alt")).toMatch(/9\.32 million/);
+    expect(img.getAttribute("loading")).toBe("lazy");
+    expect(studio.querySelector(".ch-studio source")?.getAttribute("srcset")).toBe(STUDIO_BUDGET_SHOT.narrow.src);   // phones: its narrow layout
+    expect(studio.querySelector(".ch-studio figcaption")?.textContent).toBe(STUDIO_BUDGET_SHOT.label);
   });
 });
 

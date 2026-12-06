@@ -27,7 +27,7 @@ export function ChallengeList({ challenges, intro, Extras, After }: { challenges
             ) : isStoryChallenge(c) ? (
               <>
                 <p className="ch-story">{c.story}</p>
-                {c.examples && Extras && <Extras index={i} examples={c.examples} />}
+                {Extras && <Extras index={i} examples={c.examples} />}
               </>
             ) : (
               <>
