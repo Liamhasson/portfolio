@@ -15,7 +15,8 @@ import { OrbitSolution } from "./solution";
    template sentence (75 words, 6 Dec 2026) and its six problem lines stay beside the recordings. Round 5: the Character
    board's titles and tags (.pb-t, .pb-tag) are not counted, as Challenges' and Personalization's titles are not.
    Round 6 (Liam, 6 Dec 2026: each solution must read as the answer to a problem we found): Solution at most 85, for the
-   goal with the Problem's two numbers and one short crossed-out problem per part. */
+   goal with the Problem's two numbers and one short crossed-out problem per part. Round 7: each part says "Problem:"
+   and the problem as one plain sentence (Liam: no crossed-out line), at most 95. */
 
 vi.mock("next/font/google", () => ({ Caveat: () => ({ className: "caveat", variable: "or-hand", style: { fontFamily: "Caveat" } }) }));
 
@@ -41,9 +42,9 @@ describe("word limits per section", () => {
     const { container } = render(<OrbitProblem kind="problem" title="Problem" />);
     expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(120);
   });
-  test("Solution: at most 85", () => {
+  test("Solution: at most 95", () => {
     const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
-    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(85);
+    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(95);
   });
   test("Character: at most 40", () => {
     const { container } = render(<OrbitCharacter kind="supporting" title="Character" />);

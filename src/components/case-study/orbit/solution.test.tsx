@@ -4,7 +4,7 @@ import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { AV1_LEVEL, ORBIT_LOOPS, ORBIT_SOLUTION_STILL, av1Type } from "@/content/case-studies/orbit-media";
 import { ORBIT_STAGE } from "./hero-orbit";
-import { ORBIT_RESEARCH, OrbitSolution, SOLUTION_FIXES_OPEN, SOLUTION_GOAL, SOLUTION_OPEN, SOLUTION_SMALL_PRINT, SOLUTION_STEPS } from "./solution";
+import { ORBIT_RESEARCH, OrbitSolution, SOLUTION_PROBLEM_OPEN, SOLUTION_GOAL, SOLUTION_OPEN, SOLUTION_SMALL_PRINT, SOLUTION_STEPS } from "./solution";
 import { PROBLEM_STATS, PROBLEM_TEXT } from "./problem";
 import {
   HANDOFF, SCROLL_END, SOLUTION_CHAPTERS, chapterAt, drift, phoneScale, pinProgress, scrollPose, springStep, stackPose,
@@ -77,18 +77,21 @@ describe("the words", () => {
     expect(container.querySelector(".sol-open .display")?.textContent).toBe(SOLUTION_OPEN);
   });
 
-  test("round 5: the opener and each step name the problem they answer, crossed out; the goal is the problem's own measure", () => {
+  test("round 6: the opener and each step say Problem: and the problem plainly, then the solution; nothing crossed out", () => {
     const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
-    expect(container.querySelector(".sol-open .sol-fix s")?.textContent).toBe(SOLUTION_FIXES_OPEN);
+    expect(container.querySelector(".sol-open .sol-prob")?.textContent).toBe(`Problem: ${SOLUTION_PROBLEM_OPEN}`);
+    expect(container.querySelector(".sol-open .sol-prob + .display")?.textContent).toBe(SOLUTION_OPEN);
     const steps = [...container.querySelectorAll(".sol-step")];
-    expect(steps.map((s) => s.querySelector(".sol-fix s")?.textContent)).toEqual(SOLUTION_STEPS.map((s) => s.fixes));
-    for (const s of steps) expect(s.querySelector(".sol-fix .k")?.textContent).toBe("Fixes");
+    expect(steps.map((s) => s.querySelector(".sol-prob")?.textContent)).toEqual(SOLUTION_STEPS.map((s) => `Problem: ${s.problem}`));
+    // the problem comes before its solution
+    for (const s of steps) expect(s.querySelector(".sol-prob")!.compareDocumentPosition(s.querySelector(".cap6")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(container.querySelector("s")).toBeNull();
     // the goal is the problem statement's measure, and its numbers are the Problem's
     expect(PROBLEM_TEXT).toMatch(/pass on their first try/);
-    expect(container.querySelector(".sol-goal b")?.textContent).toBe(SOLUTION_GOAL.line);
+    expect(container.querySelector(".sol-goal")?.textContent).toBe(`Goal: ${SOLUTION_GOAL.line}`);
     for (const st of PROBLEM_STATS) expect(SOLUTION_GOAL.today).toContain(st.n);
-    // short: each problem line five words at most
-    for (const f of [SOLUTION_FIXES_OPEN, ...SOLUTION_STEPS.map((s) => s.fixes)]) expect(f.split(/\s+/).length).toBeLessThanOrEqual(6);
+    // short: each problem one plain sentence of at most seven words
+    for (const f of [SOLUTION_PROBLEM_OPEN, ...SOLUTION_STEPS.map((s) => s.problem)]) expect(f.split(/\s+/).length).toBeLessThanOrEqual(7);
   });
 
   test("a research chip on each of the four steps; the small print once", () => {

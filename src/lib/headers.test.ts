@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
 import { siteHeaders } from "./headers";
 
-const forPath = (path: string) => {
+const forPath = (path: string, env = "production") => {
   const out: Record<string, string> = {};
-  for (const rule of siteHeaders()) {
+  for (const rule of siteHeaders(env)) {
     const re = new RegExp("^" + rule.source.replace(/\/:path\*/g, "(/.*)?") + "$");
     if (re.test(path)) for (const h of rule.headers) out[h.key] = h.value;
   }
@@ -47,4 +47,11 @@ test("Orbit's app snapshot is kept out of search, framed only by this site, and 
   }
   expect(forPath("/case-studies/orbit/peek.jpg")["X-Robots-Tag"]).toBeUndefined();
   expect(forPath("/orbit")["X-Robots-Tag"]).toBeUndefined();   // (the study itself is indexed)
+});
+
+test("on the dev server media is asked for again every time, so a re-recorded video shows at once; the live site keeps its day", () => {
+  for (const p of ["/case-studies/orbit/problem/duolingo.webm", "/lab/desk3d/desk.glb", "/case-studies/orbit/app/character.html"]) {
+    expect(forPath(p, "development")["Cache-Control"], p).toBe("no-cache");
+    expect(forPath(p, "production")["Cache-Control"], p).toBe("public, max-age=86400, stale-while-revalidate=604800");
+  }
 });
