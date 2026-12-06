@@ -28,11 +28,23 @@ describe("PhoneMock", () => {
     expect(L.aspect).toBe(`${PHONE.width} / ${gh + PHONE.height - GLASS.height}`);
   });
 
+  test("full with a status row: the island moves onto the recording's own status row, clear of the glass's top", () => {
+    const gh = (GLASS.width * 1688) / 780;
+    const L = phoneMockLayout("full", { width: 780, height: 1688 }, 67 / 2778);
+    const top = (num(L.island.top) / 100) * gh, h = (num(L.island.height) / 100) * gh, row = (67 / 2778) * gh;
+    expect(top + h / 2).toBeCloseTo(Math.max(row, 2.5 + h / 2), 6);
+    expect(top).toBeGreaterThanOrEqual(2.5);
+    // "duolingo" in the recording's status row (y 20-50 of 1688 at 780 wide) sits under the island
+    expect(top).toBeLessThanOrEqual((20 / 1688) * gh);
+    expect(top + h).toBeGreaterThanOrEqual((50 / 1688) * gh);
+  });
+
   test("renders the body, glass, screen with its children, and the island over it", () => {
     const { container } = render(<PhoneMock fit="full" screen={{ width: 780, height: 1688 }}><video /></PhoneMock>);
     const pm = container.querySelector(".pm") as HTMLElement;
     expect(pm.dataset.fit).toBe("full");
     expect(pm.querySelector(".pm-glass > .pm-screen > video")).not.toBeNull();
     expect(pm.querySelector(".pm-glass > .pm-island")?.getAttribute("aria-hidden")).toBe("true");
+    expect(pm.querySelector(":scope > .pm-keys")?.getAttribute("aria-hidden")).toBe("true");
   });
 });

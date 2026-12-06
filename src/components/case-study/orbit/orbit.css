@@ -70,8 +70,25 @@
 /* ------------------------------ the one phone mockup (phone-mock.tsx): every app video on the page ------------------------------
    The hero's and the Solution's phone seen flat: its navy body, metal rim and dark glass (phone3d.ts materials), the
    island on top. Its sizes come from phone-geometry.ts (inline percentages); the width comes from where it sits. */
-[data-world="orbit"] .pm { position: relative; width: 100%; background: #14172a; box-shadow: inset 0 0 0 max(1px, calc(var(--u) * 1.5)) #323856, 0 calc(var(--u) * 22) calc(var(--u) * 44) calc(var(--u) * -22) rgba(0, 0, 0, .5); }
-[data-world="orbit"] .pm-glass { position: absolute; overflow: hidden; background: #0b0d18; }
+[data-world="orbit"] .pm { position: relative; width: 100%; background: #05060b; box-shadow: 0 calc(var(--u) * 22) calc(var(--u) * 44) calc(var(--u) * -22) rgba(0, 0, 0, .55); }
+/* the metal rim (phone3d.ts's rim, lit from the top left as the 3D phone's key light): a ring about 2 of the body's 172
+   units thick, the black bezel inside it, then the glass */
+[data-world="orbit"] .pm::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; padding: 1.2%; pointer-events: none;
+  background: linear-gradient(150deg, #7a82b8 0%, #3a4068 18%, #262a48 46%, #323856 70%, #5d6597 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+/* the side keys: the action key and the two volume keys on the left, the side key on the right */
+[data-world="orbit"] .pm-keys { position: absolute; inset: 0; pointer-events: none; }
+[data-world="orbit"] .pm-keys::before, [data-world="orbit"] .pm-keys::after { content: ""; position: absolute; width: 1.3%; border-radius: 1px; }
+[data-world="orbit"] .pm-keys::before { right: 100%; top: 17%; height: 30%;
+  background: linear-gradient(#3a4068 0 15%, transparent 15% 30%, #3a4068 30% 62%, transparent 62% 70%, #3a4068 70% 100%); }
+[data-world="orbit"] .pm-keys::after { left: 100%; top: 27%; height: 14%; background: #2d3255; }
+[data-world="orbit"] .pm-glass { position: absolute; z-index: 2; overflow: hidden; background: #0b0d18; box-shadow: 0 0 0 max(.5px, calc(var(--u) * .5)) #000; }
+/* the glass's reflection: a wash with a clean diagonal edge over the top left, and a faint streak further down; a
+   reflection, never a glow (the 3D phone's .phone-sheen is the same light) */
+[data-world="orbit"] .pm-glass::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: linear-gradient(118deg, rgba(255, 255, 255, .085) 0%, rgba(255, 255, 255, .03) 36%, transparent 36.2%),
+    linear-gradient(118deg, transparent 54%, rgba(255, 255, 255, .03) 60%, transparent 66%); }
 [data-world="orbit"] .pm-screen { position: absolute; overflow: hidden; }
 [data-world="orbit"] .pm-screen video { display: block; width: 100%; height: 100%; object-fit: contain; }
 [data-world="orbit"] .pm-status { position: absolute; left: 0; top: 0; display: block; color: #eef0f8; fill: currentColor; }

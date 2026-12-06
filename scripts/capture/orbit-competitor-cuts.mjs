@@ -1,7 +1,7 @@
 // Problem's two competitor loops (docs/superpowers/specs/2026-12-06-orbit-round-3-design.md §3), re-cut from Liam's own
 // screen recordings of 5 Dec 2026. The raw files stay on his Mac: their paths are arguments, never in the repo.
 // Each loop runs straight through its recording with the speed changing: fast between moments, slower on each moment
-// (its line on the page lights while it plays). The status bar is cropped off; the rest is the app's whole screen.
+// (its line on the page lights while it plays). The whole screen, status bar and all, with the recording's red pill taken out.
 // Writes <id>.mp4 (H.264), <id>.webm (AV1), <id>.jpg (poster) and <id>.cues.json into public/case-studies/orbit/problem.
 // Usage: node scripts/capture/orbit-competitor-cuts.mjs <duolingo recording> <knowunity recording>
 import { spawnSync } from "node:child_process";
@@ -14,6 +14,20 @@ const FPS = 30;
 // mockup shows them as on a phone and no side of the app is cut (the old crop took 33 px off each side and the status bar
 // off the top). Then 780 wide: 780 x 1688, the loops' size.
 const FRAME = `scale=780:1688:flags=lanczos,setsar=1,fps=${FPS},format=yuv420p`;
+// round 5: the red pill iOS draws round the time while it records (x 124-327, y 32-99 on every frame) is taken out and the
+// time kept, as on a phone that isn't recording. Each pill pixel is a mix of the pill's red (255, 57, 61), the time's
+// white and the background under it; the background comes from delogo (filled in from round the pill), the red and
+// white shares from the pixel's red and green, and the red share goes back to the background. Pixels with no red in
+// them keep their own value, so a frame with no pill (the Super pitch's video) is untouched.
+const PILL = { x: 112, y: 22, w: 228, h: 88 };
+const UNPILL = (() => {
+  const { x, y, w, h } = PILL, bg = (c) => `${c}(X+${w},Y)`;
+  const white = `clip(st(0,clip((r(X,Y)-${bg("r")})/max(255-${bg("r")},1),0,1))-(ld(0)*(255-${bg("g")})-(g(X,Y)-${bg("g")}))/198,0,1)`;
+  const ch = (c) => `if(gt(r(X,Y)-max(g(X,Y),b(X,Y)),12),st(1,${white})*255+(1-ld(1))*${bg(c)},${c}(X,Y))`;
+  return `split=3[p0][p1][p2];[p1]crop=${w}:${h}:${x}:${y},format=gbrp[po];` +
+    `[p2]delogo=x=${x}:y=${y}:w=${w}:h=${h},crop=${w}:${h}:${x}:${y},format=gbrp[pf];` +
+    `[po][pf]hstack,geq=r='${ch("r")}':g='${ch("g")}':b='${ch("b")}',crop=${w}:${h}:0:0,format=yuv444p[pk];[p0][pk]overlay=${x}:${y}`;
+})();
 /** The rings below were measured on the old crop (1218 x 2637 from x 33, y 141): move them onto the whole screen. */
 const wholeScreen = ([x, y, w, h]) => [(x * 1218 + 33) / 1284, (y * 2637 + 141) / 2778, (w * 1218) / 1284, (h * 2637) / 2778];
 
@@ -67,8 +81,8 @@ fs.mkdirSync(SCRATCH, { recursive: true });
 for (const [id, raw] of [["duolingo", duoRaw], ["knowunity", knoRaw]]) {
   const cut = CUTS[id];
   // one filter graph: each stretch trimmed, sped, framed; then joined (they follow on in the recording, so no cut shows)
-  const parts = cut.segs.map(([a, b, speed], i) => `[0:v]trim=start=${a}:end=${b},setpts=(PTS-STARTPTS)/${speed},${FRAME}[s${i}]`);
-  const graph = `${parts.join(";")};${cut.segs.map((_, i) => `[s${i}]`).join("")}concat=n=${cut.segs.length}:v=1:a=0[v]`;
+  const parts = cut.segs.map(([a, b, speed], i) => `[r${i}]trim=start=${a}:end=${b},setpts=(PTS-STARTPTS)/${speed},${FRAME}[s${i}]`);
+  const graph = `[0:v]${UNPILL},split=${cut.segs.length}${cut.segs.map((_, i) => `[r${i}]`).join("")};${parts.join(";")};${cut.segs.map((_, i) => `[s${i}]`).join("")}concat=n=${cut.segs.length}:v=1:a=0[v]`;
   const master = `${SCRATCH}/${id}-master.mp4`;
   ff(["-i", raw, "-an", "-filter_complex", graph, "-map", "[v]", "-c:v", "libx264", "-crf", "8", "-preset", "veryfast", master]);
 

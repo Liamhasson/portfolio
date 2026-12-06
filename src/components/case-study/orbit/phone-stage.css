@@ -17,9 +17,11 @@
 .phone-app > img, .phone-app > video, .phone-app > picture { display: block; width: 100%; height: 100%; object-fit: contain; }
 .phone-status { position: absolute; left: 0; top: 0; display: block; color: #eef0f8; fill: currentColor; }
 .phone-island { position: absolute; display: block; background: #06070d; }
-/* the glass's reflection, sliding with the turn (devices3d.js); a reflection, not a glow */
+/* the glass's reflection, sliding with the turn (devices3d.js): a wash with a clean diagonal edge and a faint streak
+   behind it, as the flat mockup's (.pm-glass::after in orbit.css; round 5); a reflection, not a glow */
 .phone-sheen { position: absolute; left: -60%; top: -30%; width: 220%; height: 160%; display: block; pointer-events: none;
-  background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, .10) 49%, rgba(255, 255, 255, .03) 53%, transparent 60%); }
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .07) 38%, rgba(255, 255, 255, .025) 47%, transparent 47.15%),
+    linear-gradient(115deg, transparent 52%, rgba(255, 255, 255, .03) 55%, transparent 59%); }
 
 .phone-stage-still { display: block; width: 100%; height: 100%; object-fit: contain; }
 /* before the script decides (first paint), reduced motion already sees the still */

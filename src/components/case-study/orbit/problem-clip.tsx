@@ -12,6 +12,10 @@ import { PhoneMock } from "./phone-mock";
    The recording is the phone's whole screen, so it fills the page's phone mockup as on a real phone (phone-mock.tsx).
    Reduced motion: the poster, every line, none lit. */
 
+/** The middle of the recordings' status row (the time and the icons), as a fraction of the screen's height: y 67 of 2778
+ *  on Liam's iPhone, a notch phone. */
+export const STATUS_ROW = 67 / 2778;
+
 type Box = { x: number; y: number; w: number; h: number };
 export type Cues = {
   duration: number;
@@ -57,7 +61,7 @@ export function ProblemClip({ media, cues, lines }: { media: Media; cues: Cues; 
 
   return (
     <>
-      <PhoneMock fit="full" screen={{ width: media.width, height: media.height }} screenRef={screenRef}>
+      <PhoneMock fit="full" screen={{ width: media.width, height: media.height }} statusRow={STATUS_ROW} screenRef={screenRef}>
         <LazyVideo src={media.src} webm={media.src.replace(/\.mp4$/, ".webm")} webmType={av1Type(AV1_LEVEL.loops)} poster={media.poster!} label={media.alt} />
         <span className="ff" aria-hidden="true" hidden={!on.ff}>{on.ff ? `▶▶ ${on.ff}×` : ""}</span>
       </PhoneMock>
