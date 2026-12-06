@@ -29,6 +29,14 @@ export const ORBIT_LOOPS: Record<LoopId, Media & { rects: string }> = {
   teach: loop("teach", "Teach Orbit: Orbit says Rome left because Boudicca beat its army. They put him right."),
 };
 
+/** The Solution's reel (orbit-clip.mjs reel): one strong run of the class, its moments in order with 0.25 s fades,
+ *  played on its own clock while the Solution is on screen. */
+export const ORBIT_REEL: Media = {
+  src: `${BASE}/loops/reel.mp4`, poster: `${BASE}/loops/reel.jpg`,
+  alt: "One class in Orbit: Today and the swell into the class, their guess and Hold on to that, the AD 43 board drawing, a right answer, three in a row, and the class end.",
+  ...SCREEN,
+};
+
 /** The hero's composed final frame (the phone on Today, Orbit calm in front of its left edge; on phones on its top edge, by the upper-left corner): the reduced-motion and
  *  no-WebGL2 hero, photographed from the live hero's idle (scripts/capture/orbit-hero-still.mjs) on a clear ground. */
 export const ORBIT_HERO_STILL = {

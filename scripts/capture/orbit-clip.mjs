@@ -6,7 +6,7 @@
 // first and last frame are the same picture. Except `today` (tail 0): Orbit alone, idling, where any fade shows two of
 // him; its take is searched for the closest start and end pair and closed with a hard cut (bestLoop).
 //
-// Usage: node scripts/capture/orbit-clip.mjs <today|swell|guess|board|ask|explain|teach|challenge-1|challenge-2|challenge-3|all>
+// Usage: node scripts/capture/orbit-clip.mjs <today|swell|guess|board|ask|explain|teach|reel|challenge-1|challenge-2|challenge-3|all>
 // Writes public/case-studies/orbit/loops/<id>.{mp4,webm,jpg} (+ the other .rects.json; swell.rects.json is orbit-hero-pieces.mjs's), or
 // public/case-studies/orbit/challenges/<n>.{mp4,jpg}. Scratch frames go to test-results/orbit-clip/<id>/.
 import { chromium } from "playwright";
@@ -240,6 +240,60 @@ const SPECS = {
     },
   },
 
+  // The Solution's reel (spec 2026-12-06 §4): one strong run of the class, its six moments in order, 0.25 s fades
+  // between them and at the seam (Today and the class end are different screens): Today and the swell into the class;
+  // the guess, to "Hold on to that."; a short stretch of the board drawing; a right answer; three in a row; the last
+  // right answer and the class end, recorded until the screen is at rest.
+  reel: {
+    dir: LOOPS, rects: false,
+    async run({ page, p, rec }) {
+      await openClass(page);
+      await rec.begin();
+      rec.mark("a");
+      await sleep(1800);                       // Today, at rest
+      await start(page);
+      await p.waitBubble(/Boudicca/);
+      await sleep(2600);                       // the question writes itself and its options settle
+      await p.tap(/Boudicca/);
+      await p.waitLine(/Hold on to that/);
+      await sleep(1500);
+      rec.mark("b");
+      await p.waitLine(/In AD 43/);
+      await sleep(2200);                       // the guess screen has faded and the first lines are down
+      rec.mark("board");
+      await sleep(2600);                       // a short stretch of the drawing
+      rec.mark("boardEnd");
+      await p.toQuestion(RIGHT.q1);
+      rec.mark("q1");
+      await sleep(700);
+      await p.tap(RIGHT.q1);
+      await p.waitLine(/^Yes\./);
+      await sleep(2000);
+      rec.mark("q1end");
+      await p.tap(/^Next$/);
+      await p.toQuestion(RIGHT.q2);
+      await p.tap(RIGHT.q2);
+      await p.toQuestion(RIGHT.q3);
+      rec.mark("q3");
+      await sleep(500);
+      await p.tap(RIGHT.q3);
+      await p.waitFor(async () => /Three in a row/.test(await p.cut()), 8000, "the Three in a row cutout");
+      await sleep(3000);
+      rec.mark("q3end");
+      await p.toQuestion(RIGHT.q4);
+      await p.tap(RIGHT.q4);
+      await p.toQuestion(RIGHT.q5);
+      rec.mark("q5");
+      await sleep(500);
+      await p.tap(RIGHT.q5);                   // the last answer: the class ends
+      const teach = page.locator("button, [role=button]", { hasText: "Teach Orbit" }).first();
+      await teach.waitFor({ state: "visible", timeout: 12000 });
+      await sleep(8500);                       // the end plays out and the three cards are at rest
+      rec.mark("end");
+      return { segments: [["a", "b"], ["board", "boardEnd"], ["q1", "q1end"], ["q3", "q3end"], ["q5", "end"]], poster: 4.5, tail: 0.25 };
+    },
+  },
+
   "challenge-1": {
     dir: CHALLENGES, name: "1", webm: false,
     async run({ page, p, rec }) {
@@ -462,7 +516,7 @@ async function main() {
     const r = spawnSync("bash", ["scripts/encode-video.sh", `${scratch}/loop.mp4`, out, "780", String(posterAt), "0"], { encoding: "utf8" });
     if (r.status !== 0) throw new Error(r.stderr);
     if (spec.webm === false) fs.rmSync(`${out}.webm`, { force: true });
-    if (spec.dir === LOOPS && !files.keepRects) fs.writeFileSync(`${out}.rects.json`, JSON.stringify(files.rects ?? [], null, 2) + "\n");
+    if (spec.dir === LOOPS && spec.rects !== false && !files.keepRects) fs.writeFileSync(`${out}.rects.json`, JSON.stringify(files.rects ?? [], null, 2) + "\n");
     console.log(arg, "loop", dur.toFixed(2), "s ->", out);
     process.stdout.write(r.stdout);
   } finally {

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
-import { AV1_LEVEL, ORBIT_CHALLENGE_MEDIA, ORBIT_COMIC_MEDIA, ORBIT_LOOPS, ORBIT_POSES, ORBIT_PROBLEM_LOOP, ORBIT_TODAY_LOOP, av1Type } from "./orbit-media";
+import { AV1_LEVEL, ORBIT_CHALLENGE_MEDIA, ORBIT_COMIC_MEDIA, ORBIT_LOOPS, ORBIT_POSES, ORBIT_PROBLEM_LOOP, ORBIT_REEL, ORBIT_TODAY_LOOP, av1Type } from "./orbit-media";
 
 const pub = (p: string) => path.join(process.cwd(), "public", p);
 const exists = (p: string) => fs.existsSync(pub(p));
@@ -152,5 +152,16 @@ describe("Orbit media", () => {
     expect(ORBIT_PROBLEM_LOOP.width).toBeGreaterThanOrEqual(1331);
     // the still it replaced is gone
     expect(exists("/case-studies/orbit/problem-today.webp")).toBe(false);
+  });
+  test("the Solution reel: mp4, webm and poster, its AV1 level, 24 to 31 s long", () => {
+    for (const f of [ORBIT_REEL.src, ORBIT_REEL.poster!, ORBIT_REEL.src.replace(/\.mp4$/, ".webm")]) expect(exists(f), f).toBe(true);
+    expect(av1Type(AV1_LEVEL.loops)).toContain(av1Codec(pub(ORBIT_REEL.src.replace(/\.mp4$/, ".webm")))!);
+    // the mp4's length, from its movie header (mvhd: version 0, timescale then duration)
+    const b = fs.readFileSync(pub(ORBIT_REEL.src));
+    const m = b.indexOf("mvhd");
+    const seconds = b.readUInt32BE(m + 20) / b.readUInt32BE(m + 16);
+    expect(seconds).toBeGreaterThan(24);
+    expect(seconds).toBeLessThan(31);
+    expect([ORBIT_REEL.width, ORBIT_REEL.height]).toEqual([780, 1688]);
   });
 });
