@@ -32,21 +32,21 @@ function at(v: HTMLVideoElement, t: number) {
 }
 
 describe("activeAt", () => {
-  test("inside a line: that line, its ring for that moment, and the speed if it's sped up", () => {
-    expect(activeAt(CUES, 3)).toEqual({ line: 1, ring: { x: 0.1, y: 0.2, w: 0.8, h: 0.3 }, ff: null });
-    expect(activeAt(CUES, 9)).toEqual({ line: 2, ring: { x: 0, y: 0.5, w: 1, h: 0.1 }, ff: 4 });
-    expect(activeAt(CUES, 11)).toEqual({ line: 2, ring: { x: 0.05, y: 0.6, w: 0.9, h: 0.4 }, ff: null });
+  test("inside a line: that line, and the speed if it's sped up", () => {
+    expect(activeAt(CUES, 3)).toEqual({ line: 1, ff: null });
+    expect(activeAt(CUES, 9)).toEqual({ line: 2, ff: 4 });
+    expect(activeAt(CUES, 11)).toEqual({ line: 2, ff: null });
   });
-  test("between lines: no line, no ring; the fast-forward's speed while it runs", () => {
-    expect(activeAt(CUES, 1)).toEqual({ line: null, ring: null, ff: 9 });
-    expect(activeAt(CUES, 6)).toEqual({ line: null, ring: null, ff: 20 });
-    expect(activeAt(CUES, 15)).toEqual({ line: null, ring: null, ff: null });
+  test("between lines: no line; the fast-forward's speed while it runs", () => {
+    expect(activeAt(CUES, 1)).toEqual({ line: null, ff: 9 });
+    expect(activeAt(CUES, 6)).toEqual({ line: null, ff: 20 });
+    expect(activeAt(CUES, 15)).toEqual({ line: null, ff: null });
   });
   test("edges: a line starts at its from and ends before its to; past the end or before 0, nothing", () => {
     expect(activeAt(CUES, 2).line).toBe(1);
     expect(activeAt(CUES, 5).line).toBeNull();
-    expect(activeAt(CUES, 25)).toEqual({ line: null, ring: null, ff: null });
-    expect(activeAt(CUES, -1)).toEqual({ line: null, ring: null, ff: null });
+    expect(activeAt(CUES, 25)).toEqual({ line: null, ff: null });
+    expect(activeAt(CUES, -1)).toEqual({ line: null, ff: null });
   });
 });
 
@@ -56,30 +56,28 @@ describe("ProblemClip", () => {
     const items = [...container.querySelectorAll("ol.moments li")];
     expect(items.map((li) => li.textContent)).toEqual(LINES);
     expect(container.querySelector("li[data-on]")).toBeNull();
-    expect(container.querySelector(".ring")?.hasAttribute("hidden")).toBe(true);
+    expect(container.querySelector(".ring")).toBeNull();
     expect(container.querySelector(".ff")?.hasAttribute("hidden")).toBe(true);
     const v = container.querySelector(".pm-screen video")!;
     expect(v.getAttribute("aria-label")).toBe(MEDIA.alt);
     expect(v.getAttribute("poster")).toBe(MEDIA.poster);
   });
 
-  test("while it plays, the line on screen lights, its ring marks the spot, and the speed tag shows while sped up", () => {
+  test("while it plays, the line on screen lights and the speed tag shows while sped up; no frame on the screen", () => {
     const { container } = render(<ProblemClip media={MEDIA} cues={CUES} lines={LINES} />);
     const v = container.querySelector("video")!;
     act(() => { v.dispatchEvent(new Event("play")); });
     at(v, 9);
     const lit = [...container.querySelectorAll("ol.moments li")].map((li) => li.getAttribute("data-on"));
     expect(lit).toEqual([null, "yes"]);
-    const ring = container.querySelector<HTMLElement>(".ring")!;
-    expect(ring.hasAttribute("hidden")).toBe(false);
-    expect([ring.style.left, ring.style.top, ring.style.width, ring.style.height]).toEqual(["0%", "50%", "100%", "10%"]);
+    expect(container.querySelector(".ring")).toBeNull();
     const tag = container.querySelector(".ff")!;
     expect(tag.hasAttribute("hidden")).toBe(false);
     expect(tag.textContent).toBe("▶▶ 4×");
     expect(tag.getAttribute("aria-hidden")).toBe("true");
     at(v, 6);
     expect(container.querySelector("li[data-on]")).toBeNull();
-    expect(container.querySelector(".ring")?.hasAttribute("hidden")).toBe(true);
+    expect(container.querySelector(".ring")).toBeNull();
     expect(container.querySelector(".ff")?.textContent).toBe("▶▶ 20×");
     at(v, 3);
     expect(container.querySelector("li[data-on]")?.textContent).toBe("First moment.");
@@ -98,7 +96,7 @@ describe("ProblemClip", () => {
     expect(frames).toHaveLength(0);
   });
 
-  test("reduced motion: every line shown, none lit, no ring, no tag, even if it plays", () => {
+  test("reduced motion: every line shown, none lit, no tag, even if it plays", () => {
     reduce = true;
     const { container } = render(<ProblemClip media={MEDIA} cues={CUES} lines={LINES} />);
     const v = container.querySelector("video")!;
@@ -106,7 +104,7 @@ describe("ProblemClip", () => {
     at(v, 9);
     expect(container.querySelectorAll("ol.moments li")).toHaveLength(2);
     expect(container.querySelector("li[data-on]")).toBeNull();
-    expect(container.querySelector(".ring")?.hasAttribute("hidden")).toBe(true);
+    expect(container.querySelector(".ring")).toBeNull();
     expect(container.querySelector(".ff")?.hasAttribute("hidden")).toBe(true);
   });
 });

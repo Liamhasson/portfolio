@@ -95,8 +95,7 @@
 [data-world="orbit"] .rev.sm { gap: calc(var(--u) * 12); padding: calc(var(--u) * 18) calc(var(--u) * 20); border-radius: calc(var(--u) * 14); }
 [data-world="orbit"] .rev.sm q { font-size: max(14px, calc(var(--u) * 15)); line-height: 1.4; letter-spacing: 0; }
 [data-world="orbit"] .pr-col > .label { color: var(--ink); margin: 0 0 calc(var(--u) * 18); }
-/* the moment's place on the screen, and how fast the recording runs between moments */
-[data-world="orbit"] .app .ring { position: absolute; z-index: 1; box-sizing: border-box; border: max(2px, calc(var(--u) * 2)) solid var(--being); border-radius: calc(var(--u) * 14); pointer-events: none; transition: left .3s ease-out, top .3s ease-out, width .3s ease-out, height .3s ease-out; }
+/* how fast the recording runs between moments */
 [data-world="orbit"] .app .ff { position: absolute; z-index: 1; left: calc(var(--u) * 12); bottom: calc(var(--u) * 12); padding: calc(var(--u) * 6) calc(var(--u) * 10); border-radius: calc(var(--u) * 999); background: rgba(13, 16, 32, .82); color: var(--ink); font: 400 max(11px, calc(var(--u) * 12))/1 var(--mono); letter-spacing: .04em; }
 [data-world="orbit"] .moments { list-style: none; counter-reset: moment; display: grid; gap: calc(var(--u) * 10); margin: calc(var(--u) * 22) 0 0; padding: 0; }
 [data-world="orbit"] .moments li { counter-increment: moment; display: grid; grid-template-columns: calc(var(--u) * 24) minmax(0, 1fr); font-size: max(15px, calc(var(--u) * 17)); line-height: 1.35; color: var(--muted); transition: color .25s ease-out; }
