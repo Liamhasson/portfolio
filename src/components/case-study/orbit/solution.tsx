@@ -17,14 +17,24 @@ import { chapterAt, drift, pinProgress, scrollPose, springStep, stackPose, type 
    the paper. */
 
 export const SOLUTION_OPEN = "Built for one date in their calendar.";
+/** Round 5 (Liam, 6 Dec 2026: the solutions must read as answers to the problem we found, short, not vague): the goal is
+ *  the problem statement's own measure, with the Problem's two numbers (PROBLEM_STATS), and the opener and each step name
+ *  the problem they answer in the Problem's own words, crossed out. */
+export const SOLUTION_GOAL = { line: "Pass on the first try.", today: "Life in the UK: 1 in 4 fail. SAT: 6 in 10 miss." } as const;
+export const SOLUTION_FIXES_OPEN = "Apps built for streaks.";
 export const SOLUTION_SMALL_PRINT = "Research on learning, not a test of Orbit.";
 
-export const SOLUTION_STEPS: readonly { id: Step; n: string; caption: string }[] = [
-  { id: "guess", n: "01", caption: "A guess before the class." },
-  { id: "ask", n: "02", caption: "A question one step later." },
-  { id: "explain", n: "03", caption: "Wrong? Orbit explains why." },
-  { id: "teach", n: "04", caption: "Teach Orbit. They put him right." },
+export const SOLUTION_STEPS: readonly { id: Step; n: string; fixes: string; caption: string }[] = [
+  { id: "guess", n: "01", fixes: "Answers learned by heart.", caption: "A guess before the class." },
+  { id: "ask", n: "02", fixes: "Questions they've never seen.", caption: "A question one step later." },
+  { id: "explain", n: "03", fixes: "Right or wrong, never why.", caption: "Wrong? Orbit explains why." },
+  { id: "teach", n: "04", fixes: "Apps that ask nothing back.", caption: "Teach Orbit. They put him right." },
 ];
+
+/** The problem a step answers, crossed out, under a small "Fixes". */
+function Fixes({ text }: { text: string }) {
+  return <p className="sol-fix"><span className="k">Fixes</span><s>{text}</s></p>;
+}
 
 type Research = { line: string; source: string; href: string };
 /** The research chips (spec §3.2, the board's wording): learning research, not a test of Orbit. `href`: the paper (DOI). */
@@ -175,11 +185,15 @@ export function OrbitSolution({ kind, title }: { kind: "signature"; title: strin
           <div className="sol-open">
             <h2 id={id} className="title">{title}</h2>
             <p className="display">{SOLUTION_OPEN}</p>
+            <Fixes text={SOLUTION_FIXES_OPEN} />
+            <p className="sol-goal"><span className="k">Goal</span><b>{SOLUTION_GOAL.line}</b></p>
+            <p className="sol-today">{SOLUTION_GOAL.today}</p>
             <p className="src">{SOLUTION_SMALL_PRINT}</p>
           </div>
           {SOLUTION_STEPS.map((s, i) => (
             <article key={s.id} className="sol-step" data-step={s.id} data-on={chapter === i + 1 ? "yes" : undefined}>
               <p className="sol-n">{s.n}</p>
+              <Fixes text={s.fixes} />
               <h3 className="cap6">{s.caption}</h3>
               <div className="sol-mob"><AppScreen m={ORBIT_LOOPS[s.id]} /></div>
               <Chip r={ORBIT_RESEARCH[s.id]} />

@@ -28,7 +28,8 @@ import { orbitHand } from "./fonts";
    line), shaded by hand hatching; the colour looks keep their colour with thin sketch strokes round each shape; the
    chalk loops go round two or three times and each cross stroke is gone over twice.
   Round 8 (Liam, 6 Dec 2026): today's Orbit was too big for his frame and sat high; he's now cut again in a square box
-  centred on his body with every sphere inside (FINAL_CLIP), and "Final" is in his orange so it reads as the end state. */
+  centred on his body with every sphere inside (FINAL_CLIP), and "Final" is in his orange so it reads as the end state.
+  Round 9 (Liam, 6 Dec 2026): What he says is only his words; his poses left it, since how he looks comes next. */
 
 export const CHARACTER_LINE = "Orbit is their older sibling.";
 
@@ -89,14 +90,14 @@ export const FINAL_CLIP = { video: "/case-studies/orbit/character/final.mp4", we
 export const PERSONA = {
   traits: ["Confident", "Warm and honest", "Cheeky", "Patient", "On their side"],
   moments: [
-    { moment: "Wrong answer", mood: "wrong", line: "I'd have picked that one too. It's a trap." },
-    { moment: "Stuck", mood: "stuck", line: "This one's tricky. Let's try it another way." },
-    { moment: "Low score", mood: "calm", line: "Okay, those questions fought back. Round two?" },
-    { moment: "High score", mood: "proud", line: "Fine, you don't need me anymore. I'll still come to the test." },
+    { moment: "Wrong answer", line: "I'd have picked that one too. It's a trap." },
+    { moment: "Stuck", line: "This one's tricky. Let's try it another way." },
+    { moment: "Low score", line: "Okay, those questions fought back. Round two?" },
+    { moment: "High score", line: "Fine, you don't need me anymore. I'll still come to the test." },
   ],
   never: ["Interrupts a question", "Cheers a wrong answer", "Guilts them about a streak", "Jokes about them"],
 } as const satisfies {
-  moments: readonly { moment: string; mood: Mood; line: string }[];
+  moments: readonly { moment: string; line: string }[];
   [k: string]: unknown;
 };
 /** One of the app's own pencil sketches (the AD 43 board: ships, the shore, Rome's eagle), cut from the board loop's
@@ -164,17 +165,12 @@ export function OrbitCharacter({ kind, title }: { kind: "supporting"; title: str
         <div className="pb-st pb-moments">
           <p className="label">What he says</p>
           <ul>
-            {PERSONA.moments.map((m) => {
-              const p = ORBIT_POSES[m.mood];
-              return (
-                <li key={m.moment}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- his pose for that moment, transparent, small */}
-                  <img src={p.src} alt="" width={p.width} height={p.height} loading="lazy" decoding="async" />
-                  <span className="k">{m.moment}</span>
-                  <q className="pb-say">{m.line}</q>
-                </li>
-              );
-            })}
+            {PERSONA.moments.map((m) => (
+              <li key={m.moment}>
+                <span className="k">{m.moment}</span>
+                <q className="pb-say">{m.line}</q>
+              </li>
+            ))}
           </ul>
         </div>
         <Arrow />

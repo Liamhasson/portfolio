@@ -3,7 +3,7 @@ import path from "node:path";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { AV1_LEVEL, ORBIT_POSES, av1Type } from "@/content/case-studies/orbit-media";
-import { CHARACTER_LINE, DEBATE, DROPPED, FINAL, FINAL_CLIP, LIVE_SRC, OrbitCharacter, PERSONA, PERSONA_SKETCH, PLAY_LABEL, SKETCHES, sketchSrc } from "./character";
+import { CHARACTER_LINE, DEBATE, DROPPED, FINAL, FINAL_CLIP, LIVE_SRC, OrbitCharacter, PERSONA_SKETCH, PLAY_LABEL, SKETCHES, sketchSrc } from "./character";
 
 vi.mock("next/font/google", () => ({ Caveat: () => ({ className: "caveat", variable: "or-hand", style: { fontFamily: "Caveat" } }) }));
 
@@ -100,7 +100,8 @@ describe("the persona board (round 4)", () => {
       ["Low score", "Okay, those questions fought back. Round two?"],
       ["High score", "Fine, you don't need me anymore. I'll still come to the test."],
     ]);
-    moments.forEach((m, i) => expect(m.querySelector("img")?.getAttribute("src")).toBe(ORBIT_POSES[PERSONA.moments[i].mood].src));
+    // round 9: only his words here; how he looks comes next, in His look
+    moments.forEach((m) => expect(m.querySelector("img")).toBeNull());
     expect([...container.querySelectorAll(".pb-never li")].map((l) => l.textContent)).toEqual([
       "Interrupts a question", "Cheers a wrong answer", "Guilts them about a streak", "Jokes about them",
     ]);

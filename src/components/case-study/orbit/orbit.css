@@ -207,6 +207,14 @@
 [data-world="orbit"] .sol-open .display { margin-top: calc(var(--u) * 40); max-width: 16ch; }
 [data-world="orbit"] .solution .src { font: 400 max(11px, calc(var(--u) * 11))/1.45 var(--mono); letter-spacing: .04em; color: var(--muted-2); }
 [data-world="orbit"] .sol-open .src { margin-top: calc(var(--u) * 20); }
+/* round 5: the problem each part answers, crossed out in his orange, and the goal in the Problem's own numbers */
+[data-world="orbit"] .sol-fix, [data-world="orbit"] .sol-goal { display: grid; grid-template-columns: max(48px, calc(var(--u) * 58)) minmax(0, 1fr); align-items: baseline; margin: calc(var(--u) * 18) 0 0; font-size: max(16px, calc(var(--u) * 19)); line-height: 1.3; color: var(--ink-2); }
+[data-world="orbit"] .sol-fix .k, [data-world="orbit"] .sol-goal .k { font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+[data-world="orbit"] .sol-fix s { text-decoration-line: line-through; text-decoration-color: var(--being); text-decoration-thickness: 2px; }
+[data-world="orbit"] .sol-open .sol-fix { margin-top: calc(var(--u) * 32); }
+[data-world="orbit"] .sol-goal { margin-top: calc(var(--u) * 12); }
+[data-world="orbit"] .sol-goal b { font-weight: 500; color: var(--ink); }
+[data-world="orbit"] .sol-today { margin: calc(var(--u) * 6) 0 0 max(48px, calc(var(--u) * 58)); max-width: 40ch; font-size: max(14px, calc(var(--u) * 15)); line-height: 1.4; color: var(--muted); }
 [data-world="orbit"] .sol-step { min-height: max(calc(var(--u) * 440), 52svh); border-top: calc(var(--u) * 1) solid var(--line); padding-top: calc(var(--u) * 64); }
 /* the step on the phone: its caption in ink; the others' captions quiet (still AA: muted is 7:1 on the night) */
 [data-world="orbit"] .sol-step .cap6 { color: var(--muted); transition: color .5s var(--settle); }
@@ -290,10 +298,9 @@
 [data-world="orbit"] .pb-traits li:nth-child(5) { transform: rotate(-1.5deg); margin-left: calc(var(--u) * 6); }
 [data-world="orbit"] .pb-sketch { display: block; width: calc(100% + var(--u) * 40); height: auto; margin: calc(var(--u) * 26) 0 0 calc(var(--u) * -14); mix-blend-mode: lighten; opacity: .6; pointer-events: none; }
 /* 3 · what he says: each moment, his pose for it, and his line in his own hand */
-[data-world="orbit"] .pb-moments ul { display: grid; row-gap: calc(var(--u) * 16); }
-[data-world="orbit"] .pb-moments li { display: grid; grid-template-columns: calc(var(--u) * 72) minmax(0, 1fr); column-gap: calc(var(--u) * 14); align-items: center; }
-[data-world="orbit"] .pb-moments img { grid-row: 1 / 3; width: 100%; height: auto; }
-[data-world="orbit"] .pb-moments .k { font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); align-self: end; }
+[data-world="orbit"] .pb-moments ul { display: grid; row-gap: calc(var(--u) * 28); }
+[data-world="orbit"] .pb-moments li { display: grid; row-gap: calc(var(--u) * 8); }
+[data-world="orbit"] .pb-moments .k { font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 [data-world="orbit"] .pb-say { font-family: var(--or-hand), cursive; font-weight: 600; font-size: max(19px, calc(var(--u) * 25)); line-height: 1.12; color: var(--ink); align-self: start; margin-top: calc(var(--u) * 4); }
 /* 4 · he never: struck out with the pencil */
 [data-world="orbit"] .pb-never ul { display: grid; row-gap: calc(var(--u) * 14); }
