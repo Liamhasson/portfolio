@@ -3,8 +3,9 @@ import type { CaseStudy } from "@/lib/case-studies/types";
 /** The public preview of the app (checked 5 Dec 2026: 200, no login). */
 export const ORBIT_PREVIEW_URL = "https://orbit-git-studio-learning-app-liamhasson-2414s-projects.vercel.app";
 
-/** Tools: only what the Orbit repo proves (ruling R2, 5 Dec 2026; the board named none). One line to change once Liam confirms. */
-export const ORBIT_TOOLS = ["Claude Code", "JavaScript", "Canvas"] as const;
+/** Tools: only what the Orbit repo proves (ruling R2, 5 Dec 2026). Liam confirmed 6 Dec 2026: no Figma; "HTML Canvas" so it
+ *  can't be read as Canva (the sketches and the character are drawn on the browser's canvas). */
+export const ORBIT_TOOLS = ["Claude Code", "JavaScript", "HTML Canvas"] as const;
 
 /** Orbit, from the approved board (docs/prototypes/orbit-mockups.html, 5 Dec 2026); where it differs from the spec, the board wins. */
 export const orbit: CaseStudy = {
