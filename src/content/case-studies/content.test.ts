@@ -51,7 +51,7 @@ describe("case-study content", () => {
   test("Orbit runs to 14 screens, reports counts, never a quote mark around a simulated tester, and keeps off the Don't-say list", () => {
     const total = Object.values(orbit.budget).reduce((a, n) => a + n, 0);
     expect(orbit.screenCap).toBe(14);
-    expect(Math.round(total * 10) / 10).toBe(13.9);
+    expect(Math.round(total * 10) / 10).toBe(13.1);
     expect(orbit.challenges.every((c) => c.kind === "user")).toBe(true);
     const text = JSON.stringify(orbit);
     expect(text).toContain("8 of 8");

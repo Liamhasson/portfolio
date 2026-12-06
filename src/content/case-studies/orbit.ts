@@ -56,7 +56,8 @@ export const orbit: CaseStudy = {
   // Placeholder until Task 10: the board's composed frame (the lean phone on Today, Orbit calm beside it), 2× of its 728 × 560 peek.
   peek: { src: "/case-studies/orbit/peek.jpg", alt: "Orbit beside a phone showing the app's Today screen", width: 1456, height: 1120 },
   screenCap: 14,
-  // Measured at 1440 x 900 on the finished round 3 (6 Dec 2026): the page is 13.9 screens. Supporting is Character 1.86,
-  // Business 0.94 and How it was built 0.89; Impact grew with its three classes.
-  budget: { hero: 1.5, atAGlance: 0.3, problem: 1.45, signature: 3.7, supporting: 3.7, challenges: 1.25, outcome: 1.3, next: 0.7 },
+  // Measured at 1440 x 900 on the finished round 5 (6 Dec 2026): the page is 13.07 screens. Problem 1.0, Solution 3.04;
+  // supporting is Character 2.55 (its board now shows the personalities and looks that were dropped), Personalization 1.10
+  // and How it was built 0.99; Challenges 1.11, Impact 0.76.
+  budget: { hero: 1.5, atAGlance: 0.3, problem: 1.0, signature: 3.1, supporting: 4.6, challenges: 1.1, outcome: 0.8, next: 0.7 },
 };
