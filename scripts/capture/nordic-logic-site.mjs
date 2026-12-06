@@ -5,12 +5,16 @@
 // The real site, nothing staged; PostHog blocked so no visit reaches it. Chrome on the GPU (the dots and the 3D Why
 // cards), CDP screencast at 2x (Playwright's recordVideo is 1x and soft). The cursor is the site's own, from the portal
 // demo: Liam's purple arrow, eased the same way (850 ms, cubic-bezier(.45,0,.2,1)).
-// Usage: [OUT=dir] node scripts/capture/nordic-logic-site.mjs hero|card|portal|money|pricing|phones
+// Usage: [OUT=dir] node scripts/capture/nordic-logic-site.mjs hero|card|portal|money|pricing|phones|dots|peek
 //   card   -> the home page's first screen (1440x900) for the index card and the laptop: no cursor, two whole cycles of
 //             the line after the arrival, so a loop can start and end on a settled frame (its poster)
 //   clips  -> $OUT/frames-nl-<clip>/list.txt (ffmpeg concat list, each frame at its real duration). The hero also
 //             writes words.json: when each "No …" word finished typing, to cut a loop of exactly one cycle.
 //   phones -> $OUT/nl-phone-{hero,breakdown,pricing}.png
+//   dots   -> the dot grid alone (the page hidden over its canvas), 740x462 at 2x, the pointer drawing a figure eight
+//             twice; loop.json marks the second pass, which closes on its own start (Brand's texture card)
+//   peek   -> $OUT/nl-peek.png: the home page's title, line and buttons over the portal, framed 1.3:1 with room either
+//             side, for the next-project card (shown cover-cropped from the top in a 1.3:1 frame on desktop)
 // OUT defaults to test-results/work, Playwright's output folder, which the e2e suite empties: point it at a scratch
 // folder. The cuts and encodes that made public/case-studies/nordic-logic/*.mp4 are in the commit messages.
 import { chromium } from "playwright";
@@ -18,7 +22,7 @@ import fs from "node:fs";
 
 const SITE = "https://nordic-logic.vercel.app/";
 const clip = process.argv[2];
-if (!["hero", "card", "portal", "money", "pricing", "phones"].includes(clip)) throw new Error("clip: hero | card | portal | money | pricing | phones");
+if (!["hero", "card", "portal", "money", "pricing", "phones", "dots", "peek"].includes(clip)) throw new Error("clip: hero | card | portal | money | pricing | phones | dots | peek");
 const OUT = process.env.OUT ?? "test-results/work";
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -57,6 +61,23 @@ if (clip === "phones") {
   process.exit(0);
 }
 
+if (clip === "peek") {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 1320 }, deviceScaleFactor: 2 });
+  await ctx.route(/\/ingest\//, (r) => r.abort());
+  const page = await ctx.newPage();
+  await page.goto(SITE, { waitUntil: "networkidle" });
+  // "setup fee" whole on the line, the first word, as the title reads in the case study's own still
+  await page.waitForFunction(`(${wholeWord})() === "setup fee"`, null, { polling: 30, timeout: 60000 });
+  await page.waitForTimeout(600);
+  const h1 = await page.locator("h1").first().boundingBox();
+  const w = h1.width + 2 * 96;
+  const clipBox = { x: h1.x - 96, y: h1.y - 56, width: w, height: w / 1.3 };
+  await page.screenshot({ path: `${OUT}/nl-peek.png`, clip: clipBox });
+  console.log("peek", JSON.stringify(clipBox));
+  await browser.close();
+  process.exit(0);
+}
+
 const dir = `${OUT}/frames-nl-${clip}`;
 fs.rmSync(dir, { recursive: true, force: true });
 fs.mkdirSync(dir, { recursive: true });
@@ -65,7 +86,7 @@ fs.mkdirSync(dir, { recursive: true });
 // cropped to 16:10 under the nav (88 px when it turns Onyx over "Where the money hides"), the same 16:10 as the case
 // study's denial film: crop=2824:1765:28:180 at 2x.
 const NAV = 73;
-const viewport = clip === "hero" ? { width: 1440, height: 1320 } : clip === "card" ? { width: 1440, height: 900 } : { width: 1440, height: NAV + 900 };
+const viewport = clip === "dots" ? { width: 740, height: 462 } : clip === "hero" ? { width: 1440, height: 1320 } : clip === "card" ? { width: 1440, height: 900 } : { width: 1440, height: NAV + 900 };
 const ctx = await browser.newContext({ viewport, deviceScaleFactor: 2 });
 await ctx.route(/\/ingest\//, (r) => r.abort());
 const page = await ctx.newPage();
@@ -165,6 +186,33 @@ if (clip === "hero" || clip === "card") {
   await page.waitForFunction((n) => window.__words.filter(([w]) => w === "setup fee").length >= n, clip === "card" ? 3 : 2, { polling: 100, timeout: 90000 });
   await page.waitForTimeout(2500);
   fs.writeFileSync(`${dir}/words.json`, JSON.stringify(await page.evaluate(() => window.__words)));
+} else if (clip === "dots") {
+  await page.goto(SITE, { waitUntil: "networkidle" });
+  // only the fixed dot canvas shows: the page above it is hidden, the paper colour stays
+  await page.addStyleTag({ content: "body * { visibility: hidden !important; } canvas.fixed { visibility: visible !important; }" });
+  await page.mouse.move(-20, 231);
+  await page.waitForTimeout(1500);
+  const T = 8000;
+  const at = (ms) => {
+    const a = (2 * Math.PI * ms) / T;
+    return { x: 370 + 250 * Math.sin(a), y: 231 + 130 * Math.sin(2 * a) };
+  };
+  await start();
+  const marks = [];
+  for (let pass = 0; pass < 2; pass++) {
+    marks.push(Date.now() / 1000);
+    const t0 = Date.now();
+    for (;;) {
+      const ms = Date.now() - t0;
+      if (ms >= T) break;
+      const p = at(ms);
+      await page.mouse.move(p.x, p.y);
+      await page.waitForTimeout(8);
+    }
+  }
+  marks.push(Date.now() / 1000);
+  fs.writeFileSync(`${dir}/loop.json`, JSON.stringify(marks));
+  await page.waitForTimeout(300);
 } else if (clip === "portal") {
   await page.goto(SITE, { waitUntil: "networkidle" });
   // the portal 24 px under the 73 px nav (which stays on top) in a 973 px window: all 783 px of it in frame

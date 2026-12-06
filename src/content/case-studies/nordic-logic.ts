@@ -44,7 +44,7 @@ export const nordicLogic: CaseStudy = {
     lines: ["Live at nordic-logic.vercel.app, about three weeks from brief to first live version.", "The rule for every claim on it: trace it to a source, or cut it."],
     link: { href: "https://nordic-logic.vercel.app", label: "Visit site" },
   },
-  peek: { src: "/case-studies/nordic-logic/peek-home.jpg", alt: "Nordic Logic’s home page: Your carriers owe you, No setup fee, over the client portal’s overview", width: 1200, height: 750 },
+  peek: { src: "/case-studies/nordic-logic/peek-home.jpg", alt: "Nordic Logic’s home page: Your carriers owe you, No setup fee, over the client portal’s overview", width: 1200, height: 922 },
   // Measured on the built page at 1440×900: 10.3 screens on 2026-10-13; 11.9 on 2026-10-19 with the Brand section, image
   // first and held to about two screens (Liam: no more than two): the lockup's construction on the dot grid, the strategy
   // row, and one bento. The system strip it replaced left How it works. 14.9 on 2026-10-26 with more of the live site

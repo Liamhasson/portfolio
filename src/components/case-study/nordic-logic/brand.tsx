@@ -135,7 +135,7 @@ export function NordicLogicBrand({ kind, title }: { kind: "supporting"; title: s
           <div className="foot"><p className="t">The rule: every claim has to survive a check.</p></div>
         </div>
         <div className="b3-card b3-tex">
-          <LazyVideo className="b3-dots" src="/case-studies/nordic-logic/dot-grid.mp4" poster="/case-studies/nordic-logic/dot-grid-poster.jpg" label="The site's dot grid: the dots part around the cursor and ease back into place" />
+          <LazyVideo className="b3-dots" src="/case-studies/nordic-logic/dot-grid-depth.mp4" poster="/case-studies/nordic-logic/dot-grid-depth.jpg" label="The site's dot grid: around the pointer the dots part, grow and darken, then ease back into place" />
           <div className="foot"><p className="label">Texture · live on the site</p><p className="t">Every page is working paper.</p></div>
         </div>
         <div className="b3-card c-prod b3-prod">
