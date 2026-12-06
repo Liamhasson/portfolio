@@ -113,14 +113,37 @@ const SPECS = {
       await openClass(page);
       // the hero's pieces (swell.rects.json) are measured against this loop by orbit-hero-pieces.mjs: rerun it after this
       files.keepRects = true;
+      // round 4 (Liam: "continue with the class... show the sketching, show the question afterwards and only then go back
+      // to home screen"): one run, three stretches with 0.25 s fades: Today and into the class, the guess, to "Hold on to
+      // that."; the board drawing; the first question answered right, then Leave the class, back on Today at rest. The
+      // loop starts on Today, at rest, where the hero's cards land (orbit-hero-pieces.mjs measures them at 0.5 s).
       await rec.begin();
       rec.mark("a");
       await sleep(1500);                       // Today, at rest
       await start(page);
       await p.waitBubble(/Boudicca/);          // the class is open on its first question
-      await sleep(2000);
+      await sleep(2400);                       // the question writes itself and its options settle
+      await p.tap(/Boudicca/);
+      await p.waitLine(/Hold on to that/);
+      await sleep(1300);
       rec.mark("b");
-      return { segments: [["a", "b"]], poster: 0.9 };
+      await p.waitLine(/In AD 43/);
+      await sleep(1600);                       // the guess screen has faded and the first lines are down
+      rec.mark("board");
+      await sleep(4600);                       // the sketching
+      rec.mark("boardEnd");
+      await p.toQuestion(RIGHT.q1);
+      rec.mark("q1");
+      await sleep(900);                        // "Back to AD 43. How much of Britain did Rome take?"
+      await p.tap(RIGHT.q1);
+      await p.waitLine(/^Yes\./);
+      await sleep(1600);                       // the right answer is green
+      await page.getByRole("button", { name: "Leave the class" }).click();
+      await page.waitForFunction(() => document.querySelector("button.leave")?.hidden === true, null, { timeout: 12000 });
+      await sleep(2200);                       // back on Today, at rest
+      await page.screenshot({ path: "test-results/orbit-clip/swell-home.png" });
+      rec.mark("home");
+      return { segments: [["a", "b"], ["board", "boardEnd"], ["q1", "home"]], poster: 0.9 };
     },
   },
 

@@ -35,7 +35,8 @@ describe("the hero's cards", () => {
         for (const bit of part.replace(date, "").split("·").map((b) => b.trim()).filter(Boolean))
           expect(source, `${c.id}: "${bit}"`).toContain(bit.toLowerCase());
     }
-    expect(rectOf("test-chip").text).toBe("Life in the UK Test · Mon 4 Jan");
+    // the app sets a first test date a month from the day it runs: the hero loop was recorded on 6 Dec 2026 (round 4)
+    expect(rectOf("test-chip").text).toBe("Life in the UK Test · Tue 5 Jan");
     expect(rectOf("class-card").parts).toEqual(["YOUR FIRST CLASS", "A long and illustrious history", "AD 43 to 1215, as one timeline · 10 min", "Start"]);
   });
 });

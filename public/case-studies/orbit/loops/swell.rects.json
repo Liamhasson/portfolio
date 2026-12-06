@@ -40,20 +40,20 @@
   },
   {
     "id": "test-chip",
-    "x": 74.6,
+    "x": 77.3,
     "y": 357.4,
-    "w": 240.9,
+    "w": 235.4,
     "h": 40,
-    "text": "Life in the UK Test · Mon 4 Jan",
+    "text": "Life in the UK Test · Tue 5 Jan",
     "parts": [
       "Life in the UK Test",
-      "· Mon 4 Jan"
+      "· Tue 5 Jan"
     ],
     "onScreen": true,
     "img": {
-      "dx": -0.562,
+      "dx": -0.281,
       "dy": -0.891,
-      "w": 242,
+      "w": 236,
       "h": 41
     }
   },
@@ -63,9 +63,9 @@
     "y": 410.4,
     "w": 358,
     "h": 65.5,
-    "text": "Path to Mon 4 Jan On time",
+    "text": "Path to Tue 5 Jan On time",
     "parts": [
-      "Path to Mon 4 Jan",
+      "Path to Tue 5 Jan",
       "On time"
     ],
     "onScreen": true,
