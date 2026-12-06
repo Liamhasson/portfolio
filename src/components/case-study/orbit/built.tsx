@@ -1,10 +1,10 @@
 import { useId } from "react";
-import { ORBIT_LAB, ORBIT_LOOPS } from "@/content/case-studies/orbit-media";
+import { ORBIT_LAB } from "@/content/case-studies/orbit-media";
 import { AppScreen } from "./app-screen";
 
-/* Board 07 · How it was built (round 3): the line, the studio story in the board's words, then the proof side by side,
-   both moving: the cutouts lab where Three in a row was tuned (orbit-clip.mjs lab), and the same cutout in a class (the
-   ask loop). Under the words, the app repo's counts at the snapshot's commit (2cd7e37, 5 Dec 2026; the board's 237 was
+/* Board 07 · How it was built (round 3, round 4): the line, the studio story in the board's words, then the proof side by
+   side: the AI studio's Live build page, the app running beside the map of flows the team built (Liam picked it from four
+   studio shots, 6 Dec 2026), and the cutouts lab where Three in a row was tuned (orbit-clip.mjs lab), moving. Under the words, the app repo's counts at the snapshot's commit (2cd7e37, 5 Dec 2026; the board's 237 was
    an earlier count, re-counted at build as the board asked). */
 
 export const BUILT_LINE = "I directed. Claude coded.";
@@ -12,7 +12,12 @@ export const BUILT_STUDIO =
   "My AI studio did the early research and direction. Building with it needed too much steering and overran its budget, so I directed the rest myself.";
 /** The app repo at the snapshot's commit: `git rev-list --count 2cd7e37` and its test files (tests/, *.test.*). */
 export const BUILT_REPO = { commits: 218, testFiles: 68, at: "at the 5 Dec build" } as const;
-export const BUILT_LABELS = { lab: "Tuned in the lab", app: "Then used in the app" } as const;
+export const BUILT_LABELS = { studio: "My AI studio at work", lab: "Tuned in the lab" } as const;
+/** The studio's Live build page for Orbit (its dashboard, 6 Dec 2026), cropped to the page. */
+export const BUILT_STUDIO_SHOT = {
+  src: "/case-studies/orbit/built/studio-live.webp", width: 1600, height: 1058,
+  alt: "The AI studio's Live build page: Orbit running on a phone, beside the map of flows the team built, each marked Built.",
+} as const;
 
 export function OrbitBuilt({ kind, title }: { kind: "supporting"; title: string }) {
   const id = useId();
@@ -30,8 +35,12 @@ export function OrbitBuilt({ kind, title }: { kind: "supporting"; title: string 
           </p>
         </div>
         <div className="bt-pair">
+          <figure className="bt-shot">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a static webp at its own size, lazy, like the board's sketches */}
+            <img src={BUILT_STUDIO_SHOT.src} alt={BUILT_STUDIO_SHOT.alt} width={BUILT_STUDIO_SHOT.width} height={BUILT_STUDIO_SHOT.height} loading="lazy" decoding="async" />
+            <figcaption className="label">{BUILT_LABELS.studio}</figcaption>
+          </figure>
           <AppScreen m={ORBIT_LAB} label={BUILT_LABELS.lab} />
-          <AppScreen m={ORBIT_LOOPS.ask} label={BUILT_LABELS.app} />
         </div>
       </div>
     </section>

@@ -1,7 +1,7 @@
 import { act, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { ORBIT_CHALLENGE_MEDIA, ORBIT_LAB, ORBIT_LOOPS, ORBIT_MORE } from "@/content/case-studies/orbit-media";
-import { OrbitBuilt, BUILT_LINE, BUILT_REPO } from "./built";
+import { ORBIT_CHALLENGE_MEDIA, ORBIT_LAB, ORBIT_MORE } from "@/content/case-studies/orbit-media";
+import { OrbitBuilt, BUILT_LINE, BUILT_REPO, BUILT_STUDIO_SHOT } from "./built";
 import { OrbitBusiness, BUSINESS_BUILT, BUSINESS_FORK, BUSINESS_LINES, BUSINESS_MEASURE, BUSINESS_TAG, BUSINESS_TEST_DAY } from "./business";
 import { OrbitChallengeExtras } from "./challenge-extras";
 import { OrbitOutcomeVisual, ORBIT_CLASSES } from "./outcome-visual";
@@ -75,10 +75,15 @@ describe("How it was built", () => {
     expect(container.querySelector(".repo")?.textContent).toContain(`${BUILT_REPO.commits} commits`);
     expect(container.querySelector(".repo")?.textContent).toContain(`${BUILT_REPO.testFiles} test files`);
   });
-  test("the lab and the app, side by side, both moving, each labelled", () => {
+  test("the studio's Live build page beside the lab, each labelled; only the lab moves", () => {
     const { container } = render(<OrbitBuilt kind="supporting" title="How it was built" />);
-    expect(videos(container).map((v) => v.dataset.src)).toEqual([ORBIT_LAB.src, ORBIT_LOOPS.ask.src]);
-    expect([...container.querySelectorAll("figcaption")].map((f) => f.textContent)).toEqual(["Tuned in the lab", "Then used in the app"]);
+    const img = container.querySelector(".bt-shot img") as HTMLImageElement;
+    expect(img.getAttribute("src")).toBe(BUILT_STUDIO_SHOT.src);
+    expect(img.getAttribute("alt")).toBe(BUILT_STUDIO_SHOT.alt);
+    expect(img.getAttribute("loading")).toBe("lazy");
+    expect(videos(container).map((v) => v.dataset.src)).toEqual([ORBIT_LAB.src]);
+    expect(videos(container)[0].closest(".pm")).toBeTruthy();
+    expect([...container.querySelectorAll("figcaption")].map((f) => f.textContent)).toEqual(["My AI studio at work", "Tuned in the lab"]);
   });
 });
 
@@ -115,7 +120,7 @@ describe("all four, under reduced motion", () => {
       <OrbitOutcomeVisual />
     </>);
     allOn();
-    expect(videos(container)).toHaveLength(8);
+    expect(videos(container)).toHaveLength(7);
     for (const v of videos(container)) {
       expect(v.getAttribute("poster")).toBeTruthy();
       expect(v.querySelector("source")).toBeNull();
