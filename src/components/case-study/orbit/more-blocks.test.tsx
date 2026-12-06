@@ -6,12 +6,14 @@ import { isStoryChallenge } from "@/lib/case-studies/types";
 import { OrbitBuilt, BUILT_LINE, BUILT_REPO, BUILT_STUDIO_SHOT } from "./built";
 import { OrbitPersonal, PERSONAL_LINE, PERSONAL_STEPS } from "./personal";
 import { FACT_CHECK, OrbitChallengeExtras } from "./challenge-extras";
-import { STALL_NOTES, STALL_STAGES, STALL_TRIES, STUDIO_CARD } from "./stall-diagram";
+import { BUILD_DEF, STALL_NOTES, STALL_STAGES, STALL_TRIES, STUDIO_CARD } from "./stall-diagram";
 import { drawProgress } from "./draw-on-scroll";
 
 const second = orbit.challenges[1];
 const EXAMPLES = isStoryChallenge(second) ? second.examples ?? [] : [];
 import { OrbitOutcomeVisual, ORBIT_CLASSES } from "./outcome-visual";
+
+vi.mock("next/font/google", () => ({ Caveat: () => ({ className: "caveat", variable: "or-hand", style: { fontFamily: "Caveat" } }) }));
 
 /* Round 3's last blocks (round 4: Personalization in place of Business): How it was built, each challenge's screen and Impact's three classes. Every one shows
    the app moving (a LazyVideo: it loads near the screen, plays while on it, and stays on its poster under reduced motion). */
@@ -114,14 +116,17 @@ describe("Challenges' examples (round 5)", () => {
     const wide = container.querySelector(".stall .st-h")!;
     const stages = [...wide.querySelectorAll(".st-stage")].map((s) => s.textContent);
     expect(stages).toEqual([...STALL_STAGES.map((s) => s.name), "Build", STALL_NOTES.built]);
-    expect(wide.querySelectorAll(".st-try")).toHaveLength(STALL_TRIES.length);
-    expect(wide.querySelectorAll(".st-x")).toHaveLength(STALL_TRIES.filter((t) => t.blocked).length);
-    expect(wide.querySelectorAll(".st-mine")).toHaveLength(1);
+    // each stage says what it is, in the app's hand
+    expect([...wide.querySelectorAll(".st-def")].map((n) => n.textContent)).toEqual([...STALL_STAGES.map((s) => s.def), BUILD_DEF]);
+    // in pencil: every line is two or three passes, each drawn with the scroll
+    expect(wide.querySelectorAll(".st-try").length).toBeGreaterThanOrEqual(STALL_TRIES.length * 2);
+    expect(wide.querySelectorAll("g.st-x")).toHaveLength(STALL_TRIES.filter((t) => t.blocked).length);
+    expect(wide.querySelectorAll(".st-mine").length).toBeGreaterThanOrEqual(2);
     wide.querySelectorAll("[data-d]").forEach((p) => expect(p.getAttribute("pathLength")).toBe("1"));
     expect([...wide.querySelectorAll(".st-note")].map((n) => n.textContent)).toEqual([STALL_NOTES.research, STALL_NOTES.wall, STALL_NOTES.mine]);
     // the phone's layout carries the same pieces
     const tall = container.querySelector(".stall .st-v")!;
-    expect(tall.querySelectorAll(".st-try")).toHaveLength(STALL_TRIES.length);
+    expect(tall.querySelectorAll(".st-try").length).toBe(wide.querySelectorAll(".st-try").length);
     expect(tall.querySelectorAll(".st-l")).toHaveLength(wide.querySelectorAll(".st-l").length);
     // the studio's own numbers, on its card
     const img = container.querySelector(".st-card img")!;

@@ -182,39 +182,40 @@
 [data-world="orbit"] .chs.two .ch-title { font-size: calc(var(--u) * 34); max-width: 16ch; }
 [data-world="orbit"] .ch-story { margin-top: calc(var(--u) * 30); max-width: 46ch; font-size: max(17px, calc(var(--u) * 21)); line-height: 1.45; color: var(--ink-2); }
 /* Challenge 01's diagram (stall-diagram.tsx): drawn as the page scrolls; --p is how far, each piece draws over its
-   window --a to --b. White is the studio's agents, orange is me. Along the page when wide, down it on a phone. */
-[data-world="orbit"] .stall { grid-column: 1 / -1; position: relative; container-type: inline-size; margin-top: calc(var(--u) * 56); }
+   window --a to --b. In the pencil of his look's sketchbook (pencil.ts): loose passes in the sketches' grey-white,
+   paper grain over all of it, notes in the app's hand. White is the studio's agents, orange is me. */
+[data-world="orbit"] .stall { --pencil: #dfe2ef; grid-column: 1 / -1; position: relative; container-type: inline-size; margin-top: calc(var(--u) * 56); }
 [data-world="orbit"] .stall .st-h, [data-world="orbit"] .stall .st-v { position: relative; width: 100%; }
 [data-world="orbit"] .stall .st-v { display: none; }
-[data-world="orbit"] .stall svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+[data-world="orbit"] .stall svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--pencil); stroke-linecap: round; stroke-linejoin: round;
+  -webkit-mask-image: url(/case-studies/orbit/grain.png); mask-image: url(/case-studies/orbit/grain.png); -webkit-mask-size: 100px; mask-size: 100px; }
 [data-world="orbit"] .stall [data-d] { stroke-dasharray: 1 1.2; stroke-dashoffset: clamp(0, calc((var(--b) - var(--p)) / (var(--b) - var(--a))), 1.05); }
 [data-world="orbit"] .stall [data-f] { opacity: clamp(0, calc((var(--p) - var(--a)) / .04 + 1), 1); transition: opacity .2s linear; }
-[data-world="orbit"] .stall .st-track { stroke: var(--ink); stroke-width: 3; }
-[data-world="orbit"] .stall .st-try { stroke: var(--ink); stroke-opacity: .7; stroke-width: 2; }
-[data-world="orbit"] .stall .st-x { stroke: var(--ink-3); stroke-width: 2.5; }
-[data-world="orbit"] .stall .st-wall { stroke: var(--line-2); stroke-width: 3; stroke-dasharray: 2 9; }
-[data-world="orbit"] .stall .st-lead { stroke: var(--line-2); stroke-width: 1.5; stroke-dasharray: 3 6; }
-[data-world="orbit"] .stall .st-mine { stroke: var(--being); stroke-width: 3.5; }
-[data-world="orbit"] .stall .st-node { fill: var(--ink); stroke: none; }
-[data-world="orbit"] .stall .st-node.now { fill: var(--night); stroke: var(--ink); stroke-width: 3; }
-[data-world="orbit"] .stall .st-node.mine { fill: var(--being); }
+[data-world="orbit"] .stall .st-guide path { stroke-opacity: .16; }
+[data-world="orbit"] .stall .st-wall path, [data-world="orbit"] .stall .st-frame path, [data-world="orbit"] .stall .st-x path { stroke: var(--ink-3); }
+[data-world="orbit"] .stall .st-lead path { stroke: var(--ink-3); stroke-opacity: .45; }
+[data-world="orbit"] .stall .st-mine, [data-world="orbit"] .stall .st-node.mine path { stroke: var(--being); }
 [data-world="orbit"] .stall .st-l { position: absolute; white-space: nowrap; }
+[data-world="orbit"] .stall .st-step { display: flex; flex-direction: column; align-items: center; row-gap: calc(var(--u) * 6); text-align: center; }
 [data-world="orbit"] .stall .st-stage { font: 400 max(11px, calc(var(--u) * 12))/1.15 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-[data-world="orbit"] .stall .st-note { font-size: max(15px, calc(var(--u) * 17)); line-height: 1.3; color: var(--ink-2); }
+[data-world="orbit"] .stall .st-def { width: 7.2em; white-space: normal; font: 600 max(16px, calc(var(--u) * 19))/1.05 var(--or-hand), cursive; color: var(--pencil); opacity: .78; }
+[data-world="orbit"] .stall .st-note { font: 600 max(19px, calc(var(--u) * 24))/1.1 var(--or-hand), cursive; color: var(--pencil); }
 [data-world="orbit"] .stall .mine { color: var(--being); }
 [data-world="orbit"] .stall .an-below { transform: translate(-50%, calc(var(--u) * 18)); }
 [data-world="orbit"] .stall .an-above { transform: translate(-50%, calc(-100% - var(--u) * 10)); }
 [data-world="orbit"] .stall .an-left { transform: translate(calc(-100% - var(--u) * 20), -50%); }
+[data-world="orbit"] .stall .an-left.st-step { align-items: flex-end; text-align: right; transform: translate(calc(-100% - var(--u) * 20), calc(var(--u) * -9)); }
 [data-world="orbit"] .stall .an-right { transform: translate(calc(var(--u) * 16), -50%); }
 [data-world="orbit"] .stall .an-below-start { transform: translate(0, calc(var(--u) * 16)); }
-[data-world="orbit"] .st-card { position: absolute; z-index: 1; left: 49.17%; top: 2.7%; width: 25%; margin: 0; }
-[data-world="orbit"] .st-card img { display: block; width: 100%; height: auto; border-radius: calc(var(--u) * 12); box-shadow: 0 0 0 1px var(--line-2), 0 calc(var(--u) * 18) calc(var(--u) * 40) rgba(0, 0, 0, .45); }
-[data-world="orbit"] .st-card figcaption { position: absolute; left: calc(100% + var(--u) * 20); top: 50%; transform: translateY(-50%); width: 30ch; line-height: 1.5; }
+[data-world="orbit"] .st-card { position: absolute; z-index: 1; left: 49.17%; top: 2.59%; width: 25%; margin: 0; }
+[data-world="orbit"] .st-card img { display: block; width: 100%; height: auto; border-radius: calc(var(--u) * 10); }
+[data-world="orbit"] .st-card figcaption { position: absolute; left: calc(100% + var(--u) * 24); top: 50%; transform: translateY(-50%); width: 30ch; line-height: 1.5; }
 @container (max-width: 679px) {
   [data-world="orbit"] .stall .st-h { display: none; }
   [data-world="orbit"] .stall .st-v { display: block; max-width: 440px; margin: calc(var(--u) * 28) auto 0; }
   [data-world="orbit"] .st-card { position: relative; left: auto; top: auto; width: min(82%, 320px); margin: 0 auto; }
-  [data-world="orbit"] .stall .st-v .st-note.mine { white-space: normal; width: 9em; text-align: right; }
+  [data-world="orbit"] .st-card img { box-shadow: 0 0 0 1px var(--line-2); }
+  [data-world="orbit"] .stall .st-v .st-note.mine { white-space: normal; width: 8em; text-align: right; }
   [data-world="orbit"] .st-card figcaption { position: static; transform: none; width: auto; margin-top: calc(var(--u) * 12); }
 }
 [data-world="orbit"] .ch-examples { grid-column: 1 / -1; list-style: none; margin: calc(var(--u) * 56) 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); column-gap: calc(var(--u) * 32); }
