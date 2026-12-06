@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { AV1_LEVEL, ORBIT_COMIC_MEDIA, ORBIT_POSES, av1Type } from "@/content/case-studies/orbit-media";
-import { CHARACTER_LINE, COMIC_LETTERING, LIVE_SRC, OrbitCharacter, PLAY_LABEL } from "./character";
+import { AV1_LEVEL, ORBIT_POSES, av1Type } from "@/content/case-studies/orbit-media";
+import { CHARACTER_LINE, LIVE_SRC, OrbitCharacter, PERSONA, PERSONA_SKETCH, PLAY_LABEL } from "./character";
 
 vi.mock("next/font/google", () => ({ Caveat: () => ({ className: "caveat", variable: "or-hand", style: { fontFamily: "Caveat" } }) }));
 
@@ -30,34 +30,44 @@ afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 const pub = (src: string) => path.join(process.cwd(), "public", src);
 
-describe("the comic", () => {
-  test("three panels, in order, with the board's lettering: the board phone (it floats), then two loops of Orbit", () => {
+describe("the persona board (round 4)", () => {
+  test("four stations in order, joined by three arrows: the sibling, the traits, what he says, what he never does", () => {
     const { container } = render(<OrbitCharacter kind="supporting" title="Character" />);
-    const panels = [...container.querySelectorAll(".comic .panel")];
-    expect(panels).toHaveLength(3);
-    expect(panels.map((p) => p.querySelector(".say")?.textContent)).toEqual([
-      "A remake of a whiteboard.", "Then he got a mind of his own.", "So I gave him a class to teach.",
+    const board = container.querySelector(".pboard")!;
+    expect([...board.querySelectorAll(":scope > .pb-st")].map((s) => s.querySelector(".label")?.textContent)).toEqual([
+      "Which sibling is he?", "Traits", "What he says", "He never",
     ]);
-    expect(COMIC_LETTERING).toEqual(panels.map((p) => p.querySelector(".say")?.textContent));
-    expect(panels.map((p) => p.getAttribute("data-moving"))).toEqual(["float", "loop", "loop"]);
-    const img = panels[0].querySelector("img")!;
-    expect(img.getAttribute("src")).toBe(ORBIT_COMIC_MEDIA[0].src);
-    expect(img.getAttribute("alt")).toBe(ORBIT_COMIC_MEDIA[0].alt);
-    panels.slice(1).forEach((p, k) => {
-      const m = ORBIT_COMIC_MEDIA[k + 1], v = p.querySelector("video")!;
-      expect(v.muted).toBe(true);
-      expect(v.loop).toBe(true);
-      expect(v.hasAttribute("playsinline")).toBe(true);
-      expect(v.getAttribute("poster")).toBeNull();          // fetched only once it comes near (deferPoster)
-      expect(v.dataset.poster).toBe(m.poster);
-      expect(v.getAttribute("aria-label")).toBe(m.alt);
-      expect(v.dataset.src).toBe(m.src);
-      expect(v.dataset.webm).toBe(m.src.replace(/\.mp4$/, ".webm"));
-    });
-    for (const m of ORBIT_COMIC_MEDIA) {
-      expect(m.alt.length).toBeGreaterThan(10);
-      for (const f of [m.src, m.poster, m.poster && m.src.replace(/\.mp4$/, ".webm")].filter(Boolean) as string[]) expect(fs.existsSync(pub(f)), f).toBe(true);
-    }
+    expect(board.querySelectorAll(":scope > svg.pb-arrow")).toHaveLength(3);
+    expect(container.querySelector(".comic, .panel")).toBeNull();
+  });
+
+  test("the sheet's words: his pick circled, the other set aside, five traits, four moments with his pose and line, four nevers", () => {
+    const { container } = render(<OrbitCharacter kind="supporting" title="Character" />);
+    const pick = container.querySelector(".pb-card.pick")!;
+    expect(pick.querySelector(".pb-t")?.textContent).toBe("The older one who's still fun");
+    expect(pick.querySelector("svg.pb-loop")).not.toBeNull();
+    expect(container.querySelector(".pb-card.other .pb-t")?.textContent).toBe("The younger, goofy one");
+    expect([...container.querySelectorAll(".pb-traits li")].map((l) => l.textContent)).toEqual(["Confident", "Warm and honest", "Cheeky", "Patient", "On their side"]);
+    const moments = [...container.querySelectorAll(".pb-moments li")];
+    expect(moments.map((m) => [m.querySelector(".k")?.textContent, m.querySelector("q")?.textContent])).toEqual([
+      ["Wrong answer", "I'd have picked that one too. It's a trap."],
+      ["Stuck", "This one's tricky. Let's try it another way."],
+      ["Low score", "Okay, those questions fought back. Round two?"],
+      ["High score", "Fine, you don't need me anymore. I'll still come to the test."],
+    ]);
+    moments.forEach((m, i) => expect(m.querySelector("img")?.getAttribute("src")).toBe(ORBIT_POSES[PERSONA.moments[i].mood].src));
+    expect([...container.querySelectorAll(".pb-never li")].map((l) => l.textContent)).toEqual([
+      "Interrupts a question", "Cheers a wrong answer", "Guilts them about a streak", "Jokes about them",
+    ]);
+  });
+
+  test("one of the app's own sketches sits on the board, decoration only; no mention of where the sheet began", () => {
+    const { container } = render(<OrbitCharacter kind="supporting" title="Character" />);
+    const img = container.querySelector("img.pb-sketch")!;
+    expect(img.getAttribute("src")).toBe(PERSONA_SKETCH.src);
+    expect(img.getAttribute("alt")).toBe("");
+    expect(fs.existsSync(pub(PERSONA_SKETCH.src))).toBe(true);
+    expect(container.textContent).not.toMatch(/Knowunity|Knowie|\bexam\b/i);
   });
 
   test("the title and the opening line", () => {
@@ -101,7 +111,7 @@ describe("the 12 moods", () => {
     expect(pause.mock.contexts).toContain(v);
   });
 
-  test("reduced motion: every tile and panel on its poster, nothing loads or plays", () => {
+  test("reduced motion: every tile on its poster, nothing loads or plays", () => {
     reduce = true;
     const { container } = render(<OrbitCharacter kind="supporting" title="Character" />);
     for (const o of observers) act(() => o.cb([{ isIntersecting: true }]));
@@ -110,8 +120,6 @@ describe("the 12 moods", () => {
       expect(v.getAttribute("poster")).toBeTruthy();
       expect(v.querySelector("source")).toBeNull();
     }
-    const css = fs.readFileSync(path.join(process.cwd(), "src/components/case-study/orbit/orbit.css"), "utf8");
-    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \[data-world="orbit"\] \.panel\[data-moving="float"\] img \{ animation: none; \} \}/);
   });
 
   test("the AV1 twins hold the codec their type declares", () => {
@@ -120,7 +128,6 @@ describe("the 12 moods", () => {
       return b[c] === 0x81 ? b[c + 1] & 0x1f : -1;
     };
     for (const m of Object.values(ORBIT_POSES)) expect(codecOf(m.video.replace(/\.mp4$/, ".webm")), m.video).toBe(AV1_LEVEL.moods);
-    for (const m of ORBIT_COMIC_MEDIA.filter((x) => x.poster)) expect(codecOf(m.src.replace(/\.mp4$/, ".webm")), m.src).toBe(AV1_LEVEL.comic);
     expect(av1Type(AV1_LEVEL.moods)).toContain(`av01.0.0${AV1_LEVEL.moods}M.08`);
   });
 });
@@ -146,9 +153,9 @@ describe("play with Orbit", () => {
   });
 });
 
-test("the comic panels have no ring around them (Liam, round 3: no white stroke)", () => {
+test("each mood sits in the middle of its tile (Liam, round 4: they were too high)", () => {
   const css = fs.readFileSync(path.join(process.cwd(), "src/components/case-study/orbit/orbit.css"), "utf8");
-  expect(css).not.toMatch(/\.panel::after/);
-  const panelRules = [...css.matchAll(/\.panel \{([^}]*)\}/g)].map((m) => m[1]).join(" ");
-  expect(panelRules).not.toMatch(/border:|box-shadow|outline/);
+  const rule = css.match(/\[data-world="orbit"\] \.mood video \{([^}]*)\}/)![1];
+  expect(rule).toMatch(/top: 50%/);
+  expect(rule).toMatch(/transform: translate\(-50%, -50%\)/);
 });

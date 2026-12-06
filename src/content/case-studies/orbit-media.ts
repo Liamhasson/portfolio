@@ -43,8 +43,8 @@ export const ORBIT_HERO_STILL = {
  *  browser that can't play it skips it and takes the mp4. The level follows the picture's size (scripts/encode-video.sh). */
 export const av1Type = (level: number) => `video/webm; codecs="av01.0.${String(level).padStart(2, "0")}M.08"`;
 /** The app loops (780 x 1688): level 4.0 (seq_level_idx 8). Problem's baked phone (1476 x 1668): level 5.0 (12). The mood
- *  loops (462 x 438): 2.1 (1). The comic's panel loops (900 x 1126: the art's 1125 made even for the encoders): 3.1 (5). */
-export const AV1_LEVEL = { loops: 8, problem: 12, moods: 1, comic: 5 } as const;
+ *  loops (462 x 438): 2.1 (1). */
+export const AV1_LEVEL = { loops: 8, problem: 12, moods: 1 } as const;
 
 /** Problem's two competitor loops (round 3, merged), re-cut from Liam's own screen recordings of 5 Dec 2026 by
  *  scripts/capture/orbit-competitor-cuts.mjs (the raw files stay on his Mac): fast between moments, slower on each; the
@@ -104,15 +104,6 @@ export const ORBIT_POSES: Record<Mood, Pose> = {
   shelter: pose("shelter", "Still stuck", "Orbit still stuck: low eyes and orbs gathered close at his sides."),
   recovered: pose("recovered", "Got it", "Orbit, got it: a wink and a big smile, orbs bouncing away."),
 };
-
-/** The comic's art (the lettering is HTML on the page): panel 1 a picture (it floats on the page), panels 2 and 3
- *  seamless loops of Orbit on the panel's ground (orbit-mood-loops.mjs comic), each with its poster. */
-const PANEL = { width: 900, height: 1125 } as const;
-export const ORBIT_COMIC_MEDIA: readonly (Media & { av1Level?: number })[] = [
-  { src: `${BASE}/comic/panel-1.png`, alt: "A phone showing the AD 43 board that Orbit draws.", ...PANEL },
-  { src: `${BASE}/comic/panel-2.mp4`, poster: `${BASE}/comic/panel-2.jpg`, av1Level: AV1_LEVEL.comic, alt: "Orbit thinking, an orange ball with two orbs drifting round him.", ...PANEL },
-  { src: `${BASE}/comic/panel-3.mp4`, poster: `${BASE}/comic/panel-3.jpg`, av1Level: AV1_LEVEL.comic, alt: "Orbit explaining, his orbs joined by thin lines, next to a phone showing the board.", ...PANEL },
-];
 
 /** The final screen of each fix, as a short loop with a poster. */
 const challenge = (n: 1 | 2 | 3, alt: string): Media => ({ src: `${BASE}/challenges/${n}.mp4`, poster: `${BASE}/challenges/${n}.jpg`, alt, ...SCREEN });

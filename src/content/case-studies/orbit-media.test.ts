@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
-import { AV1_LEVEL, ORBIT_CHALLENGE_MEDIA, ORBIT_COMIC_MEDIA, ORBIT_LAB, ORBIT_LOOPS, ORBIT_MORE, ORBIT_POSES, ORBIT_PROBLEM_LOOP, ORBIT_TODAY_LOOP, av1Type } from "./orbit-media";
+import { AV1_LEVEL, ORBIT_CHALLENGE_MEDIA, ORBIT_LAB, ORBIT_LOOPS, ORBIT_MORE, ORBIT_POSES, ORBIT_PROBLEM_LOOP, ORBIT_TODAY_LOOP, av1Type } from "./orbit-media";
 
 const pub = (p: string) => path.join(process.cwd(), "public", p);
 const exists = (p: string) => fs.existsSync(pub(p));
@@ -128,16 +128,9 @@ describe("Orbit media", () => {
     }
   });
 
-  test("three comic panels: a picture, then two loops with webm twins and posters", () => {
-    expect(ORBIT_COMIC_MEDIA).toHaveLength(3);
-    for (const p of ORBIT_COMIC_MEDIA) {
-      expect(exists(p.src)).toBe(true);
-      expect(p.alt.length).toBeGreaterThan(10);
-    }
-    for (const p of ORBIT_COMIC_MEDIA.slice(1)) {
-      expect(exists(p.poster!)).toBe(true);
-      expect(av1Type(p.av1Level!)).toContain(av1Codec(pub(p.src.replace(/\.mp4$/, ".webm")))!);
-    }
+  test("the comic is gone (round 4: the persona board replaced it); the board's sketch is on disk", () => {
+    expect(exists("/case-studies/orbit/comic/panel-1.png")).toBe(false);
+    expect(exists("/case-studies/orbit/character/sketch-ad43.webp")).toBe(true);
   });
 
   test("more of the app and the lab: the whole screen, mp4 + webm at the loops' level + poster, tagged, light", () => {

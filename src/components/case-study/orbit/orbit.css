@@ -189,23 +189,47 @@
 [data-world="orbit"] .sol-fill { display: block; }
 
 /* ------------------------------ 5 character (character.tsx) ------------------------------ */
-/* the board's frame in flow: the comic, then the moods, then the link to his page (round 3: live Orbit left). The comic's frames and
-   lettering box are the light ink on the ink ground (#171a2e, the board's --ink, O5 / R1); the lettering is Caveat. */
+/* Character, round 4: the persona board, then the moods, then the link to his page. Orbit's own lines on the board are
+   Caveat (his hand); the tiles are on the ink ground (#171a2e, the board's --ink, O5 / R1). */
 [data-world="orbit"] .character { --ground: #171a2e; padding: calc(var(--u) * 112) 0 calc(var(--u) * 40); }
 [data-world="orbit"] .chr-head .title { grid-column: 1 / 7; }
 [data-world="orbit"] .chr-head .display { grid-column: 7 / 13; margin-top: calc(var(--u) * 14); }
-[data-world="orbit"] .comic { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 20); margin: calc(var(--u) * 150) calc(var(--u) * 72) 0; padding: 0; }
-[data-world="orbit"] .panel { position: relative; height: calc(var(--u) * 520); border-radius: calc(var(--u) * 10); background: var(--panel); overflow: hidden; }
-[data-world="orbit"] .panel img, [data-world="orbit"] .panel video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* panel 1's phone floats, slowly (the other two panels are loops of Orbit); never under reduced motion */
-[data-world="orbit"] .panel[data-moving="float"] img { animation: chr-float 6.4s ease-in-out infinite; }
-@keyframes chr-float { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(0, -1.4%, 0) rotate(-0.6deg); } }
-@media (prefers-reduced-motion: reduce) { [data-world="orbit"] .panel[data-moving="float"] img { animation: none; } }
-[data-world="orbit"] .panel .say { position: absolute; z-index: 1; left: calc(var(--u) * 22); top: calc(var(--u) * 20); margin: 0; padding: calc(var(--u) * 8) calc(var(--u) * 16) calc(var(--u) * 6); background: var(--ink); color: var(--ground); border-radius: calc(var(--u) * 4); font: 600 calc(var(--u) * 32)/1.05 var(--or-hand), cursive; max-width: calc(100% - var(--u) * 44); }
+/* the persona board: a brainstorm that reads left to right, four stations joined by pencil arrows, on a dotted panel */
+[data-world="orbit"] .pboard { display: grid; grid-template-columns: calc(var(--u) * 256) calc(var(--u) * 56) calc(var(--u) * 190) calc(var(--u) * 56) minmax(0, 1fr) calc(var(--u) * 56) calc(var(--u) * 200); align-items: start; margin: calc(var(--u) * 96) calc(var(--u) * 72) 0; padding: calc(var(--u) * 44) calc(var(--u) * 44) calc(var(--u) * 48); border-radius: calc(var(--u) * 24); background: radial-gradient(circle, rgba(238, 240, 248, .07) 1px, transparent 1.4px) 0 0 / calc(var(--u) * 22) calc(var(--u) * 22), var(--panel); }
+[data-world="orbit"] .pb-st > .label { margin: 0 0 calc(var(--u) * 20); }
+[data-world="orbit"] .pb-st ul { list-style: none; margin: 0; padding: 0; }
+[data-world="orbit"] .pb-arrow { width: calc(var(--u) * 52); height: calc(var(--u) * 34); margin-top: calc(var(--u) * 58); fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* 1 · which sibling: his pick circled in the app's pencil (the loop it draws round a question), the other set aside */
+[data-world="orbit"] .pb-card { position: relative; padding: calc(var(--u) * 16) calc(var(--u) * 18) calc(var(--u) * 18); border-radius: calc(var(--u) * 14); background: rgba(238, 240, 248, .04); border: 1px solid var(--line); }
+[data-world="orbit"] .pb-card + .pb-card { margin-top: calc(var(--u) * 28); }
+[data-world="orbit"] .pb-tag { font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--being); margin: 0 0 calc(var(--u) * 10); }
+[data-world="orbit"] .pb-t { font-size: max(15px, calc(var(--u) * 19)); line-height: 1.25; color: var(--ink); }
+[data-world="orbit"] .pb-card.other { opacity: .5; }
+[data-world="orbit"] .pb-card.other .pb-t { text-decoration: line-through; text-decoration-color: var(--muted); text-decoration-thickness: 1px; }
+[data-world="orbit"] .pb-loop { position: absolute; inset: calc(var(--u) * -12) calc(var(--u) * -10); width: calc(100% + var(--u) * 20); height: calc(100% + var(--u) * 24); fill: none; stroke: var(--being); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+/* 2 · traits: pinned notes, a little askew; under them one of the app's own sketches (its dark ground melts into the panel) */
+[data-world="orbit"] .pb-traits ul { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--u) * 10); }
+[data-world="orbit"] .pb-traits li { padding: calc(var(--u) * 8) calc(var(--u) * 14); border-radius: 999px; border: 1px solid var(--line-2); font-size: max(14px, calc(var(--u) * 16)); color: var(--ink); background: var(--ground); }
+[data-world="orbit"] .pb-traits li:nth-child(1) { transform: rotate(-2deg); }
+[data-world="orbit"] .pb-traits li:nth-child(2) { transform: rotate(1.5deg); margin-left: calc(var(--u) * 14); }
+[data-world="orbit"] .pb-traits li:nth-child(3) { transform: rotate(-1deg); margin-left: calc(var(--u) * 4); }
+[data-world="orbit"] .pb-traits li:nth-child(4) { transform: rotate(2deg); margin-left: calc(var(--u) * 18); }
+[data-world="orbit"] .pb-traits li:nth-child(5) { transform: rotate(-1.5deg); margin-left: calc(var(--u) * 6); }
+[data-world="orbit"] .pb-sketch { display: block; width: calc(100% + var(--u) * 40); height: auto; margin: calc(var(--u) * 26) 0 0 calc(var(--u) * -14); mix-blend-mode: lighten; opacity: .6; pointer-events: none; }
+/* 3 · what he says: each moment, his pose for it, and his line in his own hand */
+[data-world="orbit"] .pb-moments ul { display: grid; row-gap: calc(var(--u) * 16); }
+[data-world="orbit"] .pb-moments li { display: grid; grid-template-columns: calc(var(--u) * 72) minmax(0, 1fr); column-gap: calc(var(--u) * 14); align-items: center; }
+[data-world="orbit"] .pb-moments img { grid-row: 1 / 3; width: 100%; height: auto; }
+[data-world="orbit"] .pb-moments .k { font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); align-self: end; }
+[data-world="orbit"] .pb-say { font-family: var(--or-hand), cursive; font-weight: 600; font-size: max(19px, calc(var(--u) * 25)); line-height: 1.12; color: var(--ink); align-self: start; margin-top: calc(var(--u) * 4); }
+/* 4 · he never: struck out with the pencil */
+[data-world="orbit"] .pb-never ul { display: grid; row-gap: calc(var(--u) * 14); }
+[data-world="orbit"] .pb-never li { display: grid; grid-template-columns: calc(var(--u) * 26) minmax(0, 1fr); font-size: max(14px, calc(var(--u) * 16)); line-height: 1.35; color: var(--ink-2); }
+[data-world="orbit"] .pb-never li::before { content: ""; width: calc(var(--u) * 16); height: 2px; margin-top: .62em; border-radius: 2px; background: var(--being); transform: rotate(-8deg); }
 [data-world="orbit"] .moods { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 2); margin: calc(var(--u) * 110) calc(var(--u) * 72) 0; padding: 0; background: var(--line); border-radius: calc(var(--u) * 20); overflow: hidden; }
 [data-world="orbit"] .mood { position: relative; height: calc(var(--u) * 210); background: var(--ground); }
 /* each tile's loop, in the moods' shared box; its edge fades into the tile so the video's box never shows */
-[data-world="orbit"] .mood video { position: absolute; left: 50%; top: calc(var(--u) * 4); height: calc(var(--u) * 176); width: auto; aspect-ratio: 462 / 438; transform: translateX(-50%); -webkit-mask-image: radial-gradient(closest-side, #000 84%, transparent); mask-image: radial-gradient(closest-side, #000 84%, transparent); }
+[data-world="orbit"] .mood video { position: absolute; left: 50%; top: 50%; height: calc(var(--u) * 168); width: auto; aspect-ratio: 462 / 438; transform: translate(-50%, -50%); -webkit-mask-image: radial-gradient(closest-side, #000 84%, transparent); mask-image: radial-gradient(closest-side, #000 84%, transparent); }
 [data-world="orbit"] .mood-name { position: absolute; left: calc(var(--u) * 16); bottom: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 /* the link to his character page, quiet, under the moods */
 [data-world="orbit"] .play { margin: calc(var(--u) * 28) calc(var(--u) * 72) 0; font: 400 max(12px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
@@ -329,15 +353,17 @@
   [data-world="orbit"] .ov .scr { display: grid; grid-template-columns: 44% minmax(0, 1fr); column-gap: calc(var(--u) * 16); align-items: center; }
   [data-world="orbit"] .ov .scr figcaption { margin: 0; }
   [data-world="orbit"] .ch-shot .pm { width: calc(var(--u) * 200); }
-  /* Character: the comic stacks, the moods turn 3 × 4 */
+  /* Character: the board's stations stack, each arrow pointing down; the moods turn 3 × 4 */
   [data-world="orbit"] .character { padding: calc(var(--u) * 64) 0; }
   [data-world="orbit"] .chr-head .display { margin-top: calc(var(--u) * 16); }
-  [data-world="orbit"] .comic { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 16); margin: calc(var(--u) * 32) calc(var(--u) * 16) 0; }
-  [data-world="orbit"] .panel { height: auto; aspect-ratio: 900 / 1125; }
-  [data-world="orbit"] .panel .say { font-size: calc(var(--u) * 24); left: calc(var(--u) * 16); top: calc(var(--u) * 16); max-width: calc(100% - var(--u) * 32); }
+  [data-world="orbit"] .pboard { grid-template-columns: minmax(0, 1fr); margin: calc(var(--u) * 32) calc(var(--u) * 16) 0; padding: calc(var(--u) * 26) calc(var(--u) * 22) calc(var(--u) * 30); border-radius: calc(var(--u) * 18); }
+  [data-world="orbit"] .pb-arrow { justify-self: center; margin: calc(var(--u) * 14) 0; transform: rotate(90deg); }
+  [data-world="orbit"] .pb-traits ul { flex-direction: row; flex-wrap: wrap; }
+  [data-world="orbit"] .pb-traits li:nth-child(n) { margin-left: 0; }
+  [data-world="orbit"] .pb-sketch { width: 80%; margin: calc(var(--u) * 18) auto 0; }
   [data-world="orbit"] .moods { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: calc(var(--u) * 48) calc(var(--u) * 16) 0; border-radius: calc(var(--u) * 16); }
   [data-world="orbit"] .mood { height: calc(var(--u) * 150); }
-  [data-world="orbit"] .mood video { height: calc(var(--u) * 116); }
+  [data-world="orbit"] .mood video { height: calc(var(--u) * 112); }
   [data-world="orbit"] .mood-name { left: calc(var(--u) * 10); bottom: calc(var(--u) * 10); }
   [data-world="orbit"] .play { margin: calc(var(--u) * 24) calc(var(--u) * 16) 0; }
 }
