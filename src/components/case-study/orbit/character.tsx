@@ -26,7 +26,9 @@ import { orbitHand } from "./fonts";
    Round 7 (Liam, 6 Dec 2026: "make the sketches look more like sketches... handmade"): every shape is redrawn as two or
    three loose overlapping strokes with tapered ends over faint construction lines (a guide circle, the axis, the eye
    line), shaded by hand hatching; the colour looks keep their colour with thin sketch strokes round each shape; the
-   chalk loops go round two or three times and each cross stroke is gone over twice. */
+   chalk loops go round two or three times and each cross stroke is gone over twice.
+  Round 8 (Liam, 6 Dec 2026): today's Orbit was too big for his frame and sat high; he's now cut again in a square box
+  centred on his body with every sphere inside (FINAL_CLIP), and "Final" is in his orange so it reads as the end state. */
 
 export const CHARACTER_LINE = "Orbit is their older sibling.";
 
@@ -78,6 +80,10 @@ export const DROPPED = "Dropped";
 export const sketchSrc = (id: string) => `/case-studies/orbit/character/sk-${id}.webp`;
 /** Today's Orbit, big: his Searching loop (every sphere around him), the 28 Nov look. */
 export const FINAL = { date: "28 Nov", name: "Full eyes, solid spheres", why: "One action per mood.", mood: "search" } as const satisfies { mood: Mood; [k: string]: string };
+/** Today's Orbit for the Final: his Searching take cut again in a square box centred on his body, every sphere inside it,
+    one way with a hard cut (scripts/capture/orbit-final-look.mjs). Its WebM is AV1 level 3.0 (seq_level_idx 4). */
+export const FINAL_CLIP = { video: "/case-studies/orbit/character/final.mp4", webm: "/case-studies/orbit/character/final.webm",
+  poster: "/case-studies/orbit/character/final.jpg", av1Level: 4 } as const;
 
 /** The persona sheet's parts, in its own words (cut down; "her" is "them", "exam" is "test"). */
 export const PERSONA = {
@@ -200,11 +206,11 @@ export function OrbitCharacter({ kind, title }: { kind: "supporting"; title: str
           </ol>
           <figure className="lk-final">
             <div className="lk-stage">
-              <LazyVideo deferPoster src={ORBIT_POSES[FINAL.mood].video} poster={ORBIT_POSES[FINAL.mood].poster} label={ORBIT_POSES[FINAL.mood].alt}
-                webm={ORBIT_POSES[FINAL.mood].video.replace(/\.mp4$/, ".webm")} webmType={av1Type(ORBIT_POSES[FINAL.mood].av1Level)} />
+              <LazyVideo deferPoster src={FINAL_CLIP.video} poster={FINAL_CLIP.poster} label={ORBIT_POSES[FINAL.mood].alt}
+                webm={FINAL_CLIP.webm} webmType={av1Type(FINAL_CLIP.av1Level)} />
             </div>
             <figcaption>
-              <span className="k">{FINAL.date} · Final</span>
+              <span className="k">{FINAL.date} · <b className="lk-final-tag">Final</b></span>
               <span className="pb-t">{FINAL.name}</span>
               <span className="pb-why">{FINAL.why}</span>
             </figcaption>

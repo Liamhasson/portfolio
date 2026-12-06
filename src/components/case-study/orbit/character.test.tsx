@@ -3,7 +3,7 @@ import path from "node:path";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { AV1_LEVEL, ORBIT_POSES, av1Type } from "@/content/case-studies/orbit-media";
-import { CHARACTER_LINE, DEBATE, DROPPED, FINAL, LIVE_SRC, OrbitCharacter, PERSONA, PERSONA_SKETCH, PLAY_LABEL, SKETCHES, sketchSrc } from "./character";
+import { CHARACTER_LINE, DEBATE, DROPPED, FINAL, FINAL_CLIP, LIVE_SRC, OrbitCharacter, PERSONA, PERSONA_SKETCH, PLAY_LABEL, SKETCHES, sketchSrc } from "./character";
 
 vi.mock("next/font/google", () => ({ Caveat: () => ({ className: "caveat", variable: "or-hand", style: { fontFamily: "Caveat" } }) }));
 
@@ -82,7 +82,9 @@ describe("the persona board (round 4)", () => {
       ["12 Nov", "12 Nov", "12 Nov", "12 Nov", "12 Nov", "27 Nov", "27 Nov"]);
     // the final: his loop on his own ground, named, and nothing drawn round him
     const fin = look.querySelector(".lk-final")!;
-    expect(fin.querySelector("video")?.getAttribute("src") ?? fin.querySelector("[data-src]")?.getAttribute("data-src") ?? fin.innerHTML).toContain(FINAL.mood);
+    // round 8: his own square cut, centred, every sphere inside; "Final" in his orange
+    expect(fin.querySelector("video")?.getAttribute("src") ?? fin.querySelector("[data-src]")?.getAttribute("data-src") ?? fin.innerHTML).toContain(FINAL_CLIP.video);
+    expect(fin.querySelector(".lk-final-tag")?.textContent).toBe("Final");
     expect(fin.querySelector(".pb-t")?.textContent).toBe(FINAL.name);
     expect(fin.querySelector("svg")).toBeNull();
     expect(look.querySelector(".pb-loop")).toBeNull();
