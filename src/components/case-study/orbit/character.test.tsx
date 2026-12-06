@@ -72,7 +72,10 @@ describe("the persona board (round 4)", () => {
       expect([img.getAttribute("width"), img.getAttribute("height")]).toEqual(k.size.map(String));
       expect(fs.existsSync(pub(sketchSrc(k.id))), k.id).toBe(true);
       // the picture's own size on disk is the size it says (no stretched sketch)
-      expect(!!l.querySelector("svg.lk-mark")).toBe(!!k.mark);
+      // the chalk marks are drawn into the picture by hand, so the alt text names them
+      if (k.mark === "loop") expect(k.alt).toMatch(/circled in chalk/);
+      if (k.mark === "cross") expect(k.alt).toMatch(/crossed out/);
+      expect(l.querySelector("svg")).toBeNull();
     });
     // every note is big enough to read, in the hand, and dated
     expect(sk.filter((l) => l.querySelector(".lk-note")).map((l) => l.querySelector(".lk-note .k")?.textContent)).toEqual(

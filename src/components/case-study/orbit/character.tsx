@@ -22,7 +22,11 @@ import { orbitHand } from "./fonts";
    and clipped lids made him "look angry or judging", 8765c8c); spheres that sat behind him, see-through (27 Nov, be54e60;
    28 Nov: he must stand inside them, 8d76c69 and bca63f6); and today's Orbit (28 Nov on).
    Round 6 (Liam, 6 Dec 2026): the circle round today's look read as part of his spheres, so it's gone. His look is now a
-   rough sketchbook of the real looks he had and lost (SKETCHES), today's Orbit big and moving beside it (FINAL). */
+   rough sketchbook of the real looks he had and lost (SKETCHES), today's Orbit big and moving beside it (FINAL).
+   Round 7 (Liam, 6 Dec 2026: "make the sketches look more like sketches... handmade"): every shape is redrawn as two or
+   three loose overlapping strokes with tapered ends over faint construction lines (a guide circle, the axis, the eye
+   line), shaded by hand hatching; the colour looks keep their colour with thin sketch strokes round each shape; the
+   chalk loops go round two or three times and each cross stroke is gone over twice. */
 
 export const CHARACTER_LINE = "Orbit is their older sibling.";
 
@@ -44,29 +48,29 @@ export const DEBATE = {
  *  from the first Orbit (its repo at 0bad651^): the lab's Mouth switch (left off ever since), spiral eyes when shaken
  *  (d1caef8: wide eyes instead), > < eyes when squeezed (0bad651: a calmer squint), and the proud burst and stadium wave
  *  (the halo is still his default). Lids and a shine, and the spheres behind him, are 27 Nov (0650bd1, be54e60). `at`:
- *  its place on the sketchbook in board units, and its tilt; `mark`: a chalk loop round the flaw, or a cross through
- *  it (x, y, w, h in % of the picture). */
+ *  its place on the sketchbook in board units, and its tilt; `mark`: the chalk mark drawn into the picture by hand, a
+ *  loop that goes round the flaw about twice, or a cross gone over twice (named in the alt text too). */
 type Sketch = {
   id: string; date: string; alt: string; size: readonly [number, number];
   at: { x: number; y: number; w: number; r: number };
-  mark?: { kind: "loop" | "cross"; box: readonly [number, number, number, number] };
+  mark?: "loop" | "cross";
 } & ({ say: string } | { note: string });
 export const SKETCHES: readonly Sketch[] = [
-  { id: "start", date: "12 Nov", say: "It cannot be just a plain ball with eyes.", size: [668, 364], at: { x: 0, y: 0, w: 330, r: -2.5 },
+  { id: "start", date: "12 Nov", say: "It cannot be just a plain ball with eyes.", size: [708, 404], at: { x: 0, y: 0, w: 330, r: -2.5 },
     alt: "A pencil trace of the fourth pass: a plain ball with two dot eyes and a few spheres." },
-  { id: "mouth", date: "12 Nov", note: "No mouth.", size: [577, 299], at: { x: 372, y: 6, w: 250, r: 3 }, mark: { kind: "loop", box: [38, 38, 24, 22] },
-    alt: "Orbit in colour with a small smiling mouth, from the first lab's Mouth switch." },
-  { id: "chevron", date: "12 Nov", note: "> < → a squint", size: [580, 296], at: { x: 505, y: 214, w: 215, r: -3.5 }, mark: { kind: "loop", box: [35, 22, 32, 26] },
-    alt: "A pencil trace of Orbit squeezed, his eyes drawn as two chevrons." },
-  { id: "spiral", date: "12 Nov", note: "Spirals → wide eyes", size: [580, 291], at: { x: 6, y: 254, w: 262, r: 2 }, mark: { kind: "loop", box: [36, 25, 28, 28] },
-    alt: "Orbit half traced, half in colour, with spiral eyes from being shaken." },
-  { id: "burst", date: "12 Nov", note: "Burst? Wave? Halo won.", size: [580, 291], at: { x: 292, y: 236, w: 236, r: -5 }, mark: { kind: "cross", box: [25, 10, 50, 80] },
-    alt: "A pencil trace of Orbit proud, his spheres bursting out to both sides." },
-  { id: "wave", date: "12 Nov", size: [580, 318], at: { x: 292, y: 418, w: 215, r: 4 }, mark: { kind: "cross", box: [25, 10, 50, 80] }, note: "",
-    alt: "A pencil trace of Orbit proud, his spheres in a stadium wave around him." },
-  { id: "lids", date: "27 Nov", note: "Too anime.", size: [622, 364], at: { x: 24, y: 462, w: 240, r: -2 }, mark: { kind: "loop", box: [30, 20, 32, 28] },
-    alt: "Orbit in colour with half-closed lids and a white shine in each eye, looking cross." },
-  { id: "behind", date: "27 Nov", note: "Behind → inside.", size: [606, 572], at: { x: 505, y: 398, w: 215, r: 2.5 },
+  { id: "mouth", date: "12 Nov", note: "No mouth.", size: [617, 339], at: { x: 372, y: 6, w: 250, r: 3 }, mark: "loop",
+    alt: "Orbit in colour with a small smiling mouth, from the first lab's Mouth switch, the mouth circled in chalk." },
+  { id: "chevron", date: "12 Nov", note: "> < → a squint", size: [620, 336], at: { x: 505, y: 214, w: 215, r: -3.5 }, mark: "loop",
+    alt: "A pencil trace of Orbit squeezed, his eyes drawn as two chevrons, one circled in chalk." },
+  { id: "spiral", date: "12 Nov", note: "Spirals → wide eyes", size: [620, 331], at: { x: 6, y: 254, w: 262, r: 2 }, mark: "loop",
+    alt: "Orbit half traced, half in colour, with spiral eyes from being shaken, one circled in chalk." },
+  { id: "burst", date: "12 Nov", note: "Burst? Wave? Halo won.", size: [620, 331], at: { x: 292, y: 236, w: 236, r: -5 }, mark: "cross",
+    alt: "A pencil trace of Orbit proud, his spheres bursting out to both sides, crossed out." },
+  { id: "wave", date: "12 Nov", size: [620, 358], at: { x: 292, y: 418, w: 215, r: 4 }, mark: "cross", note: "",
+    alt: "A pencil trace of Orbit proud, his spheres in a stadium wave around him, crossed out." },
+  { id: "lids", date: "27 Nov", note: "Too anime.", size: [662, 404], at: { x: 24, y: 462, w: 240, r: -2 }, mark: "loop",
+    alt: "Orbit in colour with half-closed lids and a white shine in each eye, looking cross, one eye circled in chalk." },
+  { id: "behind", date: "27 Nov", note: "Behind → inside.", size: [646, 612], at: { x: 505, y: 398, w: 215, r: 2.5 },
     alt: "Orbit half traced, half in colour, inside a ring of faint see-through spheres, all behind him." },
 ];
 /** The tag on everything crossed out (counted as a label, as "My pick" is). */
@@ -98,19 +102,6 @@ function Loop() {
   return (
     <svg className="pb-loop" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <path d="M150 8 C 236 6, 292 40, 291 100 C 290 160, 230 193, 146 192 C 60 191, 9 158, 10 98 C 11 40, 70 9, 158 12 C 196 13, 222 19, 240 28" />
-    </svg>
-  );
-}
-
-/** A chalk mark on a sketch: a loose loop round what was wrong, or a cross through it (box: x, y, w, h in %). */
-function Mark({ kind, box }: { kind: "loop" | "cross"; box: readonly [number, number, number, number] }) {
-  const [x, y, w, h] = box;
-  return (
-    <svg className={`lk-mark ${kind}`} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }}
-      viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      {kind === "loop"
-        ? <path d="M52 4 C 82 3, 98 24, 97 50 C 96 78, 76 97, 48 96 C 20 95, 3 76, 4 49 C 5 22, 26 5, 56 7 C 70 8, 80 13, 86 19" />
-        : <><path d="M8 10 C 35 38, 62 64, 93 92" /><path d="M90 8 C 64 36, 38 64, 10 94" /></>}
     </svg>
   );
 }
@@ -196,7 +187,6 @@ export function OrbitCharacter({ kind, title }: { kind: "supporting"; title: str
                   <div className="lk-img">
                     {/* eslint-disable-next-line @next/next/no-img-element -- a look the real Orbit had, drawn over, transparent */}
                     <img src={sketchSrc(k.id)} alt={k.alt} width={k.size[0]} height={k.size[1]} loading="lazy" decoding="async" />
-                    {k.mark && <Mark kind={k.mark.kind} box={k.mark.box} />}
                   </div>
                   {("say" in k || k.note) && (
                     <figcaption className="lk-note">

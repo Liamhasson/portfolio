@@ -258,12 +258,10 @@
 [data-world="orbit"] .lk-sk figure { margin: 0; }
 [data-world="orbit"] .lk-img { position: relative; }
 [data-world="orbit"] .lk-img img { display: block; width: 100%; height: auto; }
-[data-world="orbit"] .lk-mark { position: absolute; overflow: visible; fill: none; stroke: #e9ebf5; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: .9; }
-[data-world="orbit"] .lk-mark.cross { stroke-width: 2.4; opacity: .75; }
 [data-world="orbit"] .lk-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(var(--u) * 4) calc(var(--u) * 10); margin-top: calc(var(--u) * 2); font: 600 max(19px, calc(var(--u) * 24))/1.15 var(--or-hand), cursive; color: #dfe2ef; }
 [data-world="orbit"] .lk-note q { quotes: "\201C" "\201D"; }
 [data-world="orbit"] .lk-note .k, [data-world="orbit"] .lk-final .k { font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-[data-world="orbit"] .lk-sk[data-id="wave"] .lk-img img, [data-world="orbit"] .lk-sk[data-id="burst"] .lk-img img { opacity: .8; }
+[data-world="orbit"] .lk-sk[data-id="wave"] .lk-img img, [data-world="orbit"] .lk-sk[data-id="burst"] .lk-img img { opacity: .9; }
 [data-world="orbit"] .lk-final { margin: calc(var(--u) * 12) 0 0; }
 [data-world="orbit"] .lk-stage { aspect-ratio: 462 / 438; border-radius: calc(var(--u) * 22); overflow: clip; background: #171a2e; box-shadow: 0 0 0 1px var(--line); }
 [data-world="orbit"] .lk-stage video, [data-world="orbit"] .lk-stage img { display: block; width: 100%; height: 100%; object-fit: cover; }
