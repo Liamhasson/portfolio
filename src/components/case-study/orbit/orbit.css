@@ -206,6 +206,7 @@
 [data-world="orbit"] .stall .an-left { transform: translate(calc(-100% - var(--u) * 20), -50%); }
 [data-world="orbit"] .stall .an-left.st-step { align-items: flex-end; text-align: right; transform: translate(calc(-100% - var(--u) * 20), calc(var(--u) * -9)); }
 [data-world="orbit"] .stall .an-right { transform: translate(calc(var(--u) * 16), -50%); }
+[data-world="orbit"] .stall .an-right.st-step { align-items: flex-start; text-align: left; transform: translate(calc(var(--u) * 20), calc(var(--u) * -9)); }
 [data-world="orbit"] .stall .an-below-start { transform: translate(0, calc(var(--u) * 16)); }
 [data-world="orbit"] .st-card { position: absolute; z-index: 1; left: 49.17%; top: 2.59%; width: 25%; margin: 0; }
 [data-world="orbit"] .st-card img { display: block; width: 100%; height: auto; border-radius: calc(var(--u) * 10); }

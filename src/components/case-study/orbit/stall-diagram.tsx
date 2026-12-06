@@ -15,8 +15,8 @@ type Pt = readonly [a: number, c: number];
 type Seg = readonly (string | Pt)[];
 type Orient = "h" | "v";
 
-/** On a phone the path runs down the page, pressed to 72% so it stays about a screen tall. */
-const V_ALONG = 0.72;
+/** On a phone the path runs down the page, pressed to 85% so it stays near a screen tall with room for each stage note. */
+const V_ALONG = 0.85;
 const BOX = { h: { w: 1200, h: 540 }, v: { w: 480, h: 1200 * V_ALONG } } as const;
 const map = (o: Orient, [a, c]: Pt): XY => (o === "h" ? [a, c] : [c - 80, a * V_ALONG]);
 const d = (o: Orient, seg: Seg) => seg.map((s) => (typeof s === "string" ? s : map(o, s).join(" "))).join(" ");
@@ -68,7 +68,7 @@ type Anchor = "below" | "above" | "left" | "right" | "below-start";
 type Label = { text: string; def?: string; cls: string; show: number; h: [Pt, Anchor]; v: [Pt, Anchor] };
 const LABELS: readonly Label[] = [
   ...STALL_STAGES.map((s): Label => ({ text: s.name, def: s.def, cls: "st-stage", show: at(s.a), h: [[s.a, TRACK], "below"], v: [[s.a, TRACK], "left"] })),
-  { text: "Build", def: BUILD_DEF, cls: "st-stage", show: TRACK_WIN[1], h: [BUILD, "below"], v: [[520, TRACK], "left"] },
+  { text: "Build", def: BUILD_DEF, cls: "st-stage", show: TRACK_WIN[1], h: [BUILD, "below"], v: [[498, TRACK], "right"] },
   { text: STALL_NOTES.research, cls: "st-note", show: 0.12, h: [[260, 292], "above"], v: [[260, 330], "right"] },
   { text: STALL_NOTES.wall, cls: "st-note", show: 0.4, h: [[818, 250], "right"], v: [[812, 200], "below-start"] },
   { text: STALL_NOTES.mine, cls: "st-note mine", show: 0.76, h: [[810, 466], "below"], v: [[1010, 335], "left"] },
