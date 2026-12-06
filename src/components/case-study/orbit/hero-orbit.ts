@@ -19,11 +19,12 @@ export type OrbitSpot = { x: number; y: number; r: number };
 
 /**
  * The phone and Orbit, in the board's units (--u: 1/1440 of the frame at desktop, 1/390 on phones), in the scene's box.
- * Desktop: board frame 01 (the lean phone; the line where he peeks out is the board's y 712, his head 60 across...).
+ * Desktop: board frame 01 (the lean phone; the line where he peeks out is the board's y 712, his head 60 across...),
+ * round 6: the whole scene 0.84 x and lifted, so the hero is one screen (orbit.css, --hu).
  * Phones: the board's Mobile 390 frame (a straighter phone; he peeks over its top at x 195, head 30).
  */
 export const ORBIT_STAGE = {
-  desktop: { phone: { x: 986, y: 765, scale: 2.45, yaw: -16, pitch: 4 }, peek: { x: 702, y: 712, r: 60 } },
+  desktop: { phone: { x: 988, y: 526, scale: 2.06, yaw: -16, pitch: 4 }, peek: { x: 750, y: 668, r: 50 } },
   phone: { phone: { x: 195, y: 420, scale: 1.4, yaw: -8, pitch: 8 }, peek: { x: 195, y: 75, r: 30 } },
 } as const;
 export type StageLayout = keyof typeof ORBIT_STAGE;

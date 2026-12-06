@@ -59,5 +59,5 @@ export const orbit: CaseStudy = {
   // Measured at 1440 x 900 on the finished round 5 (6 Dec 2026): the page is 13.07 screens. Problem 1.0, Solution 3.04;
   // supporting is Character 2.55 (its board now shows the personalities and looks that were dropped), Personalization 1.10
   // and How it was built 0.99; Challenges 1.11, Impact 0.76.
-  budget: { hero: 1.5, atAGlance: 0.3, problem: 1.0, signature: 3.1, supporting: 4.6, challenges: 1.1, outcome: 0.8, next: 0.7 },
+  budget: { hero: 1.0, atAGlance: 0.3, problem: 1.0, signature: 3.1, supporting: 4.6, challenges: 1.1, outcome: 0.8, next: 0.7 },
 };

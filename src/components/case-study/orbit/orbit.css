@@ -25,7 +25,7 @@
    perspective as the glass), Orbit has a canvas box of his own, the still is the composed final frame. Positions in the
    board's units; where the phone and Orbit sit inside these boxes is hero-visual.tsx's LAYOUTS. */
 [data-world="orbit"] .hero-scene { --hero-layout: desktop; position: absolute; inset: 0; pointer-events: none; }
-[data-world="orbit"] .hero-stage, [data-world="orbit"] .hero-cards { position: absolute; left: calc(var(--u) * 640); top: calc(var(--u) * 150); width: calc(var(--u) * 712); height: calc(var(--u) * 1200); }
+[data-world="orbit"] .hero-stage, [data-world="orbit"] .hero-cards { position: absolute; left: calc(var(--u) * 698); top: calc(var(--u) * 9); width: calc(var(--u) * 598); height: calc(var(--u) * 1008); }
 [data-world="orbit"] .hero-stage { z-index: 1; opacity: 0; transition: opacity .6s var(--settle); }
 [data-world="orbit"] .hero-scene[data-ready="yes"] .hero-stage { opacity: 1; }
 /* the screen: the loop with the pieces' covers on it, fading in as one (and the glass's fill with it) */
@@ -34,15 +34,25 @@
 [data-world="orbit"] .hero-screen-box { position: absolute; inset: 0; }
 [data-world="orbit"] .hero-screen-box > video, [data-world="orbit"] .hero-covers { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
 [data-world="orbit"] .hero-cards { z-index: 2; perspective: 1100px; perspective-origin: 50% 50%; }
-[data-world="orbit"] .hero-orbit-box { position: absolute; z-index: 0; left: calc(var(--u) * 300); top: calc(var(--u) * 200); width: calc(var(--u) * 900); height: calc(var(--u) * 780); }
+[data-world="orbit"] .hero-orbit-box { position: absolute; z-index: 0; left: calc(var(--u) * 300); top: 0; width: calc(var(--u) * 900); height: calc(var(--u) * 820); }
 [data-world="orbit"] .hero-orbit { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; }
 [data-world="orbit"] .hero-orbit-still { position: absolute; z-index: 3; display: block; height: auto; opacity: 0; transition: opacity .3s ease-out; }
-[data-world="orbit"] .hero-phone-hit { position: absolute; z-index: 4; left: calc(var(--u) * 800); top: calc(var(--u) * 320); width: calc(var(--u) * 392); height: calc(var(--u) * 895); border: 0; padding: 0; background: transparent; border-radius: calc(var(--u) * 64); cursor: zoom-in; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+[data-world="orbit"] .hero-phone-hit { position: absolute; z-index: 4; left: calc(var(--u) * 842); top: calc(var(--u) * 152); width: calc(var(--u) * 329); height: calc(var(--u) * 752); border: 0; padding: 0; background: transparent; border-radius: calc(var(--u) * 54); cursor: zoom-in; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
 [data-world="orbit"] .hero-phone-hit[aria-pressed="true"] { cursor: zoom-out; }
 [data-world="orbit"] .hero-phone-hit:focus-visible { outline: 2px solid var(--being); outline-offset: 6px; }
-[data-world="orbit"] .hero-still { position: absolute; left: calc(var(--u) * 360); top: calc(var(--u) * 160); width: calc(var(--u) * 1080); height: calc(var(--u) * 1190); }
+[data-world="orbit"] .hero-still { position: absolute; left: calc(var(--u) * 462); top: calc(var(--u) * 18); width: calc(var(--u) * 907); height: calc(var(--u) * 1000); }
 [data-world="orbit"] .hero-still img { display: block; width: 100%; height: 100%; object-fit: contain; }
 [data-world="orbit"] .hero-scene [hidden] { display: none !important; }
+/* Round 6 (Liam, 6 Dec 2026): the hero is one screen. The words stack on the left; the phone sits higher and a little
+   smaller on the right, its whole screen above the fold, and Role, Timeline, Team and Tools come straight after. The
+   scene is drawn in its own unit, --hu: the board's 1440 x 900 frame fitted inside the viewport, so a wider screen
+   (16:9) shrinks the scene to its height instead of pushing the phone past the fold; the scene is centred. */
+@container (min-width: 1100px) {
+  [data-world="orbit"] .hero { --hu: min(calc(100cqw / 1440), calc(100svh / 900)); height: calc(var(--hu) * 900); }
+  [data-world="orbit"] .hero-head { flex-direction: column; align-items: flex-start; justify-content: flex-start; right: auto; }
+  [data-world="orbit"] .hero-right { flex-direction: column; align-items: flex-start; gap: calc(var(--u) * 28); margin-top: calc(var(--u) * 36); padding-bottom: 0; }
+  [data-world="orbit"] .hero-scene { --u: var(--hu); inset: 0 auto 0 calc(50% - var(--hu) * 720); width: calc(var(--hu) * 1440); }
+}
 /* first paint under reduced motion: the still, before any script has run (the stage then confirms it) */
 @media (prefers-reduced-motion: reduce) {
   [data-world="orbit"] .hero-scene[data-mode="live"] > :not(.hero-still) { display: none !important; }

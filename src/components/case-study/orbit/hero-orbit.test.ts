@@ -6,11 +6,11 @@ import {
 } from "./hero-orbit";
 
 /** The hero's boxes as the built page lays them out (page px at the top of the page; scripts measured them headless).
-    `text`: the hero's words (its title, line and button). The last two are short phones: his corner is below their fold. */
+    `text`: the hero's words (its title, line and button). Desktop: round 6's one-screen hero, the scene centred in --hu. The last two are short phones: his corner is below their fold. */
 const SIZES = [
-  { vw: 1280, vh: 720, layout: "desktop", scene: { x: 0, y: 0, w: 1280 }, stage: { x: 568.88, y: 133.33, w: 632.88, h: 1066.66 }, box: { x: 266.66, y: 177.77, w: 800, h: 693.33 }, text: { x: 64, y: 117.33, w: 1152, h: 141.86 } },
-  { vw: 1440, vh: 900, layout: "desktop", scene: { x: 0, y: 0, w: 1440 }, stage: { x: 640, y: 150, w: 712, h: 1200 }, box: { x: 300, y: 200, w: 900, h: 780 }, text: { x: 72, y: 132, w: 1296, h: 159.19 } },
-  { vw: 1920, vh: 1080, layout: "desktop", scene: { x: 0, y: 0, w: 1920 }, stage: { x: 853.33, y: 200, w: 949.33, h: 1600 }, box: { x: 400, y: 266.66, w: 1200, h: 1040 }, text: { x: 96, y: 176, w: 1728, h: 212.23 } },
+  { vw: 1280, vh: 720, layout: "desktop", scene: { x: 64, y: 0, w: 1152 }, stage: { x: 622.39, y: 7.19, w: 478.39, h: 806.39 }, box: { x: 304, y: 0, w: 720, h: 656 }, text: { x: 64, y: 117.33, w: 362.89, h: 301.11 } },
+  { vw: 1440, vh: 900, layout: "desktop", scene: { x: 0, y: 0, w: 1440 }, stage: { x: 698, y: 9, w: 598, h: 1008 }, box: { x: 300, y: 0, w: 900, h: 820 }, text: { x: 72, y: 132, w: 408.41, h: 338.38 } },
+  { vw: 1920, vh: 1080, layout: "desktop", scene: { x: 95.98, y: 0, w: 1728 }, stage: { x: 933.58, y: 10.8, w: 717.59, h: 1209.59 }, box: { x: 455.98, y: 0, w: 1080, h: 984 }, text: { x: 96, y: 176, w: 544.48, h: 451.13 } },
   { vw: 390, vh: 844, layout: "phone", scene: { x: 0, y: 428.59, w: 390 }, stage: { x: 0, y: 558.59, w: 390, h: 650 }, box: { x: 0, y: 338.59, w: 390, h: 420 }, text: { x: 16, y: 100, w: 358, h: 218.59 } },
   { vw: 430, vh: 932, layout: "phone", scene: { x: 0, y: 472.5, w: 430 }, stage: { x: 0, y: 615.83, w: 430, h: 716.66 }, box: { x: 0, y: 373.28, w: 430, h: 463.06 }, text: { x: 17.64, y: 110.25, w: 394.72, h: 240.97 } },
   { vw: 375, vh: 548, layout: "phone", scene: { x: 0, y: 412.03, w: 375 }, stage: { x: 0, y: 537.03, w: 375, h: 625 }, box: { x: 0, y: 325.5, w: 375, h: 403.84 }, text: { x: 15.38, y: 96.14, w: 344.25, h: 210.13 } },

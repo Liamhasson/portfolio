@@ -78,7 +78,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
     the hero measures (jsdom lays nothing out). Returns the boxes, for the geometry the hero should come to. */
 function layOut(vh: number, layout: "desktop" | "phone" = "desktop") {
   const D = layout === "desktop"
-    ? { vw: 1440, scene: { x: 0, y: 0, w: 1440, h: 1350 }, stage: { x: 640, y: 150, w: 712, h: 1200 }, box: { x: 300, y: 200, w: 900, h: 780 } }
+    ? { vw: 1440, scene: { x: 0, y: 0, w: 1440, h: 900 }, stage: { x: 698, y: 9, w: 598, h: 1008 }, box: { x: 300, y: 0, w: 900, h: 820 } }
     : { vw: 390, scene: { x: 0, y: 428.59, w: 390, h: 780 }, stage: { x: 0, y: 130, w: 390, h: 650 }, box: { x: 0, y: -90, w: 390, h: 420 } };
   const size = (el: Element) => {
     const c = (el as HTMLElement).classList;
