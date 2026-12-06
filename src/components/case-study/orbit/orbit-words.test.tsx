@@ -12,7 +12,8 @@ import { OrbitSolution } from "./solution";
 /* Word limits (Liam, 6 Dec 2026: "make sure we are not deviating"; spec 2026-12-06 §3): Liam's own words per section,
    titles, labels, sources, quotes and step numbers not counted. Problem, Solution and Challenges (three stories in one
    block, round 3) at most 60, every other block 40. Round 4: Problem at most 110, as its statement is Liam's approved
-   template sentence (75 words, 6 Dec 2026) and its six problem lines stay beside the recordings. */
+   template sentence (75 words, 6 Dec 2026) and its six problem lines stay beside the recordings. Round 5: the Character
+   board's titles and tags (.pb-t, .pb-tag) are not counted, as Challenges' and Personalization's titles are not. */
 
 vi.mock("next/font/google", () => ({ Caveat: () => ({ className: "caveat", variable: "or-hand", style: { fontFamily: "Caveat" } }) }));
 
@@ -28,7 +29,7 @@ afterEach(() => { vi.unstubAllGlobals(); });
 /** Liam's own words in a rendered section. */
 export function ownWords(section: Element) {
   const c = section.cloneNode(true) as Element;
-  c.querySelectorAll("h2, q, blockquote, .src, .vh, .label, .tag, .mood-name, .sol-n, .ff, .ch-num, .ch-title, .k, .pz-n, .pz-t").forEach((e) => e.remove());
+  c.querySelectorAll("h2, q, blockquote, .src, .vh, .label, .tag, .mood-name, .sol-n, .ff, .ch-num, .ch-title, .k, .pz-n, .pz-t, .pb-t, .pb-tag").forEach((e) => e.remove());
   return (c.textContent ?? "").split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 }
 

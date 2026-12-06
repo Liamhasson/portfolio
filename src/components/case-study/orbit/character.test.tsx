@@ -3,7 +3,7 @@ import path from "node:path";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { AV1_LEVEL, ORBIT_POSES, av1Type } from "@/content/case-studies/orbit-media";
-import { CHARACTER_LINE, LIVE_SRC, OrbitCharacter, PERSONA, PERSONA_SKETCH, PLAY_LABEL } from "./character";
+import { CHARACTER_LINE, DEBATE, DROPPED, LIVE_SRC, LOOK, LOOK_SIZE, OrbitCharacter, PERSONA, PERSONA_SKETCH, PLAY_LABEL, lookSrc } from "./character";
 
 vi.mock("next/font/google", () => ({ Caveat: () => ({ className: "caveat", variable: "or-hand", style: { fontFamily: "Caveat" } }) }));
 
@@ -31,22 +31,56 @@ afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 const pub = (src: string) => path.join(process.cwd(), "public", src);
 
 describe("the persona board (round 4)", () => {
-  test("four stations in order, joined by three arrows: the sibling, the traits, what he says, what he never does", () => {
+  test("three rows, top to bottom: who he could have been, who he is, how he got his look", () => {
     const { container } = render(<OrbitCharacter kind="supporting" title="Character" />);
     const board = container.querySelector(".pboard")!;
-    expect([...board.querySelectorAll(":scope > .pb-st")].map((s) => s.querySelector(".label")?.textContent)).toEqual([
-      "Which sibling is he?", "Traits", "What he says", "He never",
-    ]);
-    expect(board.querySelectorAll(":scope > svg.pb-arrow")).toHaveLength(3);
+    expect([...board.querySelectorAll(":scope > .pb-row")].map((r) => r.className)).toEqual(["pb-row pb-debate", "pb-row pb-persona", "pb-row pb-look"]);
+    const persona = board.querySelector(".pb-persona")!;
+    expect([...persona.querySelectorAll(":scope > .pb-st")].map((s) => s.querySelector(".label")?.textContent)).toEqual(["Traits", "What he says", "He never"]);
+    expect(persona.querySelectorAll(":scope > svg.pb-arrow")).toHaveLength(2);
     expect(container.querySelector(".comic, .panel")).toBeNull();
   });
 
-  test("the sheet's words: his pick circled, the other set aside, five traits, four moments with his pose and line, four nevers", () => {
+  test("round 5: the personalities on the table, his pick circled, four crossed out, each with its line or its reason", () => {
     const { container } = render(<OrbitCharacter kind="supporting" title="Character" />);
-    const pick = container.querySelector(".pb-card.pick")!;
+    const debate = container.querySelector(".pb-debate")!;
+    expect(debate.querySelector(".label")?.textContent).toBe("Who is he?");
+    const pick = debate.querySelector(".pb-card.pick")!;
     expect(pick.querySelector(".pb-t")?.textContent).toBe("The older one who's still fun");
     expect(pick.querySelector("svg.pb-loop")).not.toBeNull();
-    expect(container.querySelector(".pb-card.other .pb-t")?.textContent).toBe("The younger, goofy one");
+    const others = [...debate.querySelectorAll(".pb-card.other")];
+    expect(others.map((o) => [o.querySelector(".pb-t s")?.textContent, o.querySelector("q, .pb-why")?.textContent])).toEqual([
+      ["The younger, goofy one", "Hard to trust before a test."],
+      ["A cheerleader", "Amazing!!"],
+      ["A tooltip", "Tap one of the choices above."],
+      ["A grader", "3 mistakes to practise."],
+    ]);
+    others.forEach((o) => expect(o.querySelector(".pb-tag")?.textContent).toBe(DROPPED));
+    expect(DEBATE.dropped).toHaveLength(4);
+  });
+
+  test("round 5: his look in four stills of the real Orbit, the dropped two struck through and tagged, today's circled", () => {
+    const { container } = render(<OrbitCharacter kind="supporting" title="Character" />);
+    const looks = [...container.querySelectorAll(".pb-look .pb-lk")];
+    expect(looks.map((l) => [l.getAttribute("data-state"), l.querySelector(".pb-t")?.textContent])).toEqual([
+      ["start", "The fourth pass"], ["dropped", "Lids and a shine"], ["dropped", "Spheres behind him"], ["kept", "Full eyes, solid spheres"],
+    ]);
+    looks.forEach((l, i) => {
+      const img = l.querySelector("img")!;
+      expect(img.getAttribute("src")).toBe(lookSrc(LOOK[i].id));
+      expect(img.getAttribute("alt")).toBe(LOOK[i].alt);
+      expect([img.getAttribute("width"), img.getAttribute("height")]).toEqual([String(LOOK_SIZE.width), String(LOOK_SIZE.height)]);
+      expect(fs.existsSync(pub(lookSrc(LOOK[i].id))), LOOK[i].id).toBe(true);
+      const dropped = l.getAttribute("data-state") === "dropped";
+      expect(!!l.querySelector(".pb-t s")).toBe(dropped);
+      expect(l.querySelector(".k")?.textContent?.includes(DROPPED)).toBe(dropped);
+      expect(!!l.querySelector("svg.pb-loop")).toBe(l.getAttribute("data-state") === "kept");
+    });
+    expect(looks.map((l) => l.querySelector(".k")?.textContent?.slice(0, 6))).toEqual(["12 Nov", "27 Nov", "27 Nov", "28 Nov"]);
+  });
+
+  test("the sheet's words: five traits, four moments with his pose and line, four nevers", () => {
+    const { container } = render(<OrbitCharacter kind="supporting" title="Character" />);
     expect([...container.querySelectorAll(".pb-traits li")].map((l) => l.textContent)).toEqual(["Confident", "Warm and honest", "Cheeky", "Patient", "On their side"]);
     const moments = [...container.querySelectorAll(".pb-moments li")];
     expect(moments.map((m) => [m.querySelector(".k")?.textContent, m.querySelector("q")?.textContent])).toEqual([
