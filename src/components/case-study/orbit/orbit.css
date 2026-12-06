@@ -89,7 +89,8 @@
 [data-world="orbit"] .moments li[data-on="yes"]::before { color: var(--being); }
 [data-world="orbit"] .app > .src { margin-top: calc(var(--u) * 16); }
 [data-world="orbit"] .bank .rev q { font-size: max(15px, calc(var(--u) * 34)); line-height: 1.22; }
-/* Orbit's phone on Today (problem-loop.tsx), out of Problem since round 3 and kept for Business to decide on: the loop
+/* Orbit's phone on Today (problem-loop.tsx): on no block since round 3 (Business shows the flat date step instead), kept
+   until Liam decides whether it goes. The loop
    fills the frame's height, centred, and moves closer as the frame scrolls by (--z about the card's middle and the
    picture's top, and --ty), so no edge of the frame comes near a row of the screen. */
 [data-world="orbit"] .vis { position: relative; min-height: calc(var(--u) * 470); border-radius: calc(var(--u) * 18); background: var(--panel); overflow: hidden; isolation: isolate; }
@@ -114,6 +115,8 @@
 [data-world="orbit"] .ch-head { display: flex; flex-direction: column; gap: calc(var(--u) * 16); }
 [data-world="orbit"] .ch-num { font: 400 max(11px, calc(var(--u) * 12))/1 var(--mono); letter-spacing: .08em; color: var(--muted); }
 [data-world="orbit"] .ch-title { font-size: calc(var(--u) * 26); line-height: 1.2; letter-spacing: -.012em; padding-right: calc(var(--u) * 24); }
+[data-world="orbit"] .ch-shot { display: flex; justify-content: center; margin-top: calc(var(--u) * 22); padding: calc(var(--u) * 20) 0; border-radius: calc(var(--u) * 16); background: var(--panel); }
+[data-world="orbit"] .ch-shot .screen { height: calc(var(--u) * 360); border-radius: calc(var(--u) * 18); background: var(--night); }
 [data-world="orbit"] .step { padding-top: calc(var(--u) * 18); }
 [data-world="orbit"] .step .k { font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 [data-world="orbit"] .step p { font-size: max(15px, calc(var(--u) * 16)); line-height: 1.55; color: var(--muted); margin-top: calc(var(--u) * 10); }
@@ -163,6 +166,66 @@
 [data-world="orbit"] .sol-reel { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
 [data-world="orbit"] .sol-fill { display: block; }
 
+/* ------------------------------ 5 character (character.tsx) ------------------------------ */
+/* the board's frame in flow: the comic, then the moods, then the link to his page (round 3: live Orbit left). The comic's frames and
+   lettering box are the light ink on the ink ground (#171a2e, the board's --ink, O5 / R1); the lettering is Caveat. */
+[data-world="orbit"] .character { --ground: #171a2e; padding: calc(var(--u) * 112) 0 calc(var(--u) * 40); }
+[data-world="orbit"] .chr-head .title { grid-column: 1 / 7; }
+[data-world="orbit"] .chr-head .display { grid-column: 7 / 13; margin-top: calc(var(--u) * 14); }
+[data-world="orbit"] .comic { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 20); margin: calc(var(--u) * 150) calc(var(--u) * 72) 0; padding: 0; }
+[data-world="orbit"] .panel { position: relative; height: calc(var(--u) * 520); border-radius: calc(var(--u) * 10); background: var(--panel); overflow: hidden; }
+[data-world="orbit"] .panel img, [data-world="orbit"] .panel video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* panel 1's phone floats, slowly (the other two panels are loops of Orbit); never under reduced motion */
+[data-world="orbit"] .panel[data-moving="float"] img { animation: chr-float 6.4s ease-in-out infinite; }
+@keyframes chr-float { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(0, -1.4%, 0) rotate(-0.6deg); } }
+@media (prefers-reduced-motion: reduce) { [data-world="orbit"] .panel[data-moving="float"] img { animation: none; } }
+[data-world="orbit"] .panel .say { position: absolute; z-index: 1; left: calc(var(--u) * 22); top: calc(var(--u) * 20); margin: 0; padding: calc(var(--u) * 8) calc(var(--u) * 16) calc(var(--u) * 6); background: var(--ink); color: var(--ground); border-radius: calc(var(--u) * 4); font: 600 calc(var(--u) * 32)/1.05 var(--or-hand), cursive; max-width: calc(100% - var(--u) * 44); }
+[data-world="orbit"] .moods { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 2); margin: calc(var(--u) * 110) calc(var(--u) * 72) 0; padding: 0; background: var(--line); border-radius: calc(var(--u) * 20); overflow: hidden; }
+[data-world="orbit"] .mood { position: relative; height: calc(var(--u) * 210); background: var(--ground); }
+/* each tile's loop, in the moods' shared box; its edge fades into the tile so the video's box never shows */
+[data-world="orbit"] .mood video { position: absolute; left: 50%; top: calc(var(--u) * 4); height: calc(var(--u) * 176); width: auto; aspect-ratio: 462 / 438; transform: translateX(-50%); -webkit-mask-image: radial-gradient(closest-side, #000 84%, transparent); mask-image: radial-gradient(closest-side, #000 84%, transparent); }
+[data-world="orbit"] .mood-name { position: absolute; left: calc(var(--u) * 16); bottom: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+/* the link to his character page, quiet, under the moods */
+[data-world="orbit"] .play { margin: calc(var(--u) * 28) calc(var(--u) * 72) 0; font: 400 max(12px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+[data-world="orbit"] .play a { color: var(--muted); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .32em; text-decoration-color: var(--line-2); transition: color .15s ease-out, text-decoration-color .15s ease-out; }
+[data-world="orbit"] .play a:hover, [data-world="orbit"] .play a:focus-visible { color: var(--ink); text-decoration-color: currentColor; }
+[data-world="orbit"] .play a:focus-visible { outline: 2px solid var(--being); outline-offset: 3px; border-radius: 2px; }
+
+/* ------------------------------ the app's screens, flat (app-screen.tsx): Business, How it was built, Impact ------------------------------ */
+[data-world="orbit"] .scr { margin: 0; }
+[data-world="orbit"] .scr .screen, [data-world="orbit"] .ch-shot .screen { position: relative; aspect-ratio: 780 / 1688; border-radius: calc(var(--u) * 28); background: var(--panel); overflow: hidden; }
+[data-world="orbit"] .scr .screen::after, [data-world="orbit"] .ch-shot .screen::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--line); pointer-events: none; }
+[data-world="orbit"] .scr video, [data-world="orbit"] .ch-shot video { display: block; width: 100%; height: 100%; object-fit: cover; }
+[data-world="orbit"] .scr figcaption { margin-top: calc(var(--u) * 16); }
+
+/* ------------------------------ 6 business (business.tsx): the model, labelled not built yet; the date step beside it ------------------------------ */
+[data-world="orbit"] .business { padding: calc(var(--u) * 112) 0 calc(var(--u) * 96); }
+[data-world="orbit"] .biz { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--u) * 280); column-gap: calc(var(--u) * 96); align-items: center; margin: 0 calc(var(--u) * 72); }
+[data-world="orbit"] .tag { display: inline-flex; align-items: center; height: calc(var(--u) * 28); padding: 0 calc(var(--u) * 12); border-radius: calc(var(--u) * 999); box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--line-2); font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 calc(var(--u) * 24); }
+[data-world="orbit"] .business .title { margin-left: calc(var(--u) * -3); }
+[data-world="orbit"] .business .display { margin-top: calc(var(--u) * 36); text-wrap: balance; }
+[data-world="orbit"] .flow { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 12) calc(var(--u) * 34); margin: calc(var(--u) * 64) 0 0; padding: 0; }
+[data-world="orbit"] .flow > li { position: relative; }
+/* the arrows between the steps: drawn, never read out */
+[data-world="orbit"] .flow > li + li::before { content: "→"; content: "→" / ""; position: absolute; left: calc(var(--u) * -25); top: 50%; transform: translateY(-50%); color: var(--muted-2); font: 400 max(13px, calc(var(--u) * 16))/1 var(--mono); }
+[data-world="orbit"] .node { padding: calc(var(--u) * 14) calc(var(--u) * 18); border-radius: calc(var(--u) * 14); background: var(--panel); box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--line); font-size: max(15px, calc(var(--u) * 16)); line-height: 1.3; white-space: nowrap; }
+[data-world="orbit"] .node.hot { box-shadow: inset 0 0 0 max(1.5px, calc(var(--u) * 1.5)) var(--being); }
+[data-world="orbit"] .fork ul { list-style: none; display: flex; flex-direction: column; gap: calc(var(--u) * 10); margin: 0; padding: 0; }
+
+/* ------------------------------ 7 how it was built (built.tsx): the words, then the lab and the app, both moving ------------------------------ */
+[data-world="orbit"] .built { padding: calc(var(--u) * 112) 0 calc(var(--u) * 96); }
+[data-world="orbit"] .bt { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(var(--u) * 96); align-items: center; margin: 0 calc(var(--u) * 72); }
+[data-world="orbit"] .built .title { margin-left: calc(var(--u) * -3); }
+[data-world="orbit"] .built .display { margin-top: calc(var(--u) * 36); }
+[data-world="orbit"] .studio { margin-top: calc(var(--u) * 30); max-width: 40ch; font-size: max(15px, calc(var(--u) * 19)); line-height: 1.45; color: var(--muted); }
+[data-world="orbit"] .repo { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 10) calc(var(--u) * 28); margin-top: calc(var(--u) * 56); }
+[data-world="orbit"] .repo b { font-weight: 400; color: var(--ink); }
+[data-world="orbit"] .bt-pair { display: grid; grid-template-columns: repeat(2, calc(var(--u) * 260)); column-gap: calc(var(--u) * 32); }
+
+/* ------------------------------ 9 impact's visual (outcome-visual.tsx): three classes, each playing; it sits in Impact's grid ------------------------------ */
+[data-world="orbit"] .ov { list-style: none; display: grid; grid-template-columns: repeat(3, calc(var(--u) * 260)); column-gap: calc(var(--u) * 48); margin: calc(var(--u) * 64) 0 0; padding: 0; }
+
+/* ------------------------------ phones and tablets (< 1100px): the board's phone frames ------------------------------ */
 @container (max-width: 1099px) {
   [data-world="orbit"] .g12 { grid-template-columns: minmax(0, 1fr); padding: 0 calc(var(--u) * 16); }
   [data-world="orbit"] .g12 > * { grid-column: 1 / -1 !important; }
@@ -228,7 +291,26 @@
   [data-world="orbit"] .nl-title { font-size: calc(var(--u) * 48); margin-top: calc(var(--u) * 24); }
   [data-world="orbit"] .nl-line { margin-top: calc(var(--u) * 16); }
   [data-world="orbit"] .nl-frame { position: relative; left: auto; top: auto; width: 100%; height: calc(var(--u) * 240); margin-top: calc(var(--u) * 28); }
-  /* Character: the comic stacks, the moods turn 3 × 4, live Orbit fills the width at its own phone layout (unscaled) */
+  /* Business, How it was built and Impact below 1100: the words, then the screens; the flow runs down */
+  [data-world="orbit"] .business, [data-world="orbit"] .built { padding: calc(var(--u) * 64) 0; }
+  [data-world="orbit"] .biz, [data-world="orbit"] .bt { display: block; margin: 0 calc(var(--u) * 16); }
+  [data-world="orbit"] .business .title, [data-world="orbit"] .built .title { margin-left: 0; }
+  [data-world="orbit"] .business .display, [data-world="orbit"] .built .display { margin-top: calc(var(--u) * 20); }
+  [data-world="orbit"] .flow { flex-direction: column; align-items: flex-start; gap: calc(var(--u) * 30); margin-top: calc(var(--u) * 36); }
+  [data-world="orbit"] .flow > li + li::before { content: "↓"; content: "↓" / ""; left: calc(var(--u) * 18); top: calc(var(--u) * -24); transform: none; }
+  [data-world="orbit"] .node { white-space: normal; }
+  [data-world="orbit"] .biz .scr { width: 62%; margin: calc(var(--u) * 40) auto 0; }
+  [data-world="orbit"] .studio { margin-top: calc(var(--u) * 20); }
+  [data-world="orbit"] .repo { margin-top: calc(var(--u) * 28); }
+  [data-world="orbit"] .bt-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 16); margin-top: calc(var(--u) * 40); }
+  [data-world="orbit"] .scr .screen { border-radius: calc(var(--u) * 18); }
+  [data-world="orbit"] .scr figcaption { margin-top: calc(var(--u) * 12); }
+  /* Impact's three classes: one under the other, each screen whole beside its name (as Problem's apps on phones) */
+  [data-world="orbit"] .ov { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--u) * 24); margin-top: calc(var(--u) * 40); }
+  [data-world="orbit"] .ov .scr { display: grid; grid-template-columns: 44% minmax(0, 1fr); column-gap: calc(var(--u) * 16); align-items: center; }
+  [data-world="orbit"] .ov .scr figcaption { margin: 0; }
+  [data-world="orbit"] .ch-shot .screen { height: calc(var(--u) * 420); }
+  /* Character: the comic stacks, the moods turn 3 × 4 */
   [data-world="orbit"] .character { padding: calc(var(--u) * 64) 0; }
   [data-world="orbit"] .chr-head .display { margin-top: calc(var(--u) * 16); }
   [data-world="orbit"] .comic { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 16); margin: calc(var(--u) * 32) calc(var(--u) * 16) 0; }
@@ -236,10 +318,7 @@
   [data-world="orbit"] .panel .say { font-size: calc(var(--u) * 24); left: calc(var(--u) * 16); top: calc(var(--u) * 16); max-width: calc(100% - var(--u) * 32); }
   [data-world="orbit"] .moods { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: calc(var(--u) * 48) calc(var(--u) * 16) 0; border-radius: calc(var(--u) * 16); }
   [data-world="orbit"] .mood { height: calc(var(--u) * 150); }
-  [data-world="orbit"] .mood img { height: calc(var(--u) * 116); }
+  [data-world="orbit"] .mood video { height: calc(var(--u) * 116); }
   [data-world="orbit"] .mood-name { left: calc(var(--u) * 10); bottom: calc(var(--u) * 10); }
-  [data-world="orbit"] .live { height: auto; margin-top: calc(var(--u) * 8); }
-  [data-world="orbit"] .live .label { margin-top: calc(var(--u) * 48); }
-  [data-world="orbit"] .live-frame { position: relative; left: auto; top: auto; width: auto; height: min(calc(var(--u) * 640), 82svh); margin: calc(var(--u) * 20) calc(var(--u) * 16) 0; }
-  [data-world="orbit"] .live-frame iframe { width: 100%; height: 100%; transform: none; }
+  [data-world="orbit"] .play { margin: calc(var(--u) * 24) calc(var(--u) * 16) 0; }
 }

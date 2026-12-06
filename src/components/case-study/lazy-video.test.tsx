@@ -41,3 +41,35 @@ test("with a webm twin: nothing until near; then its typed source first, the mp4
     HTMLMediaElement.prototype.load = load;
   }
 });
+
+test("deferPoster: no poster fetched until near the screen, then shown; under reduced motion too, without loading the video", async () => {
+  const { act } = await import("@testing-library/react");
+  const obs: { cb: (e: { isIntersecting: boolean }[]) => void; m?: string }[] = [];
+  const IO = globalThis.IntersectionObserver, MM = window.matchMedia;
+  globalThis.IntersectionObserver = class {
+    constructor(cb: (e: { isIntersecting: boolean }[]) => void, o?: IntersectionObserverInit) { obs.push({ cb, m: o?.rootMargin }); }
+    observe() {} unobserve() {} disconnect() {}
+  } as unknown as typeof IntersectionObserver;
+  const play = HTMLMediaElement.prototype.play, load = HTMLMediaElement.prototype.load;
+  HTMLMediaElement.prototype.play = () => Promise.resolve();
+  HTMLMediaElement.prototype.load = () => {};
+  try {
+    for (const reduce of [false, true]) {
+      obs.length = 0;
+      window.matchMedia = ((q: string) => ({ matches: reduce && /reduce/.test(q), addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+      const { container, unmount } = render(<LazyVideo deferPoster src="/x/b.mp4" poster="/x/b.jpg" label="B" />);
+      const v = container.querySelector("video")!;
+      expect(v.getAttribute("poster"), `reduce ${reduce}`).toBeNull();
+      expect(v.dataset.poster).toBe("/x/b.jpg");
+      act(() => obs.find((o) => o.m)!.cb([{ isIntersecting: true }]));
+      expect(v.getAttribute("poster"), `reduce ${reduce}`).toBe("/x/b.jpg");
+      expect(!!v.getAttribute("src"), `reduce ${reduce}`).toBe(!reduce);
+      unmount();
+    }
+  } finally {
+    globalThis.IntersectionObserver = IO;
+    window.matchMedia = MM;
+    HTMLMediaElement.prototype.play = play;
+    HTMLMediaElement.prototype.load = load;
+  }
+});

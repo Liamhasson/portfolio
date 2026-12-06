@@ -2,8 +2,9 @@ import type { Media } from "@/lib/case-studies/types";
 import duolingoCues from "../../../public/case-studies/orbit/problem/duolingo.cues.json";
 import knowunityCues from "../../../public/case-studies/orbit/problem/knowunity.cues.json";
 
-/** Orbit's recorded moments, from the public preview at the snapshot's commit (scripts/capture/orbit-clip.mjs). */
-export type LoopId = "swell" | "guess" | "board" | "ask" | "explain" | "teach";
+/** Orbit's recorded moments, from the public preview at the snapshot's commit (scripts/capture/orbit-clip.mjs), the ones the
+ *  page shows: the hero's swell, the board (Impact) and ask (How it was built). The Solution plays its own reel. */
+export type LoopId = "swell" | "board" | "ask";
 
 /** The app's MOODS, in the app's order. */
 export type Mood = "calm" | "search" | "think" | "combo" | "explain" | "proud" | "sleep" | "wrong" | "focus" | "stuck" | "shelter" | "recovered";
@@ -22,11 +23,8 @@ const loop = (id: LoopId, alt: string): Media & { rects: string } => ({
 
 export const ORBIT_LOOPS: Record<LoopId, Media & { rects: string }> = {
   swell: loop("swell", "Orbit's Today screen: the first class is ready. A tap on Start opens the class."),
-  guess: loop("guess", "Orbit asks why the Romans left. They pick a guess and Orbit says: Hold on to that."),
   board: loop("board", "The AD 43 board draws itself, line by line, as Orbit says Rome took almost all of Britain."),
   ask: loop("ask", "A right answer turns green. Three right in a row, and Orbit's Three in a row cutout plays."),
-  explain: loop("explain", "A wrong answer: Orbit says he'd have picked that one too. Next try, the right answer turns green."),
-  teach: loop("teach", "Teach Orbit: Orbit says Rome left because Boudicca beat its army. They put him right."),
 };
 
 /** The Solution's reel (orbit-clip.mjs reel): one strong run of the class, its moments in order with 0.25 s fades,
@@ -48,8 +46,9 @@ export const ORBIT_HERO_STILL = {
 /** An AV1 twin's type with its codec, as its webm's own av1C record says (profile 0, this level, Main tier, 8 bit), so a
  *  browser that can't play it skips it and takes the mp4. The level follows the picture's size (scripts/encode-video.sh). */
 export const av1Type = (level: number) => `video/webm; codecs="av01.0.${String(level).padStart(2, "0")}M.08"`;
-/** The app loops (780 x 1688): level 4.0 (seq_level_idx 8). Problem's baked phone (1476 x 1668): level 5.0 (12). */
-export const AV1_LEVEL = { loops: 8, problem: 12 } as const;
+/** The app loops (780 x 1688): level 4.0 (seq_level_idx 8). Problem's baked phone (1476 x 1668): level 5.0 (12). The mood
+ *  loops (462 x 438): 2.1 (1). The comic's panel loops (900 x 1126: the art's 1125 made even for the encoders): 3.1 (5). */
+export const AV1_LEVEL = { loops: 8, problem: 12, moods: 1, comic: 5 } as const;
 
 /** Problem's two competitor loops (round 3, merged), re-cut from Liam's own screen recordings of 5 Dec 2026 by
  *  scripts/capture/orbit-competitor-cuts.mjs (the raw files stay on his Mac): fast between moments, slower on each; the
@@ -86,11 +85,16 @@ export const ORBIT_SOLUTION_STILL: Media = {
   alt: "A phone in Orbit's class: Orbit asks why the Romans left, and their guesses wait as bubbles.",
 };
 
-/** Orbit's twelve moods as transparent PNGs, all cut to one shared box so they line up in a grid. */
+/** Orbit's twelve moods: transparent PNGs (the hero's cards, all cut to one shared box so they line up), and each one
+ *  moving: a seamless loop of that mood from his engine on the tile's ground, in the same box (orbit-mood-loops.mjs). */
 const POSE = { width: 463, height: 439 } as const;
-const pose = (id: Mood, label: string, alt: string): Media & { label: string } => ({ src: `${BASE}/poses/${id}.png`, alt, label, ...POSE });
+type Pose = Media & { label: string; video: string; poster: string; av1Level: number };
+const pose = (id: Mood, label: string, alt: string): Pose => ({
+  src: `${BASE}/poses/${id}.png`, video: `${BASE}/poses/${id}.mp4`, poster: `${BASE}/poses/${id}.jpg`, av1Level: AV1_LEVEL.moods,
+  alt, label, ...POSE,
+});
 
-export const ORBIT_POSES: Record<Mood, Media & { label: string }> = {
+export const ORBIT_POSES: Record<Mood, Pose> = {
   calm: pose("calm", "Calm", "Orbit, calm: an orange ball with two dark eyes and a few loose orbs."),
   search: pose("search", "Searching", "Orbit searching: a ring of small orbs spread out around him."),
   think: pose("think", "Thinking", "Orbit thinking: a plain round face with two orbs beside him."),
@@ -105,12 +109,13 @@ export const ORBIT_POSES: Record<Mood, Media & { label: string }> = {
   recovered: pose("recovered", "Got it", "Orbit, got it: a wink and a big smile, orbs bouncing away."),
 };
 
-/** The comic's art only (the lettering is HTML on the page). */
+/** The comic's art (the lettering is HTML on the page): panel 1 a picture (it floats on the page), panels 2 and 3
+ *  seamless loops of Orbit on the panel's ground (orbit-mood-loops.mjs comic), each with its poster. */
 const PANEL = { width: 900, height: 1125 } as const;
-export const ORBIT_COMIC_MEDIA: readonly Media[] = [
+export const ORBIT_COMIC_MEDIA: readonly (Media & { av1Level?: number })[] = [
   { src: `${BASE}/comic/panel-1.png`, alt: "A phone showing the AD 43 board that Orbit draws.", ...PANEL },
-  { src: `${BASE}/comic/panel-2.png`, alt: "Orbit thinking, an orange ball with two orbs.", ...PANEL },
-  { src: `${BASE}/comic/panel-3.png`, alt: "Orbit explaining, next to a phone showing the board.", ...PANEL },
+  { src: `${BASE}/comic/panel-2.mp4`, poster: `${BASE}/comic/panel-2.jpg`, av1Level: AV1_LEVEL.comic, alt: "Orbit thinking, an orange ball with two orbs drifting round him.", ...PANEL },
+  { src: `${BASE}/comic/panel-3.mp4`, poster: `${BASE}/comic/panel-3.jpg`, av1Level: AV1_LEVEL.comic, alt: "Orbit explaining, his orbs joined by thin lines, next to a phone showing the board.", ...PANEL },
 ];
 
 /** The final screen of each fix, as a short loop with a poster. */
@@ -121,3 +126,20 @@ export const ORBIT_CHALLENGE_MEDIA: readonly Media[] = [
   challenge(2, "A class question with its three answers in a shuffled order."),
   challenge(3, "Practice: the right answer is green and explained, with Next on the screen."),
 ];
+
+/** More of the app (orbit-clip.mjs date, government, sat; round 3): the date step for Business, and the two other classes
+ *  for Impact, each the whole screen (780 x 1688) with an AV1 twin and a poster. */
+export type MoreId = "date" | "government" | "sat";
+const more = (id: MoreId, alt: string): Media => ({ src: `${BASE}/more/${id}.mp4`, poster: `${BASE}/more/${id}.jpg`, alt, ...SCREEN });
+export const ORBIT_MORE: Record<MoreId, Media> = {
+  date: more("date", "They tell Orbit they've booked their test, type the date, Tue 5 Jan 2027, and Today shows the path to it."),
+  government: more("government", "The UK government class: a guess on who chooses the government, the first part drawn, then two right answers."),
+  sat: more("sat", "The SAT class Where two lines meet: a guess on how many answers two equations share, the lines drawn, then two right answers."),
+};
+
+/** How it was built: the cutouts lab at phone size, Three in a row pressed (orbit-clip.mjs lab). */
+export const ORBIT_LAB: Media = {
+  src: `${BASE}/built/lab.mp4`, poster: `${BASE}/built/lab.jpg`,
+  alt: "The cutouts lab: every cutout on a button. Three in a row plays around Orbit.",
+  ...SCREEN,
+};

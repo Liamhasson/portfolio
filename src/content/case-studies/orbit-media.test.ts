@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
-import { AV1_LEVEL, ORBIT_CHALLENGE_MEDIA, ORBIT_COMIC_MEDIA, ORBIT_LOOPS, ORBIT_POSES, ORBIT_PROBLEM_LOOP, ORBIT_REEL, ORBIT_TODAY_LOOP, av1Type } from "./orbit-media";
+import { AV1_LEVEL, ORBIT_CHALLENGE_MEDIA, ORBIT_COMIC_MEDIA, ORBIT_LAB, ORBIT_LOOPS, ORBIT_MORE, ORBIT_POSES, ORBIT_PROBLEM_LOOP, ORBIT_REEL, ORBIT_TODAY_LOOP, av1Type } from "./orbit-media";
 
 const pub = (p: string) => path.join(process.cwd(), "public", p);
 const exists = (p: string) => fs.existsSync(pub(p));
@@ -88,7 +88,7 @@ describe("Orbit media", () => {
       expect(loop.alt.length, `${id} alt`).toBeGreaterThan(10);
       expect(fs.statSync(pub(loop.src)).size, `${id} size`).toBeLessThanOrEqual(1_500_000);
     }
-    expect(Object.keys(ORBIT_LOOPS)).toEqual(["swell", "guess", "board", "ask", "explain", "teach"]);
+    expect(Object.keys(ORBIT_LOOPS)).toEqual(["swell", "board", "ask"]);
   });
 
   test("rects are well-formed; swell has the test chip's measured rect and text", () => {
@@ -119,11 +119,39 @@ describe("Orbit media", () => {
     }
   });
 
-  test("three comic panels", () => {
+  test("each mood moves: mp4, webm at its AV1 level, and a poster, light, in the moods' box", () => {
+    for (const [k, p] of Object.entries(ORBIT_POSES)) {
+      const webm = p.video.replace(/\.mp4$/, ".webm");
+      for (const f of [p.video, webm, p.poster]) expect(exists(f), `${k} ${f}`).toBe(true);
+      expect(av1Type(p.av1Level), k).toContain(av1Codec(pub(webm))!);
+      expect(fs.statSync(pub(p.video)).size, k).toBeLessThanOrEqual(400_000);
+    }
+  });
+
+  test("three comic panels: a picture, then two loops with webm twins and posters", () => {
     expect(ORBIT_COMIC_MEDIA).toHaveLength(3);
     for (const p of ORBIT_COMIC_MEDIA) {
       expect(exists(p.src)).toBe(true);
       expect(p.alt.length).toBeGreaterThan(10);
+    }
+    for (const p of ORBIT_COMIC_MEDIA.slice(1)) {
+      expect(exists(p.poster!)).toBe(true);
+      expect(av1Type(p.av1Level!)).toContain(av1Codec(pub(p.src.replace(/\.mp4$/, ".webm")))!);
+    }
+  });
+
+  test("more of the app and the lab: the whole screen, mp4 + webm at the loops' level + poster, tagged, light", () => {
+    const want = { primaries: 1, transfer: 13, matrix: 1, fullRange: false };
+    for (const m of [...Object.values(ORBIT_MORE), ORBIT_LAB]) {
+      const webm = m.src.replace(/\.mp4$/, ".webm");
+      for (const f of [m.src, webm, m.poster!]) expect(exists(f), f).toBe(true);
+      expect(av1Type(AV1_LEVEL.loops), m.src).toContain(av1Codec(pub(webm))!);
+      for (const f of [m.src, webm]) {
+        expect(colourTags(pub(f)), f).toEqual(want);
+        expect(fs.statSync(pub(f)).size, f).toBeLessThanOrEqual(2_000_000);
+      }
+      expect([m.width, m.height]).toEqual([780, 1688]);
+      expect(m.alt.length).toBeGreaterThan(10);
     }
   });
 

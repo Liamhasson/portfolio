@@ -21,28 +21,31 @@ export const orbit: CaseStudy = {
     tools: ORBIT_TOOLS,
     type: "Personal project",
   },
-  challengesIntro: "8 simulated testers used the real build at phone size.",
+  challengesIntro: "8 simulated testers tried the real build at phone size.",
+  // Trimmed for round 3 (Challenges at most 60 of Liam's words; the titles and labels aren't counted). The facts as the
+  // board has them: the answer gone after 1.3 s, 8 of 8 unsure; the right answer in one place in all five questions, 3 of
+  // 8 noticed; 8 of 8 looked for Next below the screen in Practice.
   challenges: [
     {
       kind: "user",
       title: "Was I right?",
-      happened: "8 of 8 weren't sure. The answer vanished after 1.3 seconds.",
-      did: "A right answer turns green and waits for their Next.",
-      changed: "Every class answer waits for them.",
+      happened: "The answer vanished in 1.3 s. 8 of 8 weren't sure.",
+      did: "It turns green and waits.",
+      changed: "Every answer waits for them.",
     },
     {
       kind: "user",
       title: "The answer was always in one place",
-      happened: "The right answer sat in the same place in all five questions. 3 of 8 noticed.",
+      happened: "Same spot in all five questions. 3 of 8 noticed.",
       did: "Shuffled the answers.",
-      changed: "No pattern to learn instead of the content.",
+      changed: "Only the content to learn.",
     },
     {
       kind: "user",
       title: "Where's Next?",
-      happened: "In Practice, 8 of 8 looked for Next below the screen.",
+      happened: "In Practice, 8 of 8 looked below the screen.",
       did: "Next stays on screen.",
-      changed: "Practice no longer hides its next step.",
+      changed: "No more hunting for it.",
     },
   ],
   outcome: {
@@ -55,5 +58,7 @@ export const orbit: CaseStudy = {
   // Placeholder until Task 10: the board's composed frame (the lean phone on Today, Orbit calm beside it), 2× of its 728 × 560 peek.
   peek: { src: "/case-studies/orbit/peek.jpg", alt: "Orbit beside a phone showing the app's Today screen", width: 1456, height: 1120 },
   screenCap: 14,
-  budget: { hero: 1.5, atAGlance: 0.3, problem: 1.5, signature: 4, supporting: 4.1, challenges: 1.2, outcome: 0.5, next: 0.7 },
+  // Measured at 1440 x 900 on the finished round 3 (6 Dec 2026): the page is 13.9 screens. Supporting is Character 1.86,
+  // Business 0.94 and How it was built 0.89; Impact grew with its three classes.
+  budget: { hero: 1.5, atAGlance: 0.3, problem: 1.45, signature: 3.7, supporting: 3.7, challenges: 1.25, outcome: 1.3, next: 0.7 },
 };

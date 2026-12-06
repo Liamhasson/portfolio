@@ -6,13 +6,14 @@
 // first and last frame are the same picture. Except `today` (tail 0): Orbit alone, idling, where any fade shows two of
 // him; its take is searched for the closest start and end pair and closed with a hard cut (bestLoop).
 //
-// Usage: node scripts/capture/orbit-clip.mjs <today|swell|guess|board|ask|explain|teach|reel|challenge-1|challenge-2|challenge-3|all>
+// Usage: node scripts/capture/orbit-clip.mjs <today|swell|guess|board|ask|explain|teach|reel|date|sat|government|lab|challenge-1|challenge-2|challenge-3|all>
 // Writes public/case-studies/orbit/loops/<id>.{mp4,webm,jpg} (+ the other .rects.json; swell.rects.json is orbit-hero-pieces.mjs's), or
-// public/case-studies/orbit/challenges/<n>.{mp4,jpg}. Scratch frames go to test-results/orbit-clip/<id>/.
+// public/case-studies/orbit/more/<id>.{mp4,webm,jpg}, or public/case-studies/orbit/built/lab.{mp4,webm,jpg}, or public/case-studies/orbit/challenges/<n>.{mp4,jpg}. Scratch frames go to test-results/orbit-clip/<id>/.
 import { chromium } from "playwright";
 import fs from "node:fs";
 import { spawnSync } from "node:child_process";
 import { assertPinned } from "./orbit-pin.mjs";
+import { bestLoop } from "./orbit-loop-match.mjs";
 
 const PREVIEW = "https://orbit-git-studio-learning-app-liamhasson-2414s-projects.vercel.app";
 const FPS = 30;
@@ -20,6 +21,8 @@ const XFADE = 0.25;   // between two stretches of one loop
 const TAIL = 0.6;     // the end-to-first-frame fade that closes the loop
 const LOOPS = "public/case-studies/orbit/loops";
 const CHALLENGES = "public/case-studies/orbit/challenges";
+const MORE = "public/case-studies/orbit/more";   // the date step and the two other classes (Business, Impact)
+const BUILT = "public/case-studies/orbit/built"; // the cutouts lab (How it was built)
 
 // ---- the page, and how a student plays it -----------------------------------------------------------------------
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -73,6 +76,12 @@ async function openClass(page) {
   await sleep(1800);
 }
 const start = (page) => page.getByRole("button", { name: "Start" }).first().click();
+/** The app opened at one of its own screen links (js/links.js), once the link has finished opening it. */
+async function openAt(page, screen) {
+  await page.goto(`${PREVIEW}/?screen=${screen}`, { waitUntil: "load" });
+  await page.waitForFunction(() => document.documentElement.dataset.link !== "opening", null, { timeout: 30000 }).catch(() => {});
+  await sleep(1500);
+}
 
 // the strong run's right answers (the class shuffles the order, so each is found by its text)
 const RIGHT = { q1: /Almost all of it/, q2: /Angles, Saxons and Jutes/, q3: /Unite under King Alfred/, q4: /He was killed, and William won/, q5: /His nobles/ };
@@ -294,6 +303,137 @@ const SPECS = {
     },
   },
 
+  // ---- more of the app (round 3, for Business and Impact): the date step, and the two other classes ----
+  // Business: their test date is the pull. The date step from the test chip: "When is your test?", I've booked it, the
+  // date typed in (Tue 5 Jan 2027, the date the other loops show), Save date, and Today with the path to it.
+  date: {
+    dir: MORE, rects: false,
+    async run({ page, p, rec }) {
+      await openAt(page, "date");
+      await rec.begin();
+      rec.mark("a");
+      await sleep(1400);                       // "Let's plan the way there. When is your test?"
+      await page.locator("button", { hasText: "I've booked it" }).first().click();
+      await sleep(900);
+      const field = page.locator("input[type=date]").first();
+      await field.click();
+      await field.pressSequentially("05012027", { delay: 140 });
+      await sleep(700);
+      await page.locator("button", { hasText: "Save date" }).first().click();
+      await p.waitFor(() => page.evaluate(() => /Path to Tue 5 Jan/.test(document.body.innerText)), 10000, "Today with the path to the date");
+      await sleep(3000);                       // Today: the test chip and the path to Tue 5 Jan
+      rec.mark("b");
+      return { segments: [["a", "b"]], poster: "end", tail: 0.4 };
+    },
+  },
+
+  // The SAT's first class, "Where two lines meet", from the first screen: the university door, the SAT, Algebra still
+  // tricky, straight in. Recorded from its guess: a guess, the two lines drawn, two questions answered right.
+  sat: {
+    dir: MORE, rects: false,
+    async run({ page, p, rec }) {
+      await openAt(page, "pick");
+      await page.getByText("getting into university", { exact: false }).first().click();
+      await sleep(1200);
+      await page.getByText("SAT", { exact: true }).first().click();
+      await sleep(1200);
+      await page.locator("button", { hasText: "Still tricky" }).first().click();
+      await sleep(600);
+      await page.locator("button", { hasText: "Continue" }).first().click();
+      await sleep(1200);
+      await page.locator("button", { hasText: "Straight in" }).first().click();
+      await p.waitBubble(/Exactly one/);
+      await sleep(2000);                       // the question writes itself; its options settle
+      await rec.begin();
+      rec.mark("a");
+      await sleep(1000);
+      await p.tap(/Exactly one/);
+      await p.waitLine(/Hold on to that/);
+      await sleep(900);
+      rec.mark("b");
+      // the first part starts drawing on the board: its line replaces "Hold on to that."
+      await p.waitFor(async () => { const l = await p.line(); return l && !/Hold on/.test(l); }, 12000, "the first part");
+      await sleep(1200);
+      rec.mark("draw");
+      await sleep(2800);
+      rec.mark("drawEnd");
+      await p.toQuestion(/^\(2, 5\)$/);
+      rec.mark("q1");
+      await sleep(700);
+      await p.tap(/^\(2, 5\)$/);
+      await sleep(2200);
+      rec.mark("q1end");
+      await p.toQuestion(/The x and y that make both true/);
+      rec.mark("q2");
+      await sleep(700);
+      await p.tap(/The x and y that make both true/);
+      await sleep(2400);
+      rec.mark("q2end");
+      return { segments: [["a", "b"], ["draw", "drawEnd"], ["q1", "q1end"], ["q2", "q2end"]], poster: 1.0, tail: 0.25 };
+    },
+  },
+
+  // Life in the UK's second class, "The UK government", from Today's Up next: Start, a guess, the first part drawn, two
+  // questions answered right.
+  government: {
+    dir: MORE, rects: false,
+    async run({ page, p, rec }) {
+      await openAt(page, "home-next");
+      await rec.begin();
+      rec.mark("a");
+      await sleep(1500);                       // "On to the next class." Up next: The UK government
+      await page.getByRole("button", { name: "Start" }).first().click();
+      await p.waitBubble(/The voters, at the election/);
+      await sleep(2200);
+      await p.tap(/The voters, at the election/);
+      await p.waitLine(/Hold on to that/);
+      await sleep(900);
+      rec.mark("b");
+      // the first part starts drawing on the board: its line replaces "Hold on to that."
+      await p.waitFor(async () => { const l = await p.line(); return l && !/Hold on/.test(l); }, 12000, "the first part");
+      await sleep(1200);
+      rec.mark("draw");
+      await sleep(2800);
+      rec.mark("drawEnd");
+      await p.toQuestion(/Across laws, court decisions and customs/);
+      rec.mark("q1");
+      await sleep(800);
+      await p.tap(/Across laws, court decisions and customs/);
+      await sleep(2200);
+      rec.mark("q1end");
+      await p.toQuestion(/The Prime Minister and the cabinet/);
+      rec.mark("q2");
+      await sleep(800);
+      await p.tap(/The Prime Minister and the cabinet/);
+      await sleep(2400);
+      rec.mark("q2end");
+      return { segments: [["a", "b"], ["draw", "drawEnd"], ["q1", "q1end"], ["q2", "q2end"]], poster: 4.0, tail: 0.25 };
+    },
+  },
+
+  // How it was built: the cutouts lab, where every cutout was tuned before the app used it. Its page at phone size, at
+  // rest, then "Three in a row" pressed (clicked in place, so the page never scrolls): the cutout the `ask` loop shows in
+  // the class.
+  lab: {
+    dir: BUILT, rects: false,
+    async run({ page, rec }) {
+      await page.goto(`${PREVIEW}/cutouts.html`, { waitUntil: "load" });
+      await sleep(2500);
+      await rec.begin();
+      rec.mark("a");
+      await sleep(1200);
+      const ok = await page.evaluate(() => {
+        const b = [...document.querySelectorAll("button")].find((x) => x.innerText.trim() === "Three in a row");
+        b?.click();
+        return !!b;
+      });
+      if (!ok) throw new Error("no Three in a row button in the lab");
+      await sleep(5200);                       // the cutout plays (about 4 s) and Orbit settles
+      rec.mark("b");
+      return { segments: [["a", "b"]], poster: 2.6, tail: 0.4 };
+    },
+  },
+
   "challenge-1": {
     dir: CHALLENGES, name: "1", webm: false,
     async run({ page, p, rec }) {
@@ -361,7 +501,7 @@ async function recordOne(browser, id) {
   const scratch = `test-results/orbit-clip/${id}`;
   fs.rmSync(scratch, { recursive: true, force: true });
   fs.mkdirSync(scratch, { recursive: true });
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: "en-GB" });
   const frames = [];   // { t (browser clock, s), file }
   let lag = Infinity;  // smallest (arrival - browser stamp): how late the browser clock runs behind ours
   const marks = {};
@@ -448,45 +588,6 @@ function assemble(scratch, segs, speed = 1, tail = TAIL) {
   return len + tail;
 }
 
-/** The loop with the smallest seam inside the stretch [a, b] (s into the master): every start and end pair `min` to `max`
-    seconds apart, `skip` s in at the earliest. The loop plays frames [start, end) and then start again, so its seam is the
-    difference between frame `end` (what would have come next) and frame `start` (what comes instead). Measured in grey at
-    half size as the mean squared difference (a displaced sphere counts for more than a little noise everywhere) on two
-    areas (app px at 2x): `region`, Orbit and his spheres, and `face`, his head and eyes, the part people read. Each is
-    counted in ordinary frame steps (its mean difference between two neighbouring frames), and the pair with the smallest
-    sum wins. Logs the pair and its seam in frame steps. */
-function bestLoop(scratch, a, b, { skip = 0, min, max, region, face }) {
-  const t0 = Math.ceil((a + skip) * FPS) / FPS;   // on the master's frame grid, so frame i is at t0 + i / FPS
-  const grab = (R) => {
-    const W = R.w / 2, H = R.h / 2;
-    const r = spawnSync("ffmpeg", ["-v", "error", "-ss", String(t0), "-i", `${scratch}/master.mp4`, "-t", String(b - t0),
-      "-vf", `crop=${R.w}:${R.h}:${R.x}:${R.y},scale=${W}:${H},format=gray`, "-f", "rawvideo", "-"], { maxBuffer: 2 ** 30 });
-    if (r.status !== 0) throw new Error(`ffmpeg: ${r.stderr}`);
-    return { px: r.stdout, size: W * H };
-  };
-  const areas = [grab(region), grab(face)];
-  const n = Math.floor(areas[0].px.length / areas[0].size);
-  const sq = ({ px, size }, i, j) => {
-    let s = 0;
-    for (let k = 0, x = i * size, y = j * size; k < size; k++) { const d = px[x + k] - px[y + k]; s += d * d; }
-    return s / size;
-  };
-  const step = areas.map((A) => { let s = 0; for (let i = 1; i < n; i++) s += sq(A, i, i - 1); return s / (n - 1); });
-  const lo = Math.round(min * FPS), hi = Math.round(max * FPS);
-  let best = { score: Infinity };
-  for (let s = 0; s + lo < n; s++) {
-    for (let e = s + lo; e <= Math.min(s + hi, n - 1); e++) {
-      const [all, head] = areas.map((A, k) => sq(A, e, s) / step[k]);
-      if (all + head < best.score) best = { score: all + head, all, head, s, e };
-    }
-  }
-  if (!Number.isFinite(best.score)) throw new Error(`bestLoop: the take (${n} frames) is shorter than ${min} s`);
-  const at = (f) => t0 + f / FPS;
-  console.log(`best loop: ${(at(best.s) - a).toFixed(3)} to ${(at(best.e) - a).toFixed(3)} s into the take (${((best.e - best.s) / FPS).toFixed(2)} s); ` +
-    `seam, in ordinary frame steps: ${best.all.toFixed(2)} on Orbit and his spheres, ${best.head.toFixed(2)} on his face`);
-  return [at(best.s), at(best.e)];
-}
-
 async function main() {
   const arg = process.argv[2];
   if (!arg || (arg !== "all" && !SPECS[arg])) { console.error(`usage: node scripts/capture/orbit-clip.mjs <${Object.keys(SPECS).join("|")}|all>`); process.exit(1); }
@@ -506,7 +607,7 @@ async function main() {
     if (matchLoop) {
       // the master is built by assemble(); build it once here to search it, then cut the one stretch at the best pair
       ff(["-f", "concat", "-safe", "0", "-i", `${scratch}/list.txt`, "-vf", `fps=${FPS},format=yuv420p`, "-c:v", "libx264", "-crf", "8", "-preset", "veryfast", `${scratch}/master.mp4`]);
-      segs[0] = bestLoop(scratch, segs[0][0], segs[0][1], matchLoop);
+      segs[0] = bestLoop(`${scratch}/master.mp4`, segs[0][0], segs[0][1], matchLoop);
     }
     const dur = assemble(scratch, segs, speed, tail);
     const posterAt = poster === "end" ? +(dur - tail - 0.2).toFixed(2) : poster;   // "end": the last still moment before the closing fade

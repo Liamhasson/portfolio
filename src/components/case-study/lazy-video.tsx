@@ -1,16 +1,25 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /** Board videos: muted loops that fetch only when near the screen and play only while on it. Reduced motion: poster. */
 /** `ahead`: how far below the screen a video starts loading (a big one right under the first view loads later, so the
  *  first view stays in its budget). `webm` + `webmType`: an AV1 twin, offered first with its exact codec, so a browser
  *  that can't play it takes the mp4. */
-export function LazyVideo({ src, poster, label, className, loop = true, ahead = "150%", webm, webmType }: { src: string; poster: string; label: string; className?: string; loop?: boolean; ahead?: string; webm?: string; webmType?: string }) {
+/** `deferPoster`: the poster too waits until the video is near the screen (a poster is otherwise fetched with the page,
+ *  wherever the video sits, so a page of many videos would spend its first view on pictures far below). */
+export function LazyVideo({ src, poster, label, className, loop = true, ahead = "150%", webm, webmType, deferPoster = false }: { src: string; poster: string; label: string; className?: string; loop?: boolean; ahead?: string; webm?: string; webmType?: string; deferPoster?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const [posterOn, setPosterOn] = useState(!deferPoster);
   useEffect(() => {
     const v = ref.current;
-    if (!v || typeof IntersectionObserver === "undefined") return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (!v || typeof IntersectionObserver === "undefined") { setPosterOn(true); return; }
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      if (!deferPoster) return;
+      // still: only the poster, once it comes near
+      const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setPosterOn(true); near.disconnect(); } }, { rootMargin: `${ahead} 0px` });
+      near.observe(v);
+      return () => near.disconnect();
+    }
     // Whichever fires first loads it: near the screen (ahead of time) or on screen (a jump straight to it). Playing
     // always follows loading, so a video is never asked to play before it has a source.
     let visible = false;
@@ -28,6 +37,7 @@ export function LazyVideo({ src, poster, label, className, loop = true, ahead = 
     const play = () => { load(); void v.play().catch(() => {}); };
     const near = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
+      setPosterOn(true);
       load();
       if (visible) play();
       near.disconnect();
@@ -42,6 +52,6 @@ export function LazyVideo({ src, poster, label, className, loop = true, ahead = 
     near.observe(v);
     seen.observe(box);
     return () => { near.disconnect(); seen.disconnect(); v.pause(); };
-  }, [src, ahead, webm, webmType]);
-  return <video ref={ref} className={className} poster={poster} muted playsInline loop={loop} preload="none" aria-label={label} data-src={src} data-webm={webm} />;
+  }, [src, ahead, webm, webmType, deferPoster]);
+  return <video ref={ref} className={className} poster={posterOn ? poster : undefined} data-poster={poster} muted playsInline loop={loop} preload="none" aria-label={label} data-src={src} data-webm={webm} />;
 }

@@ -1,11 +1,17 @@
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { ChallengeList } from "@/components/case-study/challenge-list";
+import { orbit } from "@/content/case-studies/orbit";
+import { OrbitBuilt } from "./built";
+import { OrbitBusiness } from "./business";
+import { OrbitChallengeExtras } from "./challenge-extras";
 import { OrbitCharacter } from "./character";
 import { OrbitProblem } from "./problem";
 import { OrbitSolution } from "./solution";
 
 /* Word limits (Liam, 6 Dec 2026: "make sure we are not deviating"; spec 2026-12-06 §3): Liam's own words per section,
-   titles, labels, sources, quotes and step numbers not counted. Problem and Solution at most 60, every other block 40. */
+   titles, labels, sources, quotes and step numbers not counted. Problem, Solution and Challenges (three stories in one
+   block, round 3) at most 60, every other block 40. */
 
 vi.mock("next/font/google", () => ({ Caveat: () => ({ className: "caveat", variable: "or-hand", style: { fontFamily: "Caveat" } }) }));
 
@@ -21,7 +27,7 @@ afterEach(() => { vi.unstubAllGlobals(); });
 /** Liam's own words in a rendered section. */
 export function ownWords(section: Element) {
   const c = section.cloneNode(true) as Element;
-  c.querySelectorAll("h2, q, blockquote, .src, .vh, .label, .mood-name, .sol-n, .ff").forEach((e) => e.remove());
+  c.querySelectorAll("h2, q, blockquote, .src, .vh, .label, .tag, .mood-name, .sol-n, .ff, .ch-num, .ch-title, .k").forEach((e) => e.remove());
   return (c.textContent ?? "").split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 }
 
@@ -38,5 +44,16 @@ describe("word limits per section", () => {
     const { container } = render(<OrbitCharacter kind="supporting" title="Character" />);
     expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(40);
   });
-  test.todo("Challenges: at most 40 (101 today: trimmed in the round's last task)");
+  test("Business: at most 40", () => {
+    const { container } = render(<OrbitBusiness kind="supporting" title="Business" />);
+    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(40);
+  });
+  test("How it was built: at most 40", () => {
+    const { container } = render(<OrbitBuilt kind="supporting" title="How it was built" />);
+    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(40);
+  });
+  test("Challenges: at most 60", () => {
+    const { container } = render(<ChallengeList challenges={orbit.challenges} intro={orbit.challengesIntro} Extras={OrbitChallengeExtras} />);
+    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(60);
+  });
 });

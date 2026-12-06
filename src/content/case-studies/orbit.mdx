@@ -1,10 +1,10 @@
-import { MiddleBlock } from "@/components/case-study/middle-block";
 import { OrbitProblem } from "@/components/case-study/orbit/problem";
 import { OrbitSolution } from "@/components/case-study/orbit/solution";
 import { OrbitCharacter } from "@/components/case-study/orbit/character";
+import { OrbitBusiness } from "@/components/case-study/orbit/business";
+import { OrbitBuilt } from "@/components/case-study/orbit/built";
 
-{/* The middle blocks, built from the approved board (docs/prototypes/orbit-mockups.html). Placeholders until the later
-    tasks build them: Business, How it was built. */}
+{/* The middle blocks, built from the approved board (docs/prototypes/orbit-mockups.html), round 3. */}
 
 <OrbitProblem kind="problem" title="Problem" />
 
@@ -12,10 +12,6 @@ import { OrbitCharacter } from "@/components/case-study/orbit/character";
 
 <OrbitCharacter kind="supporting" title="Character" />
 
-<MiddleBlock kind="supporting" title="Business">
-  Designed, not built yet.
-</MiddleBlock>
+<OrbitBusiness kind="supporting" title="Business" />
 
-<MiddleBlock kind="supporting" title="How it was built">
-  I directed. Claude coded.
-</MiddleBlock>
+<OrbitBuilt kind="supporting" title="How it was built" />

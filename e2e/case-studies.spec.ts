@@ -22,43 +22,26 @@ for (const [slug, next, nextSlug, signature] of loop) {
   });
 }
 
-// Orbit's Character: the live Orbit embed on a phone (390 × 844, touch). A finger on him still scrolls the page, and
-// a tap on a mood is his.
-test.describe("orbit: live Orbit on a phone", () => {
+// Orbit's Character on a phone (390 × 844, touch), round 3: the live embed left the page (Open D). His moods move on
+// their own when scrolled to, and a small link opens his character page, where a visitor plays with him.
+test.describe("orbit: Character on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  const openLive = async (page: import("@playwright/test").Page) => {
+  test("the moods play once on screen, each on its poster first", async ({ page }) => {
     await page.goto("/orbit");
-    const frame = page.locator(".live-frame");
-    await frame.scrollIntoViewIfNeeded();
-    await expect(page.locator(".live-frame iframe")).toBeAttached();
-    const live = page.frameLocator(".live-frame iframe");
-    await expect(live.locator('.pill[data-mood="proud"]')).toBeVisible();
-    return { frame, live };
-  };
-
-  test("a vertical swipe over Orbit scrolls the page", async ({ page }) => {
-    const { frame } = await openLive(page);
-    await page.evaluate(() => document.querySelector(".live-frame")!.scrollIntoView({ block: "center" }));
-    await page.waitForTimeout(300);
-    const box = (await frame.boundingBox())!;
-    const x = box.x + box.width / 2, y = box.y + box.height * 0.3;   // over Orbit, above the pills
-    const embed = page.frames().find((f) => f.url().includes("character.html"))!;
-    await expect.poll(() => embed.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY)).toBe("auto");
-    const before = await page.evaluate(() => scrollY);
-    const cdp = await page.context().newCDPSession(page);
-    const touch = (type: "touchStart" | "touchMove" | "touchEnd", ty?: number) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: ty === undefined ? [] : [{ x, y: ty }] });
-    await touch("touchStart", y);
-    for (let i = 1; i <= 12; i++) { await touch("touchMove", y - i * 20); await page.waitForTimeout(16); }
-    await touch("touchEnd");
-    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before + 100);
+    const first = page.locator(".moods .mood video").first();
+    expect(await first.getAttribute("poster")).toBeNull();   // nothing fetched far below the first view
+    await page.locator(".moods").scrollIntoViewIfNeeded();
+    await expect(first).toHaveAttribute("poster", /poses\/calm\.jpg$/);
+    await expect.poll(() => first.evaluate((v: HTMLVideoElement) => !v.paused && v.readyState >= 2), { timeout: 10_000 }).toBe(true);
   });
 
-  test('tapping "Proud" inside the frame presses it', async ({ page }) => {
-    const { live } = await openLive(page);
-    const proud = live.locator('.pill[data-mood="proud"]');
-    await expect(proud).toHaveAttribute("aria-pressed", "false");
-    await proud.tap();
-    await expect(proud).toHaveAttribute("aria-pressed", "true");
+  test("Play with Orbit opens his character page in a new tab", async ({ page }) => {
+    await page.goto("/orbit");
+    const link = page.getByRole("link", { name: /Play with Orbit/ });
+    await expect(link).toHaveAttribute("href", "/case-studies/orbit/app/character.html");
+    await expect(link).toHaveAttribute("target", "_blank");
+    const res = await page.request.get("/case-studies/orbit/app/character.html");
+    expect(res.status()).toBe(200);
   });
 });
