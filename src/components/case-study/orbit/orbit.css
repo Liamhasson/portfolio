@@ -287,7 +287,12 @@
 [data-world="orbit"] .bt-shot figcaption { margin-top: calc(var(--u) * 16); }
 
 /* ------------------------------ 9 impact's visual (outcome-visual.tsx): three classes, each playing; it sits in Impact's grid ------------------------------ */
-[data-world="orbit"] .ov { list-style: none; display: grid; grid-template-columns: repeat(3, calc(var(--u) * 260)); column-gap: calc(var(--u) * 48); margin: calc(var(--u) * 64) 0 0; padding: 0; }
+/* round 4 (an approved cut): the three classes are a smaller row beside the lines, not a big row under them, so Impact
+   fits one screen; the lines and the link keep the left, the row sits on the right, top to the title */
+[data-world="orbit"] .outcome .g12 > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; column-gap: calc(var(--u) * 56); }
+[data-world="orbit"] .outcome .g12 > div > :not(.ov) { grid-column: 1; }
+[data-world="orbit"] .ov { grid-column: 2; grid-row: 1 / -1; align-self: start; list-style: none; display: grid; grid-template-columns: repeat(3, calc(var(--u) * 148)); column-gap: calc(var(--u) * 24); margin: calc(var(--u) * 12) 0 0; padding: 0; }
+[data-world="orbit"] .ov .scr figcaption { margin-top: calc(var(--u) * 12); font-size: max(11px, calc(var(--u) * 11)); line-height: 1.4; }
 
 /* ------------------------------ phones and tablets (< 1100px): the board's phone frames ------------------------------ */
 @container (max-width: 1099px) {
@@ -371,10 +376,10 @@
   [data-world="orbit"] .bt-text { display: block; }
   [data-world="orbit"] .bt-pair { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--u) * 32); margin-top: calc(var(--u) * 40); }
   [data-world="orbit"] .scr figcaption { margin-top: calc(var(--u) * 12); }
-  /* Impact's three classes: one under the other, each screen whole beside its name (as Problem's apps on phones) */
-  [data-world="orbit"] .ov { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--u) * 24); margin-top: calc(var(--u) * 40); }
-  [data-world="orbit"] .ov .scr { display: grid; grid-template-columns: 44% minmax(0, 1fr); column-gap: calc(var(--u) * 16); align-items: center; }
-  [data-world="orbit"] .ov .scr figcaption { margin: 0; }
+  /* Impact's three classes: the same small row under the lines, three across, each screen whole with its name under it */
+  [data-world="orbit"] .outcome .g12 > div { display: block; }
+  [data-world="orbit"] .ov { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: calc(var(--u) * 12); margin-top: calc(var(--u) * 32); }
+  [data-world="orbit"] .ov .scr figcaption { margin-top: calc(var(--u) * 10); font-size: 10px; letter-spacing: .04em; }
   [data-world="orbit"] .ch-side .pm { width: min(100%, calc(var(--u) * 160)); }
   /* Character: the board's stations stack, each arrow pointing down; the moods turn 3 × 4 */
   [data-world="orbit"] .character { padding: calc(var(--u) * 64) 0; }
