@@ -6,7 +6,7 @@ import { STANDARD_BUDGET } from "@/lib/case-studies/budget";
 export const nordicLogic: CaseStudy = {
   slug: "nordic-logic",
   title: "Nordic Logic",
-  descriptor: "B2B website",
+  descriptor: "B2B website & client portal",
   line: "A launch site for a startup with no clients to point to yet.",
   liveUrl: "https://nordic-logic.vercel.app",
   atAGlance: {
@@ -44,12 +44,13 @@ export const nordicLogic: CaseStudy = {
     lines: ["Live at nordic-logic.vercel.app, about three weeks from brief to first live version.", "The rule for every claim on it: trace it to a source, or cut it."],
     link: { href: "https://nordic-logic.vercel.app", label: "Visit site" },
   },
-  peek: { src: "/case-studies/nordic-logic/peek.jpg", alt: "Nordic Logic's home page: Your carriers owe you, over the client portal's overview", width: 1200, height: 750 },
+  peek: { src: "/case-studies/nordic-logic/peek-home.jpg", alt: "Nordic Logic’s home page: Your carriers owe you, No setup fee, over the client portal’s overview", width: 1200, height: 750 },
   // Measured on the built page at 1440×900: 10.3 screens on 2026-10-13; 11.9 on 2026-10-19 with the Brand section, image
   // first and held to about two screens (Liam: no more than two): the lockup's construction on the dot grid, the strategy
   // row, and one bento. The system strip it replaced left How it works. 14.9 on 2026-10-26 with more of the live site
   // (Liam: the site wasn't shown enough): the hero's whole film in a taller tray (1.65), What this costs in the
-  // Solution, Where the money hides opening How it works, three phones in Impact.
-  screenCap: 15,
-  budget: { ...STANDARD_BUDGET, hero: 1.65, signature: 3.45, supporting: 4.9, challenges: 1.5, outcome: 1.45 },
+  // Solution, Where the money hides opening How it works, three phones in Impact. 15.96 on 2026-12-06 with the Dashboard
+  // after Brand (1.08: the portal film and what it shares with the site; Liam raised the cap to 16).
+  screenCap: 16,
+  budget: { ...STANDARD_BUDGET, hero: 1.65, signature: 3.45, supporting: 5.95, challenges: 1.5, outcome: 1.45 },
 };
