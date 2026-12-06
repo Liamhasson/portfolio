@@ -13,7 +13,6 @@ export function NordicLogicHeroVisual() {
         poster="/case-studies/nordic-logic/hero-live.jpg"
         label="Nordic Logic's home page arriving: Your carriers owe you builds over the dot grid, the line under it types No setup fee, No monthly fee, No minimum, No add-on fees and No fee unless we recover, while a cursor rests on Get my free audit; the client portal's overview sits below"
       />
-      <p className="label nl-sample">Portal figures are sample data</p>
     </div>
   );
 }

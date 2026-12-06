@@ -30,7 +30,7 @@ export const nordicLogic: CaseStudy = {
       happened:
         "The savings calculator needed a recovery rate, and Nordic Logic had no completed recovery to take one from. An early build showed 2.13%, a number the AI had made up.",
       did: "I asked where every figure came from. Published rates run from 1% to 20% and rise with the vendor's cut, so I used the lowest range as a range, then narrowed it to Emil's own estimate.",
-      changed: "A conservative 1–3% range, stated as an estimate, and the worked examples marked as sample data.",
+      changed: "A conservative 1–3% range, stated as an estimate.",
     },
     {
       kind: "design",

@@ -98,7 +98,7 @@ export function NordicLogicBrand({ kind, title }: { kind: "supporting"; title: s
 
       <div className="b3-bento">
         <div className="b3-card c-work b3-inv lead">
-          <div className="doc"><Image src="/case-studies/nordic-logic/invoice.png" alt="A FedEx Ground invoice from the site, marked sample data, with two findings called out: the billable weight is 25 lb, not 42, and $25.97 was overcharged" width={840} height={740} sizes="(min-width: 1100px) 32vw, 100vw" /></div>
+          <div className="doc"><Image src="/case-studies/nordic-logic/invoice.png" alt="A FedEx Ground invoice from the site, with two findings called out: the billable weight is 25 lb, not 42, and $25.97 was overcharged" width={840} height={740} sizes="(min-width: 1100px) 32vw, 100vw" /></div>
           <div className="foot"><p className="label">Documents, not drawings</p><p className="t">The finding is shown on the document.</p></div>
         </div>
         <div className="b3-card c-sys b3-colour">
@@ -140,7 +140,7 @@ export function NordicLogicBrand({ kind, title }: { kind: "supporting"; title: s
         </div>
         <div className="b3-card c-prod b3-prod">
           <Image src="/case-studies/nordic-logic/brand-portal.jpg" alt="The client portal: the mark on its tile at the top of the dark sidebar" width={940} height={480} sizes="(min-width: 1100px) 22vw, 100vw" />
-          <div className="foot"><p className="label">The client portal · sample data</p><p className="t">The mark carries into the product.</p></div>
+          <div className="foot"><p className="label">The client portal</p><p className="t">The mark carries into the product.</p></div>
         </div>
       </div>
     </section>
