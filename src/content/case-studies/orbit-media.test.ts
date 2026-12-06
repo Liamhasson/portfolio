@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
-import { AV1_LEVEL, ORBIT_CHALLENGE_MEDIA, ORBIT_COMIC_MEDIA, ORBIT_LAB, ORBIT_LOOPS, ORBIT_MORE, ORBIT_POSES, ORBIT_PROBLEM_LOOP, ORBIT_REEL, ORBIT_TODAY_LOOP, av1Type } from "./orbit-media";
+import { AV1_LEVEL, ORBIT_CHALLENGE_MEDIA, ORBIT_COMIC_MEDIA, ORBIT_LAB, ORBIT_LOOPS, ORBIT_MORE, ORBIT_POSES, ORBIT_PROBLEM_LOOP, ORBIT_TODAY_LOOP, av1Type } from "./orbit-media";
 
 const pub = (p: string) => path.join(process.cwd(), "public", p);
 const exists = (p: string) => fs.existsSync(pub(p));
@@ -88,7 +88,7 @@ describe("Orbit media", () => {
       expect(loop.alt.length, `${id} alt`).toBeGreaterThan(10);
       expect(fs.statSync(pub(loop.src)).size, `${id} size`).toBeLessThanOrEqual(1_500_000);
     }
-    expect(Object.keys(ORBIT_LOOPS)).toEqual(["swell", "board", "ask"]);
+    expect(Object.keys(ORBIT_LOOPS)).toEqual(["swell", "board", "guess", "ask", "explain", "teach"]);
   });
 
   test("rects are well-formed; swell has the test chip's measured rect and text", () => {
@@ -181,15 +181,19 @@ describe("Orbit media", () => {
     // the still it replaced is gone
     expect(exists("/case-studies/orbit/problem-today.webp")).toBe(false);
   });
-  test("the Solution reel: mp4, webm and poster, its AV1 level, 24 to 31 s long", () => {
-    for (const f of [ORBIT_REEL.src, ORBIT_REEL.poster!, ORBIT_REEL.src.replace(/\.mp4$/, ".webm")]) expect(exists(f), f).toBe(true);
-    expect(av1Type(AV1_LEVEL.loops)).toContain(av1Codec(pub(ORBIT_REEL.src.replace(/\.mp4$/, ".webm")))!);
-    // the mp4's length, from its movie header (mvhd: version 0, timescale then duration)
-    const b = fs.readFileSync(pub(ORBIT_REEL.src));
-    const m = b.indexOf("mvhd");
-    const seconds = b.readUInt32BE(m + 20) / b.readUInt32BE(m + 16);
-    expect(seconds).toBeGreaterThan(24);
-    expect(seconds).toBeLessThan(31);
-    expect([ORBIT_REEL.width, ORBIT_REEL.height]).toEqual([780, 1688]);
+  test("the Solution's four step loops: mp4, webm and poster, their AV1 level, 4 to 20 s each", () => {
+    for (const id of ["guess", "ask", "explain", "teach"] as const) {
+      const m = ORBIT_LOOPS[id];
+      for (const f of [m.src, m.poster!, m.src.replace(/\.mp4$/, ".webm")]) expect(exists(f), f).toBe(true);
+      expect(av1Type(AV1_LEVEL.loops)).toContain(av1Codec(pub(m.src.replace(/\.mp4$/, ".webm")))!);
+      // the mp4's length, from its movie header (mvhd: version 0, timescale then duration)
+      const b = fs.readFileSync(pub(m.src));
+      const h = b.indexOf("mvhd");
+      const seconds = b.readUInt32BE(h + 20) / b.readUInt32BE(h + 16);
+      expect(seconds, id).toBeGreaterThan(4);
+      expect(seconds, id).toBeLessThan(20);
+    }
+    // the reel they replaced is gone
+    expect(exists("/case-studies/orbit/loops/reel.mp4")).toBe(false);
   });
 });

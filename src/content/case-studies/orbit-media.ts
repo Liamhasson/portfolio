@@ -3,8 +3,9 @@ import duolingoCues from "../../../public/case-studies/orbit/problem/duolingo.cu
 import knowunityCues from "../../../public/case-studies/orbit/problem/knowunity.cues.json";
 
 /** Orbit's recorded moments, from the public preview at the snapshot's commit (scripts/capture/orbit-clip.mjs), the ones the
- *  page shows: the hero's swell, the board (Impact) and ask (How it was built). The Solution plays its own reel. */
-export type LoopId = "swell" | "board" | "ask";
+ *  page shows: the hero's swell, the board (Impact), and the Solution's four steps, each its own loop (round 4): guess, ask,
+ *  explain, teach. */
+export type LoopId = "swell" | "board" | "guess" | "ask" | "explain" | "teach";
 
 /** The app's MOODS, in the app's order. */
 export type Mood = "calm" | "search" | "think" | "combo" | "explain" | "proud" | "sleep" | "wrong" | "focus" | "stuck" | "shelter" | "recovered";
@@ -24,15 +25,10 @@ const loop = (id: LoopId, alt: string): Media & { rects: string } => ({
 export const ORBIT_LOOPS: Record<LoopId, Media & { rects: string }> = {
   swell: loop("swell", "Orbit's Today screen, then the class: their guess, Orbit sketching the AD 43 board, a question answered right, and back to Today."),
   board: loop("board", "The AD 43 board draws itself, line by line, as Orbit says Rome took almost all of Britain."),
+  guess: loop("guess", "Before the class, Orbit asks why the Romans left. They pick Boudicca's revolt, a guess, and Orbit says Hold on to that."),
   ask: loop("ask", "A right answer turns green. Three right in a row, and Orbit's Three in a row cutout plays."),
-};
-
-/** The Solution's reel (orbit-clip.mjs reel): one strong run of the class, its moments in order with 0.25 s fades,
- *  played on its own clock while the Solution is on screen. */
-export const ORBIT_REEL: Media = {
-  src: `${BASE}/loops/reel.mp4`, poster: `${BASE}/loops/reel.jpg`,
-  alt: "One class in Orbit: Today and the swell into the class, their guess and Hold on to that, the AD 43 board drawing, a right answer, three in a row, and the class end.",
-  ...SCREEN,
+  explain: loop("explain", "A wrong answer: Orbit explains why it isn't a corner, then asks again with the answers in a new order, and they get it."),
+  teach: loop("teach", "Teach Orbit: Orbit says Rome left because Boudicca beat its army, and they put him right."),
 };
 
 /** The hero's composed final frame (the phone on Today, Orbit calm in front of its left edge; on phones on its top edge, by the upper-left corner): the reduced-motion and

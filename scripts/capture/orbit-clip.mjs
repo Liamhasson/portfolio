@@ -152,14 +152,14 @@ const SPECS = {
     async run({ page, p, rec }) {
       await openClass(page);
       await start(page);
-      await p.waitBubble(/Boudicca/);
-      await sleep(1700);                       // the question writes itself and circles; wait till it is still
+      await sleep(900);                        // the swell into the class has played
       await rec.begin();
-      rec.mark("a");
-      await sleep(1100);                       // the question and her options, at rest
+      rec.mark("a");                           // round 4: from the class opening, so the question writes itself and circles
+      await p.waitBubble(/Boudicca/);
+      await sleep(2600);                       // the question and their options, at rest, long enough to read
       await p.tap(/Boudicca/);
       await p.waitLine(/Hold on to that/);
-      await sleep(900);
+      await sleep(1800);
       rec.mark("b");
       return { segments: [["a", "b"]], poster: 0.6 };
     },

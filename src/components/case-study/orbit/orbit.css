@@ -74,6 +74,7 @@
 [data-world="orbit"] .pm-glass { position: absolute; overflow: hidden; background: #0b0d18; }
 [data-world="orbit"] .pm-screen { position: absolute; overflow: hidden; }
 [data-world="orbit"] .pm-screen video { display: block; width: 100%; height: 100%; object-fit: contain; }
+[data-world="orbit"] .pm-status { position: absolute; left: 0; top: 0; display: block; color: #eef0f8; fill: currentColor; }
 [data-world="orbit"] .pm-island { position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); border-radius: 999px; background: #000; pointer-events: none; }
 
 /* ------------------------------ 3 problem: the statement, Duolingo and Knowunity as they are, real voices: one desktop screen ------------------------------ */
@@ -159,16 +160,16 @@
 [data-world="orbit"] .solution { padding: calc(var(--u) * 112) 0 calc(var(--u) * 140); }
 [data-world="orbit"] .sol { display: grid; grid-template-columns: calc(var(--u) * 560) minmax(0, 1fr); column-gap: calc(var(--u) * 96); padding: 0 calc(var(--u) * 72); }
 [data-world="orbit"] .sol-steps { grid-column: 1; grid-row: 1; }
-[data-world="orbit"] .sol-open { min-height: 72svh; }
+[data-world="orbit"] .sol-open { min-height: 56svh; }
 [data-world="orbit"] .sol-open .title { margin-left: calc(var(--u) * -3); }
 [data-world="orbit"] .sol-open .display { margin-top: calc(var(--u) * 40); max-width: 16ch; }
 [data-world="orbit"] .solution .src { font: 400 max(11px, calc(var(--u) * 11))/1.45 var(--mono); letter-spacing: .04em; color: var(--muted-2); }
 [data-world="orbit"] .sol-open .src { margin-top: calc(var(--u) * 20); }
-[data-world="orbit"] .sol-step { min-height: max(calc(var(--u) * 540), 64svh); border-top: calc(var(--u) * 1) solid var(--line); padding-top: calc(var(--u) * 64); }
+[data-world="orbit"] .sol-step { min-height: max(calc(var(--u) * 440), 52svh); border-top: calc(var(--u) * 1) solid var(--line); padding-top: calc(var(--u) * 64); }
 /* the step on the phone: its caption in ink; the others' captions quiet (still AA: muted is 7:1 on the night) */
 [data-world="orbit"] .sol-step .cap6 { color: var(--muted); transition: color .5s var(--settle); }
 [data-world="orbit"] .sol-step[data-on="yes"] .cap6 { color: var(--ink); }
-[data-world="orbit"] .sol-step:last-child { min-height: 78svh; }
+[data-world="orbit"] .sol-step:last-child { min-height: 64svh; }
 [data-world="orbit"] .sol-n { font: 400 max(11px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; color: var(--being); }
 [data-world="orbit"] .cap6 { margin-top: calc(var(--u) * 18); font-size: calc(var(--u) * 34); font-weight: 400; line-height: 1.12; letter-spacing: -.014em; }
 [data-world="orbit"] .chipr { margin-top: calc(var(--u) * 34); padding: calc(var(--u) * 20) calc(var(--u) * 22) calc(var(--u) * 18); border-radius: calc(var(--u) * 16); background: var(--panel); box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--line); max-width: calc(var(--u) * 480); }
@@ -178,7 +179,13 @@
 [data-world="orbit"] .chipr .src { margin-top: calc(var(--u) * 12); }
 [data-world="orbit"] .sol-pin { --sol-h: min(calc(100svh - 140px), calc(var(--u) * 860)); grid-column: 2; grid-row: 1; align-self: start; position: sticky; top: max(116px, calc((100svh - var(--sol-h)) / 2)); height: var(--sol-h); }
 [data-world="orbit"] .sol-pin .sol-stage { position: absolute; inset: 0; }
-[data-world="orbit"] .sol-reel { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+/* the four steps' loops, stacked on the glass: the step's own one shows, the rest wait, a soft cross-fade between them */
+[data-world="orbit"] .sol-loops { position: absolute; inset: 0; }
+[data-world="orbit"] .sol-loop { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .35s ease-out; }
+[data-world="orbit"] .sol-loop[data-on="yes"] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { [data-world="orbit"] .sol-loop { transition: none; } }
+/* each step's own loop in the flat mockup: only below 1100 px, where no phone is pinned */
+[data-world="orbit"] .sol-mob { display: none; }
 [data-world="orbit"] .sol-fill { display: block; }
 
 /* ------------------------------ 5 character (character.tsx) ------------------------------ */
@@ -283,7 +290,8 @@
   [data-world="orbit"] .sol { display: flex; flex-direction: column; padding: 0 calc(var(--u) * 16); }
   [data-world="orbit"] .sol-steps { display: contents; }
   [data-world="orbit"] .sol-open { order: 0; min-height: 0; padding-bottom: 0; }
-  [data-world="orbit"] .sol-pin { order: 1; align-self: stretch; position: relative; top: auto; height: calc(var(--u) * 560); margin: calc(var(--u) * 24) calc(var(--u) * -16) 0; }
+  [data-world="orbit"] .sol-pin { display: none; }
+  [data-world="orbit"] .sol-mob { display: block; width: 58%; margin: calc(var(--u) * 20) auto calc(var(--u) * 4); }
   [data-world="orbit"] .sol-step { order: 2; }
   [data-world="orbit"] .sol-open .display { margin-top: calc(var(--u) * 16); }
   [data-world="orbit"] .sol-step, [data-world="orbit"] .sol-step:last-child { display: block; min-height: 0; border-top: 0; padding: 0; margin-top: calc(var(--u) * 48); }

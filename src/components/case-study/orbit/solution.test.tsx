@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { AV1_LEVEL, ORBIT_REEL, ORBIT_SOLUTION_STILL, av1Type } from "@/content/case-studies/orbit-media";
+import { AV1_LEVEL, ORBIT_LOOPS, ORBIT_SOLUTION_STILL, av1Type } from "@/content/case-studies/orbit-media";
 import { ORBIT_STAGE } from "./hero-orbit";
 import { ORBIT_RESEARCH, OrbitSolution, SOLUTION_OPEN, SOLUTION_SMALL_PRINT, SOLUTION_STEPS } from "./solution";
 import {
@@ -55,7 +55,9 @@ afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 let clock = 0;
 /** Runs the frames asked for, `ms` later than the last. */
 const flush = (ms = 16) => act(() => { clock += ms; const f = frames; frames = []; f.forEach((cb) => cb(clock)); });
-const reelOf = (c: HTMLElement) => c.querySelector<HTMLVideoElement>(".sol-pin video")!;
+const loopsOf = (c: HTMLElement) => [...c.querySelectorAll<HTMLVideoElement>(".sol-pin video.sol-loop")];
+const onLoop = (c: HTMLElement) => loopsOf(c).find((v) => v.dataset.on === "yes")!;
+const STEPS = ["guess", "ask", "explain", "teach"] as const;
 const nearOf = () => observers.find((o) => o.opts?.rootMargin === "100% 0px" && o.targets[0]?.classList.contains("sol"))!;
 const seenOf = () => observers.find((o) => o.targets[0]?.classList.contains("sol-pin") && !o.opts?.rootMargin)!;
 
@@ -66,7 +68,7 @@ describe("the words", () => {
     expect(steps.map((s) => s.getAttribute("data-step"))).toEqual(["guess", "ask", "explain", "teach"]);
     expect(steps.map((s) => s.querySelector(".cap6")?.textContent)).toEqual([
       "A guess before the class.", "A question one step later.",
-      "Grades the question, not them.", "Teach Orbit. They put him right.",
+      "Wrong? Orbit explains why.", "Teach Orbit. They put him right.",
     ]);
     expect(steps.map((s) => s.querySelector(".sol-n")?.textContent)).toEqual(["01", "02", "03", "04"]);
     expect(container.textContent).not.toMatch(/draws itself/);
@@ -109,48 +111,67 @@ describe("the words", () => {
   });
 });
 
-describe("the reel", () => {
-  test("one reel on the phone: muted, inline, looping, webm before mp4, its poster; no other video in the section", () => {
+describe("each step's own loop (round 4)", () => {
+  test("four loops on the one phone, one per step in order: muted, inline, looping, webm before mp4, each its poster", () => {
     const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
-    const vids = container.querySelectorAll("video");
-    expect(vids).toHaveLength(1);
-    const v = reelOf(container);
-    expect(v.muted).toBe(true);
-    expect(v.hasAttribute("playsinline")).toBe(true);
-    expect(v.loop).toBe(true);
-    expect(v.getAttribute("poster")).toBe(ORBIT_REEL.poster);
-    expect(v.getAttribute("aria-label")).toBe(ORBIT_REEL.alt);
-    expect([...v.querySelectorAll("source")].map((x) => [x.getAttribute("src"), x.getAttribute("type")])).toEqual([
-      [ORBIT_REEL.src.replace(/\.mp4$/, ".webm"), av1Type(AV1_LEVEL.loops)], [ORBIT_REEL.src, "video/mp4"],
-    ]);
-    expect(container.querySelectorAll(".sol-step video, .sol-step .phone-stage")).toHaveLength(0);
+    const vids = loopsOf(container);
+    expect(vids.map((v) => v.dataset.step)).toEqual([...STEPS]);
+    vids.forEach((v, i) => {
+      const m = ORBIT_LOOPS[STEPS[i]];
+      expect(v.muted).toBe(true);
+      expect(v.hasAttribute("playsinline")).toBe(true);
+      expect(v.loop).toBe(true);
+      expect(v.getAttribute("poster")).toBe(m.poster);
+      expect(v.getAttribute("aria-label")).toBe(m.alt);
+      expect([...v.querySelectorAll("source")].map((x) => [x.getAttribute("src"), x.getAttribute("type")])).toEqual([
+        [m.src.replace(/\.mp4$/, ".webm"), av1Type(AV1_LEVEL.loops)], [m.src, "video/mp4"],
+      ]);
+    });
+    expect(container.querySelectorAll(".sol-step .phone-stage")).toHaveLength(0);
   });
 
-  test("the reel, its poster and the phone's still exist on disk", () => {
+  test("below 1100 px each step has its own loop in the flat mockup (hidden beside the pinned phone)", () => {
+    const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
+    for (const id of STEPS) {
+      const v = container.querySelector<HTMLVideoElement>(`.sol-step[data-step="${id}"] .sol-mob .pm .pm-screen video`);
+      expect(v?.dataset.src).toBe(ORBIT_LOOPS[id].src);
+    }
+  });
+
+  test("the loops, their posters and the phone's still exist on disk", () => {
     const pub = (p: string) => path.join(process.cwd(), "public", p);
-    for (const f of [ORBIT_REEL.src, ORBIT_REEL.poster!, ORBIT_SOLUTION_STILL.src]) expect(fs.existsSync(pub(f)), f).toBe(true);
+    for (const id of STEPS) {
+      const m = ORBIT_LOOPS[id];
+      for (const f of [m.src, m.poster!, m.src.replace(/\.mp4$/, ".webm")]) expect(fs.existsSync(pub(f)), f).toBe(true);
+    }
+    expect(fs.existsSync(pub(ORBIT_SOLUTION_STILL.src))).toBe(true);
   });
 
-  test("the screen never changes with the steps: the same reel, never sought, its source unchanged", () => {
+  test("the phone shows the step at the reading line: the first before any, then each step's own loop from its start", () => {
     const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
-    const v = reelOf(container);
-    const set = vi.fn();
-    Object.defineProperty(v, "currentTime", { configurable: true, get: () => 3, set });
     act(() => nearOf().cb([{ isIntersecting: true, intersectionRatio: 1 }]));
     act(() => seenOf().cb([{ isIntersecting: true, intersectionRatio: 1 }]));
-    for (const t of [[900, 1500, 2100, 2700], [-100, 300, 900, 1500], [-1500, -900, -300, 300]]) {
-      tops = t;
-      act(() => { window.dispatchEvent(new Event("scroll")); });
-      flush();
-    }
-    expect(reelOf(container)).toBe(v);
-    expect(set).not.toHaveBeenCalled();
-    expect(v.querySelector("source:last-child")?.getAttribute("src")).toBe(ORBIT_REEL.src);
+    tops = [900, 1500, 2100, 2700];
+    flush();
+    expect(onLoop(container).dataset.step).toBe("guess");
+    const play = vi.mocked(HTMLMediaElement.prototype.play), pause = vi.mocked(HTMLMediaElement.prototype.pause);
+    const set = vi.fn();
+    const explain = loopsOf(container)[2];
+    Object.defineProperty(explain, "currentTime", { configurable: true, get: () => 0, set });
+    play.mockClear(); pause.mockClear();
+    tops = [-1200, -600, 0, 600];   // explain's top is past the line (55% of 768)
+    act(() => { window.dispatchEvent(new Event("scroll")); });
+    flush();
+    expect(onLoop(container)).toBe(explain);
+    expect(loopsOf(container).filter((v) => v.dataset.on === "yes")).toHaveLength(1);
+    expect(set).toHaveBeenCalledWith(0);
+    expect(play.mock.contexts).toContain(explain);
+    expect(pause.mock.contexts).toContain(loopsOf(container)[0]);
   });
 
-  test("on screen the reel plays and the motion runs; off screen both stop", () => {
+  test("on screen the step's loop plays and the motion runs; off screen both stop", () => {
     const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
-    const v = reelOf(container);
+    const v = loopsOf(container)[0];
     const play = vi.mocked(HTMLMediaElement.prototype.play), pause = vi.mocked(HTMLMediaElement.prototype.pause);
     act(() => nearOf().cb([{ isIntersecting: true, intersectionRatio: 1 }]));
     act(() => seenOf().cb([{ isIntersecting: true, intersectionRatio: 1 }]));
@@ -166,9 +187,9 @@ describe("the reel", () => {
     expect(frames.length).toBe(0);
   });
 
-  test("reduced motion, even switched on while here: no float, no loop of frames, the reel paused", () => {
+  test("reduced motion, even switched on while here: no float, no loop of frames, the loop paused", () => {
     const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
-    const v = reelOf(container);
+    const v = loopsOf(container)[0];
     act(() => nearOf().cb([{ isIntersecting: true, intersectionRatio: 1 }]));
     act(() => seenOf().cb([{ isIntersecting: true, intersectionRatio: 1 }]));
     flush();
@@ -189,7 +210,7 @@ describe("the reel", () => {
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
   });
 
-  test("no WebGL2 (as in jsdom): the phone shows its still, the reel's poster in the phone", () => {
+  test("no WebGL2 (as in jsdom): the phone shows its still", () => {
     const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
     expect(container.querySelector(".sol-pin .phone-stage")?.getAttribute("data-mode")).toBe("still");
     expect(container.querySelector(".sol-pin img.phone-stage-still")?.getAttribute("src")).toBe(ORBIT_SOLUTION_STILL.src);
@@ -207,11 +228,11 @@ describe("the reel", () => {
     expect(container.querySelector(".sol-step[data-on=yes]")).toBeNull();
   });
 
-  test("unmount lets go of the listeners and pauses the reel", () => {
+  test("unmount lets go of the listeners and pauses the loops", () => {
     const remove = vi.spyOn(window, "removeEventListener");
     const { container, unmount } = render(<OrbitSolution kind="signature" title="Solution" />);
     act(() => nearOf().cb([{ isIntersecting: true, intersectionRatio: 1 }]));
-    const v = reelOf(container);
+    const v = loopsOf(container)[0];
     const pause = vi.mocked(HTMLMediaElement.prototype.pause);
     pause.mockClear();
     unmount();

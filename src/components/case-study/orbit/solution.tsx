@@ -1,17 +1,20 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import { AV1_LEVEL, ORBIT_REEL, ORBIT_SOLUTION_STILL, av1Type } from "@/content/case-studies/orbit-media";
+import { AV1_LEVEL, ORBIT_LOOPS, ORBIT_SOLUTION_STILL, av1Type } from "@/content/case-studies/orbit-media";
+import { AppScreen } from "./app-screen";
 import { createGlassFill } from "./glass-fill";
 import { PhoneStage, type PhoneStageHandle } from "./phone-stage";
 import { chapterAt, drift, pinProgress, scrollPose, springStep, stackPose, type Step } from "./solution-pin";
 
-/* Board 04 · Solution, round 3 (spec 2026-12-06 §4). One phone, one reel: the class's strongest moments on the phone's
-   glass, on their own clock, never tied to the steps. From 1100 px the four steps scroll on the left and the phone stays
-   on the right; as the page goes through the steps it comes a little closer and swings round toward us (scrollPose),
-   chasing that pose with a soft spring (springStep), and it floats on top (drift), so it is never fully still. The step
-   under the reading line brightens its caption (text only). Below 1100 px the phone sits above the steps and floats.
-   Reduced motion or no WebGL2: the same phone, still, on the reel's poster (PhoneStage's still). Captions, chips and the
-   small print are the board's wording (ruling R6); each chip's source links to the paper. */
+/* Board 04 · Solution, round 4 (Liam: "each solution should have its own mockup showing exactly what it refers to"; one
+   phone, he chose). From 1100 px the four steps scroll on the left and the phone stays on the right; each step plays its
+   own loop on the phone's glass (ORBIT_LOOPS guess, ask, explain, teach), switching as its step reaches the reading line,
+   from its start, a soft cross-fade between them. As the page goes through the steps the phone comes a little closer and
+   swings round toward us (scrollPose), chasing that pose with a soft spring (springStep), and it floats (drift), so it is
+   never fully still. The step under the reading line brightens its caption. Below 1100 px there is no pinned phone: each
+   step shows its own loop in the page's flat phone mockup under its caption. Reduced motion or no WebGL2: the same phone,
+   still (PhoneStage's still). Chips and the small print are the board's wording (ruling R6); each chip's source links to
+   the paper. */
 
 export const SOLUTION_OPEN = "Built for one date in their calendar.";
 export const SOLUTION_SMALL_PRINT = "Research on learning, not a test of Orbit.";
@@ -19,7 +22,7 @@ export const SOLUTION_SMALL_PRINT = "Research on learning, not a test of Orbit."
 export const SOLUTION_STEPS: readonly { id: Step; n: string; caption: string }[] = [
   { id: "guess", n: "01", caption: "A guess before the class." },
   { id: "ask", n: "02", caption: "A question one step later." },
-  { id: "explain", n: "03", caption: "Grades the question, not them." },
+  { id: "explain", n: "03", caption: "Wrong? Orbit explains why." },
   { id: "teach", n: "04", caption: "Teach Orbit. They put him right." },
 ];
 
@@ -68,34 +71,50 @@ type Axis = { x: number; v: number };
 export function OrbitSolution({ kind, title }: { kind: "signature"; title: string }) {
   const id = useId();
   const rootRef = useRef<HTMLDivElement>(null), pinRef = useRef<HTMLDivElement>(null), stageRef = useRef<PhoneStageHandle>(null);
-  const fillRef = useRef<HTMLCanvasElement>(null), videoRef = useRef<HTMLVideoElement>(null);
+  const fillRef = useRef<HTMLCanvasElement>(null);
   const [chapter, setChapter] = useState(0);
 
   useEffect(() => {
-    const root = rootRef.current!, pin = pinRef.current!, video = videoRef.current as FrameVideo | null;
+    const root = rootRef.current!, pin = pinRef.current!;
+    // the steps' loops on the glass, in step order; `cur` plays (chapter 0, before the first step, shows the first)
+    const vids = [...pin.querySelectorAll<FrameVideo>("video.sol-loop")];
+    let cur = 0;
+    const show = () => vids.forEach((v, k) => { v.dataset.on = k === cur ? "yes" : "no"; });
+    show();
     const steps = [...root.querySelectorAll<HTMLElement>(".sol-step")];
     const reduceQ = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     const fill = fillRef.current ? createGlassFill(fillRef.current) : null;
-    let near = false, inView = false, raf = 0, last = -1, on = -1, vfc = 0;
+    let near = false, inView = false, raf = 0, last = -1, on = -1, vfc = 0, vfcOf: FrameVideo | null = null;
     let s: { yaw: Axis; pitch: Axis; scale: Axis } | null = null;
     const reduced = () => reduceQ?.matches ?? false;
 
-    // the glass around the app follows the reel's frames
-    const paint = () => { if (fill && video) fill.paint(video); };
+    // the glass around the app follows the playing loop's frames
+    const paint = () => { const v = vids[cur]; if (fill && v) fill.paint(v); };
     const watchFill = (go: boolean) => {
-      if (vfc && video) video.cancelVideoFrameCallback?.(vfc);
-      vfc = 0;
+      if (vfc && vfcOf) vfcOf.cancelVideoFrameCallback?.(vfc);
+      vfc = 0; vfcOf = null;
+      const video = vids[cur];
       if (!go || !fill || !video?.requestVideoFrameCallback) return;
       const each = () => { paint(); vfc = video.requestVideoFrameCallback!(each); };
-      vfc = video.requestVideoFrameCallback(each);
+      vfcOf = video; vfc = video.requestVideoFrameCallback(each);
     };
-    video?.addEventListener("loadeddata", paint);
+    const onLoaded = (e: Event) => { if (e.target === vids[cur]) paint(); };
+    vids.forEach((v) => v.addEventListener("loadeddata", onLoaded));
 
-    /** The reel plays while the phone is on screen and motion is allowed; it is never sought or restarted. */
+    /** The step's loop plays while the phone is on screen and motion is allowed. */
     const play = () => {
+      const video = vids[cur];
       if (!video) return;
       if (inView && !reduced()) { video.preload = "auto"; void video.play()?.catch(() => {}); watchFill(true); }
       else { video.pause(); watchFill(false); }
+    };
+    /** A new step at the reading line: its loop, from its start, cross-fades in; the last one stops. */
+    const switchTo = (i: number) => {
+      if (i === cur || !vids[i]) return;
+      vids[cur]?.pause();
+      cur = i;
+      try { vids[cur].currentTime = 0; } catch { /* not loaded yet: it starts at 0 anyway */ }
+      show(); paint(); play();
     };
 
     /** The pose the page asks for now: from the scroll beside the steps, the phone layout's lean above them. */
@@ -114,7 +133,7 @@ export function OrbitSolution({ kind, title }: { kind: "signature"; title: strin
       raf = 0;
       if (!near || !shown(pin)) { last = -1; return; }
       const { pose, c } = target();
-      if (c !== on) { on = c; setChapter(c); }
+      if (c !== on) { on = c; setChapter(c); switchTo(Math.max(c, 1) - 1); }
       if (reduced()) { s = null; last = -1; stageRef.current?.setPose(pose); return; }   // still: the pose, no spring, no float
       const dt = last < 0 ? 0 : (now - last) / 1000;
       last = now;
@@ -145,8 +164,7 @@ export function OrbitSolution({ kind, title }: { kind: "signature"; title: strin
       removeEventListener("scroll", schedule); removeEventListener("resize", schedule);
       reduceQ?.removeEventListener?.("change", onMotion);
       watchFill(false);
-      video?.removeEventListener("loadeddata", paint);
-      video?.pause();
+      vids.forEach((v) => { v.removeEventListener("loadeddata", onLoaded); v.pause(); });
     };
   }, []);
 
@@ -163,6 +181,7 @@ export function OrbitSolution({ kind, title }: { kind: "signature"; title: strin
             <article key={s.id} className="sol-step" data-step={s.id} data-on={chapter === i + 1 ? "yes" : undefined}>
               <p className="sol-n">{s.n}</p>
               <h3 className="cap6">{s.caption}</h3>
+              <div className="sol-mob"><AppScreen m={ORBIT_LOOPS[s.id]} /></div>
               <Chip r={ORBIT_RESEARCH[s.id]} />
             </article>
           ))}
@@ -171,10 +190,17 @@ export function OrbitSolution({ kind, title }: { kind: "signature"; title: strin
           <PhoneStage ref={stageRef} className="sol-stage" pose={scrollPose(0, { width: 600, height: 760 })} still={ORBIT_SOLUTION_STILL}
             fill={<canvas ref={fillRef} className="sol-fill" aria-hidden="true" />}
             screen={
-              <video ref={videoRef} className="sol-reel" muted playsInline loop preload="none" poster={ORBIT_REEL.poster} aria-label={ORBIT_REEL.alt}>
-                <source src={ORBIT_REEL.src.replace(/\.mp4$/, ".webm")} type={av1Type(AV1_LEVEL.loops)} />
-                <source src={ORBIT_REEL.src} type="video/mp4" />
-              </video>
+              <div className="sol-loops">
+                {SOLUTION_STEPS.map((s) => {
+                  const m = ORBIT_LOOPS[s.id];
+                  return (
+                    <video key={s.id} className="sol-loop" data-step={s.id} muted playsInline loop preload="none" poster={m.poster} aria-label={m.alt}>
+                      <source src={m.src.replace(/\.mp4$/, ".webm")} type={av1Type(AV1_LEVEL.loops)} />
+                      <source src={m.src} type="video/mp4" />
+                    </video>
+                  );
+                })}
+              </div>
             } />
         </div>
       </div>
