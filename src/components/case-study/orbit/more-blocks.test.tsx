@@ -1,9 +1,14 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { ORBIT_CHALLENGE_BEFORE, ORBIT_CHALLENGE_MEDIA, ORBIT_LAB, ORBIT_PERSONAL } from "@/content/case-studies/orbit-media";
+import { ORBIT_CHALLENGE_BEFORE, ORBIT_CHALLENGE_MEDIA, ORBIT_LAB, ORBIT_PERSONAL, ORBIT_POSES } from "@/content/case-studies/orbit-media";
+import { orbit } from "@/content/case-studies/orbit";
+import { isStoryChallenge } from "@/lib/case-studies/types";
 import { OrbitBuilt, BUILT_LINE, BUILT_REPO, BUILT_STUDIO_SHOT } from "./built";
 import { OrbitPersonal, PERSONAL_LINE, PERSONAL_STEPS } from "./personal";
-import { OrbitChallengeExtras } from "./challenge-extras";
+import { FACT_CHECK, OrbitChallengeExtras } from "./challenge-extras";
+
+const second = orbit.challenges[1];
+const EXAMPLES = isStoryChallenge(second) ? second.examples ?? [] : [];
 import { OrbitOutcomeVisual, ORBIT_CLASSES } from "./outcome-visual";
 
 /* Round 3's last blocks (round 4: Personalization in place of Business): How it was built, each challenge's screen and Impact's three classes. Every one shows
@@ -77,24 +82,31 @@ describe("How it was built", () => {
   });
 });
 
-describe("Challenges' screens", () => {
-  test("each challenge shows its before and its after, whole, each with its tag and line", () => {
-    ORBIT_CHALLENGE_MEDIA.forEach((after, i) => {
-      const before = ORBIT_CHALLENGE_BEFORE[i];
-      const { container, unmount } = render(<OrbitChallengeExtras index={i} pair={{ before: "b line", after: "a line" }} />);
-      const sides = container.querySelectorAll(".ch-shot .ch-side");
-      expect(sides).toHaveLength(2);
-      const [b, a] = [...sides].map((f) => f.querySelector(".pm-screen video") as HTMLVideoElement);
-      expect(b.dataset.src).toBe(before.src);
-      expect(b.dataset.src).toMatch(/before-\d\.mp4$/);
-      expect(a.dataset.src).toBe(after.src);
-      expect(a.getAttribute("aria-label")).toBe(after.alt);
-      expect([...sides].map((f) => f.querySelector(".tag")?.textContent)).toEqual(["Before", "After"]);
-      expect([...sides].map((f) => f.querySelector("figcaption p")?.textContent)).toEqual(["b line", "a line"]);
-      unmount();
+describe("Challenges' examples (round 5)", () => {
+  test("the two challenges come from the build and the ideation; the second shows three examples, each a visual over its title, what went wrong and the fix", () => {
+    expect(orbit.challenges.map((c) => c.title)).toEqual(["The AI studio stalled at the build.", "Keeping AI on the plan."]);
+    const story = orbit.challenges[1];
+    if (!isStoryChallenge(story) || !story.examples) throw new Error("the second challenge has examples");
+    const { container } = render(<OrbitChallengeExtras index={1} examples={story.examples} />);
+    const items = [...container.querySelectorAll(".ch-ex")];
+    expect(items.map((li) => li.getAttribute("data-ex"))).toEqual(["bounce", "facts", "answer"]);
+    items.forEach((li, i) => {
+      expect(li.querySelector(".ex-vis")).toBeTruthy();
+      expect(li.querySelector(".ex-t")?.textContent).toBe(story.examples![i].title);
+      expect(li.querySelector(".ex-happened")?.textContent).toBe(story.examples![i].happened);
+      expect(li.querySelector(".ex-fix")?.textContent).toBe(story.examples![i].fix);
     });
-    const { container } = render(<OrbitChallengeExtras index={7} />);
-    expect(container.innerHTML).toBe("");
+    // bounce: his spheres bouncing today (Combo)
+    expect((items[0].querySelector("video") as HTMLVideoElement).dataset.src).toBe(ORBIT_POSES.combo.video);
+    // facts: the draft's claim beside what the check found
+    expect(items[1].querySelector(".draft q")?.textContent).toBe(FACT_CHECK.draft);
+    expect(items[1].querySelector(".checked")?.textContent).toContain(FACT_CHECK.checked);
+    // answer: the answer screen before and after the fix, each whole in the phone
+    const sides = [...items[2].querySelectorAll(".ch-side")];
+    expect(sides.map((f) => (f.querySelector(".pm-screen video") as HTMLVideoElement).dataset.src)).toEqual([ORBIT_CHALLENGE_BEFORE[0].src, ORBIT_CHALLENGE_MEDIA[0].src]);
+    expect(sides.map((f) => f.querySelector(".tag")?.textContent)).toEqual(["Before", "After"]);
+    // the first challenge has no examples, so nothing extra
+    expect(render(<OrbitChallengeExtras index={0} />).container.innerHTML).toBe("");
   });
 });
 
@@ -113,11 +125,11 @@ describe("all four, under reduced motion", () => {
     const { container } = render(<>
       <OrbitPersonal kind="supporting" title="Personalization" />
       <OrbitBuilt kind="supporting" title="How it was built" />
-      <OrbitChallengeExtras index={0} />
+      <OrbitChallengeExtras index={1} examples={EXAMPLES} />
       <OrbitOutcomeVisual />
     </>);
     allOn();
-    expect(videos(container)).toHaveLength(10); // Personalization 4, Built 1, a challenge's before and after 2, Impact 3
+    expect(videos(container)).toHaveLength(11); // Personalization 4, Built 1, the examples' bounce, before and after 3, Impact 3
     for (const v of videos(container)) {
       expect(v.getAttribute("poster")).toBeTruthy();
       expect(v.querySelector("source")).toBeNull();

@@ -35,10 +35,27 @@ export interface PairChallenge extends ChallengeBase {
   before: string;
   after: string;
 }
-export type Challenge = StepChallenge | PairChallenge;
+/** One example inside a story challenge: what went wrong, and the fix. `id` names the study's visual for it. */
+export interface ChallengeExample {
+  id: string;
+  title: string;
+  happened: string;
+  fix: string;
+}
+/** A challenge told as a short story, with examples under it (Orbit, round 5). The study's ChallengeExtras gets the
+ *  examples and sets each with its visual. */
+export interface StoryChallenge extends ChallengeBase {
+  story: string;
+  examples?: readonly ChallengeExample[];
+}
+export type Challenge = StepChallenge | PairChallenge | StoryChallenge;
 export const isPairChallenge = (c: Challenge): c is PairChallenge => "before" in c;
+export const isStoryChallenge = (c: Challenge): c is StoryChallenge => "story" in c;
 /** Every line of a challenge, in reading order (for checks over a study's words). */
-export const challengeTexts = (c: Challenge): string[] => (isPairChallenge(c) ? [c.title, c.before, c.after] : [c.title, c.happened, c.did, c.changed]);
+export const challengeTexts = (c: Challenge): string[] =>
+  isPairChallenge(c) ? [c.title, c.before, c.after]
+  : isStoryChallenge(c) ? [c.title, c.story, ...(c.examples ?? []).flatMap((e) => [e.title, e.happened, e.fix])]
+  : [c.title, c.happened, c.did, c.changed];
 
 export interface AtAGlance {
   role: string;

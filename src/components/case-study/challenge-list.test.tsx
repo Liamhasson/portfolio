@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { pulse } from "@/content/case-studies/pulse";
 import { ChallengeList } from "./challenge-list";
-import { isPairChallenge } from "@/lib/case-studies/types";
+import { isPairChallenge, isStoryChallenge } from "@/lib/case-studies/types";
 
 test("challenges: labelled section, one item per challenge, three parts each", () => {
   render(<ChallengeList challenges={pulse.challenges} />);
@@ -19,7 +19,7 @@ test("challenges: the did and changed parts render, inside an explicit list", ()
   expect(list).toHaveAttribute("role", "list");
   const [first] = within(list).getAllByRole("listitem");
   const c = pulse.challenges[0];
-  if (isPairChallenge(c)) throw new Error("Pulse tells its challenges as steps");
+  if (isPairChallenge(c) || isStoryChallenge(c)) throw new Error("Pulse tells its challenges as steps");
   expect(within(first).getByText(c.did)).toBeInTheDocument();
   expect(within(first).getByText(c.changed)).toBeInTheDocument();
 });

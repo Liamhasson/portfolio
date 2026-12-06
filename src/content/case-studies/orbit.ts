@@ -22,34 +22,33 @@ export const orbit: CaseStudy = {
     tools: ORBIT_TOOLS,
     type: "Personal project",
   },
-  challengesIntro: "8 simulated testers tried the real build at phone size.",
-  // Round 4 (Liam: told from the users' side, each a visual before and after with a short note; draft approved 6 Dec
-  // 2026). The facts: the answer gone after 1.3 s, 8 of 8 unsure; the right answer in the middle in all five class
-  // questions (the class file at ac77883), 3 of 8 noticed; in Practice, Next under the screen's edge, 8 of 8 looked for it.
+  // Round 5 (Liam, 6 Dec 2026: the challenges are the build's and the ideation's, not UI fixes; copy approved that day):
+  // two challenges. The studio: strong at research, slow and costly in the build, so he took design and build out of
+  // it. Keeping AI on the plan, with three examples: the spheres glued in place by a fix in one screen (17 Nov, 2f65bb6,
+  // the reason the lab became his source of truth); the first competitor grid saying Knowunity ignores the test date (it
+  // has an exam-date plan; every claim checked against an official source since 26 Nov); and the answer gone after
+  // 1.3 s, 8 of 8 testers unsure (fixed in the usability round, f3f87ea).
   challenges: [
     {
-      kind: "user",
-      title: "Users didn't know if they were right.",
-      before: "The answer vanished after 1.3 s. 8 of 8 weren't sure.",
-      after: "Now it turns green and waits.",
+      kind: "engineering",
+      title: "The AI studio stalled at the build.",
+      story: "Its agents were strong at research. In the build they were slow and costly, and each screen took many rounds. I moved design and build out of the studio: one agent, with my review after every part.",
     },
     {
-      kind: "user",
-      title: "Users could guess without reading.",
-      before: "The right answer was always in the middle. 3 of 8 noticed.",
-      after: "Now the order changes every time.",
-    },
-    {
-      kind: "user",
-      title: "Users couldn't find Next.",
-      before: "Next sat under the screen's edge. 8 of 8 looked for it.",
-      after: "Now Next comes on screen.",
+      kind: "design",
+      title: "Keeping AI on the plan.",
+      story: "With each new part, the AI made its own calls, even on things the plan had already settled. I let it decide what's objectively right and keep every decision in sight.",
+      examples: [
+        { id: "bounce", title: "Orbit lost his bounce.", happened: "A fix in one screen glued his spheres in place.", fix: "Every move is now tuned in his lab first." },
+        { id: "facts", title: "Strong research, wrong facts.", happened: "The first comparison got Knowunity wrong.", fix: "Every claim now links to its source." },
+        { id: "answer", title: "A basic answer state got skipped.", happened: "The answer vanished after 1.3 s, and 8 of 8 testers weren't sure if they were right.", fix: "Right answers now turn green and wait." },
+      ],
     },
   ],
   outcome: {
     lines: [
       "A working app you can open today.",
-      "8 of 8 simulated testers finished all 6 tasks without a hint. The three issues above were fixed the same day.",
+      "8 of 8 simulated testers finished all 6 tasks without a hint. Testing turned up three issues, all fixed the same day.",
     ],
     link: { href: ORBIT_PREVIEW_URL, label: "Try Orbit" },
   },

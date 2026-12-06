@@ -1,10 +1,11 @@
 import { useId, type ComponentType } from "react";
-import { isPairChallenge, type Challenge } from "@/lib/case-studies/types";
+import { isPairChallenge, isStoryChallenge, type Challenge, type ChallengeExample } from "@/lib/case-studies/types";
 
 /** Board frame 06 · Challenges: numbered, each with its chips (and final screen) from the study, then what happened,
     what I did and what it changed. A before-and-after challenge (Orbit) hands its two lines to the study's Extras, which
-    sets each under its screen. */
-export function ChallengeList({ challenges, intro, Extras, After }: { challenges: readonly Challenge[]; intro?: string; Extras?: ComponentType<{ index: number; pair?: { before: string; after: string } }>; After?: ComponentType }) {
+    sets each under its screen. A story challenge (Orbit, round 5) is its short story, then its examples, which the
+    study's Extras sets with their visuals. */
+export function ChallengeList({ challenges, intro, Extras, After }: { challenges: readonly Challenge[]; intro?: string; Extras?: ComponentType<{ index: number; pair?: { before: string; after: string }; examples?: readonly ChallengeExample[] }>; After?: ComponentType }) {
   const headingId = useId();
   return (
     <section aria-labelledby={headingId} className="f chal">
@@ -23,6 +24,11 @@ export function ChallengeList({ challenges, intro, Extras, After }: { challenges
             </div>
             {isPairChallenge(c) ? (
               Extras && <Extras index={i} pair={{ before: c.before, after: c.after }} />
+            ) : isStoryChallenge(c) ? (
+              <>
+                <p className="ch-story">{c.story}</p>
+                {c.examples && Extras && <Extras index={i} examples={c.examples} />}
+              </>
             ) : (
               <>
                 {Extras && <Extras index={i} />}

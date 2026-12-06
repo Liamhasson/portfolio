@@ -52,7 +52,8 @@ describe("case-study content", () => {
     const total = Object.values(orbit.budget).reduce((a, n) => a + n, 0);
     expect(orbit.screenCap).toBe(14);
     expect(Math.round(total * 10) / 10).toBe(12.6);
-    expect(orbit.challenges.every((c) => c.kind === "user")).toBe(true);
+    // round 5: the build's and the ideation's challenges, the studio (engineering) and keeping AI on the plan (design)
+    expect(orbit.challenges.map((c) => c.kind)).toEqual(["engineering", "design"]);
     const text = JSON.stringify(orbit);
     expect(text).toContain("8 of 8");
     expect(text).not.toMatch(/\d+%/);
