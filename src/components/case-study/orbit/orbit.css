@@ -407,7 +407,13 @@
 /* the studio page as a window: its own dark ground, a thin edge, never cropped */
 [data-world="orbit"] .bt-shot { margin: 0; }
 [data-world="orbit"] .bt-shot img, [data-world="orbit"] .bt-shot video { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 1058; object-fit: cover; border-radius: calc(var(--u) * 16); box-shadow: 0 0 0 1px var(--line-2); background: #0b0e1a; }
-[data-world="orbit"] .bt-shot figcaption { margin-top: calc(var(--u) * 16); }
+[data-world="orbit"] .bt-shot figcaption { display: grid; row-gap: calc(var(--u) * 8); margin-top: calc(var(--u) * 16); }
+[data-world="orbit"] .bt-line { max-width: 40ch; font-size: max(15px, calc(var(--u) * 17)); line-height: 1.45; color: var(--ink-2); }
+[data-world="orbit"] .strip-days { margin-top: calc(var(--u) * 72); }
+[data-world="orbit"] .strip-days .st-bar { stroke: var(--ink); }
+[data-world="orbit"] .strip-days .st-bracket path { stroke: var(--ink-3); }
+[data-world="orbit"] .strip-days .st-def { width: 9em; }
+[data-world="orbit"] .strip-days .st-v .st-studio { width: 9em; white-space: normal; }
 
 /* ------------------------------ 9 impact's visual (outcome-visual.tsx): three classes, each playing; it sits in Impact's grid ------------------------------ */
 /* round 4 (an approved cut): the three classes are a smaller row beside the lines, not a big row under them, so Impact

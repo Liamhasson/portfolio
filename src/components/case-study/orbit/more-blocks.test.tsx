@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ORBIT_CHALLENGE_BEFORE, ORBIT_CHALLENGE_MEDIA, ORBIT_LAB, ORBIT_PERSONAL } from "@/content/case-studies/orbit-media";
 import { orbit } from "@/content/case-studies/orbit";
 import { isStoryChallenge } from "@/lib/case-studies/types";
-import { OrbitBuilt, BUILT_LINE, BUILT_REPO, BUILT_STUDIO_SHOT } from "./built";
+import { OrbitBuilt, BUILT_LABELS, BUILT_LINE, BUILT_REPO, BUILT_STORY, BUILT_STUDIO_SHOT } from "./built";
+import { BUILD_DAYS, BUILD_MOMENTS, STUDIO_DAYS } from "./build-strip";
 import { OrbitPersonal, PERSONAL_LINE, PERSONAL_STEPS } from "./personal";
 import { OrbitChallengeExtras } from "./challenge-extras";
 import { DRIFTS } from "./drift-diagram";
@@ -66,11 +67,13 @@ describe("Personalization", () => {
 });
 
 describe("How it was built", () => {
-  test("the line, the studio story and the repo's counts", () => {
+  test("the line, the story of building it in code, and the repo's counts", () => {
     const { container } = render(<OrbitBuilt kind="supporting" title="How it was built" />);
     expect(screen.getByRole("heading", { level: 2, name: "How it was built" })).toBeTruthy();
     expect(screen.getByText(BUILT_LINE)).toBeTruthy();
-    expect(container.textContent).toContain("overran its budget");
+    expect(screen.getByText(BUILT_STORY)).toBeTruthy();
+    expect(container.textContent).not.toContain("overran");            // the studio's stall is Challenge 01's, told once
+    expect(BUILT_STORY).not.toMatch(/—|–|\(|actually|AI-native|leverag/);  // his voice (mytone.md)
     expect(container.querySelector(".repo")?.textContent).toContain(`${BUILT_REPO.commits} commits`);
     expect(container.querySelector(".repo")?.textContent).toContain(`${BUILT_REPO.testFiles} test files`);
   });
@@ -83,7 +86,15 @@ describe("How it was built", () => {
     expect(videos(container).map((v) => v.dataset.src)).toEqual([ORBIT_LAB.src]);
     expect(videos(container)[0].closest(".bt-shot")).toBeTruthy();
     expect(container.querySelector(".pm")).toBeNull();                    // the lab is a tool, not the app: no phone
-    expect([...container.querySelectorAll("figcaption")].map((f) => f.textContent)).toEqual(["My AI studio at work", "Tuned in the lab"]);
+    expect([...container.querySelectorAll(".bt-shot figcaption .label")].map((f) => f.textContent)).toEqual([BUILT_LABELS.studio.k, BUILT_LABELS.lab.k]);
+  });
+  test("the 3½ weeks as a pencil strip: the repo's commits each day, the studio's days and the moments", () => {
+    const { container } = render(<OrbitBuilt kind="supporting" title="How it was built" />);
+    expect(Object.values(BUILD_DAYS).reduce((a, b) => a + b, 0)).toBe(BUILT_REPO.commits);   // every commit, 12 Nov to 5 Dec
+    const wide = container.querySelector(".strip-days .st-h")!;
+    expect(wide.querySelectorAll(".st-bar").length).toBeGreaterThanOrEqual(Object.keys(BUILD_DAYS).length * 2);
+    expect([...wide.querySelectorAll(".st-def")].map((d) => d.textContent)).toEqual(BUILD_MOMENTS.map((m) => m.text));
+    expect(wide.querySelector(".st-studio")?.textContent).toBe(STUDIO_DAYS.label);
   });
 });
 

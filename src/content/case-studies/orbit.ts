@@ -17,7 +17,7 @@ export const orbit: CaseStudy = {
   liveLabel: "Try Orbit",
   atAGlance: {
     role: "Product design, character & motion",
-    timeline: "Nov 2026 – ongoing",
+    timeline: "12 Nov to 5 Dec 2026",
     team: "Solo, with Claude Code",
     tools: ORBIT_TOOLS,
     type: "Personal project",
