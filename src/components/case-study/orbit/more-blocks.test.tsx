@@ -1,11 +1,12 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { ORBIT_CHALLENGE_BEFORE, ORBIT_CHALLENGE_MEDIA, ORBIT_LAB, ORBIT_PERSONAL, ORBIT_POSES } from "@/content/case-studies/orbit-media";
+import { ORBIT_CHALLENGE_BEFORE, ORBIT_CHALLENGE_MEDIA, ORBIT_LAB, ORBIT_PERSONAL } from "@/content/case-studies/orbit-media";
 import { orbit } from "@/content/case-studies/orbit";
 import { isStoryChallenge } from "@/lib/case-studies/types";
 import { OrbitBuilt, BUILT_LINE, BUILT_REPO, BUILT_STUDIO_SHOT } from "./built";
 import { OrbitPersonal, PERSONAL_LINE, PERSONAL_STEPS } from "./personal";
-import { FACT_CHECK, OrbitChallengeExtras } from "./challenge-extras";
+import { OrbitChallengeExtras } from "./challenge-extras";
+import { DRIFTS } from "./drift-diagram";
 import { BUILD_DEF, STALL_NOTES, STALL_STAGES, STALL_TRIES, STUDIO_CARD } from "./stall-diagram";
 import { drawProgress } from "./draw-on-scroll";
 
@@ -87,26 +88,27 @@ describe("How it was built", () => {
 });
 
 describe("Challenges' examples (round 5)", () => {
-  test("the two challenges come from the build and the ideation; the second shows three examples, each a visual over its title, what went wrong and the fix", () => {
+  test("the two challenges come from the build and the ideation; the second draws its three examples as drifts from the plan", () => {
     expect(orbit.challenges.map((c) => c.title)).toEqual(["The AI studio stalled at the build.", "Keeping AI on the plan."]);
     const story = orbit.challenges[1];
     if (!isStoryChallenge(story) || !story.examples) throw new Error("the second challenge has examples");
     const { container } = render(<OrbitChallengeExtras index={1} examples={story.examples} />);
-    const items = [...container.querySelectorAll(".ch-ex")];
-    expect(items.map((li) => li.getAttribute("data-ex"))).toEqual(["bounce", "facts", "answer"]);
-    items.forEach((li, i) => {
-      expect(li.querySelector(".ex-vis")).toBeTruthy();
-      expect(li.querySelector(".ex-t")?.textContent).toBe(story.examples![i].title);
-      expect(li.querySelector(".ex-happened")?.textContent).toBe(story.examples![i].happened);
-      expect(li.querySelector(".ex-fix")?.textContent).toBe(story.examples![i].fix);
+    // challenge 02 is a diagram: the plan, the AI drifting once for each example, my nudge back with the fix
+    const wide = container.querySelector(".drift .st-h")!;
+    expect(DRIFTS.map((x) => x.id)).toEqual(["bounce", "facts", "answer"]);
+    const notes = [...wide.querySelectorAll(".st-ex")];
+    expect(notes.map((n) => n.getAttribute("data-ex"))).toEqual(["bounce", "facts", "answer"]);
+    notes.forEach((n, i) => {
+      expect(n.querySelector(".ex-t")?.textContent).toBe(story.examples![i].title);
+      expect(n.querySelector(".ex-happened")?.textContent).toBe(story.examples![i].happened);
+      expect(n.querySelector(".ex-fix")?.textContent).toBe(story.examples![i].fix);
     });
-    // bounce: his spheres bouncing today (Combo)
-    expect((items[0].querySelector("video") as HTMLVideoElement).dataset.src).toBe(ORBIT_POSES.combo.video);
-    // facts: the draft's claim beside what the check found
-    expect(items[1].querySelector(".draft q")?.textContent).toBe(FACT_CHECK.draft);
-    expect(items[1].querySelector(".checked")?.textContent).toContain(FACT_CHECK.checked);
-    // answer: the answer screen before and after the fix, each whole in the phone
-    const sides = [...items[2].querySelectorAll(".ch-side")];
+    expect(wide.querySelectorAll("g[data-ex] .st-try").length).toBeGreaterThanOrEqual(6);   // each drift in two or three passes
+    expect(wide.querySelectorAll("g[data-ex] .st-mine").length).toBeGreaterThanOrEqual(6);  // and each nudge
+    expect(wide.querySelector(".st-stage")?.textContent).toBe("The plan");
+    expect(container.querySelectorAll(".drift .st-v .st-ex")).toHaveLength(3);               // the phone's layout too
+    // the answer state keeps its proof: the screen before the fix and after it, each whole in the phone
+    const sides = [...container.querySelectorAll(".st-proof .ch-side")];
     expect(sides.map((f) => (f.querySelector(".pm-screen video") as HTMLVideoElement).dataset.src)).toEqual([ORBIT_CHALLENGE_BEFORE[0].src, ORBIT_CHALLENGE_MEDIA[0].src]);
     expect(sides.map((f) => f.querySelector(".tag")?.textContent)).toEqual(["Before", "After"]);
   });
@@ -164,7 +166,7 @@ describe("all four, under reduced motion", () => {
       <OrbitOutcomeVisual />
     </>);
     allOn();
-    expect(videos(container)).toHaveLength(11); // Personalization 4, Built 1, the examples' bounce, before and after 3, Impact 3
+    expect(videos(container)).toHaveLength(10); // Personalization 4, Built 1, the answer state before and after 2, Impact 3
     for (const v of videos(container)) {
       expect(v.getAttribute("poster")).toBeTruthy();
       expect(v.querySelector("source")).toBeNull();

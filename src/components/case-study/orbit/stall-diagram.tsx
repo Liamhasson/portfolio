@@ -2,7 +2,8 @@
 import { useRef, type CSSProperties } from "react";
 import { useDrawProgress } from "./draw-on-scroll";
 import { orbitHand } from "./fonts";
-import { hatch, pencilCircle, pencilLine, sample, type Pass, type XY } from "./pencil";
+import { hatch, pencilCircle, pencilLine, sample } from "./pencil";
+import { Drawn, Shown, fill, frame, segD, win, type Anchor, type Orient, type Pt, type Seg } from "./sketch-kit";
 
 /** Challenge 01 as a picture (Liam, 7 Dec 2026: "some flow chart that ... gets stuck in a specific part", the dashboard
  *  "in a small picture frame floating above it"). The studio's own stages, Kickoff to Build, as one smooth white line;
@@ -11,15 +12,10 @@ import { hatch, pencilCircle, pencilLine, sample, type Pass, type XY } from "./p
  *  with a short note in the app's hand on what it is. The tangle is a drawing: the only numbers are the studio's own,
  *  on its Budget card. Two layouts from one geometry: along the page when wide, down it on a phone.
  *  Geometry: `a` runs along the path (0-1200), `c` across it. */
-type Pt = readonly [a: number, c: number];
-type Seg = readonly (string | Pt)[];
-type Orient = "h" | "v";
-
 /** On a phone the path runs down the page, pressed to 85% so it stays near a screen tall with room for each stage note. */
-const V_ALONG = 0.85;
-const BOX = { h: { w: 1200, h: 540 }, v: { w: 480, h: 1200 * V_ALONG } } as const;
-const map = (o: Orient, [a, c]: Pt): XY => (o === "h" ? [a, c] : [c - 80, a * V_ALONG]);
-const d = (o: Orient, seg: Seg) => seg.map((s) => (typeof s === "string" ? s : map(o, s).join(" "))).join(" ");
+const F = frame(1200, 540, 480, 0.85, 80);
+const BOX = F.box, map = F.map;
+const d = (o: Orient, seg: Seg) => segD(F, o, seg);
 
 const TRACK = 330;
 /** The studio's stages before the build, each with what it is (from the studio's own rules: its lead's playbook). */
@@ -64,7 +60,6 @@ export const STUDIO_CARD = {
   label: "The studio on Orbit: 9.32M tokens, 32 agent runs",
 } as const;
 
-type Anchor = "below" | "above" | "left" | "right" | "below-start";
 type Label = { text: string; def?: string; cls: string; show: number; h: [Pt, Anchor]; v: [Pt, Anchor] };
 const LABELS: readonly Label[] = [
   ...STALL_STAGES.map((s): Label => ({ text: s.name, def: s.def, cls: "st-stage", show: at(s.a), h: [[s.a, TRACK], "below"], v: [[s.a, TRACK], "left"] })),
@@ -74,28 +69,6 @@ const LABELS: readonly Label[] = [
   { text: STALL_NOTES.mine, cls: "st-note mine", show: 0.76, h: [[810, 466], "below"], v: [[1010, 335], "left"] },
   { text: STALL_NOTES.built, cls: "st-stage mine", show: MINE_WIN[1], h: [END, "below"], v: [END, "left"] },
 ];
-
-const win = (a: number, b: number) => ({ "--a": a, "--b": b }) as CSSProperties;
-
-/** A pencil line that draws over its window (each later pass a little behind the first). */
-function Drawn({ passes, cls, w }: { passes: Pass[]; cls: string; w: readonly [number, number] }) {
-  const span = w[1] - w[0];
-  return (
-    <>
-      {passes.map((p, i) => (
-        <path key={i} className={cls} data-d="" pathLength={1} d={p.d} strokeWidth={p.w} strokeOpacity={p.o}
-          style={win(w[0] + p.lag * span, w[1] + p.lag * span)} />
-      ))}
-    </>
-  );
-}
-
-/** Passes that fade in when the drawing reaches `show` (dots, crosses, guides, hatching). */
-function Shown({ passes, cls, show }: { passes: readonly Pick<Pass, "d" | "w" | "o">[]; cls: string; show: number }) {
-  return <g className={cls} data-f="" style={win(show, show)}>{passes.map((p, i) => <path key={i} d={p.d} strokeWidth={p.w} strokeOpacity={p.o} />)}</g>;
-}
-
-const fill = (ds: string[], w: number, op: number) => ds.map((dd) => ({ d: dd, w, o: op }));
 
 function Diagram({ o }: { o: Orient }) {
   const { w, h } = BOX[o];
@@ -166,7 +139,7 @@ export function StallDiagram() {
   const ref = useRef<HTMLDivElement>(null);
   useDrawProgress(ref);
   return (
-    <div ref={ref} className={`stall ${orbitHand.variable}`} style={{ "--p": 1 } as CSSProperties} role="group" aria-label="How the build stalled in the studio, and the way through">
+    <div ref={ref} className={`sketch stall ${orbitHand.variable}`} style={{ "--p": 1 } as CSSProperties} role="group" aria-label="How the build stalled in the studio, and the way through">
       <figure className="st-card" data-f="" style={win(0.3, 0.3)}>
         {/* eslint-disable-next-line @next/next/no-img-element -- a small static webp at its own size, lazy */}
         <img src={STUDIO_CARD.src} alt={STUDIO_CARD.alt} width={STUDIO_CARD.width} height={STUDIO_CARD.height} loading="lazy" decoding="async" />
