@@ -75,14 +75,15 @@ describe("How it was built", () => {
     expect(container.querySelector(".repo")?.textContent).toContain(`${BUILT_REPO.commits} commits`);
     expect(container.querySelector(".repo")?.textContent).toContain(`${BUILT_REPO.testFiles} test files`);
   });
-  test("the studio's Live build page beside the lab, each labelled; only the lab moves", () => {
+  test("the studio's Live build page and the character lab, half and half, no phone, each labelled; the lab moves", () => {
     const { container } = render(<OrbitBuilt kind="supporting" title="How it was built" />);
     const img = container.querySelector(".bt-shot img") as HTMLImageElement;
     expect(img.getAttribute("src")).toBe(BUILT_STUDIO_SHOT.src);
     expect(img.getAttribute("alt")).toBe(BUILT_STUDIO_SHOT.alt);
     expect(img.getAttribute("loading")).toBe("lazy");
     expect(videos(container).map((v) => v.dataset.src)).toEqual([ORBIT_LAB.src]);
-    expect(videos(container)[0].closest(".pm")).toBeTruthy();
+    expect(videos(container)[0].closest(".bt-shot")).toBeTruthy();
+    expect(container.querySelector(".pm")).toBeNull();                    // the lab is a tool, not the app: no phone
     expect([...container.querySelectorAll("figcaption")].map((f) => f.textContent)).toEqual(["My AI studio at work", "Tuned in the lab"]);
   });
 });

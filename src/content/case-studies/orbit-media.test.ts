@@ -133,7 +133,7 @@ describe("Orbit media", () => {
     expect(exists("/case-studies/orbit/character/sketch-ad43.webp")).toBe(true);
   });
 
-  test("more of the app and the lab: the whole screen, mp4 + webm at the loops' level + poster, tagged, light", () => {
+  test("more of the app and the lab: mp4 + webm at the loops' level + poster, tagged, light; the app whole, the lab wide", () => {
     const want = { primaries: 1, transfer: 13, matrix: 1, fullRange: false };
     for (const m of [...Object.values(ORBIT_MORE), ORBIT_LAB]) {
       const webm = m.src.replace(/\.mp4$/, ".webm");
@@ -143,7 +143,7 @@ describe("Orbit media", () => {
         expect(colourTags(pub(f)), f).toEqual(want);
         expect(fs.statSync(pub(f)).size, f).toBeLessThanOrEqual(2_000_000);
       }
-      expect([m.width, m.height]).toEqual([780, 1688]);
+      expect([m.width, m.height]).toEqual(m === ORBIT_LAB ? [1600, 1058] : [780, 1688]);
       expect(m.alt.length).toBeGreaterThan(10);
     }
   });

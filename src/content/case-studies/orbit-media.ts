@@ -125,9 +125,10 @@ export const ORBIT_MORE: Record<MoreId, Media> = {
   sat: more("sat", "The SAT class Where two lines meet: a guess on how many answers two equations share, the lines drawn, then two right answers."),
 };
 
-/** How it was built: the cutouts lab at phone size, Three in a row pressed (orbit-clip.mjs lab). */
+/** How it was built: Orbit's character lab, wide (round 4: the lab isn't the app, so no phone), the same shape as the
+ *  studio shot beside it; a run through his moods from the lab's buttons (orbit-clip.mjs lab). */
 export const ORBIT_LAB: Media = {
   src: `${BASE}/built/lab.mp4`, poster: `${BASE}/built/lab.jpg`,
-  alt: "The cutouts lab: every cutout on a button. Three in a row plays around Orbit.",
-  ...SCREEN,
+  alt: "Orbit's character lab: every mood on a button. He goes from calm to searching, thinking, wrong, got it and proud.",
+  width: 1600, height: 1058,
 };

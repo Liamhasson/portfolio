@@ -464,23 +464,23 @@ const SPECS = {
   // How it was built: the cutouts lab, where every cutout was tuned before the app used it. Its page at phone size, at
   // rest, then "Three in a row" pressed (clicked in place, so the page never scrolls): the cutout the `ask` loop shows in
   // the class.
+  // How it was built (round 4, Liam: the lab isn't the app, so no phone): Orbit's character lab, wide, the same shape as
+  // the studio shot beside it (1210 x 800 ≈ 1600 x 1058). Calm, then a run through his moods from the lab's own buttons.
   lab: {
-    dir: BUILT, rects: false,
+    dir: BUILT, rects: false, viewport: { width: 1210, height: 800 }, encodeWidth: 1600,
     async run({ page, rec }) {
-      await page.goto(`${PREVIEW}/cutouts.html`, { waitUntil: "load" });
-      await sleep(2500);
+      await page.goto(`${PREVIEW}/character.html`, { waitUntil: "load" });
+      await page.getByText("Ready when you are.").waitFor({ state: "visible", timeout: 20000 });
+      await sleep(2000);
       await rec.begin();
       rec.mark("a");
-      await sleep(1200);
-      const ok = await page.evaluate(() => {
-        const b = [...document.querySelectorAll("button")].find((x) => x.innerText.trim() === "Three in a row");
-        b?.click();
-        return !!b;
-      });
-      if (!ok) throw new Error("no Three in a row button in the lab");
-      await sleep(5200);                       // the cutout plays (about 4 s) and Orbit settles
+      await sleep(1400);                       // calm
+      for (const [mood, ms] of [["Searching", 2400], ["Thinking", 2000], ["Wrong", 2400], ["Got it", 2600], ["Proud", 2200], ["Calm", 1800]]) {
+        await page.getByRole("button", { name: mood, exact: true }).first().click();
+        await sleep(ms);
+      }
       rec.mark("b");
-      return { segments: [["a", "b"]], poster: 2.6, tail: 0.4 };
+      return { segments: [["a", "b"]], poster: 0.8, tail: 0.6 };
     },
   },
 
@@ -551,7 +551,8 @@ async function recordOne(browser, id) {
   const scratch = `test-results/orbit-clip/${id}`;
   fs.rmSync(scratch, { recursive: true, force: true });
   fs.mkdirSync(scratch, { recursive: true });
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: "en-GB" });
+  const vp = spec.viewport ?? { width: 390, height: 844 };   // the phone, or a spec's own (the wide lab)
+  const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 2, locale: "en-GB" });
   const frames = [];   // { t (browser clock, s), file }
   let lag = Infinity;  // smallest (arrival - browser stamp): how late the browser clock runs behind ours
   const marks = {};
@@ -572,7 +573,7 @@ async function recordOne(browser, id) {
       await cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
     });
     const rec = {
-      async begin() { recording = true; await cdp.send("Page.startScreencast", { format: "jpeg", quality: 95, maxWidth: 780, maxHeight: 1688, everyNthFrame: 1 }); },
+      async begin() { recording = true; await cdp.send("Page.startScreencast", { format: "jpeg", quality: 95, maxWidth: vp.width * 2, maxHeight: vp.height * 2, everyNthFrame: 1 }); },
       mark(name) { marks[name] = Date.now() / 1000; },
     };
     result = await spec.run({ page, p: player(page), rec, files });
@@ -664,7 +665,7 @@ async function main() {
     const name = spec.name ?? arg;
     fs.mkdirSync(spec.dir, { recursive: true });
     const out = `${spec.dir}/${name}`;
-    const r = spawnSync("bash", ["scripts/encode-video.sh", `${scratch}/loop.mp4`, out, "780", String(posterAt), "0"], { encoding: "utf8" });
+    const r = spawnSync("bash", ["scripts/encode-video.sh", `${scratch}/loop.mp4`, out, String(spec.encodeWidth ?? 780), String(posterAt), "0"], { encoding: "utf8" });
     if (r.status !== 0) throw new Error(r.stderr);
     if (spec.webm === false) fs.rmSync(`${out}.webm`, { force: true });
     if (spec.dir === LOOPS && spec.rects !== false && !files.keepRects) fs.writeFileSync(`${out}.rects.json`, JSON.stringify(files.rects ?? [], null, 2) + "\n");

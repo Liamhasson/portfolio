@@ -1,11 +1,13 @@
 import { useId } from "react";
-import { ORBIT_LAB } from "@/content/case-studies/orbit-media";
-import { AppScreen } from "./app-screen";
+import { LazyVideo } from "@/components/case-study/lazy-video";
+import { AV1_LEVEL, ORBIT_LAB, av1Type } from "@/content/case-studies/orbit-media";
 
 /* Board 07 · How it was built (round 3, round 4): the line, the studio story in the board's words, then the proof side by
-   side: the AI studio's Live build page, the app running beside the map of flows the team built (Liam picked it from four
-   studio shots, 6 Dec 2026), and the cutouts lab where Three in a row was tuned (orbit-clip.mjs lab), moving. Under the words, the app repo's counts at the snapshot's commit (2cd7e37, 5 Dec 2026; the board's 237 was
-   an earlier count, re-counted at build as the board asked). */
+   side, half and half, the same shape: the AI studio's Live build page, the app running beside the map of flows the team
+   built (Liam picked it from four studio shots, 6 Dec 2026), and Orbit's character lab, moving (orbit-clip.mjs lab). The
+   lab is a tool, not the app, so it sits in the same plain window as the studio, never in the phone. Under the words, the
+   app repo's counts at the snapshot's commit (2cd7e37, 5 Dec 2026; the board's 237 was an earlier count, re-counted at
+   build as the board asked). */
 
 export const BUILT_LINE = "I directed. Claude coded.";
 export const BUILT_STUDIO =
@@ -40,7 +42,11 @@ export function OrbitBuilt({ kind, title }: { kind: "supporting"; title: string 
             <img src={BUILT_STUDIO_SHOT.src} alt={BUILT_STUDIO_SHOT.alt} width={BUILT_STUDIO_SHOT.width} height={BUILT_STUDIO_SHOT.height} loading="lazy" decoding="async" />
             <figcaption className="label">{BUILT_LABELS.studio}</figcaption>
           </figure>
-          <AppScreen m={ORBIT_LAB} label={BUILT_LABELS.lab} />
+          <figure className="bt-shot">
+            <LazyVideo deferPoster src={ORBIT_LAB.src} poster={ORBIT_LAB.poster!} label={ORBIT_LAB.alt}
+              webm={ORBIT_LAB.src.replace(/\.mp4$/, ".webm")} webmType={av1Type(AV1_LEVEL.loops)} />
+            <figcaption className="label">{BUILT_LABELS.lab}</figcaption>
+          </figure>
         </div>
       </div>
     </section>
