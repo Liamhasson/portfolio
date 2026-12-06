@@ -5,7 +5,9 @@ import { orbit } from "@/content/case-studies/orbit";
 import { isStoryChallenge } from "@/lib/case-studies/types";
 import { OrbitBuilt, BUILT_LINE, BUILT_REPO, BUILT_STUDIO_SHOT } from "./built";
 import { OrbitPersonal, PERSONAL_LINE, PERSONAL_STEPS } from "./personal";
-import { FACT_CHECK, OrbitChallengeExtras, STUDIO_BUDGET_SHOT } from "./challenge-extras";
+import { FACT_CHECK, OrbitChallengeExtras } from "./challenge-extras";
+import { STALL_NOTES, STALL_STAGES, STALL_TRIES, STUDIO_CARD } from "./stall-diagram";
+import { drawProgress } from "./draw-on-scroll";
 
 const second = orbit.challenges[1];
 const EXAMPLES = isStoryChallenge(second) ? second.examples ?? [] : [];
@@ -105,14 +107,36 @@ describe("Challenges' examples (round 5)", () => {
     const sides = [...items[2].querySelectorAll(".ch-side")];
     expect(sides.map((f) => (f.querySelector(".pm-screen video") as HTMLVideoElement).dataset.src)).toEqual([ORBIT_CHALLENGE_BEFORE[0].src, ORBIT_CHALLENGE_MEDIA[0].src]);
     expect(sides.map((f) => f.querySelector(".tag")?.textContent)).toEqual(["Before", "After"]);
-    // the first challenge shows the studio's dashboard: its stages and the tokens it burned
-    const studio = render(<OrbitChallengeExtras index={0} />).container;
-    const img = studio.querySelector(".ch-studio img")!;
-    expect(img.getAttribute("src")).toBe(STUDIO_BUDGET_SHOT.src);
+  });
+
+  test("challenge 01 is a diagram: the studio's stages, its tries at the build hitting a wall, my line round it, and its Budget card", () => {
+    const { container } = render(<OrbitChallengeExtras index={0} />);
+    const wide = container.querySelector(".stall .st-h")!;
+    const stages = [...wide.querySelectorAll(".st-stage")].map((s) => s.textContent);
+    expect(stages).toEqual([...STALL_STAGES.map((s) => s.name), "Build", STALL_NOTES.built]);
+    expect(wide.querySelectorAll(".st-try")).toHaveLength(STALL_TRIES.length);
+    expect(wide.querySelectorAll(".st-x")).toHaveLength(STALL_TRIES.filter((t) => t.blocked).length);
+    expect(wide.querySelectorAll(".st-mine")).toHaveLength(1);
+    wide.querySelectorAll("[data-d]").forEach((p) => expect(p.getAttribute("pathLength")).toBe("1"));
+    expect([...wide.querySelectorAll(".st-note")].map((n) => n.textContent)).toEqual([STALL_NOTES.research, STALL_NOTES.wall, STALL_NOTES.mine]);
+    // the phone's layout carries the same pieces
+    const tall = container.querySelector(".stall .st-v")!;
+    expect(tall.querySelectorAll(".st-try")).toHaveLength(STALL_TRIES.length);
+    expect(tall.querySelectorAll(".st-l")).toHaveLength(wide.querySelectorAll(".st-l").length);
+    // the studio's own numbers, on its card
+    const img = container.querySelector(".st-card img")!;
+    expect(img.getAttribute("src")).toBe(STUDIO_CARD.src);
     expect(img.getAttribute("alt")).toMatch(/9\.32 million/);
-    expect(img.getAttribute("loading")).toBe("lazy");
-    expect(studio.querySelector(".ch-studio source")?.getAttribute("srcset")).toBe(STUDIO_BUDGET_SHOT.narrow.src);   // phones: its narrow layout
-    expect(studio.querySelector(".ch-studio figcaption")?.textContent).toBe(STUDIO_BUDGET_SHOT.label);
+    expect(container.querySelector(".st-card figcaption")?.textContent).toBe(STUDIO_CARD.label);
+  });
+
+  test("the diagram draws with the scroll, and stays whole under reduced motion", () => {
+    expect(drawProgress(900, 500, 1000)).toBe(0);            // still below the reading line
+    expect(drawProgress(720 - 425 / 2, 500, 1000)).toBeCloseTo(0.5);
+    expect(drawProgress(-200, 500, 1000)).toBe(1);
+    reduce = true;
+    const { container } = render(<OrbitChallengeExtras index={0} />);
+    expect((container.querySelector(".stall") as HTMLElement).style.getPropertyValue("--p")).toBe("1");
   });
 });
 

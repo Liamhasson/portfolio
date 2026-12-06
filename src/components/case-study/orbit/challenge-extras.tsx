@@ -3,6 +3,7 @@ import { LazyVideo } from "@/components/case-study/lazy-video";
 import { ORBIT_CHALLENGE_BEFORE, ORBIT_CHALLENGE_MEDIA, ORBIT_POSES, av1Type } from "@/content/case-studies/orbit-media";
 import type { ChallengeExample } from "@/lib/case-studies/types";
 import { PhoneMock } from "./phone-mock";
+import { StallDiagram } from "./stall-diagram";
 
 /** Challenges, round 5 (Liam, 6 Dec 2026): two challenges from the build and the ideation; the second, keeping AI on the
  *  plan, shows three examples, each a visual over its lines: what went wrong, then the fix in his orange.
@@ -11,17 +12,6 @@ import { PhoneMock } from "./phone-mock";
  *    exam-date plan).
  *  - answer: the answer screen before the usability round's fix and after it, each whole in the page's phone.
  *  Reduced motion: posters. */
-/** Challenge 01's picture (Liam, 6 Dec 2026: "the dashboard's upper part ... the credits that were burned and the whole
- *  timeline"): the top of the AI studio's Overview on the Orbit project, captured from its dashboard that day: the
- *  project's stages, Kickoff to Launch, and its Budget card, 9.32M fresh tokens over 32 agent runs. */
-export const STUDIO_BUDGET_SHOT = {
-  src: "/case-studies/orbit/built/studio-budget.webp", width: 1600, height: 656,
-  alt: "The AI studio's dashboard for Orbit: its stages from Kickoff to Launch, Build under way, and a budget of 9.32 million fresh tokens: 7.74 million by its agents and 1.57 million by its lead, over 32 agent runs.",
-  label: "The studio on Orbit: 9.32M tokens, 32 agent runs",
-  /** on a phone: the dashboard's own narrow layout, the same view stacked, so its numbers stay readable */
-  narrow: { src: "/case-studies/orbit/built/studio-budget-narrow.webp", width: 800, height: 1571 },
-} as const;
-
 export const FACT_CHECK = { draft: "Knowunity ignores the test date.", checked: "It has an exam-date plan." } as const;
 
 const ANSWER = 0;   // the answer state is the first of the usability round's recorded before-and-afters
@@ -67,18 +57,7 @@ function Visual({ id }: { id: string }) {
 }
 
 export function OrbitChallengeExtras({ index, examples }: { index: number; examples?: readonly ChallengeExample[] }) {
-  if (index === 0) {
-    return (
-      <figure className="ch-studio">
-        <picture>
-          <source media="(max-width: 700px)" srcSet={STUDIO_BUDGET_SHOT.narrow.src} width={STUDIO_BUDGET_SHOT.narrow.width} height={STUDIO_BUDGET_SHOT.narrow.height} />
-          {/* eslint-disable-next-line @next/next/no-img-element -- a static webp at its own size, lazy, like Built's studio shot */}
-          <img src={STUDIO_BUDGET_SHOT.src} alt={STUDIO_BUDGET_SHOT.alt} width={STUDIO_BUDGET_SHOT.width} height={STUDIO_BUDGET_SHOT.height} loading="lazy" decoding="async" />
-        </picture>
-        <figcaption className="label">{STUDIO_BUDGET_SHOT.label}</figcaption>
-      </figure>
-    );
-  }
+  if (index === 0) return <StallDiagram />;
   if (!examples?.length) return null;
   return (
     <ul className="ch-examples" role="list">
