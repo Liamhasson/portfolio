@@ -116,10 +116,11 @@ export const ORBIT_CHALLENGE_MEDIA: readonly Media[] = [
 
 /** More of the app (orbit-clip.mjs date, government, sat; round 3): the date step for Business, and the two other classes
  *  for Impact, each the whole screen (780 x 1688) with an AV1 twin and a poster. */
-export type MoreId = "date" | "government" | "sat";
+export type MoreId = "date" | "path" | "government" | "sat";
 const more = (id: MoreId, alt: string): Media => ({ src: `${BASE}/more/${id}.mp4`, poster: `${BASE}/more/${id}.jpg`, alt, ...SCREEN });
 export const ORBIT_MORE: Record<MoreId, Media> = {
   date: more("date", "They tell Orbit they've booked their test, type the date, Tue 5 Jan 2027, and Today shows the path to it."),
+  path: more("path", "From Today to the Path tab: Our road to Tue 5 Jan, on time with 30 days, two classes and the mock test to go, then down the classes to the mock test and the test itself."),
   government: more("government", "The UK government class: a guess on who chooses the government, the first part drawn, then two right answers."),
   sat: more("sat", "The SAT class Where two lines meet: a guess on how many answers two equations share, the lines drawn, then two right answers."),
 };

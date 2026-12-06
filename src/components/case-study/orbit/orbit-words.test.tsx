@@ -45,9 +45,10 @@ describe("word limits per section", () => {
     const { container } = render(<OrbitCharacter kind="supporting" title="Character" />);
     expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(40);
   });
-  test("Business: at most 40", () => {
+  // round 4: Liam asked for more on Business; the road's four steps and the measure raised it to 50 (approved 6 Dec 2026)
+  test("Business: at most 50", () => {
     const { container } = render(<OrbitBusiness kind="supporting" title="Business" />);
-    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(40);
+    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(50);
   });
   test("How it was built: at most 40", () => {
     const { container } = render(<OrbitBuilt kind="supporting" title="How it was built" />);

@@ -2,7 +2,7 @@ import { act, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ORBIT_CHALLENGE_MEDIA, ORBIT_LAB, ORBIT_LOOPS, ORBIT_MORE } from "@/content/case-studies/orbit-media";
 import { OrbitBuilt, BUILT_LINE, BUILT_REPO } from "./built";
-import { OrbitBusiness, BUSINESS_FLOW, BUSINESS_FORK, BUSINESS_LINES, BUSINESS_TAG } from "./business";
+import { OrbitBusiness, BUSINESS_BUILT, BUSINESS_FORK, BUSINESS_LINES, BUSINESS_MEASURE, BUSINESS_TAG, BUSINESS_TEST_DAY } from "./business";
 import { OrbitChallengeExtras } from "./challenge-extras";
 import { OrbitOutcomeVisual, ORBIT_CLASSES } from "./outcome-visual";
 
@@ -30,26 +30,39 @@ const videos = (el: Element) => [...el.querySelectorAll("video")];
 const allOn = () => act(() => seen.forEach((cb) => cb([{ isIntersecting: true }])));
 
 describe("Business", () => {
-  test("labelled not built yet, its two lines and the flow to test day and after", () => {
+  test("its two lines, the road from the test date, and the measure", () => {
     const { container } = render(<OrbitBusiness kind="supporting" title="Business" />);
     expect(screen.getByRole("heading", { level: 2, name: "Business" })).toBeTruthy();
-    expect(screen.getByText(BUSINESS_TAG)).toBeTruthy();
-    expect(BUSINESS_TAG).toBe("Not built yet");
     for (const l of BUSINESS_LINES) expect(container.textContent).toContain(l);
-    const flow = screen.getByRole("list", { name: "From their test date to test day" });
-    expect(within(flow).getAllByRole("listitem").map((li) => li.firstChild?.textContent).slice(0, 3)).toEqual([...BUSINESS_FLOW]);
-    for (const f of BUSINESS_FORK) expect(within(flow).getByText(f)).toBeTruthy();
-    expect(container.querySelector(".node.hot")?.textContent).toBe("Test day: How did it go?");
+    const road = screen.getByRole("list", { name: "From their test date to test day and after" });
+    const steps = [...road.children];
+    expect(steps).toHaveLength(4);
+    expect(steps.slice(0, 2).map((s) => s.querySelector(".rd-l")?.textContent)).toEqual(BUSINESS_BUILT.map((b) => b.label));
+    expect(steps[2].textContent).toContain(BUSINESS_TEST_DAY);
+    for (const f of BUSINESS_FORK) expect(within(steps[3] as HTMLElement).getByText(f)).toBeTruthy();
+    expect(screen.getByText(BUSINESS_MEASURE)).toBeTruthy();
   });
-  test("the date step plays beside it, from the app", () => {
+  test("only the two steps not in the app are tagged not built yet, and they show no phone", () => {
     const { container } = render(<OrbitBusiness kind="supporting" title="Business" />);
-    const [v] = videos(container);
-    expect(v.dataset.src).toBe(ORBIT_MORE.date.src);
-    expect(v.getAttribute("poster")).toBeNull();            // not fetched with the page
+    expect(BUSINESS_TAG).toBe("Not built yet");
+    const later = [...container.querySelectorAll(".rd-later")];
+    expect(later).toHaveLength(2);
+    for (const l of later) { expect(l.querySelector(".tag")?.textContent).toBe(BUSINESS_TAG); expect(l.querySelector(".pm")).toBeNull(); }
+    expect(screen.getAllByText(BUSINESS_TAG)).toHaveLength(2);
+  });
+  test("the date step and the Path tab play from the app, each in the page's phone mockup", () => {
+    const { container } = render(<OrbitBusiness kind="supporting" title="Business" />);
+    const vs = videos(container);
+    expect(vs.map((v) => v.dataset.src)).toEqual([ORBIT_MORE.date.src, ORBIT_MORE.path.src]);
+    for (const v of vs) { expect(v.closest(".pm")).toBeTruthy(); expect(v.getAttribute("poster")).toBeNull(); }
     allOn();
-    expect(v.getAttribute("poster")).toBe(ORBIT_MORE.date.poster);
-    expect(v.querySelectorAll("source")).toHaveLength(2);
+    expect(vs[1].getAttribute("poster")).toBe(ORBIT_MORE.path.poster);
+    for (const v of vs) expect(v.querySelectorAll("source")).toHaveLength(2);
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
+  });
+  test("no prices and no other apps", () => {
+    const { container } = render(<OrbitBusiness kind="supporting" title="Business" />);
+    expect(container.textContent).not.toMatch(/[$£€]|\d+(\.\d+)?\s?(usd|eur|gbp)|Duolingo|Knowunity/i);
   });
 });
 
@@ -102,7 +115,7 @@ describe("all four, under reduced motion", () => {
       <OrbitOutcomeVisual />
     </>);
     allOn();
-    expect(videos(container)).toHaveLength(7);
+    expect(videos(container)).toHaveLength(8);
     for (const v of videos(container)) {
       expect(v.getAttribute("poster")).toBeTruthy();
       expect(v.querySelector("source")).toBeNull();

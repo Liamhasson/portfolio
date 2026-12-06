@@ -6,7 +6,7 @@
 // first and last frame are the same picture. Except `today` (tail 0): Orbit alone, idling, where any fade shows two of
 // him; its take is searched for the closest start and end pair and closed with a hard cut (bestLoop).
 //
-// Usage: node scripts/capture/orbit-clip.mjs <today|swell|guess|board|ask|explain|teach|reel|date|sat|government|lab|challenge-1|challenge-2|challenge-3|all>
+// Usage: node scripts/capture/orbit-clip.mjs <today|swell|guess|board|ask|explain|teach|reel|date|path|sat|government|lab|challenge-1|challenge-2|challenge-3|all>
 // Writes public/case-studies/orbit/loops/<id>.{mp4,webm,jpg} (+ the other .rects.json; swell.rects.json is orbit-hero-pieces.mjs's), or
 // public/case-studies/orbit/more/<id>.{mp4,webm,jpg}, or public/case-studies/orbit/built/lab.{mp4,webm,jpg}, or public/case-studies/orbit/challenges/<n>.{mp4,jpg}. Scratch frames go to test-results/orbit-clip/<id>/.
 import { chromium } from "playwright";
@@ -347,6 +347,33 @@ const SPECS = {
       await sleep(3000);                       // Today: the test chip and the path to Tue 5 Jan
       rec.mark("b");
       return { segments: [["a", "b"]], poster: "end", tail: 0.4 };
+    },
+  },
+  // Business (round 4): the road to the date. The same date saved off camera, then from Today the Path tab: "Our road to
+  // Tue 5 Jan", On time, and a slow scroll down the classes to the mock test and the test itself.
+  path: {
+    dir: MORE, rects: false,
+    async run({ page, p, rec }) {
+      await openAt(page, "date");
+      await page.locator("button", { hasText: "I've booked it" }).first().click();
+      await sleep(700);
+      const field = page.locator("input[type=date]").first();
+      await field.click();
+      await field.pressSequentially("05012027", { delay: 60 });
+      await page.locator("button", { hasText: "Save date" }).first().click();
+      await p.waitFor(() => page.evaluate(() => /Path to Tue 5 Jan/.test(document.body.innerText)), 10000, "Today with the path to the date");
+      await sleep(2200);
+      await rec.begin();
+      rec.mark("a");
+      await sleep(1200);                       // Today, the path to Tue 5 Jan
+      await page.getByText("Path", { exact: true }).first().click();
+      await p.waitFor(() => page.evaluate(() => /Our road to Tue 5 Jan/.test(document.body.innerText)), 10000, "the Path tab");
+      await sleep(2600);                       // On time: the days, the classes and the mock test to go
+      await page.mouse.move(195, 560);
+      for (let i = 0; i < 40; i++) { await page.mouse.wheel(0, 22); await sleep(40); }
+      await sleep(2600);                       // the mock test, then the test itself
+      rec.mark("b");
+      return { segments: [["a", "b"]], poster: 2.8, tail: 0.5 };
     },
   },
 
