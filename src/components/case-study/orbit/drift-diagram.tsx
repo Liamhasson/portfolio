@@ -27,12 +27,12 @@ const F = frame(1200, 680, 480, 1.4, 150);
 type Drift = { id: string; a0: number; peak: number; at: number };
 /** Each drift: where the AI starts easing off the road (`a0`), how far off it gets (`peak`, across), when it draws. */
 export const DRIFTS: readonly Drift[] = [
-  { id: "bounce", a0: 60, peak: 215, at: 0.08 },
-  { id: "facts", a0: 440, peak: 385, at: 0.36 },
-  { id: "answer", a0: 815, peak: 215, at: 0.64 },
+  { id: "bounce", a0: 45, peak: 230, at: 0.08 },
+  { id: "facts", a0: 430, peak: 370, at: 0.36 },
+  { id: "answer", a0: 800, peak: 230, at: 0.64 },
 ];
 /** How long the AI takes to drift off, and how long my line takes to bring it back into the road. */
-const OFF = 160, BACK = 175;
+const OFF = 165, BACK = 185;
 const START: Pt = [40, PLAN], END: Pt = [1160, PLAN];
 const side = (x: Drift) => Math.sign(x.peak - PLAN);
 /** Where I take over: while it is still heading off. */
@@ -40,7 +40,7 @@ const takeOf = (x: Drift): Pt => [x.a0 + OFF, x.peak];
 /** Where my line is back in the middle of the road. */
 const mergeOf = (x: Drift): Pt => [x.a0 + OFF + BACK, PLAN];
 /** The way the AI is heading when I take over: on and out, so my line starts in that same direction. */
-const heading = (x: Drift): Pt => { const l = Math.hypot(1, 0.75); return [1 / l, (side(x) * 0.75) / l]; };
+const heading = (x: Drift): Pt => { const l = Math.hypot(1, 0.5); return [1 / l, (side(x) * 0.5) / l]; };
 /** Where the AI was heading had I not taken over: on out, the way it was going. */
 const GHOST = 70;
 const ghostOf = (x: Drift): Pt => { const [tx, ty] = takeOf(x), [hx, hy] = heading(x); return [tx + hx * GHOST, ty + hy * GHOST]; };
@@ -51,8 +51,8 @@ const out = (from: Pt, x: Drift): Seg => {
 };
 /** My line: from where it's furthest off, on in the way it was heading, then curving back into the road, level with it. */
 const back = (x: Drift): Seg => {
-  const [tx, ty] = takeOf(x), [hx, hy] = heading(x), k = BACK * 0.3, [mx] = mergeOf(x);
-  return ["M", takeOf(x), "C", [tx + hx * k, ty + hy * k], [mx - BACK * 0.6, PLAN], mergeOf(x)];
+  const [tx, ty] = takeOf(x), [hx, hy] = heading(x), k = BACK * 0.14, [mx] = mergeOf(x);
+  return ["M", takeOf(x), "C", [tx + hx * k, ty + hy * k], [mx - BACK * 0.5, PLAN], mergeOf(x)];
 };
 const WINS = DRIFTS.map((x) => ({ out: [x.at, x.at + 0.13] as const, ghost: [x.at + 0.13, x.at + 0.16] as const, back: [x.at + 0.16, x.at + 0.25] as const }));
 const LAST = [0.89, 0.95] as const;
@@ -65,8 +65,8 @@ function places(x: Drift): { note: [Pt, Anchor]; fix: [Pt, Anchor]; vNote: [Pt, 
     note: up ? [[ghostOf(x)[0], ghostOf(x)[1] - 14], "above"] : [[ghostOf(x)[0], ghostOf(x)[1] + 14], "below"],
     fix: up ? [[mid, PLAN + ROAD + 10], "below"] : [[mid, PLAN - ROAD - 10], "above"],
     // on a phone every drift goes left, so both sit on the right
-    vNote: [[x.a0 + 10, PLAN + ROAD + 20], "right"],
-    vFix: [[mx - 30, PLAN + ROAD + 20], "right"],
+    vNote: [[x.a0 - 10, PLAN + ROAD + 20], "right"],
+    vFix: [[tx + 40, PLAN + ROAD + 20], "right"],
   };
 }
 
