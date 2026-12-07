@@ -4,7 +4,9 @@
 // then a 40 s screencast on the tile's own ground; the frames are cut to the moods' shared box around his body (the box
 // orbit-poses.mjs gives the PNGs, so he sits where the stills have him), and orbit-loop-match.mjs picks the 4 to 10 s
 // stretch whose end meets its start most closely, closed with a hard cut. Always one way (Liam, round 4: never there
-// and back). Where the cut would show, the end is blended into the start over half a second instead.
+// and back), and never a blend at the seam either (Liam, 7 Dec 2026: a fade that slides his spheres back into place
+// reads as ping-pong too). Where no short stretch meets itself, a longer take and a longer loop instead.
+// ONLY=think,explain picks moods; TAKE=120 sets the take's length in s (default 50).
 // The comic: Thinking (panel 2) and Explain (panel 3) the same way at 4x on the panel's ground, 3.5 to 5 s, placed as
 // orbit-poses.mjs places them in the stills; panel 3's leaning board phone is laid over him, as in the still.
 // Usage: [REUSE=1] node scripts/capture/orbit-mood-loops.mjs [moods|comic|all]
@@ -25,10 +27,8 @@ const TILE = "#171a2e", PANEL = "#151a30";
 /** The moods' shared box at 2x (orbit-poses.mjs: 463 x 439), cut to even sides for the encoders. */
 const BOX = { w: 462, h: 438 };
 const SCRATCH = "test-results/orbit-mood-loops";
-/** The biggest seam (in ordinary frame steps) a hard cut may have; above it the loop's end is blended into its start. */
+/** The biggest seam (in ordinary frame steps) a hard cut should have; above it the log warns. */
 const SEAMLESS = 3;
-/** The blend, in frames (0.5 s). */
-const BLEND = 15;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function ff(args) {
@@ -106,6 +106,8 @@ async function take({ page, cdp }, label, seconds, dir, scale) {
 /** REUSE=1: the loops cut again from the takes already in the scratch folder (no browser time), e.g. after a change to
     how a loop is closed. */
 const REUSE = process.env.REUSE === "1";
+const ONLY = process.env.ONLY?.split(",");
+const TAKE = Number(process.env.TAKE ?? 50);
 function reuse(dir) {
   const seconds = Number(spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", `${dir}/master.mp4`], { encoding: "utf8" }).stdout);
   return { master: `${dir}/master.mp4`, first: `${dir}/f00031.jpg`, seconds };
@@ -119,26 +121,12 @@ async function loopOf(t, dir, box, ground, min, max) {
   const even = (v) => Math.round(v / 2) * 2;
   const face = { x: even(box.w * 0.3), y: even(box.h * 0.28), w: even(box.w * 0.4), h: even(box.h * 0.4) };
   const opts = { skip: 0.2, min, max, region: { x: 0, y: 0, w: box.w, h: box.h }, face };
-  const cut = bestLoop(`${dir}/box.mp4`, 0, t.seconds - 0.1 - BLEND / FPS, opts, FPS);   // room for the blend past the end
+  const cut = bestLoop(`${dir}/box.mp4`, 0, t.seconds - 0.1, opts, FPS);
   const [a, b] = cut, seam = cut.seam;
   const x264 = ["-c:v", "libx264", "-crf", "8", "-preset", "veryfast", "-pix_fmt", "yuv420p"];
   const L = Math.round((b - a) * FPS);
-  if (seam <= SEAMLESS) {
-    console.log(`${dir}: one-way loop, hard cut, seam ${seam.toFixed(2)} frame steps`);
-    ff(["-ss", a.toFixed(4), "-i", `${dir}/box.mp4`, "-frames:v", String(L), ...x264, `${dir}/loop.mp4`]);
-    return `${dir}/loop.mp4`;
-  }
-  // the cut would show (his spheres wander and never come back): still one way, its last BLEND frames carried on past
-  // the end and blended into its first, so the loop ends where it starts. His body and face match at the seam (the
-  // finder weighs the face); only the spheres drift back into place.
-  const F = Math.min(BLEND, Math.floor(L / 3));
-  console.log(`${dir}: one-way loop, ${F}-frame blend, seam ${seam.toFixed(2)} frame steps`);
-  ff(["-ss", a.toFixed(4), "-i", `${dir}/box.mp4`, "-filter_complex",
-    `[0:v]trim=end_frame=${L + F},setpts=PTS-STARTPTS,split=3[x][y][z];` +
-    `[x]trim=end_frame=${F},setpts=PTS-STARTPTS[head];[y]trim=start_frame=${F}:end_frame=${L},setpts=PTS-STARTPTS[body];` +
-    `[z]trim=start_frame=${L}:end_frame=${L + F},setpts=PTS-STARTPTS[tail];` +
-    `[tail][head]xfade=transition=fade:duration=${(F / FPS).toFixed(4)}:offset=0[seam];[seam][body]concat=n=2:v=1[o]`,
-    "-map", "[o]", "-frames:v", String(L), ...x264, `${dir}/loop.mp4`]);
+  console.log(`${dir}: one-way loop, hard cut, seam ${seam.toFixed(2)} frame steps${seam > SEAMLESS ? " (WARN: the cut may show)" : ""}`);
+  ff(["-ss", a.toFixed(4), "-i", `${dir}/box.mp4`, "-frames:v", String(L), ...x264, `${dir}/loop.mp4`]);
   return `${dir}/loop.mp4`;
 }
 
@@ -151,10 +139,10 @@ function encode(loop, out, width) {
 async function moods(browser) {
   const s = REUSE ? null : await openPage(browser, 2, TILE);
   try {
-    for (const [mood, label] of POSES) {
+    for (const [mood, label] of POSES.filter(([m]) => !ONLY || ONLY.includes(m))) {
       const dir = `${SCRATCH}/${mood}`;
-      const t = REUSE ? reuse(dir) : await take(s, label, 50, dir, 2);
-      encode(await loopOf(t, dir, BOX, TILE, 4, 12), `public/case-studies/orbit/poses/${mood}`, BOX.w);
+      const t = REUSE ? reuse(dir) : await take(s, label, TAKE, dir, 2);
+      encode(await loopOf(t, dir, BOX, TILE, 4, 30), `public/case-studies/orbit/poses/${mood}`, BOX.w);
     }
   } finally { await s?.ctx.close(); }
 }
