@@ -1,6 +1,4 @@
 import { useId } from "react";
-import { LazyVideo } from "@/components/case-study/lazy-video";
-import { AV1_LEVEL, ORBIT_LAB, av1Type } from "@/content/case-studies/orbit-media";
 import { BuildStrip } from "./build-strip";
 
 /* Board 07 · How it was built (round 3, round 4): the line, the studio story in the board's words, then the proof side by
@@ -13,7 +11,8 @@ import { BuildStrip } from "./build-strip";
 /* Round 5 (Liam, 7 Dec 2026): Orbit was an experiment in building a whole app in code, with no Figma or Framer, so this
    board shows how: the line, the story in his voice (mytone.md: plain, joined with because and so, Claude as a
    process), the 3½ weeks as a pencil strip of the repo's own days (build-strip.tsx), then his two tools with what each
-   did. The studio's stall is Challenge 01's story, so it isn't told twice. */
+   did. The studio's stall is Challenge 01's story, so it isn't told twice.
+   Round 6 (Liam, 8 Dec 2026): the lab moved to Character, live, so the studio's picture stands here alone. */
 export const BUILT_LINE = "I designed and built Orbit in code in 3½ weeks.";
 export const BUILT_STORY =
   "Orbit was my experiment with a new design flow. I designed every screen and move inside the running app with Claude Code and the tools I built with it, and Claude wrote the code while I directed and reviewed every part. That meant there was no handoff because the design was the working app.";
@@ -21,7 +20,6 @@ export const BUILT_STORY =
 export const BUILT_REPO = { commits: 218, testFiles: 68, at: "at the 5 Dec build" } as const;
 export const BUILT_LABELS = {
   studio: { k: "My AI studio", line: "Its agents ran the research and the first design directions from 16 to 21 November." },
-  lab: { k: "Orbit's lab", line: "I tuned every move and expression here first, so the app only plays what's set in the lab." },
 } as const;
 /** The studio's Live build page for Orbit (its dashboard, 6 Dec 2026), cropped to the page. */
 export const BUILT_STUDIO_SHOT = {
@@ -45,16 +43,11 @@ export function OrbitBuilt({ kind, title }: { kind: "supporting"; title: string 
           </p>
         </div>
         <BuildStrip />
-        <div className="bt-pair">
+        <div className="bt-one">
           <figure className="bt-shot">
             {/* eslint-disable-next-line @next/next/no-img-element -- a static webp at its own size, lazy, like the board's sketches */}
             <img src={BUILT_STUDIO_SHOT.src} alt={BUILT_STUDIO_SHOT.alt} width={BUILT_STUDIO_SHOT.width} height={BUILT_STUDIO_SHOT.height} loading="lazy" decoding="async" />
             <figcaption><span className="label">{BUILT_LABELS.studio.k}</span><span className="bt-line">{BUILT_LABELS.studio.line}</span></figcaption>
-          </figure>
-          <figure className="bt-shot">
-            <LazyVideo deferPoster src={ORBIT_LAB.src} poster={ORBIT_LAB.poster!} label={ORBIT_LAB.alt}
-              webm={ORBIT_LAB.src.replace(/\.mp4$/, ".webm")} webmType={av1Type(AV1_LEVEL.loops)} />
-            <figcaption><span className="label">{BUILT_LABELS.lab.k}</span><span className="bt-line">{BUILT_LABELS.lab.line}</span></figcaption>
           </figure>
         </div>
       </div>

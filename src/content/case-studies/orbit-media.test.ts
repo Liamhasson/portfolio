@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
-import { AV1_LEVEL, ORBIT_CHALLENGE_MEDIA, ORBIT_LAB, ORBIT_LOOPS, ORBIT_MORE, ORBIT_POSES, ORBIT_PROBLEM_LOOP, ORBIT_TODAY_LOOP, av1Type } from "./orbit-media";
+import { AV1_LEVEL, ORBIT_CHALLENGE_MEDIA, ORBIT_LOOPS, ORBIT_MORE, ORBIT_POSES, ORBIT_PROBLEM_LOOP, ORBIT_TODAY_LOOP, av1Type } from "./orbit-media";
 
 const pub = (p: string) => path.join(process.cwd(), "public", p);
 const exists = (p: string) => fs.existsSync(pub(p));
@@ -133,9 +133,10 @@ describe("Orbit media", () => {
     expect(exists("/case-studies/orbit/character/sketch-ad43.webp")).toBe(true);
   });
 
-  test("more of the app and the lab: mp4 + webm at the loops' level + poster, tagged, light; the app whole, the lab wide", () => {
+  test("more of the app: mp4 + webm at the loops' level + poster, tagged, light, the app whole; the lab's recording is gone (it's live in Character)", () => {
+    expect(exists("/case-studies/orbit/built/lab.mp4")).toBe(false);
     const want = { primaries: 1, transfer: 13, matrix: 1, fullRange: false };
-    for (const m of [...Object.values(ORBIT_MORE), ORBIT_LAB]) {
+    for (const m of Object.values(ORBIT_MORE)) {
       const webm = m.src.replace(/\.mp4$/, ".webm");
       for (const f of [m.src, webm, m.poster!]) expect(exists(f), f).toBe(true);
       expect(av1Type(AV1_LEVEL.loops), m.src).toContain(av1Codec(pub(webm))!);
@@ -143,7 +144,7 @@ describe("Orbit media", () => {
         expect(colourTags(pub(f)), f).toEqual(want);
         expect(fs.statSync(pub(f)).size, f).toBeLessThanOrEqual(2_000_000);
       }
-      expect([m.width, m.height]).toEqual(m === ORBIT_LAB ? [1600, 1058] : [780, 1688]);
+      expect([m.width, m.height]).toEqual([780, 1688]);
       expect(m.alt.length).toBeGreaterThan(10);
     }
   });

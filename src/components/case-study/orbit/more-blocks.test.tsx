@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { ORBIT_CHALLENGE_BEFORE, ORBIT_CHALLENGE_MEDIA, ORBIT_LAB, ORBIT_PERSONAL } from "@/content/case-studies/orbit-media";
+import { ORBIT_CHALLENGE_BEFORE, ORBIT_CHALLENGE_MEDIA, ORBIT_PERSONAL } from "@/content/case-studies/orbit-media";
 import { orbit } from "@/content/case-studies/orbit";
 import { isStoryChallenge } from "@/lib/case-studies/types";
 import { OrbitBuilt, BUILT_LABELS, BUILT_LINE, BUILT_REPO, BUILT_STORY, BUILT_STUDIO_SHOT } from "./built";
@@ -77,16 +77,15 @@ describe("How it was built", () => {
     expect(container.querySelector(".repo")?.textContent).toContain(`${BUILT_REPO.commits} commits`);
     expect(container.querySelector(".repo")?.textContent).toContain(`${BUILT_REPO.testFiles} test files`);
   });
-  test("the studio's Live build page and the character lab, half and half, no phone, each labelled; the lab moves", () => {
+  test("the studio's picture alone, labelled; the lab moved to Character, live (round 6)", () => {
     const { container } = render(<OrbitBuilt kind="supporting" title="How it was built" />);
     const img = container.querySelector(".bt-shot img") as HTMLImageElement;
     expect(img.getAttribute("src")).toBe(BUILT_STUDIO_SHOT.src);
     expect(img.getAttribute("alt")).toBe(BUILT_STUDIO_SHOT.alt);
     expect(img.getAttribute("loading")).toBe("lazy");
-    expect(videos(container).map((v) => v.dataset.src)).toEqual([ORBIT_LAB.src]);
-    expect(videos(container)[0].closest(".bt-shot")).toBeTruthy();
-    expect(container.querySelector(".pm")).toBeNull();                    // the lab is a tool, not the app: no phone
-    expect([...container.querySelectorAll(".bt-shot figcaption .label")].map((f) => f.textContent)).toEqual([BUILT_LABELS.studio.k, BUILT_LABELS.lab.k]);
+    expect(container.querySelectorAll(".bt-shot")).toHaveLength(1);
+    expect(videos(container)).toHaveLength(0);
+    expect([...container.querySelectorAll(".bt-shot figcaption .label")].map((f) => f.textContent)).toEqual([BUILT_LABELS.studio.k]);
   });
   test("the 3½ weeks as a pencil strip: the repo's commits each day, the studio's days and the moments", () => {
     const { container } = render(<OrbitBuilt kind="supporting" title="How it was built" />);
@@ -182,7 +181,7 @@ describe("all four, under reduced motion", () => {
       <OrbitOutcomeVisual />
     </>);
     allOn();
-    expect(videos(container)).toHaveLength(10); // Personalization 4, Built 1, the answer state before and after 2, Impact 3
+    expect(videos(container)).toHaveLength(9); // Personalization 4, the answer state before and after 2, Impact 3 (Built has none: the lab is live in Character)
     for (const v of videos(container)) {
       expect(v.getAttribute("poster")).toBeTruthy();
       expect(v.querySelector("source")).toBeNull();

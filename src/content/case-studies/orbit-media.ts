@@ -143,10 +143,3 @@ export const ORBIT_PERSONAL: Record<PersonalId, Media> = {
   practice: personal("practice", "Practice for you: five questions from the trickiest skills. A wrong pick makes that skill the next question, then what moved."),
 };
 
-/** How it was built: Orbit's character lab, wide (round 4: the lab isn't the app, so no phone), the same shape as the
- *  studio shot beside it; a run through his moods from the lab's buttons (orbit-clip.mjs lab). */
-export const ORBIT_LAB: Media = {
-  src: `${BASE}/built/lab.mp4`, poster: `${BASE}/built/lab.jpg`,
-  alt: "Orbit's character lab: every mood on a button. He goes from calm to searching, thinking, wrong, got it and proud.",
-  width: 1600, height: 1058,
-};

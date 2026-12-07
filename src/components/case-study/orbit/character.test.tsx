@@ -3,11 +3,11 @@ import path from "node:path";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { AV1_LEVEL, ORBIT_POSES, av1Type } from "@/content/case-studies/orbit-media";
-import { CHARACTER_LINE, DEBATE, DROPPED, FINAL, FINAL_CLIP, LIVE_SRC, OrbitCharacter, PERSONA_SKETCH, PLAY_LABEL, SKETCHES, sketchSrc } from "./character";
+import { CHARACTER_LINE, DEBATE, DROPPED, FINAL, FINAL_CLIP, CYCLE_MS, LIVE_LABEL, LIVE_LINE, LIVE_SRC, OrbitCharacter, PERSONA_SKETCH, RESUME_MS, SKETCHES, cycleMoods, releaseScroll, sketchSrc } from "./character";
 
 vi.mock("next/font/google", () => ({ Caveat: () => ({ className: "caveat", variable: "or-hand", style: { fontFamily: "Caveat" } }) }));
 
-type IOEntry = { isIntersecting: boolean };
+type IOEntry = { isIntersecting: boolean; intersectionRatio?: number };
 type Obs = { cb: (e: IOEntry[]) => void; opts?: IntersectionObserverInit; targets: Element[]; disconnected: boolean };
 let observers: Obs[] = [];
 
@@ -124,84 +124,101 @@ describe("the persona board (round 4)", () => {
   });
 });
 
-describe("the 12 moods", () => {
-  test("twelve tiles, each a muted, looping, inline video with its poster and its name, in the app's order", () => {
-    const { container } = render(<OrbitCharacter kind="supporting" title="Character" />);
-    const tiles = [...container.querySelectorAll(".moods .mood")];
-    expect(tiles.map((t) => t.querySelector(".mood-name")?.textContent)).toEqual([
-      "Calm", "Searching", "Thinking", "Combo", "Explain", "Proud", "Sleeping", "Wrong", "Again", "Stuck", "Still stuck", "Got it",
-    ]);
-    const poses = Object.values(ORBIT_POSES);
-    tiles.forEach((t, i) => {
-      const v = t.querySelector("video")!, m = poses[i];
-      expect(v.muted).toBe(true);
-      expect(v.loop).toBe(true);
-      expect(v.hasAttribute("playsinline")).toBe(true);
-      expect(v.getAttribute("poster")).toBeNull();          // fetched only once it comes near (deferPoster)
-      expect(v.dataset.poster).toBe(m.poster);
-      expect(v.getAttribute("aria-label")).toBe(m.alt);
-      expect(v.dataset.src).toBe(m.video);
-      for (const f of [m.video, m.poster, m.video.replace(/\.mp4$/, ".webm"), m.src]) expect(fs.existsSync(pub(f)), f).toBe(true);
-      expect(t.querySelector("img")).toBeNull();
-    });
+/** The live page's mood pills, as character-page.js makes them: a click presses that one. */
+function pills(doc: Document, moods = ["calm", "search", "think", "wrong"]) {
+  if (!doc.documentElement) doc.appendChild(doc.createElement("html"));
+  if (!doc.body) doc.documentElement.appendChild(doc.createElement("body"));
+  const made = moods.map((m) => {
+    const b = doc.createElement("button");
+    b.className = "pill"; b.dataset.mood = m; b.setAttribute("aria-pressed", m === "calm" ? "true" : "false");
+    b.addEventListener("click", () => made.forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false")));
+    doc.body.appendChild(b);
+    return b;
   });
+  return () => made.find((b) => b.getAttribute("aria-pressed") === "true")?.dataset.mood;
+}
 
-  test("a tile's video plays only while the tile is on screen", () => {
+describe("Orbit, live (round 10: the 12 tiles are gone)", () => {
+  afterEach(() => { vi.useRealTimers(); document.body.innerHTML = ""; });
+
+  test("no mood tiles; a frame that loads his character page only once the section comes near, with its caption", () => {
     const { container } = render(<OrbitCharacter kind="supporting" title="Character" />);
-    const tile = container.querySelector(".mood")!, v = tile.querySelector("video")!;
-    const seen = observers.find((o) => o.targets[0] === tile)!;
-    const play = vi.mocked(HTMLMediaElement.prototype.play), pause = vi.mocked(HTMLMediaElement.prototype.pause);
-    act(() => seen.cb([{ isIntersecting: true }]));
-    expect(play.mock.contexts).toContain(v);
-    act(() => seen.cb([{ isIntersecting: false }]));
-    expect(pause.mock.contexts).toContain(v);
-  });
-
-  test("reduced motion: every tile on its poster, nothing loads or plays", () => {
-    reduce = true;
-    const { container } = render(<OrbitCharacter kind="supporting" title="Character" />);
-    for (const o of observers) act(() => o.cb([{ isIntersecting: true }]));
-    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
-    for (const v of container.querySelectorAll("video")) {
-      expect(v.getAttribute("poster")).toBeTruthy();
-      expect(v.querySelector("source")).toBeNull();
-    }
-  });
-
-  test("the AV1 twins hold the codec their type declares", () => {
-    const codecOf = (f: string) => {
-      const b = fs.readFileSync(pub(f)); const c = b.indexOf(Buffer.from([0x63, 0xa2])) + 3;
-      return b[c] === 0x81 ? b[c + 1] & 0x1f : -1;
-    };
-    for (const m of Object.values(ORBIT_POSES)) expect(codecOf(m.video.replace(/\.mp4$/, ".webm")), m.video).toBe(AV1_LEVEL.moods);
-    expect(av1Type(AV1_LEVEL.moods)).toContain(`av01.0.0${AV1_LEVEL.moods}M.08`);
-  });
-});
-
-describe("play with Orbit", () => {
-  test("no live frame on the page; one small link opens his character page in a new tab", () => {
-    const { container } = render(<OrbitCharacter kind="supporting" title="Character" />);
-    expect(container.querySelector("iframe, .live, .live-frame")).toBeNull();
-    const a = container.querySelector<HTMLAnchorElement>(".play a")!;
-    expect(a.getAttribute("href")).toBe(LIVE_SRC);
+    expect(container.querySelector(".moods, .mood, .play")).toBeNull();
+    const frame = container.querySelector(".live .live-frame")!;
+    expect(frame.querySelector("iframe")).toBeNull();
+    const seen = observers.find((o) => o.targets[0] === frame)!;
+    act(() => seen.cb([{ isIntersecting: true, intersectionRatio: 1 } as IOEntry]));
+    const f = frame.querySelector("iframe")!;
+    expect(f.getAttribute("src")).toBe(LIVE_SRC);
     expect(LIVE_SRC).toBe("/case-studies/orbit/app/character.html");
     expect(fs.existsSync(pub(LIVE_SRC))).toBe(true);
-    expect(a.target).toBe("_blank");
-    expect(a.rel).toBe("noopener noreferrer");
-    expect(a.textContent).toContain(PLAY_LABEL);
-    expect(a.textContent).toContain("opens in a new tab");
-    expect(PLAY_LABEL).toBe("Play with Orbit");
+    expect(f.getAttribute("title")).toMatch(/Orbit, live/);
+    expect(container.querySelector(".live figcaption .label")?.textContent).toBe(LIVE_LABEL);
+    expect(container.querySelector(".live-line")?.textContent).toBe(LIVE_LINE);
+    expect(LIVE_LINE).not.toMatch(/—|–|\(/);
+  });
+
+  test("left alone he goes through his moods in the page's order, one every CYCLE_MS, and round again", () => {
+    vi.useFakeTimers();
+    const on = pills(document);
+    const c = cycleMoods(window);
+    expect(on()).toBe("calm");
+    for (const want of ["search", "think", "wrong", "calm"]) { vi.advanceTimersByTime(CYCLE_MS); expect(on()).toBe(want); }
+    c.stop();
+    vi.advanceTimersByTime(CYCLE_MS * 3);
+    expect(on()).toBe("calm");
+  });
+
+  test("a visitor's touch hands him over until RESUME_MS after it; off screen he holds", () => {
+    vi.useFakeTimers();
+    const on = pills(document);
+    const c = cycleMoods(window);
+    window.dispatchEvent(new Event("pointerdown"));
+    vi.advanceTimersByTime(RESUME_MS - 1);
+    expect(on()).toBe("calm");
+    vi.advanceTimersByTime(CYCLE_MS + 1);
+    expect(on()).toBe("search");
+    c.setOn(false);
+    vi.advanceTimersByTime(CYCLE_MS * 3);
+    expect(on()).toBe("search");
+    c.setOn(true);
+    vi.advanceTimersByTime(CYCLE_MS);
+    expect(on()).toBe("think");
+    c.stop();
+  });
+
+  test("a mood the visitor picked before he started counts as their pick: he waits RESUME_MS before moving on", () => {
+    vi.useFakeTimers();
+    const on = pills(document);
+    (document.querySelector('.pill[data-mood="think"]') as HTMLButtonElement).click();
+    const c = cycleMoods(window);
+    vi.advanceTimersByTime(RESUME_MS - 1);
+    expect(on()).toBe("think");
+    vi.advanceTimersByTime(CYCLE_MS + 1);
+    expect(on()).toBe("wrong");
+    c.stop();
+  });
+
+  test("once loaded, the frame lets a swipe scroll the page; under reduced motion he never changes by himself", () => {
+    for (const r of [false, true]) {
+      vi.useFakeTimers();
+      reduce = r;
+      const { container, unmount } = render(<OrbitCharacter kind="supporting" title="Character" />);
+      const frame = container.querySelector(".live-frame")!;
+      act(() => observers.find((o) => o.targets[0] === frame)!.cb([{ isIntersecting: true, intersectionRatio: 1 } as IOEntry]));
+      const f = frame.querySelector("iframe")!, doc = f.contentDocument!;
+      const on = pills(doc);
+      act(() => { f.dispatchEvent(new Event("load")); });
+      expect(doc.documentElement.style.getPropertyValue("overscroll-behavior")).toBe("auto");
+      act(() => { vi.advanceTimersByTime(CYCLE_MS); });
+      expect(on(), `reduce ${r}`).toBe(r ? "calm" : "search");
+      unmount(); vi.useRealTimers(); observers = [];
+    }
+    expect(typeof releaseScroll).toBe("function");
   });
 
   test("no she or her", () => {
     const { container } = render(<OrbitCharacter kind="supporting" title="Character" />);
     expect(container.textContent).not.toMatch(/\b(she|her)\b/i);
   });
-});
-
-test("each mood sits in the middle of its tile (Liam, round 4: they were too high)", () => {
-  const css = fs.readFileSync(path.join(process.cwd(), "src/components/case-study/orbit/orbit.css"), "utf8");
-  const rule = css.match(/\[data-world="orbit"\] \.mood video \{([^}]*)\}/)![1];
-  expect(rule).toMatch(/top: 50%/);
-  expect(rule).toMatch(/transform: translate\(-50%, -50%\)/);
 });

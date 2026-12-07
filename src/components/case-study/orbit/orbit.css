@@ -368,16 +368,14 @@
 [data-world="orbit"] .pb-never ul { display: grid; row-gap: calc(var(--u) * 14); }
 [data-world="orbit"] .pb-never li { display: grid; grid-template-columns: calc(var(--u) * 26) minmax(0, 1fr); font-size: max(14px, calc(var(--u) * 16)); line-height: 1.35; color: var(--ink-2); }
 [data-world="orbit"] .pb-never li::before { content: ""; width: calc(var(--u) * 16); height: 2px; margin-top: .62em; border-radius: 2px; background: var(--being); transform: rotate(-8deg); }
-[data-world="orbit"] .moods { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 2); margin: calc(var(--u) * 110) calc(var(--u) * 72) 0; padding: 0; background: var(--line); border-radius: calc(var(--u) * 20); overflow: hidden; }
-[data-world="orbit"] .mood { position: relative; height: calc(var(--u) * 210); background: var(--ground); }
-/* each tile's loop, in the moods' shared box; its edge fades into the tile so the video's box never shows */
-[data-world="orbit"] .mood video { position: absolute; left: 50%; top: 50%; height: calc(var(--u) * 168); width: auto; aspect-ratio: 462 / 438; transform: translate(-50%, -50%); -webkit-mask-image: radial-gradient(closest-side, #000 84%, transparent); mask-image: radial-gradient(closest-side, #000 84%, transparent); }
-[data-world="orbit"] .mood-name { position: absolute; left: calc(var(--u) * 16); bottom: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-/* the link to his character page, quiet, under the moods */
-[data-world="orbit"] .play { margin: calc(var(--u) * 28) calc(var(--u) * 72) 0; font: 400 max(12px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
-[data-world="orbit"] .play a { color: var(--muted); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .32em; text-decoration-color: var(--line-2); transition: color .15s ease-out, text-decoration-color .15s ease-out; }
-[data-world="orbit"] .play a:hover, [data-world="orbit"] .play a:focus-visible { color: var(--ink); text-decoration-color: currentColor; }
-[data-world="orbit"] .play a:focus-visible { outline: 2px solid var(--being); outline-offset: 3px; border-radius: 2px; }
+
+/* Orbit, live (round 10): his own character page in a window, the moods' place; it lays itself out at the frame's size */
+[data-world="orbit"] .live { margin: calc(var(--u) * 110) calc(var(--u) * 72) 0; }
+[data-world="orbit"] .live-frame { position: relative; height: calc(var(--u) * 600); border-radius: calc(var(--u) * 20); overflow: hidden; background: var(--night) url(/case-studies/orbit/poses/calm.png) 50% 34% / auto 32% no-repeat; }
+[data-world="orbit"] .live-frame::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
+[data-world="orbit"] .live-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--night); }
+[data-world="orbit"] .live figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(var(--u) * 8) calc(var(--u) * 20); margin-top: calc(var(--u) * 20); }
+[data-world="orbit"] .live-line { font-size: max(14px, calc(var(--u) * 16)); line-height: 1.45; color: var(--ink-2); }
 
 /* ------------------------------ the app's screens, flat (app-screen.tsx): Business, How it was built, Impact ------------------------------ */
 [data-world="orbit"] .scr { margin: 0; }
@@ -410,10 +408,10 @@
 [data-world="orbit"] .studio { margin-top: calc(var(--u) * 30); max-width: 40ch; font-size: max(15px, calc(var(--u) * 19)); line-height: 1.45; color: var(--muted); }
 [data-world="orbit"] .repo { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 10) calc(var(--u) * 28); margin-top: calc(var(--u) * 56); }
 [data-world="orbit"] .repo b { font-weight: 400; color: var(--ink); }
-[data-world="orbit"] .bt-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 32); align-items: start; margin-top: calc(var(--u) * 64); }
+[data-world="orbit"] .bt-one { width: calc(100% * 8 / 12); margin-top: calc(var(--u) * 64); }
 /* the studio page as a window: its own dark ground, a thin edge, never cropped */
 [data-world="orbit"] .bt-shot { margin: 0; }
-[data-world="orbit"] .bt-shot img, [data-world="orbit"] .bt-shot video { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 1058; object-fit: cover; border-radius: calc(var(--u) * 16); box-shadow: 0 0 0 1px var(--line-2); background: #0b0e1a; }
+[data-world="orbit"] .bt-shot img { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 1058; object-fit: cover; border-radius: calc(var(--u) * 16); box-shadow: 0 0 0 1px var(--line-2); background: #0b0e1a; }
 [data-world="orbit"] .bt-shot figcaption { display: grid; row-gap: calc(var(--u) * 8); margin-top: calc(var(--u) * 16); }
 [data-world="orbit"] .bt-line { max-width: 40ch; font-size: max(15px, calc(var(--u) * 17)); line-height: 1.45; color: var(--ink-2); }
 [data-world="orbit"] .strip-days { margin-top: calc(var(--u) * 72); }
@@ -518,7 +516,7 @@
   [data-world="orbit"] .studio, [data-world="orbit"] .bt-text .studio { margin-top: calc(var(--u) * 20); }
   [data-world="orbit"] .repo { margin-top: calc(var(--u) * 28); }
   [data-world="orbit"] .bt-text { display: block; }
-  [data-world="orbit"] .bt-pair { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--u) * 32); margin-top: calc(var(--u) * 40); }
+  [data-world="orbit"] .bt-one { width: auto; margin-top: calc(var(--u) * 40); }
   [data-world="orbit"] .scr figcaption { margin-top: calc(var(--u) * 12); }
   /* Impact's three classes: the same small row under the lines, three across, each screen whole with its name under it */
   [data-world="orbit"] .outcome .g12 > div { display: block; }
@@ -539,9 +537,6 @@
   [data-world="orbit"] .pb-traits ul { flex-direction: row; flex-wrap: wrap; }
   [data-world="orbit"] .pb-traits li:nth-child(n) { margin-left: 0; }
   [data-world="orbit"] .pb-sketch { width: 80%; margin: calc(var(--u) * 18) auto 0; }
-  [data-world="orbit"] .moods { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: calc(var(--u) * 48) calc(var(--u) * 16) 0; border-radius: calc(var(--u) * 16); }
-  [data-world="orbit"] .mood { height: calc(var(--u) * 150); }
-  [data-world="orbit"] .mood video { height: calc(var(--u) * 112); }
-  [data-world="orbit"] .mood-name { left: calc(var(--u) * 10); bottom: calc(var(--u) * 10); }
-  [data-world="orbit"] .play { margin: calc(var(--u) * 24) calc(var(--u) * 16) 0; }
+  [data-world="orbit"] .live { margin: calc(var(--u) * 48) calc(var(--u) * 16) 0; }
+  [data-world="orbit"] .live-frame { height: min(calc(var(--u) * 680), 86svh); border-radius: calc(var(--u) * 16); background-size: auto 22%; background-position: 50% 22%; }
 }

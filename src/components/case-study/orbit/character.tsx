@@ -1,5 +1,5 @@
 "use client";
-import { useId, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type SyntheticEvent } from "react";
 import { LazyVideo } from "@/components/case-study/lazy-video";
 import { ORBIT_POSES, av1Type, type Mood } from "@/content/case-studies/orbit-media";
 import { orbitHand } from "./fonts";
@@ -29,7 +29,13 @@ import { orbitHand } from "./fonts";
    chalk loops go round two or three times and each cross stroke is gone over twice.
   Round 8 (Liam, 6 Dec 2026): today's Orbit was too big for his frame and sat high; he's now cut again in a square box
   centred on his body with every sphere inside (FINAL_CLIP), and "Final" is in his orange so it reads as the end state.
-  Round 9 (Liam, 6 Dec 2026): What he says is only his words; his poses left it, since how he looks comes next. */
+  Round 9 (Liam, 6 Dec 2026): What he says is only his words; his poses left it, since how he looks comes next.
+  Round 10 (Liam, 8 Dec 2026: "move the lab from the how it was built section and replace the 12 states ... so visitors
+  can play with it. On default it alternates between states"): the 12 looping tiles are gone, so no loop has a seam. In
+  their place is Orbit himself, live: the app's own character page (the lab's recording was of it) in a frame, mounted
+  once the section comes near, at the frame's own size on any screen. Left alone, he goes through his moods in the
+  app's order (cycleMoods); a tap or a key in the frame hands him to the visitor, and after a quiet while he carries
+  on by himself. Under reduced motion he never changes by himself. */
 
 export const CHARACTER_LINE = "Orbit is their older sibling.";
 
@@ -125,7 +131,91 @@ function Arrow() {
 
 /** His character page: the app's own (public/case-studies/orbit/app, a snapshot that is never edited). */
 export const LIVE_SRC = "/case-studies/orbit/app/character.html";
-export const PLAY_LABEL = "Play with Orbit";
+export const LIVE_LABEL = "Orbit, live";
+export const LIVE_LINE = "Tap any mood.";
+/** How long each mood shows when he plays them by himself, and how long he waits after the visitor's last touch. */
+export const CYCLE_MS = 4000;
+export const RESUME_MS = 15000;
+
+/** Lets a vertical swipe over the live page scroll this one, as its embedded mode means to (its canvas is pan-y), in two
+ *  places where the snapshot still holds the page: its root's `overscroll-behavior: none`, which stops the scroll passing
+ *  out of the frame, and its stage's touchstart, which cancels every touch on him. His taps and flicks are pointer
+ *  events, so they are still his. `win`: the frame's window (same origin). (From the first live frame, ec9d918.) */
+export function releaseScroll(win: Window) {
+  const doc = win.document;
+  for (const el of [doc.documentElement, doc.body]) el?.style.setProperty("overscroll-behavior", "auto");
+  win.addEventListener("touchstart", (e) => { if ((e.target as Element | null)?.id === "c") e.stopPropagation(); }, { capture: true, passive: true });
+}
+
+/** Plays his moods in turn, by pressing the page's own mood pills in their order (Everyday, then Struggle), one every
+ *  `every` ms, from the one that's on. A real pointer or key in the frame (a pill's own click is neither) hands him to
+ *  the visitor until `resume` ms after their last touch. A tap can land before the frame has loaded and this starts, so
+ *  a mood already on other than the first (Calm) counts as the visitor's pick too. `setOn(false)` holds him while the
+ *  frame is off screen. */
+export function cycleMoods(win: Window, every = CYCLE_MS, resume = RESUME_MS) {
+  let on = true, held = false, tick = 0, hold = 0;
+  const step = () => {
+    const pills = [...win.document.querySelectorAll<HTMLButtonElement>(".pill[data-mood]")];
+    if (!pills.length) return;
+    const now = pills.findIndex((b) => b.getAttribute("aria-pressed") === "true");
+    pills[(now + 1) % pills.length].click();
+  };
+  const loop = () => { if (on && !held) step(); tick = window.setTimeout(loop, every); };
+  const touched = () => { held = true; window.clearTimeout(hold); hold = window.setTimeout(() => { held = false; }, resume); };
+  win.addEventListener("pointerdown", touched, { capture: true, passive: true });
+  win.addEventListener("keydown", touched, { capture: true });
+  const first = win.document.querySelector<HTMLButtonElement>(".pill[data-mood]");
+  const pressed = win.document.querySelector<HTMLButtonElement>('.pill[data-mood][aria-pressed="true"]');
+  if (pressed && pressed !== first) touched();
+  tick = window.setTimeout(loop, every);
+  return {
+    setOn: (v: boolean) => { on = v; },
+    stop: () => {
+      window.clearTimeout(tick); window.clearTimeout(hold);
+      try { win.removeEventListener("pointerdown", touched, { capture: true }); win.removeEventListener("keydown", touched, { capture: true }); } catch { /* the frame is gone */ }
+    },
+  };
+}
+
+/** Orbit, live: the frame mounts his page once the section comes near and keeps it; he plays by himself while on screen. */
+function LiveOrbit() {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  const cycle = useRef<ReturnType<typeof cycleMoods> | null>(null);
+  const seen = useRef(false);
+  useEffect(() => {
+    const frame = frameRef.current!;
+    const io = new IntersectionObserver(([e]) => {
+      seen.current = e.isIntersecting;
+      cycle.current?.setOn(e.isIntersecting);
+      if (e.isIntersecting || e.intersectionRatio > 0) setNear(true);
+    }, { rootMargin: "100% 0px" });
+    io.observe(frame);
+    return () => { io.disconnect(); cycle.current?.stop(); cycle.current = null; };
+  }, []);
+  const onLoad = (e: SyntheticEvent<HTMLIFrameElement>) => {
+    const w = e.currentTarget.contentWindow;
+    if (!w) return;
+    try {
+      releaseScroll(w);
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      cycle.current?.stop();
+      cycle.current = cycleMoods(w);
+      cycle.current.setOn(seen.current);
+    } catch { /* not ours to reach */ }
+  };
+  return (
+    <figure className="live">
+      <div ref={frameRef} className="live-frame">
+        {near && <iframe src={LIVE_SRC} title="Orbit, live: tap a mood and watch him change" onLoad={onLoad} />}
+      </div>
+      <figcaption>
+        <span className="label">{LIVE_LABEL}</span>
+        <span className="live-line">{LIVE_LINE}</span>
+      </figcaption>
+    </figure>
+  );
+}
 
 export function OrbitCharacter({ kind, title }: { kind: "supporting"; title: string }) {
   const id = useId();
@@ -214,20 +304,7 @@ export function OrbitCharacter({ kind, title }: { kind: "supporting"; title: str
         </div>
       </div>
 
-      <ul className="moods" aria-label="Orbit's 12 moods">
-        {Object.entries(ORBIT_POSES).map(([mood, m]) => (
-          <li key={mood} className="mood" data-mood={mood}>
-            <LazyVideo deferPoster src={m.video} poster={m.poster} label={m.alt} webm={m.video.replace(/\.mp4$/, ".webm")} webmType={av1Type(m.av1Level)} />
-            <span className="mood-name">{m.label}</span>
-          </li>
-        ))}
-      </ul>
-
-      <p className="play">
-        <a href={LIVE_SRC} target="_blank" rel="noopener noreferrer">
-          {PLAY_LABEL} <span aria-hidden="true">↗</span><span className="vh">: his character page, opens in a new tab</span>
-        </a>
-      </p>
+      <LiveOrbit />
     </section>
   );
 }
