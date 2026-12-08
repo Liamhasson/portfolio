@@ -116,11 +116,11 @@
 
 /* ------------------------------ 3b competitor analysis: the two tests in numbers, then Duolingo and Knowunity as they are, real voices ------------------------------ */
 [data-world="orbit"] .problem { padding: calc(var(--u) * 88) 0 calc(var(--u) * 84); }
-[data-world="orbit"] .problem .title { grid-column: 1 / 6; margin-left: calc(var(--u) * -3); align-self: end; }
-/* the two tests in numbers, beside the title: why look at these apps at all */
-[data-world="orbit"] .pr-stats { grid-column: 7 / 13; align-self: end; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 32); margin: 0 calc(var(--u) * 72) 0 0; padding: 0; }
-[data-world="orbit"] .pr-n { font-size: calc(var(--u) * 48); line-height: 1; letter-spacing: -.02em; color: var(--being); }
-[data-world="orbit"] .pr-l { margin-top: calc(var(--u) * 10); font-size: max(14px, calc(var(--u) * 16)); line-height: 1.4; color: var(--ink); }
+[data-world="orbit"] .problem .title { grid-column: 1 / 8; margin: calc(var(--u) * 120) 0 0 calc(var(--u) * -3); }
+/* the two tests in numbers, right after the statement and before the title (Liam, 8 Dec 2026): why look at these apps */
+[data-world="orbit"] .pr-stats { grid-column: 1 / 13; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 48); margin: 0; padding: 0; }
+[data-world="orbit"] .pr-n { font-size: calc(var(--u) * 96); line-height: 1; letter-spacing: -.035em; color: var(--being); }
+[data-world="orbit"] .pr-l { margin-top: calc(var(--u) * 16); font-size: max(15px, calc(var(--u) * 22)); line-height: 1.4; color: var(--ink); }
 [data-world="orbit"] .pr-stats .src { margin-top: calc(var(--u) * 8); }
 [data-world="orbit"] .problem .src { font: 400 max(11px, calc(var(--u) * 11))/1.45 var(--mono); letter-spacing: .04em; color: var(--muted-2); }
 /* three kinds of study app, side by side: Duolingo and Knowunity (each the phone's whole screen in the mockup, its three
@@ -538,9 +538,10 @@
   [data-world="orbit"] .pst { padding: calc(var(--u) * 72) calc(var(--u) * 20); }
   [data-world="orbit"] .pst-text { font-size: max(25px, calc(var(--u) * 28)); line-height: 1.24; letter-spacing: -.018em; }
   [data-world="orbit"] .problem { padding: calc(var(--u) * 64) 0; }
-  [data-world="orbit"] .problem .title { margin-left: 0; }
-  [data-world="orbit"] .pr-stats { grid-column: 1 / -1; margin: calc(var(--u) * 28) 0 0; column-gap: calc(var(--u) * 16); }
-  [data-world="orbit"] .pr-n { font-size: calc(var(--u) * 36); }
+  [data-world="orbit"] .problem .title { margin: calc(var(--u) * 64) 0 0; }
+  [data-world="orbit"] .pr-stats { grid-column: 1 / -1; column-gap: calc(var(--u) * 16); }
+  [data-world="orbit"] .pr-n { font-size: calc(var(--u) * 48); }
+  [data-world="orbit"] .pr-l { font-size: 17px; }
   /* below 1100: each app a row, its phone beside its problems; its review under both */
   [data-world="orbit"] .pr-row { display: block; margin: calc(var(--u) * 40) calc(var(--u) * 16) 0; }
   [data-world="orbit"] .pr-col + .pr-col { margin-top: calc(var(--u) * 40); }

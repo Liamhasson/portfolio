@@ -45,16 +45,18 @@ function renderBlock() {
 }
 
 describe("Orbit Problem", () => {
-  test("Competitor analysis (Liam, 8 Dec 2026): titled, the two tests in numbers on top, no statement (it has its own screen)", () => {
+  test("Competitor analysis (Liam, 8 Dec 2026): the two tests in numbers first, then its title, no statement (it has its own screen)", () => {
     const section = renderBlock();
     expect(screen.getByRole("region", { name: "Competitor analysis" })).toBe(section);
     expect(section.dataset.block).toBe("problem");
     expect(section.querySelector(".statement, .pst-text")).toBeNull();
     expect(section.textContent).not.toContain("People with a test date");
     expect([...section.querySelectorAll(".pr-stats .pr-n")].map((n) => n.textContent)).toEqual(["1 in 4", "6 in 10"]);
-    // the numbers come before the apps
-    const stats = section.querySelector(".pr-stats")!, row = section.querySelector(".pr-row")!;
-    expect(stats.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // between the statement and the competitor analysis: the numbers come before the title and the apps
+    const stats = section.querySelector(".pr-stats")!, title = section.querySelector("h2")!, row = section.querySelector(".pr-row")!;
+    expect(section.querySelector(".g12")!.firstElementChild).toBe(stats);
+    expect(stats.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(title.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   test("three columns in order: Duolingo, Knowunity, test-prep apps", () => {

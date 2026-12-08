@@ -51,7 +51,7 @@ describe("case-study content", () => {
   test("Orbit runs to 14 screens, reports counts, never a quote mark around a simulated tester, and keeps off the Don't-say list", () => {
     const total = Object.values(orbit.budget).reduce((a, n) => a + n, 0);
     expect(orbit.screenCap).toBe(14);
-    expect(Math.round(total * 10) / 10).toBe(13.5);   // 8 Dec 2026: the problem statement's own screen
+    expect(Math.round(total * 10) / 10).toBe(13.7);   // 8 Dec 2026: the problem statement's own screen
     // round 5: the build's and the ideation's challenges, the studio (engineering) and keeping AI on the plan (design)
     expect(orbit.challenges.map((c) => c.kind)).toEqual(["engineering", "design"]);
     const text = JSON.stringify(orbit);
