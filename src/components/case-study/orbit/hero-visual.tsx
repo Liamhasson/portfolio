@@ -4,7 +4,7 @@ import rects from "../../../../public/case-studies/orbit/loops/swell.rects.json"
 import { AV1_LEVEL, ORBIT_HERO_STILL, ORBIT_LOOPS, ORBIT_POSES, av1Type } from "@/content/case-studies/orbit-media";
 import { HERO_CARDS_DESKTOP, HERO_CARDS_PHONE, HERO_TIMES, heroFrame, type HeroCard, type HeroCardId, type HeroFrame, type ScreenRect } from "./hero-timeline";
 import { introPose, lerpPose, turnEnd } from "./hero-turn";
-import { idlePose as idlePoseAt, orbitGeometry, riseAt, type OrbitGeometry, type OrbitSpot, type StageLayout } from "./hero-orbit";
+import { idlePose as idlePoseAt, orbitGeometry, riseAt, spinAt, type OrbitGeometry, type OrbitSpot, type StageLayout } from "./hero-orbit";
 import { loadOrbitEngine, startOrbit, type OrbitEngine } from "./orbit-engine";
 import { PhoneStage, type PhoneStageHandle } from "./phone-stage";
 import { LOOP_PX, createGlassFill } from "./glass-fill";
@@ -182,7 +182,7 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
     }
     /** Where the hero carries him, each frame: waiting below the first view, on his rise, then at rest in front (where
         the phone has come closer, if it has). He is Calm all the way (the engine starts him so), so nothing but his own
-        springs moves his spheres as he lands. */
+        springs moves his spheres as he lands. On the way up he spins (spinAt), the lab's whirl. */
     let atRest = NaN, placed = false;
     // a re-measure while he rests: where he was shown, and when he set off for his new spot
     let moving: { from: OrbitSpot; at: number } | null = null;
@@ -196,6 +196,7 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
     function driveOrbit() {
       const a = actor;
       if (!geo || !a) return;
+      a.run.orbit.pose.spin = phase === "rise" ? spinAt(geo.rise, done ? HERO_TIMES.end : t) : 0;   // he spins as he rises
       if (phase === "hidden") {
         if (!placed) { placed = true; a.run.orbit.setPlace(geo.place(geo.rise.from)); }
       } else if (phase === "rise") {

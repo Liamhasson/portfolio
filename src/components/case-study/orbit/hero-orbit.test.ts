@@ -1,9 +1,11 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { HERO_TIMES } from "./hero-timeline";
 import { landProgress } from "./hero-timeline";
 import {
   CALM_RING, FIGURE, HEAD_IN, ORBIT_RISE, ORBIT_STAGE, RISE_MIN, ringClearance, centreDistance, figureClearance, figureInside,
-  headClearance, idleExtremes, idlePose, orbitGeometry, riseAt, type HeroBoxes,
+  headClearance, idleExtremes, idlePose, orbitGeometry, ORBIT_SPIN, riseAt, spinAt, type HeroBoxes,
 } from "./hero-orbit";
 
 /** The hero's boxes as the built page lays them out (page px at the top of the page; scripts measured them headless).
@@ -74,6 +76,29 @@ describe("Orbit's rise from the first view's bottom edge", () => {
     expect(speed(start + dur - dt)).toBeLessThan((0.01 * D) / dur);
     // it is the hero's own landing curve (the cards' and the phone's turn)
     expect(riseAt(g.rise, start + dur / 2).y).toBeCloseTo(from.y + (to.y - from.y) * landProgress(0.5), 9);
+  });
+});
+
+// Liam, 8 Dec 2026: "make him spin as he rises"
+describe("his spin on the way up: the lab's whirl", () => {
+  const lab = fs.readFileSync(path.join(process.cwd(), "public/case-studies/orbit/app/js/motion.js"), "utf8");
+  const num = (k: string) => Number(lab.match(new RegExp(`\\b${k}:\\s*([\\d.]+),`))![1]);
+  const rise = ALL[0].g.rise;
+  it("the lab's turns over the lab's time (the rise takes as long as its spin)", () => {
+    expect(ORBIT_SPIN.turns).toBe(num("turns"));
+    expect(dur).toBeCloseTo(num("spin"), 9);
+  });
+  it("none before or after his rise, so his spheres whirl only while he spins", () => {
+    expect(spinAt(rise, start - 0.5)).toBe(0); expect(spinAt(rise, start)).toBe(0);
+    expect(spinAt(rise, start + dur)).toBe(0); expect(spinAt(rise, HERO_TIMES.end)).toBe(0);
+  });
+  it("turns one way, fast at first and slowing to a stop on whole turns, so he ends facing you", () => {
+    const N = 120, a = Array.from({ length: N + 1 }, (_, i) => spinAt(rise, start + (dur * i) / N));
+    for (let i = 2; i < N; i++) {
+      expect(a[i]).toBeGreaterThan(a[i - 1]);
+      expect(a[i] - a[i - 1]).toBeLessThanOrEqual(a[i - 1] - a[Math.max(0, i - 2)] + 1e-9);
+    }
+    expect(spinAt(rise, start + dur - 1e-6)).toBeCloseTo(ORBIT_SPIN.turns * 2 * Math.PI, 4);
   });
 });
 

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import rects from "../../../../public/case-studies/orbit/loops/swell.rects.json";
 import { ORBIT_HERO_STILL, ORBIT_POSES } from "@/content/case-studies/orbit-media";
 import { HERO_TIMES } from "./hero-timeline";
-import { HEAD, orbitGeometry, riseAt, type HeroBoxes } from "./hero-orbit";
+import { HEAD, orbitGeometry, riseAt, spinAt, type HeroBoxes } from "./hero-orbit";
 
 const phone = vi.hoisted(() => ({ setPose: vi.fn(), setSize: vi.fn(), render: vi.fn(), dispose: vi.fn() }));
 vi.mock("./phone3d", async (importOriginal) => ({
@@ -26,10 +26,11 @@ import { OrbitHeroVisual } from "./hero-visual";
 /** A stand-in for the app's engine: records where he is put and which moves play. */
 function fakeEngine() {
   const places: unknown[] = [], moves: string[] = [], moods: string[] = [];
+  const pose: { look: { x: number; y: number } | null; spin?: number } = { look: null };
   const engine: OrbitEngine = {
     MOODS: ["calm"],
     DEFAULTS: { field: true, eyes: true },
-    createOrbit: () => ({ mood: "calm", setMood: (m) => moods.push(m), setPlace: (p) => places.push(p), pose: { look: null }, on: () => () => {} }),
+    createOrbit: () => ({ mood: "calm", setMood: (m) => moods.push(m), setPlace: (p) => places.push(p), pose, on: () => () => {} }),
     createMoveRunner: ({ show, spotOf }) => {
       let where: "home" | "down" = "home";
       return {
@@ -45,7 +46,7 @@ function fakeEngine() {
       };
     },
   };
-  return { engine, places, moves, moods };
+  return { engine, places, moves, moods, pose };
 }
 
 let reduce = false;
@@ -199,9 +200,9 @@ describe("OrbitHeroVisual", () => {
     expect(Number(first.style.opacity)).toBeGreaterThan(0.5);
   });
 
-  it("Orbit waits below the first view, rises straight up to his resting spot and lands there, Calm all the way", async () => {
+  it("Orbit waits below the first view, rises straight up to his resting spot spinning, and lands there facing you, Calm all the way", async () => {
     const L = layOut(900);
-    const { engine, moves, places, moods } = fakeEngine();
+    const { engine, moves, places, moods, pose } = fakeEngine();
     vi.mocked(loadOrbitEngine).mockResolvedValue(engine);
     let now = 1000;
     vi.spyOn(performance, "now").mockImplementation(() => now);
@@ -220,6 +221,8 @@ describe("OrbitHeroVisual", () => {
     p = spotOf(places.at(-1), short);
     expect(p.x).toBeCloseTo(g.end.x, 6);
     expect(p.y).toBeLessThan(g.rise.from.y); expect(p.y).toBeGreaterThan(g.end.y);   // on his way up
+    expect(pose.spin).toBeCloseTo(spinAt(g.rise, HERO_TIMES.riseAt + 0.3), 9);   // spinning as he rises
+    expect(pose.spin).toBeGreaterThan(Math.PI);
     const n0 = places.length;
     at(HERO_TIMES.riseAt + 0.6);
     expect(places.length).toBeGreaterThan(n0);          // a new place each frame
@@ -227,6 +230,7 @@ describe("OrbitHeroVisual", () => {
     expect(scene(container).dataset.orbit).toBe("front");
     p = spotOf(places.at(-1), short);
     expect(p.x).toBeCloseTo(g.end.x, 6); expect(p.y).toBeCloseTo(g.end.y, 6);
+    expect(pose.spin).toBe(0);                          // landed facing you, his spheres no longer whirling
     at(HERO_TIMES.end + 0.5);
     expect(moods).toEqual([]);                          // Calm, as the engine starts him: only his springs move his spheres
     expect(moves).toEqual([]);

@@ -235,6 +235,15 @@ export function riseAt(rise: Rise, t: number): OrbitSpot {
   const p = landProgress(Math.max(0, Math.min(1, (t - rise.start) / rise.dur))), { from: a, to: b } = rise;
   return { x: a.x + (b.x - a.x) * p, y: a.y + (b.y - a.y) * p, r: b.r };
 }
+/** His spin on the way up (Liam, 8 Dec 2026: "make him spin as he rises"): the lab's own whirl (motion.js, the shake's
+    spin: two whole turns, fast at first and slowing down, so he ends facing you), run over his rise, which takes the
+    lab's 1.2 s. Radians he has turned around himself at t (the engine's pose.spin): 0 before and after it, since whole
+    turns look the same as none, so his spheres whirl along only while he spins. */
+export const ORBIT_SPIN = { turns: 2 } as const;
+export function spinAt(rise: Rise, t: number): number {
+  const u = (t - rise.start) / rise.dur;
+  return u > 0 && u < 1 ? ORBIT_SPIN.turns * 2 * Math.PI * (1 - Math.pow(1 - u, 3)) : 0;
+}
 
 // ---------------------------------------------------------------- everything, from the measured boxes
 
