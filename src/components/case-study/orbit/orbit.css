@@ -187,7 +187,7 @@
 [data-world="orbit"] .sketch { --pencil: #dfe2ef; grid-column: 1 / -1; position: relative; container-type: inline-size; margin-top: calc(var(--u) * 56); }
 [data-world="orbit"] .sketch .st-h, [data-world="orbit"] .sketch .st-v { position: relative; width: 100%; }
 [data-world="orbit"] .sketch .st-v { display: none; }
-[data-world="orbit"] .sketch svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--pencil); stroke-linecap: round; stroke-linejoin: round;
+[data-world="orbit"] .sketch .st-h > svg, [data-world="orbit"] .sketch .st-v > svg, [data-world="orbit"] .dr-road > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--pencil); stroke-linecap: round; stroke-linejoin: round;
   -webkit-mask-image: url(/case-studies/orbit/grain.png); mask-image: url(/case-studies/orbit/grain.png); -webkit-mask-size: 100px; mask-size: 100px; }
 [data-world="orbit"] .sketch [data-d] { stroke-dasharray: 1 1.2; stroke-dashoffset: clamp(0, calc((var(--b) - var(--p)) / (var(--b) - var(--a))), 1.05); }
 [data-world="orbit"] .sketch [data-f] { opacity: clamp(0, calc((var(--p) - var(--a)) / .04 + 1), 1); transition: opacity .2s linear; }
@@ -220,9 +220,40 @@
 [data-world="orbit"] .sketch .st-small { width: 15em; white-space: normal; font-size: max(14px, calc(var(--u) * 15)); line-height: 1.4; color: var(--muted); }
 [data-world="orbit"] .sketch .st-fixed .st-note { display: block; width: 10em; white-space: normal; }
 [data-world="orbit"] .sketch .ex-t, [data-world="orbit"] .sketch .ex-happened, [data-world="orbit"] .sketch .ex-fix { margin: 0; padding: 0; border: 0; }
-[data-world="orbit"] .st-proof { position: absolute; z-index: 1; left: 73%; top: 67%; width: 16%; margin: 0; padding: 0; background: none; column-gap: calc(var(--u) * 12); }
-[data-world="orbit"] .st-proof .ch-side .pm { width: 100%; }
-[data-world="orbit"] .st-proof .ch-side figcaption { margin-top: calc(var(--u) * 8); text-align: center; }
+/* round 7 (Liam, 8 Dec 2026: "a vertical section that goes down" with bigger mockups): Challenge 02 is a road down the
+   page, one stop per drift. The road's column on the left (its lines drawn at the stop's own size), what went wrong, the
+   before and after big, then the fix in orange where my line brings the AI back into the road. */
+[data-world="orbit"] .road .dr-start { margin: calc(var(--u) * 28) 0 calc(var(--u) * 12); }
+[data-world="orbit"] .dr-stop { display: grid; grid-template-columns: calc(var(--u) * 150) minmax(0, 1fr); column-gap: calc(var(--u) * 28); }
+[data-world="orbit"] .dr-road { position: relative; min-height: 100%; }
+/* wide: the proof on the left of the body, what went wrong beside its top and the fix beside its bottom, where my line
+   brings the AI back into the road */
+[data-world="orbit"] .dr-body { min-width: 0; display: grid; grid-template-columns: minmax(0, calc(var(--u) * 700)) minmax(0, 1fr); grid-template-areas: "pair off" "pair fix";
+  column-gap: calc(var(--u) * 56); padding: calc(var(--u) * 48) 0 calc(var(--u) * 88); }
+[data-world="orbit"] .dr-stop:last-child .dr-body { padding-bottom: calc(var(--u) * 40); }
+[data-world="orbit"] .sketch .dr-off, [data-world="orbit"] .sketch .dr-fix { align-items: flex-start; text-align: left; }
+[data-world="orbit"] .sketch .dr-off { grid-area: off; align-self: start; padding-top: calc(var(--u) * 40); }
+[data-world="orbit"] .sketch .dr-fix { grid-area: fix; align-self: end; padding-bottom: calc(var(--u) * 40); }
+[data-world="orbit"] .dr-body > .dr-pair { grid-area: pair; margin: 0; }
+[data-world="orbit"] .sketch .dr-off .st-small { width: auto; max-width: 34ch; }
+[data-world="orbit"] .sketch .dr-fix .st-note { width: auto; max-width: 18em; }
+[data-world="orbit"] .dr-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 32); align-items: center; max-width: calc(var(--u) * 760);
+  margin: calc(var(--u) * 36) 0 calc(var(--u) * 40); padding: calc(var(--u) * 36) calc(var(--u) * 32) calc(var(--u) * 30); border-radius: calc(var(--u) * 18); background: var(--panel); }
+[data-world="orbit"] .dr-pair .ch-side .pm { width: min(100%, calc(var(--u) * 290)); }
+[data-world="orbit"] .dr-pair .ch-side figcaption { align-self: center; text-align: center; margin-top: calc(var(--u) * 18); }
+[data-world="orbit"] .dr-pair .dr-aside { grid-column: 1 / -1; margin: calc(var(--u) * 22) 0 0; text-align: center; }
+/* the facts drift: two notes in place of the phones */
+[data-world="orbit"] .dr-pair.docs { align-items: stretch; }
+[data-world="orbit"] .dr-pair.docs .ch-side { justify-content: space-between; }
+[data-world="orbit"] .dr-doc { flex: 1; align-self: stretch; display: flex; flex-direction: column; gap: calc(var(--u) * 16); min-height: calc(var(--u) * 230); padding: calc(var(--u) * 26) calc(var(--u) * 24);
+  border-radius: calc(var(--u) * 14); background: var(--night); box-shadow: inset 0 0 0 1px var(--line-2); }
+[data-world="orbit"] .dr-doc-label { font: 400 max(11px, calc(var(--u) * 12))/1.15 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+[data-world="orbit"] .after .dr-doc-label { color: var(--being); }
+[data-world="orbit"] .dr-claim { margin: 0; font-size: max(17px, calc(var(--u) * 22)); line-height: 1.35; color: var(--ink); }
+[data-world="orbit"] .before .dr-claim { color: var(--ink-2); }
+[data-world="orbit"] .dr-struck { text-decoration: line-through; text-decoration-color: var(--being); text-decoration-thickness: 2px; }
+[data-world="orbit"] .dr-src { margin-top: auto; font-size: max(14px, calc(var(--u) * 15)); color: var(--muted); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: var(--line-2); }
+[data-world="orbit"] .dr-src:hover { color: var(--ink); }
 [data-world="orbit"] .st-card { position: absolute; z-index: 1; left: 49.17%; top: 2.59%; width: 25%; margin: 0; }
 [data-world="orbit"] .st-card img { display: block; width: 100%; height: auto; border-radius: calc(var(--u) * 10); }
 [data-world="orbit"] .st-card figcaption { position: absolute; left: calc(100% + var(--u) * 24); top: 50%; transform: translateY(-50%); width: 30ch; line-height: 1.5; }
@@ -231,7 +262,13 @@
   [data-world="orbit"] .sketch .st-v { display: block; max-width: 440px; margin: calc(var(--u) * 28) auto 0; }
   [data-world="orbit"] .st-card { position: relative; left: auto; top: auto; width: min(82%, 320px); margin: 0 auto; }
   [data-world="orbit"] .st-card img { box-shadow: 0 0 0 1px var(--line-2); }
-  [data-world="orbit"] .st-proof { position: relative; left: auto; top: auto; width: min(64%, 260px); margin: calc(var(--u) * 24) auto 0; }
+  [data-world="orbit"] .dr-stop { grid-template-columns: 40px minmax(0, 1fr); column-gap: 10px; }
+  [data-world="orbit"] .dr-body { display: block; padding: calc(var(--u) * 28) 0 calc(var(--u) * 64); }
+  [data-world="orbit"] .sketch .dr-off, [data-world="orbit"] .sketch .dr-fix { padding: 0; }
+  [data-world="orbit"] .dr-body > .dr-pair, [data-world="orbit"] .dr-pair { column-gap: 10px; margin: calc(var(--u) * 24) 0 calc(var(--u) * 28); padding: 16px 10px 14px; border-radius: 14px; }
+  [data-world="orbit"] .dr-doc { min-height: 0; padding: 14px 12px; gap: 10px; }
+  [data-world="orbit"] .dr-claim { font-size: 15px; }
+  [data-world="orbit"] .dr-src { font-size: 13px; }
   [data-world="orbit"] .sketch .st-v .st-small { width: 12.5em; }
   [data-world="orbit"] .sketch .st-v .st-drift .st-note, [data-world="orbit"] .sketch .st-v .st-fixed .st-note { display: block; width: 9em; white-space: normal; text-align: left; }
   [data-world="orbit"] .stall .st-v .st-note.mine { white-space: normal; width: 8em; text-align: right; }

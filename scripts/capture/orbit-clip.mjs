@@ -6,7 +6,7 @@
 // first and last frame are the same picture. Except `today` (tail 0): Orbit alone, idling, where any fade shows two of
 // him; its take is searched for the closest start and end pair and closed with a hard cut (bestLoop).
 //
-// Usage: node scripts/capture/orbit-clip.mjs <today|swell|guess|board|ask|explain|teach|reel|date|path|sat|government|lab|challenge-1|challenge-2|challenge-3|before-1|before-2|before-3|all>
+// Usage: node scripts/capture/orbit-clip.mjs <today|swell|guess|board|ask|explain|teach|reel|date|path|sat|government|lab|challenge-1|challenge-2|challenge-3|before-1|before-2|before-3|drift-glued|drift-bounce|all>
 // Writes public/case-studies/orbit/loops/<id>.{mp4,webm,jpg} (+ the other .rects.json; swell.rects.json is orbit-hero-pieces.mjs's), or
 // public/case-studies/orbit/more/<id>.{mp4,webm,jpg}, or public/case-studies/orbit/built/lab.{mp4,webm,jpg}, or public/case-studies/orbit/challenges/<n>.{mp4,jpg}. Scratch frames go to test-results/orbit-clip/<id>/.
 import { chromium } from "playwright";
@@ -25,6 +25,10 @@ const CHALLENGES = "public/case-studies/orbit/challenges";
 // parent ac77883, served locally from the Orbit repo: `git archive ac77883 | tar -x -C <dir>` then a static server on
 // this address. Never the public preview (that is the fixed app).
 const BEFORE = process.env.ORBIT_BEFORE_URL || "http://127.0.0.1:4188";
+// Challenge 02's first drift (round 6, Liam, 8 Dec 2026): Orbit's spheres glued to him (2f65bb6, 17 Nov) and trailing and
+// bouncing again (6364018, 27 Nov), from that commit's dive lab, whose Old spheres switch is the 17 Nov behaviour. Served
+// locally: `git archive 6364018 | tar -x -C <dir>` then a static server on this address. The lab strip is hidden.
+const DIVE = process.env.ORBIT_DIVE_URL || "http://127.0.0.1:4189";
 const MORE = "public/case-studies/orbit/more";   // the two other classes (Impact)
 const PERSONAL = "public/case-studies/orbit/personal";   // Personalization (round 4): onboarding, teaching, wrong twice, practice
 const BUILT = "public/case-studies/orbit/built"; // the cutouts lab (How it was built)
@@ -654,6 +658,10 @@ const SPECS = {
     },
   },
 
+  // ---- Challenge 02's bounce: the same dive in the 27 Nov lab, spheres glued (Old spheres) and spheres free ----
+  "drift-glued": { dir: CHALLENGES, name: "drift-glued", webm: false, before: true, run: (a) => dive(a, true) },
+  "drift-bounce": { dir: CHALLENGES, name: "drift-bounce", webm: false, before: true, run: (a) => dive(a, false) },
+
   // ---- the befores: the same three moments in the app before the fixes (BEFORE above) ----
   // 1: a right answer showed for 1.3 s, then the class moved on by itself.
   "before-1": {
@@ -715,6 +723,24 @@ const SPECS = {
 };
 
 // ---- recording ----------------------------------------------------------------------------------------------------
+/** The dive lab at 6364018: Today's card swells into the class board and Orbit travels down to his spot on it. `glued`:
+ *  the Old spheres switch on, so his spheres are carried with him (the 17 Nov app). One dive, then a hard cut. */
+async function dive({ page, rec }, glued) {
+  await page.goto(`${DIVE}/dive.html`, { waitUntil: "networkidle" });
+  await page.addStyleTag({ content: ".lab { display: none !important; }" });
+  if (glued) await page.evaluate(() => document.getElementById("old").click());
+  await sleep(1800);
+  await rec.begin();
+  rec.mark("a");
+  await sleep(900);
+  await page.locator("#card").click();
+  await page.waitForFunction(() => window.diveLab && window.diveLab.onBoard && !window.diveLab.active, null, { timeout: 8000 });
+  await sleep(1600);                       // he lands and his spheres settle
+  rec.mark("b");
+  // the dive is a fifth of a second, too quick to see the spheres trail or not, so both play at 0.4x (the page says so)
+  return { segments: [["a", "b"]], poster: 0.5, tail: 0, speed: 0.4 };
+}
+
 async function recordOne(browser, id) {
   const spec = SPECS[id];
   const scratch = `test-results/orbit-clip/${id}`;

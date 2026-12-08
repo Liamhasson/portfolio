@@ -2,7 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { AV1_LEVEL, ORBIT_POSES, av1Type } from "@/content/case-studies/orbit-media";
 import { CHARACTER_LINE, DEBATE, DROPPED, FINAL, FINAL_CLIP, CYCLE_MS, LIVE_LABEL, LIVE_LINE, LIVE_SRC, OrbitCharacter, PERSONA_SKETCH, RESUME_MS, SKETCHES, cycleMoods, releaseScroll, sketchSrc } from "./character";
 
 vi.mock("next/font/google", () => ({ Caveat: () => ({ className: "caveat", variable: "or-hand", style: { fontFamily: "Caveat" } }) }));

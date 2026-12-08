@@ -2,14 +2,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { ORBIT_CHALLENGE_BEFORE, ORBIT_CHALLENGE_MEDIA, ORBIT_PERSONAL } from "@/content/case-studies/orbit-media";
+import { ORBIT_CHALLENGE_BEFORE, ORBIT_CHALLENGE_MEDIA, ORBIT_DRIFT_BOUNCE, ORBIT_PERSONAL } from "@/content/case-studies/orbit-media";
 import { orbit } from "@/content/case-studies/orbit";
 import { isStoryChallenge } from "@/lib/case-studies/types";
 import { OrbitBuilt, BUILT_LABELS, BUILT_LINE, BUILT_REPO, BUILT_STORY, BUILT_STUDIO_SHOT } from "./built";
 import { BUILD_DAYS, BUILD_MOMENTS, STUDIO_DAYS } from "./build-strip";
 import { OrbitPersonal, PERSONAL_LINE, PERSONAL_STEPS } from "./personal";
 import { OrbitChallengeExtras } from "./challenge-extras";
-import { DRIFTS } from "./drift-diagram";
+import { DRIFTS, FACTS_PROOF, SLOWED_NOTE } from "./drift-diagram";
 import { BUILD_DEF, STALL_NOTES, STALL_STAGES, STALL_TRIES, STUDIO_CARD } from "./stall-diagram";
 import { drawProgress } from "./draw-on-scroll";
 
@@ -107,34 +107,48 @@ describe("How it was built", () => {
 });
 
 describe("Challenges' examples (round 5)", () => {
-  test("the two challenges come from the build and the ideation; the second draws its three examples as drifts from the plan", () => {
+  test("the two challenges come from the build and the ideation; the second is a road down the page, one stop per drift", () => {
     expect(orbit.challenges.map((c) => c.title)).toEqual(["The AI studio stalled at the build.", "Keeping AI on the plan."]);
     const story = orbit.challenges[1];
     if (!isStoryChallenge(story) || !story.examples) throw new Error("the second challenge has examples");
     const { container } = render(<OrbitChallengeExtras index={1} examples={story.examples} />);
-    // challenge 02 is a diagram: the plan, the AI drifting once for each example, my nudge back with the fix
-    const wide = container.querySelector(".drift .st-h")!;
+    // round 7 (Liam, 8 Dec 2026): one stop per example, down the page, each with the road, what went wrong, a big proof and the fix
     expect(DRIFTS.map((x) => x.id)).toEqual(["bounce", "facts", "answer"]);
-    const notes = [...wide.querySelectorAll(".st-ex")];
-    expect(notes.map((n) => n.getAttribute("data-ex"))).toEqual(["bounce", "facts", "answer"]);
-    notes.forEach((n, i) => {
+    const stops = [...container.querySelectorAll(".drift .dr-stop")];
+    expect(stops.map((n) => n.getAttribute("data-ex"))).toEqual(["bounce", "facts", "answer"]);
+    stops.forEach((n, i) => {
       expect(n.querySelector(".ex-t")?.textContent).toBe(story.examples![i].title);
       expect(n.querySelector(".ex-happened")?.textContent).toBe(story.examples![i].happened);
       expect(n.querySelector(".ex-fix")?.textContent).toBe(story.examples![i].fix);
-      // round 2: it reads as leaving the plan and being put back on it
       expect(n.querySelector(".st-drift .st-stage")?.textContent).toBe("Off plan");
       expect(n.querySelector(".st-fixed .st-stage")?.textContent).toBe("Back on plan");
+      // the road in pencil: its two edges, the AI easing off it and my line bringing it back, each drawn with the scroll
+      const road = n.querySelector(".dr-road svg")!;
+      expect(road.querySelectorAll(".st-plan path").length).toBeGreaterThanOrEqual(4);
+      expect(road.querySelectorAll(".st-try").length).toBeGreaterThanOrEqual(4);
+      expect(road.querySelectorAll(".st-mine").length).toBeGreaterThanOrEqual(2);
+      road.querySelectorAll("[data-d]").forEach((p) => expect(p.getAttribute("pathLength")).toBe("1"));
+      // each proof is a before and an after
+      expect([...n.querySelectorAll(".dr-pair .ch-side .tag")].map((t) => t.textContent)).toEqual(["Before", "After"]);
     });
-    expect(wide.querySelectorAll(".st-plan path").length).toBeGreaterThanOrEqual(4);   // the road's two edges, in pencil
     expect(container.querySelector(".st-key")?.textContent).toBe("AIMe");
-    expect(wide.querySelectorAll("g[data-ex] .st-try").length).toBeGreaterThanOrEqual(6);   // each drift in two or three passes
-    expect(wide.querySelectorAll("g[data-ex] .st-mine").length).toBeGreaterThanOrEqual(6);  // and each nudge
-    expect(wide.querySelector(".st-stage")?.textContent).toBe("The plan");
-    expect(container.querySelectorAll(".drift .st-v .st-ex")).toHaveLength(3);               // the phone's layout too
-    // the answer state keeps its proof: the screen before the fix and after it, each whole in the phone
-    const sides = [...container.querySelectorAll(".st-proof .ch-side")];
-    expect(sides.map((f) => (f.querySelector(".pm-screen video") as HTMLVideoElement).dataset.src)).toEqual([ORBIT_CHALLENGE_BEFORE[0].src, ORBIT_CHALLENGE_MEDIA[0].src]);
-    expect(sides.map((f) => f.querySelector(".tag")?.textContent)).toEqual(["Before", "After"]);
+    expect(container.querySelector(".dr-start")?.textContent).toBe("The plan");
+    const videos = (i: number) => [...stops[i].querySelectorAll(".pm-screen video")].map((v) => (v as HTMLVideoElement).dataset.src);
+    // the bounce: the spheres glued in place, then trailing again, both slowed and saying so
+    expect(videos(0)).toEqual([ORBIT_DRIFT_BOUNCE.before.src, ORBIT_DRIFT_BOUNCE.after.src]);
+    expect(stops[0].querySelector(".dr-aside")?.textContent).toBe(SLOWED_NOTE);
+    // the facts: the earlier claim struck through, the checked one with its source
+    expect(stops[1].querySelector(".before .dr-claim s")?.textContent).toBe(FACTS_PROOF.before.claim);
+    expect(stops[1].querySelector(".after .dr-claim")?.textContent).toBe(FACTS_PROOF.after.claim);
+    const src = stops[1].querySelector(".after a.dr-src") as HTMLAnchorElement;
+    expect(src.href).toBe(FACTS_PROOF.after.source.href);
+    expect(src.rel).toBe("noopener noreferrer");
+    // the answer: the screen before the usability round's fix and after it, each whole in the phone
+    expect(videos(2)).toEqual([ORBIT_CHALLENGE_BEFORE[0].src, ORBIT_CHALLENGE_MEDIA[0].src]);
+    for (const m of [ORBIT_DRIFT_BOUNCE.before, ORBIT_DRIFT_BOUNCE.after]) {
+      expect(fs.existsSync(path.join(process.cwd(), "public", m.src))).toBe(true);
+      expect(fs.existsSync(path.join(process.cwd(), "public", m.poster!))).toBe(true);
+    }
   });
 
   test("challenge 01 is a diagram: the studio's stages, its tries at the build hitting a wall, my line round it, and its Budget card", () => {
@@ -190,7 +204,7 @@ describe("all four, under reduced motion", () => {
       <OrbitOutcomeVisual />
     </>);
     allOn();
-    expect(videos(container)).toHaveLength(9); // Personalization 4, the answer state before and after 2, Impact 3 (Built has none: the lab is live in Character)
+    expect(videos(container)).toHaveLength(11); // Personalization 4, Challenge 02 4 (the bounce and the answer state, before and after), Impact 3 (Built has none: the lab is live in Character)
     for (const v of videos(container)) {
       expect(v.getAttribute("poster")).toBeTruthy();
       expect(v.querySelector("source")).toBeNull();

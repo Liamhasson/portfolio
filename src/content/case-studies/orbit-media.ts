@@ -123,6 +123,15 @@ export const ORBIT_CHALLENGE_BEFORE: readonly Media[] = [
   before(3, "Before: Practice, a right answer explained, and no Next button in view."),
 ];
 
+/** Challenge 02's first drift (orbit-clip.mjs drift-glued, drift-bounce; 8 Dec 2026): the dive into the class board in
+ *  the 27 Nov dive lab (6364018), with its Old spheres switch on (the 17 Nov app, 2f65bb6, spheres glued to him) and off
+ *  (trailing and bouncing again). The dive is a fifth of a second, so both play at 0.4x and the page says so. */
+const drift = (id: "glued" | "bounce", alt: string): Media => ({ src: `${BASE}/challenges/drift-${id}.mp4`, poster: `${BASE}/challenges/drift-${id}.jpg`, alt, ...SCREEN });
+export const ORBIT_DRIFT_BOUNCE = {
+  before: drift("glued", "Before, slowed down: Orbit dives into the class board and his spheres stay fixed around him."),
+  after: drift("bounce", "After, slowed down: Orbit dives into the class board and his spheres trail behind him and bounce as he lands."),
+} as const;
+
 /** More of the app (orbit-clip.mjs government, sat; round 3): the two other classes for Impact, each the whole screen
  *  (780 x 1688) with an AV1 twin and a poster. */
 export type MoreId = "government" | "sat";
