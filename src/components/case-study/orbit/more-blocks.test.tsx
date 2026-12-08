@@ -2,14 +2,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { ORBIT_CHALLENGE_BEFORE, ORBIT_CHALLENGE_MEDIA, ORBIT_DRIFT_BOUNCE, ORBIT_PERSONAL } from "@/content/case-studies/orbit-media";
+import { ORBIT_CHALLENGE_MEDIA, ORBIT_DRIFT_BOUNCE, ORBIT_PERSONAL } from "@/content/case-studies/orbit-media";
 import { orbit } from "@/content/case-studies/orbit";
 import { isStoryChallenge } from "@/lib/case-studies/types";
 import { OrbitBuilt, BUILT_LABELS, BUILT_LINE, BUILT_REPO, BUILT_STORY, BUILT_STUDIO_SHOT } from "./built";
 import { BUILD_DAYS, BUILD_MOMENTS, STUDIO_DAYS } from "./build-strip";
 import { OrbitPersonal, PERSONAL_LINE, PERSONAL_STEPS } from "./personal";
 import { OrbitChallengeExtras } from "./challenge-extras";
-import { DRIFTS, FACTS_PROOF, SLOWED_NOTE } from "./drift-diagram";
+import { DRIFTS, FACTS_PROOF, REDLINE_FRAMES, REDLINES, SLOWED_NOTE } from "./drift-diagram";
+import { redlineLayer } from "./redline";
 import { BUILD_DEF, STALL_NOTES, STALL_STAGES, STALL_TRIES, STUDIO_CARD } from "./stall-diagram";
 import { drawProgress } from "./draw-on-scroll";
 
@@ -133,21 +134,37 @@ describe("Challenges' examples (round 5)", () => {
     });
     expect(container.querySelector(".st-key")?.textContent).toBe("AIMe");
     expect(container.querySelector(".dr-start")?.textContent).toBe("The plan");
+    // round 8 (Liam, 8 Dec 2026: Redline, "a pencil sketching over the design"): each before is the AI's version under my
+    // pencil, its marks in layers that draw with the scroll and its notes in the app's hand
+    stops.forEach((n, i) => {
+      const r = REDLINES[DRIFTS[i].id];
+      const rl = n.querySelector(`.before [data-rl="${r.id}"]`)!;
+      expect([...rl.querySelectorAll("img.rl-l")].map((im) => im.getAttribute("src"))).toEqual(r.marks.map((m) => redlineLayer(r.id, m.id)));
+      rl.querySelectorAll("img.rl-l").forEach((im) => { expect(im.getAttribute("alt")).toBe(""); expect(im.getAttribute("aria-hidden")).toBe("true"); });
+      expect([...rl.querySelectorAll(".rl-note")].map((t) => t.textContent)).toEqual(r.notes.map((t) => t.text));
+      for (const m of r.marks) expect(fs.existsSync(path.join(process.cwd(), "public", redlineLayer(r.id, m.id)))).toBe(true);
+      // the notes are captions, six words at most
+      for (const t of r.notes) expect(t.text.split(/\s+/).length).toBeLessThanOrEqual(6);
+    });
     const videos = (i: number) => [...stops[i].querySelectorAll(".pm-screen video")].map((v) => (v as HTMLVideoElement).dataset.src);
-    // the bounce: the spheres glued in place, then trailing again, both slowed and saying so
-    expect(videos(0)).toEqual([ORBIT_DRIFT_BOUNCE.before.src, ORBIT_DRIFT_BOUNCE.after.src]);
-    expect(stops[0].querySelector(".dr-aside")?.textContent).toBe(SLOWED_NOTE);
-    // the facts: the earlier claim struck through, the checked one with its source
-    expect(stops[1].querySelector(".before .dr-claim s")?.textContent).toBe(FACTS_PROOF.before.claim);
+    // the bounce: a still of his spheres glued in place, marked up, then the real dive with them trailing, slowed and saying so
+    const glued = stops[0].querySelector(".before img.rl-pic") as HTMLImageElement;
+    expect(glued.getAttribute("src")).toBe(REDLINE_FRAMES.bounce);
+    expect(glued.alt).toBe(REDLINES.bounce.alt);
+    expect(videos(0)).toEqual([ORBIT_DRIFT_BOUNCE.after.src]);
+    expect(stops[0].querySelector(".after .dr-aside")?.textContent).toBe(SLOWED_NOTE);
+    // the facts: the earlier claim struck through in pencil, the checked one with its source
+    expect(FACTS_PROOF.before.lines.join(" ")).toBe(FACTS_PROOF.before.claim);
+    expect(stops[1].querySelector(".before .dr-claim s")?.textContent).toBe(FACTS_PROOF.before.lines.join(""));
     expect(stops[1].querySelector(".after .dr-claim")?.textContent).toBe(FACTS_PROOF.after.claim);
     const src = stops[1].querySelector(".after a.dr-src") as HTMLAnchorElement;
     expect(src.href).toBe(FACTS_PROOF.after.source.href);
     expect(src.rel).toBe("noopener noreferrer");
-    // the answer: the screen before the usability round's fix and after it, each whole in the phone
-    expect(videos(2)).toEqual([ORBIT_CHALLENGE_BEFORE[0].src, ORBIT_CHALLENGE_MEDIA[0].src]);
-    for (const m of [ORBIT_DRIFT_BOUNCE.before, ORBIT_DRIFT_BOUNCE.after]) {
-      expect(fs.existsSync(path.join(process.cwd(), "public", m.src))).toBe(true);
-      expect(fs.existsSync(path.join(process.cwd(), "public", m.poster!))).toBe(true);
+    // the answer: the screen before the usability round's fix, marked up, and after it, whole in the phone
+    expect(stops[2].querySelector(".before img.rl-pic")?.getAttribute("src")).toBe(REDLINE_FRAMES.answer);
+    expect(videos(2)).toEqual([ORBIT_CHALLENGE_MEDIA[0].src]);
+    for (const f of [...Object.values(REDLINE_FRAMES), ORBIT_DRIFT_BOUNCE.after.src, ORBIT_DRIFT_BOUNCE.after.poster!]) {
+      expect(fs.existsSync(path.join(process.cwd(), "public", f))).toBe(true);
     }
   });
 
@@ -204,7 +221,7 @@ describe("all four, under reduced motion", () => {
       <OrbitOutcomeVisual />
     </>);
     allOn();
-    expect(videos(container)).toHaveLength(11); // Personalization 4, Challenge 02 4 (the bounce and the answer state, before and after), Impact 3 (Built has none: the lab is live in Character)
+    expect(videos(container)).toHaveLength(9); // Personalization 4, Challenge 02 2 (the bounce and the answer state after; each before is a marked-up still), Impact 3 (Built has none: the lab is live in Character)
     for (const v of videos(container)) {
       expect(v.getAttribute("poster")).toBeTruthy();
       expect(v.querySelector("source")).toBeNull();

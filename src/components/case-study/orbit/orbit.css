@@ -241,19 +241,35 @@
   margin: calc(var(--u) * 36) 0 calc(var(--u) * 40); padding: calc(var(--u) * 36) calc(var(--u) * 32) calc(var(--u) * 30); border-radius: calc(var(--u) * 18); background: var(--panel); }
 [data-world="orbit"] .dr-pair .ch-side .pm { width: min(100%, calc(var(--u) * 290)); }
 [data-world="orbit"] .dr-pair .ch-side figcaption { align-self: center; text-align: center; margin-top: calc(var(--u) * 18); }
-[data-world="orbit"] .dr-pair .dr-aside { grid-column: 1 / -1; margin: calc(var(--u) * 22) 0 0; text-align: center; }
+[data-world="orbit"] .dr-pair .dr-aside { display: block; margin: calc(var(--u) * 8) 0 0; text-align: center; }
 /* the facts drift: two notes in place of the phones */
-[data-world="orbit"] .dr-pair.docs { align-items: stretch; }
-[data-world="orbit"] .dr-pair.docs .ch-side { justify-content: space-between; }
-[data-world="orbit"] .dr-doc { flex: 1; align-self: stretch; display: flex; flex-direction: column; gap: calc(var(--u) * 16); min-height: calc(var(--u) * 230); padding: calc(var(--u) * 26) calc(var(--u) * 24);
-  border-radius: calc(var(--u) * 14); background: var(--night); box-shadow: inset 0 0 0 1px var(--line-2); }
-[data-world="orbit"] .dr-doc-label { font: 400 max(11px, calc(var(--u) * 12))/1.15 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+[data-world="orbit"] .dr-pair.docs { align-items: start; }
+[data-world="orbit"] .dr-pair.docs .ch-side { justify-content: flex-start; }
+/* each note is a fixed shape, its words sized to it, so the pencil over the earlier one lands on its words at any width */
+[data-world="orbit"] .dr-doc { flex: none; width: 100%; container-type: inline-size; aspect-ratio: 5 / 4; border-radius: calc(var(--u) * 14); background: var(--night); box-shadow: inset 0 0 0 1px var(--line-2); }
+[data-world="orbit"] .dr-doc > .rl, [data-world="orbit"] .dr-doc > .dr-in { display: flex; flex-direction: column; gap: 5cqw; height: 100%; box-sizing: border-box; padding: 9cqw 8cqw 8cqw; }
+[data-world="orbit"] .dr-doc-label { font: 400 max(11px, 3.6cqw)/1.15 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 [data-world="orbit"] .after .dr-doc-label { color: var(--being); }
-[data-world="orbit"] .dr-claim { margin: 0; font-size: max(17px, calc(var(--u) * 22)); line-height: 1.35; color: var(--ink); }
-[data-world="orbit"] .before .dr-claim { color: var(--ink-2); }
-[data-world="orbit"] .dr-struck { text-decoration: line-through; text-decoration-color: var(--being); text-decoration-thickness: 2px; }
-[data-world="orbit"] .dr-src { margin-top: auto; font-size: max(14px, calc(var(--u) * 15)); color: var(--muted); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: var(--line-2); }
+[data-world="orbit"] .dr-doc .dr-claim { margin: 0; font-size: 6.6cqw; line-height: 1.3; color: var(--ink); }
+[data-world="orbit"] .before .dr-doc .dr-claim { color: var(--ink-2); }
+[data-world="orbit"] .dr-struck { text-decoration: none; }
+[data-world="orbit"] .dr-src { margin-top: auto; font-size: max(13px, 4.2cqw); color: var(--muted); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: var(--line-2); }
 [data-world="orbit"] .dr-src:hover { color: var(--ink); }
+/* the redlines (redline.tsx): my pencil over the AI's version, each layer drawn in over its window of the stop's scroll,
+   a loop swept round from where the hand starts, a sketch wiped on the way the hand went; the notes in the app's hand */
+[data-world="orbit"] .rl { position: relative; width: 100%; height: 100%; }
+[data-world="orbit"] .rl-pic { display: block; width: 100%; height: 100%; }
+[data-world="orbit"] .rl-l { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; --t: clamp(0, calc((var(--p) - var(--a)) / (var(--b) - var(--a))), 1); }
+[data-world="orbit"] .rl-l.round { -webkit-mask-image: conic-gradient(from var(--from) at var(--cx) var(--cy), #000 calc(var(--t) * 1turn), transparent 0);
+  mask-image: conic-gradient(from var(--from) at var(--cx) var(--cy), #000 calc(var(--t) * 1turn), transparent 0); }
+[data-world="orbit"] .rl-l.wipe { --e: calc((var(--s0) + var(--t) * (var(--s1) - var(--s0))) * 1%);
+  -webkit-mask-image: linear-gradient(var(--dir), #000 var(--e), transparent calc(var(--e) + 2%)); mask-image: linear-gradient(var(--dir), #000 var(--e), transparent calc(var(--e) + 2%)); }
+[data-world="orbit"] .rl-note { position: absolute; font: 600 8.6cqw/1 var(--or-hand), cursive; color: var(--being); white-space: nowrap; pointer-events: none; }
+[data-world="orbit"] .pm-screen:has(> .rl) { container-type: inline-size; }
+[data-world="orbit"] .dr-doc .rl-note { font-size: 7.4cqw; }
+[data-world="orbit"] .rl-note.center { transform: translate(-50%, -50%); }
+[data-world="orbit"] .rl-note.left { transform: translate(-100%, -50%); }
+[data-world="orbit"] .rl-note.right { transform: translateY(-50%); }
 [data-world="orbit"] .st-card { position: absolute; z-index: 1; left: 49.17%; top: 2.59%; width: 25%; margin: 0; }
 [data-world="orbit"] .st-card img { display: block; width: 100%; height: auto; border-radius: calc(var(--u) * 10); }
 [data-world="orbit"] .st-card figcaption { position: absolute; left: calc(100% + var(--u) * 24); top: 50%; transform: translateY(-50%); width: 30ch; line-height: 1.5; }
@@ -266,9 +282,7 @@
   [data-world="orbit"] .dr-body { display: block; padding: calc(var(--u) * 28) 0 calc(var(--u) * 64); }
   [data-world="orbit"] .sketch .dr-off, [data-world="orbit"] .sketch .dr-fix { padding: 0; }
   [data-world="orbit"] .dr-body > .dr-pair, [data-world="orbit"] .dr-pair { column-gap: 10px; margin: calc(var(--u) * 24) 0 calc(var(--u) * 28); padding: 16px 10px 14px; border-radius: 14px; }
-  [data-world="orbit"] .dr-doc { min-height: 0; padding: 14px 12px; gap: 10px; }
-  [data-world="orbit"] .dr-claim { font-size: 15px; }
-  [data-world="orbit"] .dr-src { font-size: 13px; }
+  [data-world="orbit"] .dr-pair.docs { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
   [data-world="orbit"] .sketch .st-v .st-small { width: 12.5em; }
   [data-world="orbit"] .sketch .st-v .st-drift .st-note, [data-world="orbit"] .sketch .st-v .st-fixed .st-note { display: block; width: 9em; white-space: normal; text-align: left; }
   [data-world="orbit"] .stall .st-v .st-note.mine { white-space: normal; width: 8em; text-align: right; }

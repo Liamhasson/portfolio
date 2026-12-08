@@ -114,22 +114,12 @@ export const ORBIT_CHALLENGE_MEDIA: readonly Media[] = [
   challenge(3, "Practice: the right answer is green and explained, with Next on the screen."),
 ];
 
-/** Each challenge's before (round 4): the same moment in the app before the usability round's fixes (its commit before
- *  f3f87ea, orbit-clip.mjs before-n), whole, as a short loop with a poster. */
-const before = (n: 1 | 2 | 3, alt: string): Media => ({ src: `${BASE}/challenges/before-${n}.mp4`, poster: `${BASE}/challenges/before-${n}.jpg`, alt, ...SCREEN });
-export const ORBIT_CHALLENGE_BEFORE: readonly Media[] = [
-  before(1, "Before: a right answer shows for a moment, then the class moves on by itself."),
-  before(2, "Before: three class questions in a row, the right answer in the middle each time."),
-  before(3, "Before: Practice, a right answer explained, and no Next button in view."),
-];
-
-/** Challenge 02's first drift (orbit-clip.mjs drift-glued, drift-bounce; 8 Dec 2026): the dive into the class board in
- *  the 27 Nov dive lab (6364018), with its Old spheres switch on (the 17 Nov app, 2f65bb6, spheres glued to him) and off
- *  (trailing and bouncing again). The dive is a fifth of a second, so both play at 0.4x and the page says so. */
-const drift = (id: "glued" | "bounce", alt: string): Media => ({ src: `${BASE}/challenges/drift-${id}.mp4`, poster: `${BASE}/challenges/drift-${id}.jpg`, alt, ...SCREEN });
+/** Challenge 02's first drift, after (orbit-clip.mjs drift-bounce; 8 Dec 2026): the dive into the class board in the
+ *  27 Nov dive lab (6364018), his spheres trailing and bouncing again. The dive is a fifth of a second, so it plays at
+ *  0.4x and the page says so. Its before is a still of the 17 Nov app (drift-glued) under my pencil (redline.tsx). */
 export const ORBIT_DRIFT_BOUNCE = {
-  before: drift("glued", "Before, slowed down: Orbit dives into the class board and his spheres stay fixed around him."),
-  after: drift("bounce", "After, slowed down: Orbit dives into the class board and his spheres trail behind him and bounce as he lands."),
+  after: { src: `${BASE}/challenges/drift-bounce.mp4`, poster: `${BASE}/challenges/drift-bounce.jpg`,
+    alt: "After, slowed down: Orbit dives into the class board and his spheres trail behind him and bounce as he lands.", ...SCREEN } as Media,
 } as const;
 
 /** More of the app (orbit-clip.mjs government, sat; round 3): the two other classes for Impact, each the whole screen

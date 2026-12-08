@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { LazyVideo } from "@/components/case-study/lazy-video";
-import { ORBIT_CHALLENGE_BEFORE, ORBIT_CHALLENGE_MEDIA, ORBIT_DRIFT_BOUNCE } from "@/content/case-studies/orbit-media";
+import { ORBIT_CHALLENGE_MEDIA, ORBIT_DRIFT_BOUNCE } from "@/content/case-studies/orbit-media";
 import type { ChallengeExample, Media } from "@/lib/case-studies/types";
 import { useDrawProgress } from "./draw-on-scroll";
 import { orbitHand } from "./fonts";
 import { pencilCircle, pencilLine, sample, type XY } from "./pencil";
 import { PhoneMock } from "./phone-mock";
+import { Marked, type Redline } from "./redline";
 import { Drawn, Shown, win } from "./sketch-kit";
 
 /** Challenge 02 as a road down the page (round 7, Liam, 8 Dec 2026: "a vertical section that goes down, so we can have
@@ -29,14 +30,56 @@ export const STOP_WINS = { out: [0.02, 0.36], ghost: 0.38, back: [0.42, 0.74], o
 /** The facts drift's proof: the earlier claim and the checked one, from the Researcher's fact check of 26 Nov 2026
  *  (products/orbit/work/researcher/competitors-2026-11-26.md, "Two earlier claims were wrong"). */
 export const FACTS_PROOF = {
-  before: { label: "Earlier claim", claim: "Knowunity doesn't know your test date." },
+  before: { label: "Earlier claim", claim: "Knowunity doesn't know your test date.", lines: ["Knowunity doesn't know", "your test date."] },
   after: {
     label: "Checked on 26 Nov",
     claim: "It does. Its study plan asks for an exam date.",
     source: { label: "Source: Knowunity help centre", href: "https://knowunity.co.uk/help/ai-and-study-tools/study-plans-and-the-timetable" },
   },
 } as const;
-export const SLOWED_NOTE = "Both slowed down to show the spheres.";
+export const SLOWED_NOTE = "Slowed down to show the spheres.";
+
+/** Each drift's before, marked up in my pencil (redline.tsx). The bounce is the 17 Nov dive (drift-glued at 3.7 s, his
+ *  spheres landed in the same ring), the answer is before the usability round (before-1 at 2.0 s, the answer outlined and
+ *  no Next); the facts are the earlier claim. */
+export const REDLINES = {
+  bounce: {
+    id: "bounce",
+    alt: "Before: Orbit has landed under the class board with his spheres in the same ring as before the dive. Over it, an orange pencil loop circles the glued ring and sketches his spheres trailing behind him, with squash lines where they land.",
+    marks: [
+      { id: "loop", way: "round", at: [49.5, 70.3], from: -45, w: [0.38, 0.5] },
+      { id: "trail", way: "down", span: [55, 66], w: [0.5, 0.62] },
+      { id: "land", way: "down", span: [63, 81], w: [0.62, 0.7] },
+    ],
+    notes: [{ text: "Let them trail, then bounce", x: 50, y: 83, side: "center", show: 0.68 }],
+  },
+  answer: {
+    id: "answer",
+    alt: "Before: the right answer is outlined for a moment and there's no Next button. Over it, an orange pencil loop circles the answer and sketches a Next button beside it.",
+    marks: [
+      { id: "loop", way: "round", at: [50, 96.1], from: -31, w: [0.38, 0.5] },
+      { id: "next", way: "right", span: [56, 99], w: [0.5, 0.64] },
+    ],
+    notes: [
+      { text: "Green, then wait", x: 67, y: 88.6, side: "left", show: 0.66 },
+      { text: "Next", x: 85, y: 96.1, side: "center", show: 0.64, cls: "rl-btn" },
+    ],
+  },
+  facts: {
+    id: "facts",
+    alt: "",
+    marks: [
+      { id: "strike", way: "right", span: [4, 87], w: [0.38, 0.5] },
+      { id: "loop", way: "round", at: [52.6, 30.2], from: -24, w: [0.5, 0.62] },
+    ],
+    notes: [{ text: "Source?", x: 92, y: 80, side: "left", show: 0.66 }],
+  },
+} as const satisfies Record<string, Redline>;
+/** The frames the bounce and answer redlines draw over. */
+export const REDLINE_FRAMES = {
+  bounce: "/case-studies/orbit/challenges/redline/bounce.jpg",
+  answer: "/case-studies/orbit/challenges/redline/answer.jpg",
+} as const;
 
 /** The road in one stop, in px of its column (w wide, h tall): `cx` its middle, the AI's way off it to the right. */
 function geometry(w: number, h: number) {
@@ -97,6 +140,21 @@ function Road({ seed, first, last }: { seed: number; first: boolean; last: boole
   );
 }
 
+/** The AI's version as a still of the app, marked up in my pencil. */
+function MarkedPhone({ r }: { r: Redline & { id: keyof typeof REDLINE_FRAMES } }) {
+  return (
+    <figure className="ch-side before">
+      <PhoneMock screen={{ width: 780, height: 1688 }}>
+        <Marked r={r}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a frame of the app at the screen's own size */}
+          <img className="rl-pic" src={REDLINE_FRAMES[r.id]} alt={r.alt} width={780} height={1688} loading="lazy" decoding="async" />
+        </Marked>
+      </PhoneMock>
+      <figcaption><span className="tag">Before</span></figcaption>
+    </figure>
+  );
+}
+
 function Phone({ m, tag }: { m: Media; tag: "Before" | "After" }) {
   return (
     <figure className={`ch-side ${tag.toLowerCase()}`}>
@@ -115,18 +173,22 @@ function Facts() {
     <>
       <figure className="ch-side before">
         <div className="dr-doc">
-          <span className="label dr-doc-label">{before.label}</span>
-          <p className="dr-claim">
-            <s className="dr-struck">{before.claim}</s>
-          </p>
+          <Marked r={REDLINES.facts}>
+            <span className="label dr-doc-label">{before.label}</span>
+            <p className="dr-claim">
+              <s className="dr-struck">{before.lines[0]}<br />{before.lines[1]}</s>
+            </p>
+          </Marked>
         </div>
         <figcaption><span className="tag">Before</span></figcaption>
       </figure>
       <figure className="ch-side after">
         <div className="dr-doc">
-          <span className="label dr-doc-label">{after.label}</span>
-          <p className="dr-claim">{after.claim}</p>
-          <a className="src dr-src" href={after.source.href} target="_blank" rel="noopener noreferrer">{after.source.label}</a>
+          <div className="dr-in">
+            <span className="label dr-doc-label">{after.label}</span>
+            <p className="dr-claim">{after.claim}</p>
+            <a className="src dr-src" href={after.source.href} target="_blank" rel="noopener noreferrer">{after.source.label}</a>
+          </div>
         </div>
         <figcaption><span className="tag">After</span></figcaption>
       </figure>
@@ -139,15 +201,19 @@ function Proof({ id }: { id: (typeof DRIFTS)[number]["proof"] }) {
   if (id === "bounce") {
     return (
       <div className="dr-pair">
-        <Phone m={ORBIT_DRIFT_BOUNCE.before} tag="Before" />
-        <Phone m={ORBIT_DRIFT_BOUNCE.after} tag="After" />
-        <p className="dr-aside label">{SLOWED_NOTE}</p>
+        <MarkedPhone r={REDLINES.bounce} />
+        <figure className="ch-side after">
+          <PhoneMock screen={{ width: ORBIT_DRIFT_BOUNCE.after.width, height: ORBIT_DRIFT_BOUNCE.after.height }}>
+            <LazyVideo deferPoster src={ORBIT_DRIFT_BOUNCE.after.src} poster={ORBIT_DRIFT_BOUNCE.after.poster!} label={ORBIT_DRIFT_BOUNCE.after.alt} />
+          </PhoneMock>
+          <figcaption><span className="tag">After</span><span className="dr-aside label">{SLOWED_NOTE}</span></figcaption>
+        </figure>
       </div>
     );
   }
   return (
     <div className="dr-pair">
-      <Phone m={ORBIT_CHALLENGE_BEFORE[0]} tag="Before" />
+      <MarkedPhone r={REDLINES.answer} />
       <Phone m={ORBIT_CHALLENGE_MEDIA[0]} tag="After" />
     </div>
   );
