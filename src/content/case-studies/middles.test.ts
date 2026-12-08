@@ -8,7 +8,8 @@ const MIDDLES: Record<string, [string, string][]> = {
   eventread: [["problem", "Problem"], ["signature", "Solution"], ["supporting", "How it works"], ["supporting", "Design system"]],
   cyvore: [["problem", "Problem"], ["signature", "Solution"], ["supporting", "How it works"]],
   // Problem built (Task 6); placeholders until the later tasks build the rest (Solution, Character, Personalization, How it was built; round 4: Personalization replaced Business)
-  orbit: [["problem", "Problem"], ["signature", "Solution"], ["supporting", "Character"], ["supporting", "Personalization"], ["supporting", "How it was built"]],
+  // 8 Dec 2026: the problem statement on a screen of its own (its title is for screen readers only), then Competitor analysis
+  orbit: [["problem", "Problem statement"], ["problem", "Competitor analysis"], ["signature", "Solution"], ["supporting", "Character"], ["supporting", "Personalization"], ["supporting", "How it was built"]],
   pulse: [["problem", "Problem"], ["signature", "Solution"], ["supporting", "How it works"]],
   "nordic-logic": [["problem", "Problem"], ["signature", "Solution"], ["supporting", "How it works"], ["supporting", "Brand"]],
   // the brand book as its middle (spec 2026-10-20 §3)

@@ -106,17 +106,20 @@
 [data-world="orbit"] .pm-status { position: absolute; left: 0; top: 0; display: block; color: #eef0f8; fill: currentColor; }
 [data-world="orbit"] .pm-island { position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); border-radius: 999px; background: #000; pointer-events: none; }
 
-/* ------------------------------ 3 problem: the statement, Duolingo and Knowunity as they are, real voices: one desktop screen ------------------------------ */
+/* ------------------------------ 3a the problem statement: a screen of its own, just the text (Liam, 8 Dec 2026) ------------------------------ */
+/* Large type centred on the night, a measure of about 40 characters. The quieter words in the sources' muted (5.3:1); each part's key words
+   light to ink in turn as the screen scrolls in (statement.tsx: --p from draw-on-scroll, each key's window --a to --b). */
+[data-world="orbit"] .pst { min-height: 100svh; display: grid; place-items: center; padding: calc(var(--u) * 120) calc(var(--u) * 72); }
+[data-world="orbit"] .pst-text { max-width: calc(var(--u) * 1060); margin: 0; font-size: calc(var(--u) * 50); font-weight: 400; line-height: 1.18; letter-spacing: -.024em; color: var(--muted-2); text-wrap: pretty; }
+[data-world="orbit"] .pst-text b { font-weight: inherit; --t: clamp(0, calc((var(--p, 1) - var(--a)) / (var(--b) - var(--a))), 1);
+  color: color-mix(in oklab, var(--ink) calc(var(--t) * 100%), var(--muted-2)); }
+
+/* ------------------------------ 3b competitor analysis: the two tests in numbers, then Duolingo and Knowunity as they are, real voices ------------------------------ */
 [data-world="orbit"] .problem { padding: calc(var(--u) * 88) 0 calc(var(--u) * 84); }
-[data-world="orbit"] .problem .title { grid-column: 1 / 5; margin-left: calc(var(--u) * -3); }
-/* the statement: the template's five parts as one paragraph; each part's key words in ink, the rest quieter */
-[data-world="orbit"] .statement { grid-column: 5 / 13; font-size: calc(var(--u) * 25); line-height: 1.42; letter-spacing: -.008em; color: var(--muted); text-wrap: pretty; }
-[data-world="orbit"] .statement b { font-weight: inherit; color: var(--ink); }
-/* round 4: the two tests in numbers, under the title, beside the statement */
-[data-world="orbit"] .problem .g12 { grid-template-rows: auto 1fr; }
-[data-world="orbit"] .problem .statement { grid-row: 1 / 3; }
-[data-world="orbit"] .pr-stats { grid-column: 1 / 5; grid-row: 2; align-self: end; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 24); margin: calc(var(--u) * 20) calc(var(--u) * 24) 0 0; padding: 0; }
-[data-world="orbit"] .pr-n { font-size: calc(var(--u) * 40); line-height: 1; letter-spacing: -.02em; color: var(--being); }
+[data-world="orbit"] .problem .title { grid-column: 1 / 6; margin-left: calc(var(--u) * -3); align-self: end; }
+/* the two tests in numbers, beside the title: why look at these apps at all */
+[data-world="orbit"] .pr-stats { grid-column: 7 / 13; align-self: end; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 32); margin: 0 calc(var(--u) * 72) 0 0; padding: 0; }
+[data-world="orbit"] .pr-n { font-size: calc(var(--u) * 48); line-height: 1; letter-spacing: -.02em; color: var(--being); }
 [data-world="orbit"] .pr-l { margin-top: calc(var(--u) * 10); font-size: max(14px, calc(var(--u) * 16)); line-height: 1.4; color: var(--ink); }
 [data-world="orbit"] .pr-stats .src { margin-top: calc(var(--u) * 8); }
 [data-world="orbit"] .problem .src { font: 400 max(11px, calc(var(--u) * 11))/1.45 var(--mono); letter-spacing: .04em; color: var(--muted-2); }
@@ -532,12 +535,11 @@
   [data-world="orbit"] .strip > div:nth-child(3) { grid-column: 1 / -1; }
   [data-world="orbit"] .strip.has-impact > div:last-child { flex-wrap: wrap; padding-top: calc(var(--u) * 16); }
   [data-world="orbit"] .strip p, [data-world="orbit"] .tools { font-size: max(15px, calc(var(--u) * 15)); }
+  [data-world="orbit"] .pst { padding: calc(var(--u) * 72) calc(var(--u) * 20); }
+  [data-world="orbit"] .pst-text { font-size: max(25px, calc(var(--u) * 28)); line-height: 1.24; letter-spacing: -.018em; }
   [data-world="orbit"] .problem { padding: calc(var(--u) * 64) 0; }
   [data-world="orbit"] .problem .title { margin-left: 0; }
-  [data-world="orbit"] .statement { margin-top: calc(var(--u) * 24); font-size: max(17px, calc(var(--u) * 19)); line-height: 1.5; }
-  [data-world="orbit"] .problem .g12 { grid-template-rows: none; }
-  [data-world="orbit"] .problem .statement { grid-row: auto; }
-  [data-world="orbit"] .pr-stats { grid-row: auto; margin: calc(var(--u) * 28) 0 0; column-gap: calc(var(--u) * 16); }
+  [data-world="orbit"] .pr-stats { grid-column: 1 / -1; margin: calc(var(--u) * 28) 0 0; column-gap: calc(var(--u) * 16); }
   [data-world="orbit"] .pr-n { font-size: calc(var(--u) * 36); }
   /* below 1100: each app a row, its phone beside its problems; its review under both */
   [data-world="orbit"] .pr-row { display: block; margin: calc(var(--u) * 40) calc(var(--u) * 16) 0; }

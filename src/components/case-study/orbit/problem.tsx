@@ -2,8 +2,10 @@ import { useId } from "react";
 import { ORBIT_PROBLEM_CLIPS, ORBIT_PROBLEM_CUES } from "@/content/case-studies/orbit-media";
 import { ProblemClip } from "./problem-clip";
 
-/* Problem, round 4: the problem statement (Liam's template, his approved draft of 6 Dec 2026), then three kinds of study
-   app side by side, all on one desktop screen. Duolingo and Knowunity each play in the page's phone mockup, their three
+/* Competitor analysis (Liam, 8 Dec 2026: the problem statement moved to a screen of its own, statement.tsx, and this
+   section became Competitor analysis, the study apps people use today looked at in use). Before it, round 4: the problem
+   statement (Liam's template, his approved draft of 6 Dec 2026), then three kinds of study app side by side, all on one
+   desktop screen. Now: the two tests in numbers, then the three kinds of study app. Duolingo and Knowunity each play in the page's phone mockup, their three
    problems beside them and a real store review under those. Duolingo and Knowunity are one lesson and one class each, recorded by
    Liam on 5 Dec 2026, re-cut to slow down on three moments each; every line says only what its moment shows (checked
    frame by frame on 6 Dec). Test-prep apps are a real store review, from the researcher's evidence.md
@@ -105,9 +107,6 @@ export function OrbitProblem({ kind, title }: { kind: "problem"; title: string }
     <section aria-labelledby={id} data-block={kind} className="f problem">
       <div className="g12">
         <h2 id={id} className="title">{title}</h2>
-        <p className="statement">
-          {PROBLEM_STATEMENT.map((p) => <span key={p.key}>{p.lead}<b>{p.key}</b>{p.rest}</span>)}
-        </p>
         <ul className="pr-stats" aria-label="The two tests in numbers">
           {PROBLEM_STATS.map((x) => (
             <li key={x.n}>

@@ -3,7 +3,7 @@ import path from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import { AV1_LEVEL, ORBIT_PROBLEM_CLIPS, ORBIT_PROBLEM_CUES } from "@/content/case-studies/orbit-media";
-import { OrbitProblem, PROBLEM_APPS, PROBLEM_TEXT } from "./problem";
+import { OrbitProblem, PROBLEM_APPS } from "./problem";
 
 /* Problem, merged (docs/superpowers/specs/2026-12-06-orbit-round-3-design.md §3): the line, then three kinds of study
    app. Duolingo and Knowunity are Liam's own recordings of 5 Dec 2026, each line exactly what its moment shows (checked
@@ -17,8 +17,6 @@ const APPS = [
   { name: "Knowunity", lines: ["One free board every 5 days.", "It draws and asks nothing.", "Asking for a quiz hits the paywall."],
     source: "Knowunity · one class, recorded 5 Dec 2026", href: "https://apps.apple.com/us/app/id1484296272" },
 ] as const;
-/** Liam's approved draft (6 Dec 2026), word for word. */
-const STATEMENT = "People with a test date, like the Life in the UK test or the SAT, are trying to learn the material before that day, but their study apps drill the same question banks and chase daily streaks, because they're built to keep people coming back. This leads to learners who know the answers by heart but meet questions they've never seen on test day, which we can measure by how many pass on their first try.";
 /** Each app's review, from evidence.md word for word (the Knowunity one has no name recorded). */
 const APP_REVIEWS = [
   { quote: "Has become difficult to use since the introduction of new non-learning related features... the mountain of post-lesson animations now break concentration.",
@@ -42,21 +40,21 @@ function visible(el: Element | null) {
 }
 
 function renderBlock() {
-  const { container } = render(<OrbitProblem kind="problem" title="Problem" />);
+  const { container } = render(<OrbitProblem kind="problem" title="Competitor analysis" />);
   return container.querySelector("section")!;
 }
 
 describe("Orbit Problem", () => {
-  test("a Problem section, titled, with Liam's approved problem statement, its key words in ink", () => {
+  test("Competitor analysis (Liam, 8 Dec 2026): titled, the two tests in numbers on top, no statement (it has its own screen)", () => {
     const section = renderBlock();
-    expect(screen.getByRole("region", { name: "Problem" })).toBe(section);
+    expect(screen.getByRole("region", { name: "Competitor analysis" })).toBe(section);
     expect(section.dataset.block).toBe("problem");
-    expect(PROBLEM_TEXT).toBe(STATEMENT);
-    expect(section.querySelector(".statement")?.textContent).toBe(STATEMENT);
-    expect([...section.querySelectorAll(".statement b")].map((b) => b.textContent)).toEqual([
-      "People with a test date", "drill the same question banks and chase daily streaks", "built to keep people coming back",
-      "meet questions they've never seen on test day", "how many pass on their first try",
-    ]);
+    expect(section.querySelector(".statement, .pst-text")).toBeNull();
+    expect(section.textContent).not.toContain("People with a test date");
+    expect([...section.querySelectorAll(".pr-stats .pr-n")].map((n) => n.textContent)).toEqual(["1 in 4", "6 in 10"]);
+    // the numbers come before the apps
+    const stats = section.querySelector(".pr-stats")!, row = section.querySelector(".pr-row")!;
+    expect(stats.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   test("three columns in order: Duolingo, Knowunity, test-prep apps", () => {
