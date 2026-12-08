@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import rects from "../../../../public/case-studies/orbit/loops/swell.rects.json";
-import { figureCovered, orbitGeometry, type HeroBoxes } from "./hero-orbit";
+import { orbitGeometry, type HeroBoxes } from "./hero-orbit";
 import { HERO_CARDS_DESKTOP, HERO_CARDS_PHONE, HERO_TIMES, attachAt, cardMotion, heroFrame, landsAt, restTransform, type ScreenRect } from "./hero-timeline";
 import { TURN_FROM, faceTime, introPose, lerpPose, turnEnd, turnPose, turnProgress } from "./hero-turn";
 import { GLASS_LAYER, glassFacing, glassOpacity, projectGlass } from "./phone3d";
@@ -116,14 +116,10 @@ describe("the cards snap in as it turns", () => {
   });
 });
 
-describe("Orbit stays hidden while the phone turns", () => {
-  it.each(ALL)("$name: never shown before the phone's body covers his hidden spot, and covered from then until his peek", ({ g, b, layout, cards }) => {
-    for (let t = 0; t < HERO_TIMES.orbitAt; t += 0.01) expect(heroFrame(t, cards, RECTS).orbitShown).toBe(0);
-    expect(HERO_TIMES.orbitAt).toBeGreaterThanOrEqual(T1);
-    expect(HERO_TIMES.orbitAt + HERO_TIMES.orbitIn).toBeLessThanOrEqual(HERO_TIMES.peekAt);
-    for (let t = HERO_TIMES.orbitAt; t <= HERO_TIMES.peekAt; t += 0.005) {
-      const pose = introPose(t, g.rest, b.u, layout, cards, RECTS);
-      expect(figureCovered(g.hidden, g.outline(pose))).toBe(true);
-    }
+describe("Orbit stays out of sight while the phone turns and the cards land", () => {
+  it.each(ALL)("$name: never shown before his rise, which waits for the turn and the last card", ({ cards }) => {
+    for (let t = 0; t < HERO_TIMES.riseAt; t += 0.01) expect(heroFrame(t, cards, RECTS).orbitShown).toBe(0);
+    expect(HERO_TIMES.riseAt).toBeGreaterThanOrEqual(T1);
+    expect(HERO_TIMES.riseAt).toBeGreaterThanOrEqual(Math.max(...cards.map(landsAt)));
   });
 });

@@ -1,20 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { HERO_TIMES } from "./hero-timeline";
+import { landProgress } from "./hero-timeline";
 import {
-  CALM_RING, FIGURE, GROW, HEAD_IN, MOOD_BLEND, ringClearance, ORBIT_MOODS, ORBIT_TRIP, centreDistance, figureClearance, figureInside,
-  headClearance, idleExtremes, idlePose, inFront, moodAt, moodsFor, orbitGeometry, tripAt, tripFrom, type HeroBoxes,
+  CALM_RING, FIGURE, HEAD_IN, ORBIT_RISE, ORBIT_STAGE, RISE_MIN, ringClearance, centreDistance, figureClearance, figureInside,
+  headClearance, idleExtremes, idlePose, orbitGeometry, riseAt, type HeroBoxes,
 } from "./hero-orbit";
 
 /** The hero's boxes as the built page lays them out (page px at the top of the page; scripts measured them headless).
     `text`: the hero's words (its title, line and button). Desktop: round 6's one-screen hero, the scene centred in --hu. The last two are short phones: his corner is below their fold. */
 const SIZES = [
-  { vw: 1280, vh: 720, layout: "desktop", scene: { x: 64, y: 0, w: 1152 }, stage: { x: 622.39, y: 7.19, w: 478.39, h: 806.39 }, box: { x: 304, y: 0, w: 720, h: 656 }, text: { x: 64, y: 117.33, w: 362.89, h: 301.11 } },
-  { vw: 1440, vh: 900, layout: "desktop", scene: { x: 0, y: 0, w: 1440 }, stage: { x: 698, y: 9, w: 598, h: 1008 }, box: { x: 300, y: 0, w: 900, h: 820 }, text: { x: 72, y: 132, w: 408.41, h: 338.38 } },
-  { vw: 1920, vh: 1080, layout: "desktop", scene: { x: 95.98, y: 0, w: 1728 }, stage: { x: 933.58, y: 10.8, w: 717.59, h: 1209.59 }, box: { x: 455.98, y: 0, w: 1080, h: 984 }, text: { x: 96, y: 176, w: 544.48, h: 451.13 } },
-  { vw: 390, vh: 844, layout: "phone", scene: { x: 0, y: 428.59, w: 390 }, stage: { x: 0, y: 558.59, w: 390, h: 650 }, box: { x: 0, y: 338.59, w: 390, h: 420 }, text: { x: 16, y: 100, w: 358, h: 218.59 } },
-  { vw: 430, vh: 932, layout: "phone", scene: { x: 0, y: 472.5, w: 430 }, stage: { x: 0, y: 615.83, w: 430, h: 716.66 }, box: { x: 0, y: 373.28, w: 430, h: 463.06 }, text: { x: 17.64, y: 110.25, w: 394.72, h: 240.97 } },
-  { vw: 375, vh: 548, layout: "phone", scene: { x: 0, y: 412.03, w: 375 }, stage: { x: 0, y: 537.03, w: 375, h: 625 }, box: { x: 0, y: 325.5, w: 375, h: 403.84 }, text: { x: 15.38, y: 96.14, w: 344.25, h: 210.13 } },
-  { vw: 360, vh: 560, layout: "phone", scene: { x: 0, y: 395.58, w: 360 }, stage: { x: 0, y: 515.58, w: 360, h: 600 }, box: { x: 0, y: 312.52, w: 360, h: 387.69 }, text: { x: 14.77, y: 92.3, w: 330.47, h: 201.75 } },
+  { vw: 1280, vh: 720, layout: "desktop", scene: { x: 64, y: 0, w: 1152 }, stage: { x: 622.39, y: 7.19, w: 478.39, h: 806.39 }, box: { x: 304, y: 0, w: 720, h: 976 }, text: { x: 64, y: 117.33, w: 362.89, h: 301.11 } },
+  { vw: 1440, vh: 900, layout: "desktop", scene: { x: 0, y: 0, w: 1440 }, stage: { x: 698, y: 9, w: 598, h: 1008 }, box: { x: 300, y: 0, w: 900, h: 1220 }, text: { x: 72, y: 132, w: 408.41, h: 338.38 } },
+  { vw: 1920, vh: 1080, layout: "desktop", scene: { x: 95.98, y: 0, w: 1728 }, stage: { x: 933.58, y: 10.8, w: 717.59, h: 1209.59 }, box: { x: 455.98, y: 0, w: 1080, h: 1464 }, text: { x: 96, y: 176, w: 544.48, h: 451.13 } },
+  { vw: 390, vh: 844, layout: "phone", scene: { x: 0, y: 428.59, w: 390 }, stage: { x: 0, y: 558.59, w: 390, h: 650 }, box: { x: 0, y: 338.59, w: 390, h: 870 }, text: { x: 16, y: 100, w: 358, h: 218.59 } },
+  { vw: 430, vh: 932, layout: "phone", scene: { x: 0, y: 472.5, w: 430 }, stage: { x: 0, y: 615.83, w: 430, h: 716.66 }, box: { x: 0, y: 373.28, w: 430, h: 959.23 }, text: { x: 17.64, y: 110.25, w: 394.72, h: 240.97 } },
+  { vw: 375, vh: 548, layout: "phone", scene: { x: 0, y: 412.03, w: 375 }, stage: { x: 0, y: 537.03, w: 375, h: 625 }, box: { x: 0, y: 325.5, w: 375, h: 836.54 }, text: { x: 15.38, y: 96.14, w: 344.25, h: 210.13 } },
+  { vw: 360, vh: 560, layout: "phone", scene: { x: 0, y: 395.58, w: 360 }, stage: { x: 0, y: 515.58, w: 360, h: 600 }, box: { x: 0, y: 312.52, w: 360, h: 803.08 }, text: { x: 14.77, y: 92.3, w: 330.47, h: 201.75 } },
 ] as const;
 const boxesOf = (m: (typeof SIZES)[number]): HeroBoxes => {
   const rel = (b: { x: number; y: number; w: number; h: number }) => ({ x: b.x - m.scene.x, y: b.y - m.scene.y, w: b.w, h: b.h });
@@ -27,120 +28,52 @@ const ALL = SIZES.map((m) => ({ name: `${m.vw}x${m.vh}`, m, g: orbitGeometry(box
 /** the sizes whose first view has room for him (all Liam's sheet sizes); the short phones rest below their fold */
 const ROOMY = ALL.filter((a) => a.m.vh >= 720);
 const SHORT = ALL.filter((a) => a.m.vh < 720);
-const { start, dur } = ORBIT_TRIP;
+const { start, dur } = ORBIT_RISE;
 
-describe("Orbit's trip around the phone", () => {
-  it.each(ALL)("$name: continuous, eased in and out, no jump in place or size and no kink", ({ g }) => {
-    const T = g.trip, dt = 0.001;
-    expect(tripAt(T, start - 1)).toEqual(T.from);
-    const end = tripAt(T, start + dur + 1);
-    expect(end.x).toBeCloseTo(T.to.x, 6); expect(end.y).toBeCloseTo(T.to.y, 6); expect(end.r).toBeCloseTo(T.to.r, 6);
-    let prev = tripAt(T, start - 0.05), v0 = { x: 0, y: 0 }, maxStep = 0, maxDv = 0, maxDr = 0;
+// Liam, 8 Dec 2026: "rise from the screen bottom's edge and rise to the same ending position it has and show the bounce
+// its spheres have as it lands there"
+describe("Orbit's rise from the first view's bottom edge", () => {
+  it("on the hero's clock, after every card has landed", () => {
+    expect(start).toBe(HERO_TIMES.riseAt); expect(start + dur).toBeCloseTo(HERO_TIMES.riseEnd, 9);
+    expect(start).toBeGreaterThanOrEqual(HERO_TIMES.snapEnd);
+    expect(HERO_TIMES.end - HERO_TIMES.riseEnd).toBeGreaterThanOrEqual(1);   // a second for his spheres' bounce before the idle
+  });
+
+  it("his size at rest is the one he always rested at (50 and 30 heads behind the phone, × 1.25 in front)", () => {
+    expect(ORBIT_STAGE.desktop.head.r).toBe(50 * 1.25); expect(ORBIT_STAGE.phone.head.r).toBe(30 * 1.25);
+    for (const { m, g } of ALL) expect(g.end.r).toBeCloseTo(ORBIT_STAGE[m.layout].head.r * boxesOf(m).u, 9);
+  });
+
+  it.each(ALL)("$name: he starts wholly below the first view's bottom edge, inside his canvas (never clipped by it)", ({ m, g }) => {
+    const { from, to } = g.rise, bottom = g.firstView.y + g.firstView.h;
+    expect(from.y - FIGURE.ry * from.r).toBeGreaterThanOrEqual(bottom);
+    expect(from.y - to.y).toBeGreaterThanOrEqual(RISE_MIN * to.r);
+    expect(figureInside(from, { x: 0, y: 0, w: m.box.w, h: m.box.h })).toBeGreaterThanOrEqual(0);
+  });
+
+  it.each(ALL)("$name: straight up to his resting spot, his size never changing", ({ g }) => {
+    const { from, to } = g.rise;
+    expect(from.x).toBe(to.x); expect(from.r).toBe(to.r);
+    expect(riseAt(g.rise, start - 1)).toEqual(from);
+    expect(riseAt(g.rise, start + dur + 1)).toEqual(to);
+    for (let t = start; t <= start + dur; t += 0.01) { const p = riseAt(g.rise, t); expect(p.x).toBe(to.x); expect(p.r).toBe(to.r); }
+  });
+
+  it.each(ALL)("$name: continuous, starting at rest, landing with one soft overshoot and no speed left", ({ g }) => {
+    const { from, to } = g.rise, D = from.y - to.y, dt = 0.001;
+    let prev = riseAt(g.rise, start - 0.05), most = 0, highest = Infinity;
     for (let t = start - 0.05 + dt; t <= start + dur + 0.05; t += dt) {
-      const p = tripAt(T, t), v = { x: (p.x - prev.x) / dt, y: (p.y - prev.y) / dt };
-      maxStep = Math.max(maxStep, Math.hypot(p.x - prev.x, p.y - prev.y));
-      maxDr = Math.max(maxDr, Math.abs(p.r - prev.r));
-      maxDv = Math.max(maxDv, Math.hypot(v.x - v0.x, v.y - v0.y));
-      prev = p; v0 = v;
+      const p = riseAt(g.rise, t);
+      most = Math.max(most, Math.abs(p.y - prev.y)); highest = Math.min(highest, p.y); prev = p;
     }
-    const span = Math.hypot(T.to.x - T.from.x, T.to.y - T.from.y) + Math.PI * T.bulge;
-    expect(maxStep).toBeLessThan((2 * span * dt) / dur);   // the peak speed of an eased path, never a jump
-    expect(maxDr).toBeLessThan(0.01 * T.from.r);
-    expect(maxDv).toBeLessThan(((40 * span) / dur ** 2) * dt);   // its speed changes smoothly: no kink
-    // he starts and ends at rest (the speed at both ends is nothing)
-    const speed = (t: number) => Math.hypot(tripAt(T, t + dt).x - tripAt(T, t).x, tripAt(T, t + dt).y - tripAt(T, t).y) / dt;
-    expect(speed(start)).toBeLessThan(1);
-    expect(speed(start + dur - dt)).toBeLessThan(1);
-  });
-
-  it.each(ALL)("$name: a wide arc out and around: it bulges away from the phone by more than two of his heads", ({ g }) => {
-    expect(g.trip.bulge).toBeGreaterThanOrEqual(2 * g.trip.from.r);
-    // the arc's middle is farther from the phone's middle than either end
-    const c = g.body.reduce((s, p) => ({ x: s.x + p.x / g.body.length, y: s.y + p.y / g.body.length }), { x: 0, y: 0 });
-    const d = (p: { x: number; y: number }) => Math.hypot(p.x - c.x, p.y - c.y);
-    const mid = tripAt(g.trip, start + dur / 2);
-    expect(d(mid)).toBeGreaterThan(d(g.trip.from));
-    expect(d(mid)).toBeGreaterThan(d(g.trip.to));
-  });
-
-  it.each(ALL)("$name: he grows as he comes toward the viewer, 1 behind to GROW in front, never shrinking", ({ g }) => {
-    expect(GROW).toBeGreaterThanOrEqual(1.2); expect(GROW).toBeLessThanOrEqual(1.3);
-    expect(g.trip.to.r / g.trip.from.r).toBeCloseTo(GROW, 9);
-    let r = 0;
-    for (let t = start - 0.1; t <= start + dur + 0.1; t += 0.002) { const p = tripAt(g.trip, t); expect(p.r).toBeGreaterThanOrEqual(r - 1e-9); r = p.r; }
-  });
-
-  it.each(ALL)("$name: he swaps to the front only where nothing of him overlaps the phone's outline, once", ({ g }) => {
-    const T = g.trip;
-    expect(T.swapAt).toBeGreaterThan(start); expect(T.swapAt).toBeLessThan(start + dur);
-    expect(T.swapAt).toBeLessThanOrEqual(ORBIT_MOODS[2].at);   // before Proud's time: Proud keeps its place (no slip to the trip's end)
-    // at the swap his whole figure (spheres and all) is clear of the phone, with room to spare
-    expect(figureClearance(tripAt(T, T.swapAt), g.body)).toBeGreaterThan(0.4 * T.from.r);
-    // and for a few frames around it (a frame either way at 60 fps), so a late frame never pops him through
-    for (const d of [-1 / 30, -1 / 60, 1 / 60, 1 / 30]) expect(figureClearance(tripAt(T, T.swapAt + d), g.body)).toBeGreaterThan(0);
-    // behind before it, in front from it on: one swap
-    let was = false, swaps = 0;
-    for (let t = 0; t < 8; t += 0.005) { const f = inFront(T, t); if (f !== was) swaps++; was = f; }
-    expect(swaps).toBe(1);
-    // he starts the trip overlapping the phone (peeking from behind it) and ends overlapping it (in front)
-    expect(figureClearance(T.from, g.body)).toBeLessThan(0);
-    expect(headClearance(T.to, g.body)).toBeLessThan(0);
-  });
-
-  it.each(ALL)("$name: a trip begun from where he really is swaps where that path is clear; from hidden, the planned one", ({ g }) => {
-    const lerp = (k: number) => ({ x: g.peek.x + (g.hidden.x - g.peek.x) * k, y: g.peek.y + (g.hidden.y - g.peek.y) * k, r: g.peek.r });
-    const near = lerp(-0.04);   // just past his peek (a glide that overshoots a little)
-    for (const from of [g.hidden, g.peek, near, lerp(0.1), lerp(0.5), lerp(0.9)]) {
-      const T = tripFrom(g.trip, from, g.body);
-      expect(T.to).toEqual(g.trip.to); expect(T.bulge).toBe(g.trip.bulge);
-      // wherever it starts, at its swap nothing of him overlaps the phone, nor a frame either side
-      expect(figureClearance(tripAt(T, T.swapAt), g.body)).toBeGreaterThan(0.4 * T.from.r);
-      for (const d of [-1 / 30, -1 / 60, 1 / 60, 1 / 30]) expect(figureClearance(tripAt(T, T.swapAt + d), g.body)).toBeGreaterThan(0);
-    }
-    // from just off his peek: his own path, its swap moved to fit it
-    expect(tripFrom(g.trip, near, g.body).from).toEqual(near);
-    // from hidden (no frame ran while he peeked): the planned trip, whose swap the plan made clear
-    expect(tripFrom(g.trip, g.hidden, g.body)).toBe(g.trip);
-    expect(tripFrom(g.trip, g.peek, g.body).swapAt).toBeCloseTo(g.trip.swapAt, 9);   // from his peek: the planned swap
-  });
-
-  it.each(ALL)("$name: his whole trip stays inside his canvas's box (no clipped spheres)", ({ m, g }) => {
-    const box = { x: 0, y: 0, w: m.box.w, h: m.box.h };
-    for (let t = start; t <= start + dur; t += 0.01) expect(figureInside(tripAt(g.trip, t), box)).toBeGreaterThanOrEqual(-0.5);
-    expect(figureInside(g.peek, box)).toBeGreaterThanOrEqual(-0.5);
-  });
-});
-
-describe("his moods: Search → Combo → Proud → Calm", () => {
-  it("in that order, each set after the last has finished melting in (no two blends stacked: no flicker)", () => {
-    expect(ORBIT_MOODS.map((s) => s.mood)).toEqual(["search", "combo", "proud", "calm"]);
-    for (let i = 1; i < ORBIT_MOODS.length; i++) expect(ORBIT_MOODS[i].at - ORBIT_MOODS[i - 1].at).toBeGreaterThanOrEqual(MOOD_BLEND);
-    // the engine's blend (4.5/s): 95 % of the way in about 0.67 s
-    expect(MOOD_BLEND).toBeGreaterThan(0.6); expect(MOOD_BLEND).toBeLessThan(0.7);
-  });
-
-  it("each in its part of the trip: Search as he peeks, Combo as he swings, Proud as he arrives in front, Calm for the idle", () => {
-    const at = Object.fromEntries(ORBIT_MOODS.map((s) => [s.mood, s.at]));
-    expect(at.search).toBe(HERO_TIMES.peekAt);
-    expect(at.search + MOOD_BLEND).toBeLessThanOrEqual(HERO_TIMES.tripAt);   // fully searching before he swings
-    expect(at.combo).toBe(HERO_TIMES.tripAt);
-    for (const { g } of ALL) expect(moodsFor(g.trip.swapAt)).toEqual(ORBIT_MOODS);   // the planned trips keep the schedule
-    for (const { g } of ALL) expect(at.proud).toBeGreaterThanOrEqual(g.trip.swapAt);   // proud once he is in front
-    expect(at.proud + MOOD_BLEND).toBeLessThanOrEqual(HERO_TIMES.tripEnd);   // fully proud as he arrives
-    expect(at.calm).toBeGreaterThanOrEqual(HERO_TIMES.tripEnd);
-    expect(at.calm).toBeLessThanOrEqual(HERO_TIMES.end);   // the idle is Calm (and a skipped intro is too)
-    expect(moodAt(0)).toBe("calm"); expect(moodAt(HERO_TIMES.peekAt + 0.3)).toBe("search"); expect(moodAt(HERO_TIMES.tripAt + 0.5)).toBe("combo");
-    expect(moodAt(ORBIT_MOODS[2].at + 0.5)).toBe("proud"); expect(moodAt(HERO_TIMES.end)).toBe("calm"); expect(moodAt(1e6)).toBe("calm");
-  });
-
-  it("a late swap (a trip from where he really is) moves Proud to it, and Calm after it: still no two blends stacked", () => {
-    for (let swap = start; swap <= start + dur; swap += 0.05) {
-      const ms = moodsFor(swap);
-      expect(ms.map((s) => s.mood)).toEqual(["search", "combo", "proud", "calm"]);
-      expect(ms[2].at).toBeGreaterThanOrEqual(swap); expect(ms[2].at).toBeGreaterThanOrEqual(ORBIT_MOODS[2].at);
-      for (let i = 1; i < ms.length; i++) expect(ms[i].at - ms[i - 1].at).toBeGreaterThanOrEqual(MOOD_BLEND);
-      expect(moodAt(swap - 0.01, swap)).not.toBe("proud");
-    }
+    expect(most).toBeLessThan((3 * D * dt) / dur);   // an eased path's peak speed, never a jump
+    expect(highest).toBeLessThan(to.y);              // past his spot, a hair...
+    expect(to.y - highest).toBeLessThan(0.05 * D);   // ...never a second jump
+    const speed = (t: number) => Math.abs(riseAt(g.rise, t + dt).y - riseAt(g.rise, t).y) / dt;
+    expect(speed(start)).toBeLessThan((0.01 * D) / dur);
+    expect(speed(start + dur - dt)).toBeLessThan((0.01 * D) / dur);
+    // it is the hero's own landing curve (the cards' and the phone's turn)
+    expect(riseAt(g.rise, start + dur / 2).y).toBeCloseTo(from.y + (to.y - from.y) * landProgress(0.5), 9);
   });
 });
 

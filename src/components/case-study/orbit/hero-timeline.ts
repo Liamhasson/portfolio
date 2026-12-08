@@ -10,9 +10,9 @@
  *             piece sits on the screen. The screen's loop comes on as the first lands, each piece still hidden on it
  *             (a cover) until its card arrives; then the card fades into the video at the identical spot. The phone
  *             takes each landing: a small eased nudge along the push, then back.
- *   from 2.1 s Orbit waits behind the phone (its body covers him). 2.7 s: he peeks around its side (its top on phones)
- *             with his own glide; 3.5 s: he swings out and around the phone (hero-orbit.ts), growing toward the viewer,
- *             and by 5.3 s rests in front of it, over its edge.
+ *   3.1–4.3 s Orbit rises from just below the first view's bottom edge to his resting spot in front of the phone, over
+ *             its edge (hero-orbit.ts; Liam, 8 Dec 2026), landing with one soft overshoot; his spheres trail him and
+ *             bounce on past him as he lands, settled by the idle at 5.5 s.
  * A card's transform is in app px (the 390 x 844 screen), after a glass plane's matrix3d (phone3d.ts screenMatrix) and a
  * translate to the app's box. While it floats, that plane is the room's (the phone's rest pose: it never turns with the
  * phone's back); over its flight the plane eases onto the turning glass (`attach`, 0 to 1), so a card at rest IS its rect
@@ -40,11 +40,11 @@ export type HeroFrame = {
   cards: { id: HeroCardId; transform: string; opacity: number; landed: boolean; attach: number }[];
   /** the screen's loop is playing (it comes on as the first card lands) */
   screenOn: boolean;
-  /** behind the phone (its body covers him), peeking out, swinging around it, resting in front of it */
-  orbit: "behind" | "peeking" | "orbiting" | "front";
-  /** where his moves have him: hidden behind it, peeking around its edge (his glide), on his trip around it, at rest */
-  orbitMove: "hidden" | "peek" | "trip" | "rest";
-  /** how much of Orbit shows (0..1): he appears behind the phone once its body is fully in (still covered) */
+  /** below the first view (waiting under its bottom edge), rising, resting in front of the phone */
+  orbit: "below" | "rising" | "front";
+  /** where he is: hidden below the first view, on his rise, at rest */
+  orbitMove: "hidden" | "rise" | "rest";
+  /** how much of Orbit shows (0..1): from his rise on (he starts below the first view, so it is never seen) */
   orbitShown: number;
   /** the phone taking the landings, added to its pose */
   nudge: PhoneNudge;
@@ -66,15 +66,12 @@ export const HERO_TIMES = Object.freeze({
   appear: 0.35,
   /** their float fades in over this from 0 s, so nothing pops */
   floatIn: 1,
-  /** Orbit is there behind the phone from here (fading in over orbitIn): once it has turned to face us, its body covering
-      his hidden spot (while it turns, near edge-on, it is too thin to) */
-  orbitAt: 2.1,
+  /** Orbit rises from below the first view to his resting spot (hero-orbit.ts ORBIT_RISE), once every card has landed,
+      shown from its start (fading in over orbitIn, so a page already scrolled never sees him pop in) */
+  riseAt: 3.1,
+  riseEnd: 4.3,
   orbitIn: 0.2,
-  /** he peeks around the phone's edge (his glide), then swings around it (hero-orbit.ts ORBIT_TRIP) to rest in front */
-  peekAt: 2.7,
-  tripAt: 3.5,
-  tripEnd: 5.3,
-  /** everything has settled: the idle starts (and he melts into Calm) */
+  /** everything has settled, his spheres' bounce included: the idle starts */
   end: 5.5,
 });
 
@@ -220,9 +217,9 @@ export function heroFrame(t: number, cards: readonly HeroCard[], rects: readonly
   return {
     cards: out,
     screenOn: t >= firstLanding,
-    orbit: t < T.peekAt ? "behind" : t < T.tripAt ? "peeking" : t < T.tripEnd ? "orbiting" : "front",
-    orbitMove: t < T.peekAt ? "hidden" : t < T.tripAt ? "peek" : t < T.tripEnd ? "trip" : "rest",
-    orbitShown: smooth((t - T.orbitAt) / T.orbitIn),
+    orbit: t < T.riseAt ? "below" : t < T.riseEnd ? "rising" : "front",
+    orbitMove: t < T.riseAt ? "hidden" : t < T.riseEnd ? "rise" : "rest",
+    orbitShown: smooth((t - T.riseAt) / T.orbitIn),
     nudge: phoneNudge(t, cards, rects),
   };
 }

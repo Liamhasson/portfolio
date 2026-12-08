@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import rects from "../../../../public/case-studies/orbit/loops/swell.rects.json";
 import { ORBIT_HERO_STILL, ORBIT_POSES } from "@/content/case-studies/orbit-media";
 import { HERO_TIMES } from "./hero-timeline";
-import { HEAD, orbitGeometry, tripAt, type HeroBoxes } from "./hero-orbit";
+import { HEAD, orbitGeometry, riseAt, type HeroBoxes } from "./hero-orbit";
 
 const phone = vi.hoisted(() => ({ setPose: vi.fn(), setSize: vi.fn(), render: vi.fn(), dispose: vi.fn() }));
 vi.mock("./phone3d", async (importOriginal) => ({
@@ -78,8 +78,8 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
     the hero measures (jsdom lays nothing out). Returns the boxes, for the geometry the hero should come to. */
 function layOut(vh: number, layout: "desktop" | "phone" = "desktop") {
   const D = layout === "desktop"
-    ? { vw: 1440, scene: { x: 0, y: 0, w: 1440, h: 900 }, stage: { x: 698, y: 9, w: 598, h: 1008 }, box: { x: 300, y: 0, w: 900, h: 820 } }
-    : { vw: 390, scene: { x: 0, y: 428.59, w: 390, h: 780 }, stage: { x: 0, y: 130, w: 390, h: 650 }, box: { x: 0, y: -90, w: 390, h: 420 } };
+    ? { vw: 1440, scene: { x: 0, y: 0, w: 1440, h: 900 }, stage: { x: 698, y: 9, w: 598, h: 1008 }, box: { x: 300, y: 0, w: 900, h: 1220 } }
+    : { vw: 390, scene: { x: 0, y: 428.59, w: 390, h: 780 }, stage: { x: 0, y: 130, w: 390, h: 650 }, box: { x: 0, y: -90, w: 390, h: 870 } };
   const size = (el: Element) => {
     const c = (el as HTMLElement).classList;
     return c?.contains("hero-scene") ? D.scene : c?.contains("hero-stage") ? D.stage : c?.contains("hero-orbit-box") ? D.box : null;
@@ -135,12 +135,11 @@ describe("OrbitHeroVisual", () => {
     runFrames();
     expect(createPhone).toHaveBeenCalledTimes(1);
     const s = scene(container);
-    expect(s.dataset.orbit).toBe("behind");
+    expect(s.dataset.orbit).toBe("below");
     expect(s.dataset.screen).toBe("off");
     const hidden = places.at(-1);
     leaveAndReturn();
     expect(s.dataset.orbit).toBe("front");
-    expect(container.querySelector<HTMLElement>(".hero-orbit-box")!.style.zIndex).toBe("3");   // in front of the phone
     expect(s.dataset.screen).toBe("on");
     const cards = container.querySelectorAll<HTMLElement>(".hero-card");
     expect(cards.length).toBeGreaterThan(0);
@@ -163,7 +162,7 @@ describe("OrbitHeroVisual", () => {
     scrollPast();
     now += 16; runFrames();
     expect(yaw()).toBeGreaterThan(140);                  // still its back: the turn hasn't been skipped
-    expect(scene(container).dataset.orbit).toBe("behind");
+    expect(scene(container).dataset.orbit).toBe("below");
     now = 1000 + (HERO_TIMES.turnAt + HERO_TIMES.turn / 2) * 1000; runFrames();
     expect(yaw()).toBeLessThan(140); expect(yaw()).toBeGreaterThan(L.geo(900).rest.yaw);   // turning on its own clock
   });
@@ -200,8 +199,8 @@ describe("OrbitHeroVisual", () => {
     expect(Number(first.style.opacity)).toBeGreaterThan(0.5);
   });
 
-  it("Orbit waits behind the phone, peeks out with his own glide, swings around it and comes to the front, his moods melting", async () => {
-    layOut(900);
+  it("Orbit waits below the first view, rises straight up to his resting spot and lands there, Calm all the way", async () => {
+    const L = layOut(900);
     const { engine, moves, places, moods } = fakeEngine();
     vi.mocked(loadOrbitEngine).mockResolvedValue(engine);
     let now = 1000;
@@ -209,56 +208,31 @@ describe("OrbitHeroVisual", () => {
     const { container } = render(<OrbitHeroVisual />);
     await act(async () => { await new Promise((r) => setTimeout(r, 0)); });   // his start runs in a task of its own
     runFrames();
-    const box = container.querySelector<HTMLElement>(".hero-orbit-box")!, stage = container.querySelector(".hero-stage")!;
-    expect(box.compareDocumentPosition(stage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();   // under the phone: its body covers him
-    expect(box.style.zIndex).toBe("");
+    const g = L.geo(900), short = Math.min(L.D.box.w, L.D.box.h), at = (s: number) => { now = 1000 + s * 1000; runFrames(); };
     const canvas = container.querySelector<HTMLCanvasElement>(".hero-orbit")!;
     expect(canvas).not.toBeNull();
     expect(canvas.style.clipPath).toBe("");             // never inside the glass, never clipped to it
-    expect(moves).toEqual([]);
-    const at = (s: number) => { now = 1000 + s * 1000; runFrames(); };
-    at(HERO_TIMES.peekAt + 0.01);
-    expect(moves).toEqual(["glide"]);
-    expect(scene(container).dataset.orbit).toBe("peeking");
-    expect(box.style.zIndex).toBe("");
-    // his trip: the hero carries him (no more moves of his runner), a new place each frame
-    at(HERO_TIMES.tripAt + 0.3);
+    // waiting under the first view's bottom edge
+    let p = spotOf(places.at(-1), short);
+    expect(p.x).toBeCloseTo(g.rise.from.x, 6); expect(p.y).toBeCloseTo(g.rise.from.y, 6);
+    at(HERO_TIMES.riseAt + 0.3);
+    expect(scene(container).dataset.orbit).toBe("rising");
+    p = spotOf(places.at(-1), short);
+    expect(p.x).toBeCloseTo(g.end.x, 6);
+    expect(p.y).toBeLessThan(g.rise.from.y); expect(p.y).toBeGreaterThan(g.end.y);   // on his way up
     const n0 = places.length;
-    at(HERO_TIMES.tripAt + 0.6);
-    await act(async () => {});
-    expect(moves).toEqual(["glide"]);
-    expect(places.length).toBeGreaterThan(n0);
-    expect(scene(container).dataset.orbit).toBe("orbiting");
-    at(HERO_TIMES.tripEnd + 0.01);
+    at(HERO_TIMES.riseAt + 0.6);
+    expect(places.length).toBeGreaterThan(n0);          // a new place each frame
+    at(HERO_TIMES.riseEnd + 0.01);
     expect(scene(container).dataset.orbit).toBe("front");
-    expect(box.style.zIndex).toBe("3");                  // in front of the phone, its glass and the cards
+    p = spotOf(places.at(-1), short);
+    expect(p.x).toBeCloseTo(g.end.x, 6); expect(p.y).toBeCloseTo(g.end.y, 6);
     at(HERO_TIMES.end + 0.5);
-    expect(moods).toEqual(["search", "combo", "proud", "calm"]);   // set once each, in order: the engine blends them
+    expect(moods).toEqual([]);                          // Calm, as the engine starts him: only his springs move his spheres
+    expect(moves).toEqual([]);
   });
 
-  it("swaps him to the front at his trip's swap (where he is clear of the phone): behind just before, in front just after", async () => {
-    const L = layOut(900);
-    const { engine, moods } = fakeEngine();
-    vi.mocked(loadOrbitEngine).mockResolvedValue(engine);
-    let now = 1000;
-    vi.spyOn(performance, "now").mockImplementation(() => now);
-    const { container } = render(<OrbitHeroVisual />);
-    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
-    runFrames();
-    const box = container.querySelector<HTMLElement>(".hero-orbit-box")!;
-    const at = (s: number) => { now = 1000 + s * 1000; runFrames(); };
-    at(HERO_TIMES.peekAt + 0.01);
-    at(HERO_TIMES.tripAt - 0.1);
-    const swap = L.geo(900).trip.swapAt;
-    for (let s = HERO_TIMES.tripAt; s < swap - 0.02; s += 0.05) at(s);
-    at(swap - 1 / 60);
-    expect(box.style.zIndex).toBe("");
-    expect(moods.at(-1)).toBe("combo");                  // not Proud while he is still behind
-    at(swap + 1 / 60);
-    expect(box.style.zIndex).toBe("3");
-  });
-
-  it("a trip with no frame while he peeked (hidden, then straight to his trip) takes the planned path, whose swap is clear", async () => {
+  it("a first frame mid-rise puts him on his rise's path (no jump to it from anywhere else)", async () => {
     const L = layOut(900);
     const { engine, places } = fakeEngine();
     vi.mocked(loadOrbitEngine).mockResolvedValue(engine);
@@ -267,12 +241,10 @@ describe("OrbitHeroVisual", () => {
     const { container } = render(<OrbitHeroVisual />);
     await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
     runFrames();
-    const g = L.geo(900);
-    now = 1000 + (HERO_TIMES.tripAt + 0.4) * 1000; runFrames();   // the first frame since 0 s: already on his trip
-    expect(scene(container).dataset.orbit).toBe("orbiting");
+    now = 1000 + (HERO_TIMES.riseAt + 0.4) * 1000; runFrames();   // the first frame since 0 s: already rising
+    expect(scene(container).dataset.orbit).toBe("rising");
     const short = Math.min(L.D.box.w, L.D.box.h), p = spotOf(places.at(-1), short);
-    // on the planned trip from his peek (not on an arc from hidden, which never clears the phone)
-    const want = tripAt(g.trip, HERO_TIMES.tripAt + 0.4);
+    const want = riseAt(L.geo(900).rise, HERO_TIMES.riseAt + 0.4);
     expect(p.x).toBeCloseTo(want.x, 6); expect(p.y).toBeCloseTo(want.y, 6);
   });
 

@@ -1,15 +1,17 @@
 /**
- * Orbit's trip in the hero (Liam, round 3): he peeks out from behind the phone's left edge (its top on phones), swings
- * out and around it in a wide eased arc, growing as he comes toward the viewer, and curves back in over its edge, now in
- * front of it. He swaps from under the phone to the top layer only while nothing of him overlaps the phone's projected
- * outline, so he never pops through its body. His resting spot overlaps the phone's edge (lower left on desktop, held
- * near the middle of the first view; upper left on phones), fully in the first view (a phone too short for that: on the
- * corner all the same, below the fold, never over the hero's words) and clear of the app's words and
- * buttons. His moods melt along the trip: Search, Combo, Proud, then Calm.
+ * Orbit's rise in the hero (Liam, 8 Dec 2026: "i want orbit in the hero to rise from the screen bottom's edge and rise
+ * to the same ending position it has and show the bounce its spheres have as it lands there"). He waits just below the
+ * first view's bottom edge and rises straight up to his resting spot, on the hero's own landing curve (the cards' and
+ * the phone's turn: one soft overshoot, settling with no speed left). His spheres trail him on their own springs (the
+ * engine's follow, js/orbit.js) and bounce on past him as he lands. He is in front of the phone all the way. His resting
+ * spot overlaps the phone's edge (lower left on desktop, held near the middle of the first view; upper left on phones),
+ * fully in the first view (a phone too short for that: on the corner all the same, below the fold, never over the hero's
+ * words) and clear of the app's words and buttons.
  *
  * Pure geometry, in px of the scene's box (the hero's own coordinates), from the phone's pose (phone3d.ts).
  */
 import { GLASS, GLASS_LAYER, PHONE, DIST, projectGlass, type PhonePose, type PhoneView } from "./phone3d";
+import { HERO_TIMES, landProgress } from "./hero-timeline";
 
 export type Pt = { x: number; y: number };
 /** a box in scene px: x, y its top-left */
@@ -19,13 +21,13 @@ export type OrbitSpot = { x: number; y: number; r: number };
 
 /**
  * The phone and Orbit, in the board's units (--u: 1/1440 of the frame at desktop, 1/390 on phones), in the scene's box.
- * Desktop: board frame 01 (the lean phone; the line where he peeks out is the board's y 712, his head 60 across...),
- * round 6: the whole scene 0.84 x and lifted, so the hero is one screen (orbit.css, --hu).
- * Phones: the board's Mobile 390 frame (a straighter phone; he peeks over its top at x 195, head 30).
+ * Desktop: board frame 01 (the lean phone), round 6: the whole scene 0.84 x and lifted, so the hero is one screen
+ * (orbit.css, --hu). Phones: the board's Mobile 390 frame (a straighter phone). `head`: his head's radius at rest (round
+ * 3's 50 and 30 behind the phone, × 1.25 as he came to the front: the same size he has always rested at).
  */
 export const ORBIT_STAGE = {
-  desktop: { phone: { x: 988, y: 526, scale: 2.06, yaw: -16, pitch: 4 }, peek: { x: 750, y: 668, r: 50 } },
-  phone: { phone: { x: 195, y: 420, scale: 1.4, yaw: -8, pitch: 8 }, peek: { x: 195, y: 75, r: 30 } },
+  desktop: { phone: { x: 988, y: 526, scale: 2.06, yaw: -16, pitch: 4 }, head: { r: 62.5 } },
+  phone: { phone: { x: 195, y: 420, scale: 1.4, yaw: -8, pitch: 8 }, head: { r: 37.5 } },
 } as const;
 export type StageLayout = keyof typeof ORBIT_STAGE;
 
@@ -39,46 +41,11 @@ export const HEAD_CLEAR = 1.4;
 /** At rest he is Calm: his spheres ring him 2.7 heads to each side and about 1.5 above and below (measured in the hero).
     That ring is kept off the phone's status bar (9:41, the icons) where it can be, so no sphere settles over them. */
 export const CALM_RING = { rx: 2.75, ry: 1.6 } as const;
-/** His size in front: × his size behind (depth: he comes toward the viewer). */
-export const GROW = 1.25;
-/** Behind the phone: how far in from its edge his centre sits (× his head's radius: his calm spheres circle out to 2.6,
-    so 3.6 keeps the farthest well inside), and how far out when he peeks (his head about 60 % past the edge). */
-export const HIDDEN_IN = 3.6, PEEK_OUT = 0.25;
-
-/** The trip's clock, s (the hero's): he swings around the phone from `start` for `dur`. */
-export const ORBIT_TRIP = { start: 3.5, dur: 1.8 } as const;   // = HERO_TIMES.tripAt .. tripEnd (a test holds them together)
-
-/** The engine blends mood weights at 4.5/s (js/orbit.js): 95 % of the way in this long, s. */
-export const MOOD_BLEND = -Math.log(0.05) / 4.5;
-/** His moods along the trip (Liam: Search → Combo → Proud → Calm), each set at `at` (s) and melting in from the last.
-    Search as he peeks and looks around, Combo as he swings around, Proud as he arrives in front, Calm for the idle. */
-export const ORBIT_MOODS: readonly { at: number; mood: "search" | "combo" | "proud" | "calm" }[] = Object.freeze([
-  { at: 2.7, mood: "search" },
-  { at: 3.5, mood: "combo" },
-  { at: 4.5, mood: "proud" },
-  { at: 5.5, mood: "calm" },
-]);
-/** His moods for a trip that swaps him to the front at `swapAt` (s): Proud never before he is in front, and Calm never
-    before Proud has melted in (no two blends stacked). */
-export function moodsFor(swapAt: number): { at: number; mood: (typeof ORBIT_MOODS)[number]["mood"] }[] {
-  const out = ORBIT_MOODS.map((s) => ({ ...s }));
-  for (let i = 1; i < out.length; i++) {
-    if (out[i].mood === "proud") out[i].at = Math.max(out[i].at, swapAt);
-    out[i].at = Math.max(out[i].at, out[i - 1].at + MOOD_GAP);
-  }
-  return out;
-}
-/** The least time between two moods: one blend, and a little to spare. */
-export const MOOD_GAP = 0.8;
-/** His mood at t (before the first: calm, as the engine starts him), for a trip that swaps at `swapAt`. */
-export function moodAt(t: number, swapAt = -Infinity): string {
-  let m = "calm";
-  for (const s of moodsFor(swapAt)) if (t >= s.at) m = s.mood;
-  return m;
-}
-
-/** smootherstep: eases in and out with no jolt (zero speed and acceleration at both ends) */
-const ease = (x: number) => { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (6 * x - 15) + 10); };
+/** His rise's clock, s (the hero's): from `start` for `dur` (= HERO_TIMES.riseAt .. riseEnd). */
+export const ORBIT_RISE = { start: HERO_TIMES.riseAt, dur: HERO_TIMES.riseEnd - HERO_TIMES.riseAt } as const;
+/** How far below his resting spot he starts at the least (× his head's radius), where his spot is already below the
+    first view's edge (a short phone): a rise all the same. And the gap left under his figure at the start. */
+export const RISE_MIN = 3, RISE_PAD = 0.25;
 
 // ---------------------------------------------------------------- shapes
 
@@ -107,14 +74,6 @@ export function headClearance(p: OrbitSpot, poly: readonly Pt[]): number {
 /** How far his calm ring is from a polygon: > 0 clear. */
 export function ringClearance(p: OrbitSpot, poly: readonly Pt[]): number {
   return polyDist(p, poly, CALM_RING.rx / CALM_RING.ry) - CALM_RING.rx * p.r;
-}
-/** Is his whole figure (the FIGURE ellipse around him) inside a convex polygon, the phone's body covering all of him? */
-export function figureCovered(p: OrbitSpot, poly: readonly Pt[]): boolean {
-  for (let i = 0; i < 48; i++) {
-    const a = (i / 48) * Math.PI * 2;
-    if (polyDist({ x: p.x + FIGURE.rx * p.r * Math.cos(a), y: p.y + FIGURE.ry * p.r * Math.sin(a) }, poly) > 0) return false;
-  }
-  return true;
 }
 /** Is his whole figure inside a box? (the margin left, px; < 0 outside) */
 export function figureInside(p: OrbitSpot, b: Box): number {
@@ -259,102 +218,43 @@ function endSpot(
   return { x: Math.min(Math.max(T.x, box.x + cx), box.x + box.w - cx), y: Math.min(Math.max(T.y, box.y + cy), box.y + box.h - cy), r };
 }
 
-// ---------------------------------------------------------------- the trip
+// ---------------------------------------------------------------- the rise
 
-/** His trip around the phone: from his peek to his resting spot along an arc that bulges `bulge` px away from the
-    phone (`away`: a unit vector), eased in and out, his size growing all the way; `swapAt` (s): when he goes in front. */
-export type Trip = { from: OrbitSpot; to: OrbitSpot; away: Pt; bulge: number; start: number; dur: number; swapAt: number };
+/** His rise: from just below the first view's bottom edge, straight up to his resting spot. */
+export type Rise = { from: OrbitSpot; to: OrbitSpot; start: number; dur: number };
 
-/** Where he is on his trip at t (s, the hero's clock): before it, at its start; after it, at its end. */
-export function tripAt(trip: Trip, t: number): OrbitSpot {
-  const e = ease((t - trip.start) / trip.dur), { from: a, to: b, away: n, bulge: B } = trip, w = B * Math.sin(Math.PI * e);
-  return { x: a.x + (b.x - a.x) * e + n.x * w, y: a.y + (b.y - a.y) * e + n.y * w, r: a.r + (b.r - a.r) * e };
+/** Where he starts: under his resting spot, his whole figure below the first view's bottom edge (and at least RISE_MIN
+    heads below his spot). */
+export function riseFrom(to: OrbitSpot, view: Box): OrbitSpot {
+  const y = Math.max(view.y + view.h, to.y + RISE_MIN * to.r) + (FIGURE.ry + RISE_PAD) * to.r;
+  return { x: to.x, y, r: to.r };
 }
-/** Is he in front of the phone at t? */
-export const inFront = (trip: Trip, t: number) => t >= trip.swapAt;
-
-const SAMPLES = 240;
-/** The least clearance he needs from the phone's outline at the swap (× his head's radius): the body's depth shows a
-    little past its face's outline on the turned side. */
-const SWAP_PAD = 0.5;
-
-/**
- * The trip from `from` to `to`: the smallest bulge (from 2 head radii, a quarter at a time) at which his whole figure
- * clears the phone's outline by SWAP_PAD somewhere along the way, and stays in his box all the way. He swaps where he
- * is farthest from the phone, so nothing of him overlaps it then.
- */
-function planTrip(from: OrbitSpot, to: OrbitSpot, body: Pt[], box: Box): Trip {
-  const c = body.reduce((s, p) => ({ x: s.x + p.x / body.length, y: s.y + p.y / body.length }), { x: 0, y: 0 });
-  const dx = to.x - from.x, dy = to.y - from.y, L = Math.hypot(dx, dy) || 1;
-  let n = { x: -dy / L, y: dx / L };
-  const mid = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
-  if (n.x * (mid.x - c.x) + n.y * (mid.y - c.y) < 0) n = { x: -n.x, y: -n.y };
-  const { start, dur } = ORBIT_TRIP;
-  let fallback: Trip | null = null, fallbackClear = -Infinity;
-  for (let B = 2 * from.r; B <= 12 * from.r; B += from.r / 4) {
-    const trip: Trip = { from, to, away: n, bulge: B, start, dur, swapAt: start };
-    const { at, clear } = widest(trip, body);
-    let inside = Infinity;
-    for (let i = 0; i <= SAMPLES; i++) inside = Math.min(inside, figureInside(tripAt(trip, start + (i / SAMPLES) * dur), box));
-    trip.swapAt = at;
-    if (clear >= SWAP_PAD && inside >= 0) return trip;
-    if (clear > fallbackClear) { fallbackClear = clear; fallback = trip; }
-  }
-  return fallback!;
-}
-/** Where on a trip he is farthest from the phone's outline (s), and how far (× his head's radius). */
-function widest(trip: Trip, body: readonly Pt[]): { at: number; clear: number } {
-  let clear = -Infinity, at = trip.start;
-  for (let i = 0; i <= SAMPLES; i++) {
-    const t = trip.start + (i / SAMPLES) * trip.dur, p = tripAt(trip, t), cl = figureClearance(p, body) / p.r;
-    if (cl > clear) { clear = cl; at = t; }
-  }
-  return { at, clear };
-}
-/** His trip from where he really is (his glide's last place): the same arc to the same spot, its swap moved to where
-    this path is farthest from the phone. If that path never clears the phone (he never got to peek: a late frame, a
-    start from hidden), the planned trip from his peek instead, whose swap is clear: never a pop through the phone. */
-export function tripFrom(trip: Trip, from: OrbitSpot, body: readonly Pt[]): Trip {
-  const t: Trip = { ...trip, from }, w = widest(t, body);
-  if (w.clear < SWAP_PAD) return trip;
-  t.swapAt = w.at;
-  return t;
+/** Where he is on his rise at t (s, the hero's clock): before it, at its start; after it, at rest. The landing curve
+    overshoots his spot a hair and settles on it with no speed left: the stop his spheres bounce on from. */
+export function riseAt(rise: Rise, t: number): OrbitSpot {
+  const p = landProgress(Math.max(0, Math.min(1, (t - rise.start) / rise.dur))), { from: a, to: b } = rise;
+  return { x: a.x + (b.x - a.x) * p, y: a.y + (b.y - a.y) * p, r: b.r };
 }
 
 // ---------------------------------------------------------------- everything, from the measured boxes
 
-/** His places (box px), the phone's rest pose and view, and his trip, for the measured boxes. */
+/** His places (box px), the phone's rest pose and view, and his rise, for the measured boxes. */
 export function orbitGeometry(b: HeroBoxes) {
   const rest = restPose(b), view: PhoneView = { width: b.stage.w, height: b.stage.h, distance: DIST };
   const off = { x: b.stage.x - b.box.x, y: b.stage.y - b.box.y };
   const project: Project = (pose, x, y) => { const p = projectGlass(pose, view, x, y); return { x: p.x + off.x, y: p.y + off.y }; };
-  const S = ORBIT_STAGE[b.layout], r = S.peek.r * b.u;
-  const R0 = { x: S.peek.x * b.u - b.box.x, y: S.peek.y * b.u - b.box.y };
-  const W = GLASS_LAYER.width, H = GLASS_LAYER.height;
-  let peek: OrbitSpot, hidden: OrbitSpot;
-  if (b.layout === "phone") {
-    const p0 = project(rest, 0, -BEZEL.y), p1 = project(rest, W, -BEZEL.y);
-    const edge = p0.y + (p1.y - p0.y) * ((R0.x - p0.x) / (p1.x - p0.x || 1));
-    peek = { x: R0.x, y: edge - PEEK_OUT * r, r };
-    hidden = { x: R0.x, y: edge + HIDDEN_IN * r, r };
-  } else {
-    const p0 = project(rest, -BEZEL.x, 0), p1 = project(rest, -BEZEL.x, H);
-    const edge = p0.x + (p1.x - p0.x) * ((R0.y - p0.y) / (p1.y - p0.y || 1));
-    peek = { x: edge - PEEK_OUT * r, y: R0.y, r };
-    hidden = { x: edge + HIDDEN_IN * r, y: R0.y, r };
-  }
+  const r = ORBIT_STAGE[b.layout].head.r * b.u;
   const box: Box = { x: 0, y: 0, w: b.box.w, h: b.box.h };
   const firstView: Box = { x: b.view.x - b.box.x, y: b.view.y - b.box.y, w: b.view.w, h: b.view.h };
-  const rEnd = r * GROW;
   const closer = idlePose(rest, b.u, { s: 0, k: 0, lean: { x: 0, y: 0 }, ck: 1 });
   const text: Box | null = b.text ? { x: b.text.x - b.box.x, y: b.text.y - b.box.y, w: b.text.w, h: b.text.h } : null;
-  const end = endSpot(b.layout, project, rest, [rest, ...idleExtremes(rest, b.u, 0)], rEnd, firstView, box, b.u, text);
-  const endCloser = endSpot(b.layout, project, closer, [closer, ...idleExtremes(rest, b.u, 1)], rEnd, firstView, box, b.u, text);
+  const end = endSpot(b.layout, project, rest, [rest, ...idleExtremes(rest, b.u, 0)], r, firstView, box, b.u, text);
+  const endCloser = endSpot(b.layout, project, closer, [closer, ...idleExtremes(rest, b.u, 1)], r, firstView, box, b.u, text);
   const body = bodyOutline(project, rest);
-  const trip = planTrip(peek, end, body, box);
+  const rise: Rise = { from: riseFrom(end, firstView), to: end, ...ORBIT_RISE };
   const A = GLASS_LAYER.app, a = project(rest, A.x, A.y + A.height / 2), c = project(rest, A.x + A.width, A.y + A.height / 2);
   return {
-    rest, view, peek, hidden, end, endCloser, trip, body, text,
+    rest, view, end, endCloser, rise, body, text,
     /** the app's words and buttons, projected (for checks) */
     ui: (pose: PhonePose) => uiShapes(project, pose),
     status: (pose: PhonePose) => statusShapes(project, pose),

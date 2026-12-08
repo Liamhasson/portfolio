@@ -4,8 +4,8 @@ import rects from "../../../../public/case-studies/orbit/loops/swell.rects.json"
 import { AV1_LEVEL, ORBIT_HERO_STILL, ORBIT_LOOPS, ORBIT_POSES, av1Type } from "@/content/case-studies/orbit-media";
 import { HERO_CARDS_DESKTOP, HERO_CARDS_PHONE, HERO_TIMES, heroFrame, type HeroCard, type HeroCardId, type HeroFrame, type ScreenRect } from "./hero-timeline";
 import { introPose, lerpPose, turnEnd } from "./hero-turn";
-import { HEAD, idlePose as idlePoseAt, inFront, moodAt, orbitGeometry, tripAt, tripFrom, type OrbitGeometry, type OrbitSpot, type StageLayout, type Trip } from "./hero-orbit";
-import { loadOrbitEngine, startOrbit, type MoveRunner, type OrbitEngine, type OrbitPlace } from "./orbit-engine";
+import { idlePose as idlePoseAt, orbitGeometry, riseAt, type OrbitGeometry, type OrbitSpot, type StageLayout } from "./hero-orbit";
+import { loadOrbitEngine, startOrbit, type OrbitEngine } from "./orbit-engine";
 import { PhoneStage, type PhoneStageHandle } from "./phone-stage";
 import { LOOP_PX, createGlassFill } from "./glass-fill";
 import { DIST, GLASS_LAYER, screenMatrix, type PhonePose, type PhoneView } from "./phone3d";
@@ -70,13 +70,13 @@ function Card({ id }: { id: HeroCardId }) {
 }
 const CARD_IDS: readonly HeroCardId[] = ["title", "class-card", "test-chip", "path-card"];
 
-type Actor = { run: ReturnType<typeof startOrbit>; runner: MoveRunner; canvas: HTMLCanvasElement };
+type Actor = { run: ReturnType<typeof startOrbit>; canvas: HTMLCanvasElement };
 
 /**
  * Board frame 01, the hero (spec §4): the real app on the code-built phone. Pieces of its Today screen float around it,
  * get pushed in and land exactly where each sits on the screen, then fade into the loop. Orbit, live (the app's own
- * engine), waits behind the phone, peeks around its edge with his own glide, then swings out and around the phone and
- * comes to rest in front of it, over its edge (hero-orbit.ts), his moods melting from Search to Combo to Proud to Calm.
+ * engine), rises from below the first view's bottom edge to rest in front of the phone, over its edge (hero-orbit.ts),
+ * his spheres trailing him and bouncing on past him as he lands.
  * The glass around the app takes the loop's own edge colour, softly, so the screen has no inner frame. Idle: the phone
  * floats and leans to the pointer and his eyes follow it; a click, Enter or Space brings the
  * phone closer and Escape returns it. The intro always plays at its own pace, whether the page scrolls or not (Liam,
@@ -117,16 +117,12 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;   // the stage reports the still
     let alive = true;
 
-    // ---------- where everything is: the layout, the boxes, the phone's rest pose, Orbit's places and trip ----------
-    let cards: readonly HeroCard[] = HERO_CARDS_DESKTOP, u = 1, unit = 300, layout: LayoutId = "desktop";
-    let view: PhoneView = { width: 1, height: 1, distance: DIST }, shortSide = 1;
+    // ---------- where everything is: the layout, the boxes, the phone's rest pose, Orbit's rise and rest ----------
+    let cards: readonly HeroCard[] = HERO_CARDS_DESKTOP, u = 1, layout: LayoutId = "desktop";
+    let view: PhoneView = { width: 1, height: 1, distance: DIST };
     let rest: PhonePose = { yaw: -18, pitch: 8, roll: 0, x: 0, y: 0, scale: 1 };
     let geo: OrbitGeometry | null = null;
-    // his runner (his own glide) takes him from hidden behind the phone (home) to his peek (down); from there the
-    // hero carries him: around the phone on his trip, then at rest in front of it
-    const place: Record<"hidden" | "peek", OrbitPlace> = { hidden: { x: 0, y: 0, scale: 0.5 }, peek: { x: 0, y: 0, scale: 0.5 } };
     let phase: HeroFrame["orbitMove"] = "hidden";
-    const spots = { get home() { return place.hidden; }, get down() { return place.peek; } };
     const cardEls = new Map<string, HTMLElement>();
     cardsEl.querySelectorAll<HTMLElement>(".hero-card").forEach((el) => cardEls.set(el.dataset.id!, el));
     const app = GLASS_LAYER.app;
@@ -154,9 +150,8 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
       measured = { w: first.w, h: first.h, scene: scene.clientWidth, sh: scene.clientHeight };
       const shownAt = actor && phase === "rest" && geo ? restSpot() : null;
       geo = orbitGeometry({ layout: id, u, stage, box, view: first, text });
-      rest = geo.rest; view = geo.view; unit = geo.unit; shortSide = Math.min(box.w, box.h);
-      place.hidden = geo.place(geo.hidden); place.peek = geo.place(geo.peek);
-      trip = null; atRest = NaN;   // his trip starts again from his peek here; his rest is placed again
+      rest = geo.rest; view = geo.view;
+      atRest = NaN; placed = false;   // his start and his rest are placed again
       // at rest already (a resize): he eases to his new spot instead of jumping there
       moving = shownAt ? { from: shownAt, at: performance.now() } : null;
       const calm = calmRef.current;
@@ -166,12 +161,8 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
       }
     }
 
-    // ---------- Orbit: the app's engine on a canvas of his own (under the phone), moved by the app's move runner ----------
-    let engine: OrbitEngine | null = null, actor: Actor | null = null, near = false, gen = 0;
-    const makeRunner = (run: Actor["run"], reduced: boolean) => {
-      const g = ++gen;   // a newer runner takes over; the older one's frames draw nothing
-      return engine!.createMoveRunner({ show: (p) => { if (g === gen) run.orbit.setPlace(p); }, spotOf: (w) => spots[w], unit: () => unit, reduce: reduced });
-    };
+    // ---------- Orbit: the app's engine on a canvas of his own, in front of the phone ----------
+    let engine: OrbitEngine | null = null, actor: Actor | null = null, near = false;
     function startActor() {
       if (actor || !engine || !near || !alive) return;
       const canvas = document.createElement("canvas");
@@ -180,45 +171,19 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
       orbitBox.append(canvas);
       let run: Actor["run"];
       try { run = startOrbit(engine, { canvas, reduceMotion: false }); } catch { canvas.remove(); fail(); return; }
-      // where his moves have him now: hidden (home), or peeking (down). Already past his peek (a late start, back from
-      // far down the page): the hero carries him from here, and no runner frame draws him.
-      const runner = makeRunner(run, phase !== "hidden");
-      actor = { run, runner, canvas };
-      mood = "calm"; atRest = NaN;
-      if (phase === "peek") void runner.play("glide");
-      else if (phase === "hidden") runner.settle();
-      else gen++;
+      actor = { run, canvas };
+      atRest = NaN; placed = false;
       driveOrbit();
       paintOrbit(true);
     }
     function stopActor() {
       if (!actor) return;
-      gen++;
       actor.run.stop(); actor.canvas.remove(); actor = null;
     }
-    /** His peek (his own glide, hidden to his peek), on time; late (the intro skipped, or the page came back to it), he
-        is simply put there. From his trip on, the hero carries him (driveOrbit) and his runner draws nothing. */
-    function moveOrbit(f: HeroFrame) {
-      const from = phase;
-      phase = f.orbitMove;
-      const a = actor;
-      if (!a) return;   // he isn't here yet: startActor puts him where he belongs when he is
-      if (phase === "peek" && from === "hidden") {
-        if (done || t - HERO_TIMES.peekAt > 0.35) a.runner = makeRunner(a.run, true);
-        void a.runner.play("glide");
-      } else if ((phase === "trip" || phase === "rest") && (from === "hidden" || from === "peek")) {
-        // after his peek, his trip starts where his glide has him (it has settled by now), so nothing jumps, and swaps
-        // where that path is clear of the phone. No frame while he peeked (from hidden): the planned trip, whose swap
-        // is clear (he is still covered by the phone until it).
-        const n = a.runner.now;
-        trip = n && phase === "trip" && from === "peek" && geo ? tripFrom(geo.trip, { x: n.x, y: n.y, r: n.scale * HEAD * shortSide }, geo.body) : null;
-        gen++;
-      }
-    }
-    /** Where the hero carries him, each frame: on his trip, then at rest in front (where the phone has come closer, if
-        it has); his layer (in front of the phone from the swap on: the swap is where nothing of him overlaps it); his
-        mood (melting from one to the next, the engine's own blend). */
-    let trip: Trip | null = null, atRest = NaN, front = false, mood = "calm";
+    /** Where the hero carries him, each frame: waiting below the first view, on his rise, then at rest in front (where
+        the phone has come closer, if it has). He is Calm all the way (the engine starts him so), so nothing but his own
+        springs moves his spheres as he lands. */
+    let atRest = NaN, placed = false;
     // a re-measure while he rests: where he was shown, and when he set off for his new spot
     let moving: { from: OrbitSpot; at: number } | null = null;
     const MOVE_S = 0.35;
@@ -229,21 +194,13 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
     };
     let measured = { w: 0, h: 0, scene: 0, sh: 0 };
     function driveOrbit() {
-      if (!geo) return;
-      const tc = done ? HERO_TIMES.end : t, T = trip ?? geo.trip;
-      const nowFront = phase === "rest" || (phase === "trip" && inFront(T, tc));
-      if (nowFront !== front) {
-        front = nowFront;
-        orbitBox.style.zIndex = front ? "3" : "";
-      }
       const a = actor;
-      if (!a) return;
-      // his moods on the intro's clock, then the idle's (a late swap puts Calm a blend after Proud, past the intro's end)
-      const m = moodAt(done ? HERO_TIMES.end + idleT : tc, T.swapAt);
-      if (m !== mood) { mood = m; a.run.orbit.setMood(m); }
-      if (phase === "trip") {
-        a.run.orbit.setPlace(geo.place(tripAt(T, tc)));
-      } else if (phase === "rest") {
+      if (!geo || !a) return;
+      if (phase === "hidden") {
+        if (!placed) { placed = true; a.run.orbit.setPlace(geo.place(geo.rise.from)); }
+      } else if (phase === "rise") {
+        a.run.orbit.setPlace(geo.place(riseAt(geo.rise, done ? HERO_TIMES.end : t)));
+      } else {
         const k = close.cur.k;
         if (moving) {
           // eased from where he was to his new spot (a resize), the engine's own body motion carrying on
@@ -349,7 +306,7 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
         if ((done || t >= HERO_TIMES.snapEnd) && f.cards.every((c) => c.opacity === 0)) { cardsGone = true; cardsEl.hidden = true; }
       }
       setScreen(f.screenOn);
-      if (f.orbitMove !== phase) moveOrbit(f);
+      phase = f.orbitMove;
       paintOrbit();
     }
     function idlePose(dt: number): PhonePose {
@@ -377,7 +334,7 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
         if (settling) paint(pose);
       } else if (settling) paint();
       driveOrbit();
-      // his eyes, from his peek on: on the pointer, or (none) on the visitor
+      // his eyes: on the pointer, or (none) on the visitor
       if (actor) {
         const r = pointer && actor.canvas.getBoundingClientRect();
         actor.run.orbit.pose.look = pointer && r ? { x: pointer.x - r.left, y: pointer.y - r.top } : null;
@@ -410,7 +367,7 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
     measure();
     stageRef.current?.setPose(introAt(0));   // before the phone's first frame: it starts with its back to us
     scene.dataset.screen = "off";
-    scene.dataset.orbit = "behind";
+    scene.dataset.orbit = "below";
     const onMove = (e: PointerEvent) => { pointer = { x: e.clientX, y: e.clientY }; };
     const onLeave = () => { pointer = null; };
     /** Laid out again: the scene's size changed (its width sizes it), or the viewport's (its height places Orbit's
@@ -424,7 +381,6 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
       measure();
       if (!done) stageRef.current?.setPose(introAt(t));
       if (t0 !== null) { if (!cardsGone) paint(); paintOrbit(true); }
-      actor?.runner.settle();
       driveOrbit();
     }
     const ro = new ResizeObserver(() => relayout(false));
@@ -465,8 +421,7 @@ export function OrbitHeroVisual({ ref }: { ref?: Ref<OrbitHeroHandle> }) {
     <div ref={sceneRef} className="hero-scene" data-mode={mode} data-product>
       {mode === "live" && (
         <>
-          {/* Orbit first: under the phone, whose body covers him until he peeks around its edge; he comes to the top
-              layer (z-index) halfway around his trip, where nothing of him overlaps the phone */}
+          {/* Orbit: in front of the phone (orbit.css), rising from below the first view's bottom edge */}
           <div ref={orbitBoxRef} className="hero-orbit-box" aria-hidden="true" />
           {orbitFailed && (
             // eslint-disable-next-line @next/next/no-img-element -- his calm pose, when his engine can't load

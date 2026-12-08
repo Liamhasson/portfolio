@@ -34,7 +34,9 @@
 [data-world="orbit"] .hero-screen-box { position: absolute; inset: 0; }
 [data-world="orbit"] .hero-screen-box > video, [data-world="orbit"] .hero-covers { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
 [data-world="orbit"] .hero-cards { z-index: 2; perspective: 1100px; perspective-origin: 50% 50%; }
-[data-world="orbit"] .hero-orbit-box { position: absolute; z-index: 0; left: calc(var(--u) * 300); top: 0; width: calc(var(--u) * 900); height: calc(var(--u) * 820); }
+/* Orbit's canvas: in front of the phone, reaching past the hero's bottom edge, where he waits before he rises (the hero
+   clips him there, so he comes up from the screen's bottom edge) */
+[data-world="orbit"] .hero-orbit-box { position: absolute; z-index: 3; left: calc(var(--u) * 300); top: 0; width: calc(var(--u) * 900); height: calc(100% + var(--u) * 320); }
 [data-world="orbit"] .hero-orbit { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; }
 [data-world="orbit"] .hero-orbit-still { position: absolute; z-index: 3; display: block; height: auto; opacity: 0; transition: opacity .3s ease-out; }
 [data-world="orbit"] .hero-phone-hit { position: absolute; z-index: 4; left: calc(var(--u) * 842); top: calc(var(--u) * 152); width: calc(var(--u) * 329); height: calc(var(--u) * 752); border: 0; padding: 0; background: transparent; border-radius: calc(var(--u) * 54); cursor: zoom-in; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
@@ -519,7 +521,7 @@
   /* the board's Mobile 390 frame: the scene under the words, the full width of the frame; three cards; Orbit above the phone */
   [data-world="orbit"] .hero-scene { --hero-layout: phone; position: relative; inset: auto; width: calc(var(--u) * 390); height: calc(var(--u) * 780); margin: calc(var(--u) * 110) calc(var(--u) * -16) 0; }
   [data-world="orbit"] .hero-stage, [data-world="orbit"] .hero-cards { left: 0; top: calc(var(--u) * 130); width: calc(var(--u) * 390); height: calc(var(--u) * 650); }
-  [data-world="orbit"] .hero-orbit-box { left: 0; top: calc(var(--u) * -90); width: calc(var(--u) * 390); height: calc(var(--u) * 420); }
+  [data-world="orbit"] .hero-orbit-box { left: 0; top: calc(var(--u) * -90); width: calc(var(--u) * 390); height: calc(100% + var(--u) * 90); }
   [data-world="orbit"] .hero-phone-hit { left: calc(var(--u) * 75); top: calc(var(--u) * 170); width: calc(var(--u) * 240); height: calc(var(--u) * 500); border-radius: calc(var(--u) * 36); }
   [data-world="orbit"] .hero-still { left: 0; top: calc(var(--u) * -90); width: calc(var(--u) * 390); height: calc(var(--u) * 870); }
   [data-world="orbit"] .hero-card[data-only="desktop"] { display: none; }
