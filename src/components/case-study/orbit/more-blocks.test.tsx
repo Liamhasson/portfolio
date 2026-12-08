@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ORBIT_CHALLENGE_MEDIA, ORBIT_DRIFT_BOUNCE, ORBIT_PERSONAL } from "@/content/case-studies/orbit-media";
 import { orbit } from "@/content/case-studies/orbit";
 import { isStoryChallenge } from "@/lib/case-studies/types";
-import { OrbitBuilt, BUILT_LABELS, BUILT_LINE, BUILT_REPO, BUILT_STORY, BUILT_STUDIO_SHOT } from "./built";
+import { OrbitBuilt, BUILT_LABELS, BUILT_LEARNER, BUILT_LINE, BUILT_REPO, BUILT_STORY, BUILT_STUDIO_SHOT } from "./built";
 import { BUILD_DAYS, BUILD_MOMENTS, STUDIO_DAYS } from "./build-strip";
 import { OrbitPersonal, PERSONAL_LINE, PERSONAL_STEPS } from "./personal";
 import { OrbitChallengeExtras } from "./challenge-extras";
@@ -75,8 +75,12 @@ describe("How it was built", () => {
     expect(screen.getByRole("heading", { level: 2, name: "How it was built" })).toBeTruthy();
     expect(screen.getByText(BUILT_LINE)).toBeTruthy();
     expect(screen.getByText(BUILT_STORY)).toBeTruthy();
+    expect(screen.getByText(BUILT_LEARNER)).toBeTruthy();
     expect(container.textContent).not.toContain("overran");            // the studio's stall is Challenge 01's, told once
-    expect(BUILT_STORY).not.toMatch(/—|–|\(|actually|AI-native|leverag/);  // his voice (mytone.md)
+    // his voice (mytone.md), and his words of 8 Dec 2026: ready to hand over, so never "no handoff"
+    for (const t of [BUILT_LINE, BUILT_STORY, BUILT_LEARNER]) expect(t).not.toMatch(/—|–|\(|actually|AI-native|leverag|seamless|built for|no handoff/i);
+    expect(BUILT_STORY).toMatch(/ready to hand over to developers/);
+    expect(BUILT_STORY).toMatch(/Claude wrote the code while I directed/);
     expect(container.querySelector(".repo")?.textContent).toContain(`${BUILT_REPO.commits} commits`);
     expect(container.querySelector(".repo")?.textContent).toContain(`${BUILT_REPO.testFiles} test files`);
   });

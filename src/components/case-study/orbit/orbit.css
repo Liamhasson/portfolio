@@ -478,14 +478,18 @@
 [data-world="orbit"] .built { padding: calc(var(--u) * 112) 0 calc(var(--u) * 96); }
 [data-world="orbit"] .bt { margin: 0 calc(var(--u) * 72); }
 /* the words in two columns (the line left, the studio story and the counts right), then the proof row under them */
-[data-world="orbit"] .bt-text { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--u) * 96); align-items: end; }
+[data-world="orbit"] .bt-text { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--u) * 96); align-items: start; }
 [data-world="orbit"] .bt-text .title, [data-world="orbit"] .bt-text .display { grid-column: 1; }
 [data-world="orbit"] .bt-text .studio, [data-world="orbit"] .bt-text .repo { grid-column: 2; }
-[data-world="orbit"] .bt-text .studio { grid-row: 1; margin-top: 0; align-self: end; }
-[data-world="orbit"] .bt-text .repo { grid-row: 2; margin-top: calc(var(--u) * 24); align-self: end; }
+/* round 7: two paragraphs, so the words start level with the title and the counts sit under them */
+[data-world="orbit"] .bt-text { grid-template-rows: auto auto 1fr; }
+[data-world="orbit"] .bt-text .studio { grid-row: 1 / 3; margin-top: calc(var(--u) * 18); align-self: start; }
+[data-world="orbit"] .bt-text .repo { grid-row: 3; margin-top: calc(var(--u) * 32); align-self: start; }
 [data-world="orbit"] .built .title { margin-left: calc(var(--u) * -3); }
 [data-world="orbit"] .built .display { margin-top: calc(var(--u) * 36); }
-[data-world="orbit"] .studio { margin-top: calc(var(--u) * 30); max-width: 40ch; font-size: max(15px, calc(var(--u) * 19)); line-height: 1.45; color: var(--muted); }
+[data-world="orbit"] .studio { margin-top: calc(var(--u) * 30); max-width: 44ch; font-size: max(15px, calc(var(--u) * 19)); line-height: 1.45; color: var(--muted); }
+[data-world="orbit"] .studio p { margin: 0; }
+[data-world="orbit"] .studio p + p { margin-top: calc(var(--u) * 16); }
 [data-world="orbit"] .repo { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 10) calc(var(--u) * 28); margin-top: calc(var(--u) * 56); }
 [data-world="orbit"] .repo b { font-weight: 400; color: var(--ink); }
 [data-world="orbit"] .bt-one { margin-top: calc(var(--u) * 64); }

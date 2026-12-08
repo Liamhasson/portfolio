@@ -14,9 +14,16 @@ import { BuildStrip } from "./build-strip";
    did. The studio's stall is Challenge 01's story, so it isn't told twice.
    Round 6 (Liam, 8 Dec 2026): the lab moved to Character, live, so the studio's picture stands here alone, and it's
    now its team at work on the research and the first build (Liam picked it from three studio views). */
-export const BUILT_LINE = "I designed and built Orbit in code in 3½ weeks.";
+/* Round 7 (Liam, 8 Dec 2026, his answer to "what should someone come away knowing about how you built Orbit?"): Orbit
+   was his experiment in an agentic workflow for making a product end to end; the system and design are built in code and
+   ready to hand over to developers (so never "no handoff"); he stayed off Figma and design-only tools because code gives
+   him the creative freedom where his creativity has the most impact; and for the learner, an app grounded only in
+   research and proven teaching methods, delivered as a world of sketches. His words, approved that day. */
+export const BUILT_LINE = "Orbit was my experiment in making a whole product with agents, from the first idea to a working app.";
 export const BUILT_STORY =
-  "Orbit was my experiment with a new design flow. I designed every screen and move inside the running app with Claude Code and the tools I built with it, and Claude wrote the code while I directed and reviewed every part. That meant there was no handoff because the design was the working app.";
+  "I designed the whole system and every screen in code, so it's all ready to hand over to developers. I stayed away from Figma and other design-only tools because working in code gives me a creative freedom they can't, and that's where my creativity has the most impact. Claude wrote the code while I directed and reviewed every part.";
+export const BUILT_LEARNER =
+  "For the learner, Orbit is a learning app grounded only in research and teaching methods that are proven to help people learn. Every class plays out as one world of sketches that never ends, which shows what they're learning in a way that's mesmerizing without being overwhelming.";
 /** The app repo at the snapshot's commit: `git rev-list --count 2cd7e37` and its test files (tests/, *.test.*). */
 export const BUILT_REPO = { commits: 218, testFiles: 68, at: "at the 5 Dec build" } as const;
 export const BUILT_LABELS = {
@@ -41,7 +48,10 @@ export function OrbitBuilt({ kind, title }: { kind: "supporting"; title: string 
         <div className="bt-text">
           <h2 id={id} className="title">{title}</h2>
           <p className="display">{BUILT_LINE}</p>
-          <p className="studio">{BUILT_STORY}</p>
+          <div className="studio">
+            <p>{BUILT_STORY}</p>
+            <p>{BUILT_LEARNER}</p>
+          </div>
           <p className="repo label">
             <span><b>{BUILT_REPO.commits}</b> commits</span>
             <span><b>{BUILT_REPO.testFiles}</b> test files</span>
