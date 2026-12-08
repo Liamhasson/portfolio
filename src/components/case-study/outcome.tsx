@@ -18,7 +18,7 @@ function LinkedLine({ line, href }: { line: string; href: string }) {
   );
 }
 
-/** Board frame 07 · Impact: the lines large (the second quieter); Cyvore adds the quote, Eventread the way in, Nordic
+/** Board frame 07 · Impact (or the study's own title, `outcome.title`): the lines large (the second quieter); Cyvore adds the quote, Eventread the way in, Nordic
  *  Logic its phone screens above the link. */
 export function Outcome({ outcome, Visual }: { outcome: Data; Visual?: ComponentType }) {
   const headingId = useId();
@@ -28,7 +28,7 @@ export function Outcome({ outcome, Visual }: { outcome: Data; Visual?: Component
       <div className="g12">
         <div style={{ gridColumn: "1 / 12" }}>
           <h2 id={headingId} className="title" style={{ marginLeft: "calc(var(--u) * -3)" }}>
-            Impact
+            {outcome.title ?? "Impact"}
           </h2>
           {outcome.link ? (
             <>

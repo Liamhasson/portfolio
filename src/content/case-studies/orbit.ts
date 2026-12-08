@@ -46,6 +46,8 @@ export const orbit: CaseStudy = {
     },
   ],
   outcome: {
+    // Liam, 8 Dec 2026: "rephrase the last section, the impact section, to ... outcome ... because there was no impact"
+    title: "Outcome",
     lines: [
       "A working app you can open today.",
       "8 of 8 simulated testers finished all 6 tasks without a hint. Testing turned up three issues, all fixed the same day.",

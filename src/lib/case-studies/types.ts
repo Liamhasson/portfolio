@@ -84,6 +84,9 @@ export interface Quote {
 }
 
 export interface Outcome {
+  /** The section's title where the study names it (Orbit: "Outcome", Liam, 8 Dec 2026: there was no impact to report);
+   *  "Impact" otherwise. */
+  title?: string;
   lines: readonly string[];
   quote?: Quote;
   link?: { href: string; label: string };

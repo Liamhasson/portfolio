@@ -16,7 +16,7 @@ for (const [slug, next, nextSlug, signature] of loop) {
     await expect(page.getByRole("definition").first()).toBeVisible();
     await expect(page.getByRole("region", { name: "Solution" })).toContainText(signature);
     await expect(page.getByRole("region", { name: "Challenges" })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Impact" })).toBeVisible();
+    await expect(page.getByRole("region", { name: slug === "orbit" ? "Outcome" : "Impact" })).toBeVisible();   // Orbit names it Outcome
     await page.getByRole("link", { name: `Next project: ${next}` }).click();
     await expect(page).toHaveURL(new RegExp(`/${nextSlug}$`));
   });
