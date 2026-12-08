@@ -187,7 +187,7 @@
 [data-world="orbit"] .sketch { --pencil: #dfe2ef; grid-column: 1 / -1; position: relative; container-type: inline-size; margin-top: calc(var(--u) * 56); }
 [data-world="orbit"] .sketch .st-h, [data-world="orbit"] .sketch .st-v { position: relative; width: 100%; }
 [data-world="orbit"] .sketch .st-v { display: none; }
-[data-world="orbit"] .sketch .st-h > svg, [data-world="orbit"] .sketch .st-v > svg, [data-world="orbit"] .dr-road > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--pencil); stroke-linecap: round; stroke-linejoin: round;
+[data-world="orbit"] .sketch .st-h > svg, [data-world="orbit"] .sketch .st-v > svg, [data-world="orbit"] .sketch .fl-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--pencil); stroke-linecap: round; stroke-linejoin: round;
   -webkit-mask-image: url(/case-studies/orbit/grain.png); mask-image: url(/case-studies/orbit/grain.png); -webkit-mask-size: 100px; mask-size: 100px; }
 [data-world="orbit"] .sketch [data-d] { stroke-dasharray: 1 1.2; stroke-dashoffset: clamp(0, calc((var(--b) - var(--p)) / (var(--b) - var(--a))), 1.05); }
 [data-world="orbit"] .sketch [data-f] { opacity: clamp(0, calc((var(--p) - var(--a)) / .04 + 1), 1); transition: opacity .2s linear; }
@@ -208,11 +208,9 @@
 [data-world="orbit"] .sketch .an-right { transform: translate(calc(var(--u) * 16), -50%); }
 [data-world="orbit"] .sketch .an-right.st-step { align-items: flex-start; text-align: left; transform: translate(calc(var(--u) * 20), calc(var(--u) * -9)); }
 [data-world="orbit"] .sketch .an-below-start { transform: translate(0, calc(var(--u) * 16)); }
-/* Challenge 02's diagram (drift-diagram.tsx): the plan a road of long lines, the AI's thick line drifting off it, mine
-   taking over and merging back in */
+/* Challenge 02's flow (drift-diagram.tsx): the plan's line, the AI's thick line going sideways, mine leading back */
 [data-world="orbit"] .drift .st-plan path { stroke: var(--ink-3); stroke-opacity: .6; }
-[data-world="orbit"] .drift .st-lane path { stroke: var(--ink-3); stroke-opacity: .3; }
-[data-world="orbit"] .drift .st-ghost path { stroke-opacity: .32; stroke-dasharray: 5 8; }
+[data-world="orbit"] .drift .st-ghost path { stroke: var(--ink-3); stroke-opacity: .4; stroke-dasharray: 5 8; }
 [data-world="orbit"] .sketch .st-key { display: flex; gap: calc(var(--u) * 20); margin: 0 0 calc(var(--u) * 8); font: 400 max(11px, calc(var(--u) * 12))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 [data-world="orbit"] .sketch .st-key span { display: inline-flex; align-items: center; gap: calc(var(--u) * 8); }
 [data-world="orbit"] .sketch .st-key span::before { content: ""; width: calc(var(--u) * 26); height: 3px; border-radius: 2px; background: var(--pencil); }
@@ -220,31 +218,45 @@
 [data-world="orbit"] .sketch .st-small { width: 15em; white-space: normal; font-size: max(14px, calc(var(--u) * 15)); line-height: 1.4; color: var(--muted); }
 [data-world="orbit"] .sketch .st-fixed .st-note { display: block; width: 10em; white-space: normal; }
 [data-world="orbit"] .sketch .ex-t, [data-world="orbit"] .sketch .ex-happened, [data-world="orbit"] .sketch .ex-fix { margin: 0; padding: 0; border: 0; }
-/* round 7 (Liam, 8 Dec 2026: "a vertical section that goes down" with bigger mockups): Challenge 02 is a road down the
-   page, one stop per drift. The road's column on the left (its lines drawn at the stop's own size), what went wrong, the
-   before and after big, then the fix in orange where my line brings the AI back into the road. */
-[data-world="orbit"] .road .dr-start { margin: calc(var(--u) * 28) 0 calc(var(--u) * 12); }
-[data-world="orbit"] .dr-stop { display: grid; grid-template-columns: calc(var(--u) * 150) minmax(0, 1fr); column-gap: calc(var(--u) * 28); }
-[data-world="orbit"] .dr-road { position: relative; min-height: 100%; }
-/* wide: the proof on the left of the body, what went wrong beside its top and the fix beside its bottom, where my line
-   brings the AI back into the road */
-[data-world="orbit"] .dr-body { min-width: 0; display: grid; grid-template-columns: minmax(0, calc(var(--u) * 700)) minmax(0, 1fr); grid-template-areas: "pair off" "pair fix";
-  column-gap: calc(var(--u) * 56); padding: calc(var(--u) * 48) 0 calc(var(--u) * 88); }
-[data-world="orbit"] .dr-stop:last-child .dr-body { padding-bottom: calc(var(--u) * 40); }
-[data-world="orbit"] .sketch .dr-off, [data-world="orbit"] .sketch .dr-fix { align-items: flex-start; text-align: left; }
-[data-world="orbit"] .sketch .dr-off { grid-area: off; align-self: start; padding-top: calc(var(--u) * 40); }
-[data-world="orbit"] .sketch .dr-fix { grid-area: fix; align-self: end; padding-bottom: calc(var(--u) * 40); }
-[data-world="orbit"] .dr-body > .dr-pair { grid-area: pair; margin: 0; }
-[data-world="orbit"] .sketch .dr-off .st-small { width: auto; max-width: 34ch; }
-[data-world="orbit"] .sketch .dr-fix .st-note { width: auto; max-width: 18em; }
-[data-world="orbit"] .dr-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 32); align-items: center; max-width: calc(var(--u) * 760);
-  margin: calc(var(--u) * 36) 0 calc(var(--u) * 40); padding: calc(var(--u) * 36) calc(var(--u) * 32) calc(var(--u) * 30); border-radius: calc(var(--u) * 18); background: var(--panel); }
-[data-world="orbit"] .dr-pair .ch-side .pm { width: min(100%, calc(var(--u) * 290)); }
-[data-world="orbit"] .dr-pair .ch-side figcaption { align-self: center; text-align: center; margin-top: calc(var(--u) * 18); }
-[data-world="orbit"] .dr-pair .dr-aside { display: block; margin: calc(var(--u) * 8) 0 0; text-align: center; }
-/* the facts drift: two notes in place of the phones */
-[data-world="orbit"] .dr-pair.docs { align-items: start; }
-[data-world="orbit"] .dr-pair.docs .ch-side { justify-content: flex-start; }
+/* round 9 (Liam, 8 Dec 2026): Challenge 02 is a task flow. The plan's steps go down the left, the AI's step goes off to
+   the right, marked Corrected with what was wrong and its screen under my pencil, and the corrected step sits back on
+   the plan below it. Wide, the AI's step starts beside the plan step and the corrected one starts halfway down it, so
+   my line leads straight across from one to the other; on a phone they stack, the AI's step indented. */
+[data-world="orbit"] .flow .st-key { margin-bottom: calc(var(--u) * 32); }
+[data-world="orbit"] .fl-stop { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--u) * 112);
+  padding-bottom: calc(var(--u) * 110); }
+[data-world="orbit"] .fl-stop:last-child { padding-bottom: 0; }
+[data-world="orbit"] .sketch .fl-lines { inset: auto; left: 0; top: 0; z-index: 0; pointer-events: none; }
+[data-world="orbit"] .fl-step { position: relative; z-index: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; row-gap: calc(var(--u) * 8);
+  padding: calc(var(--u) * 26) calc(var(--u) * 28) calc(var(--u) * 30); border-radius: calc(var(--u) * 18); background: var(--panel); box-shadow: inset 0 0 0 1px var(--line-2); }
+[data-world="orbit"] .fl-plan { grid-column: 1; grid-row: 1; justify-self: center; align-self: start; width: calc(var(--u) * 210); aspect-ratio: 1; justify-content: center; }
+[data-world="orbit"] .fl-ai { grid-column: 2; grid-row: 1 / span 2; align-self: start; margin-top: calc(var(--u) * 170); box-shadow: inset 0 0 0 1.5px var(--line-2); outline: 1.5px dashed color-mix(in srgb, var(--pencil) 38%, transparent); outline-offset: calc(var(--u) * -8); }
+[data-world="orbit"] .fl-fix { grid-column: 1; grid-row: 2; align-self: start; justify-self: center; width: min(100%, calc(var(--u) * 440)); margin-top: calc(var(--u) * 430); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--being) 55%, transparent); }
+[data-world="orbit"] .fl-t { font-size: max(17px, calc(var(--u) * 21)); line-height: 1.25; font-weight: 600; color: var(--ink); }
+[data-world="orbit"] .fl-head { display: flex; width: 100%; justify-content: space-between; align-items: center; margin-bottom: calc(var(--u) * 10); }
+[data-world="orbit"] .fl-stamp { display: inline-flex; align-items: center; gap: calc(var(--u) * 7); padding: calc(var(--u) * 6) calc(var(--u) * 12) calc(var(--u) * 6) calc(var(--u) * 10);
+  border: 1.5px solid var(--being); border-radius: 999px; font: 400 max(11px, calc(var(--u) * 12))/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--being); }
+[data-world="orbit"] .fl-stamp svg { width: max(10px, calc(var(--u) * 11)); height: max(10px, calc(var(--u) * 11)); fill: none; stroke: var(--being); stroke-width: 2; stroke-linecap: round; }
+[data-world="orbit"] .fl-k { margin-top: calc(var(--u) * 4); color: var(--being); }
+[data-world="orbit"] .sketch .fl-ai .st-small { width: auto; max-width: 34ch; }
+[data-world="orbit"] .sketch .fl-fix .st-note { width: auto; max-width: 18em; }
+[data-world="orbit"] .fl-shot { position: relative; width: 100%; margin: calc(var(--u) * 22) 0 0; }
+[data-world="orbit"] .fl-shot .pm { width: min(62%, calc(var(--u) * 290)); }
+[data-world="orbit"] .fl-shot.doc .dr-doc { width: 72%; }
+[data-world="orbit"] .fl-fix .fl-shot.doc .dr-doc { width: 100%; }
+[data-world="orbit"] .fl-fix .fl-shot .pm { width: min(76%, calc(var(--u) * 290)); }
+[data-world="orbit"] .fl-fix .dr-aside { margin: calc(var(--u) * 10) 0 0; }
+/* my comment, as Figma draws one: a pin dropped on the design, its card beside it, resolved */
+[data-world="orbit"] .rc-pin { position: absolute; z-index: 2; display: grid; place-items: center; width: 32px; height: 32px; transform: translateY(-100%);
+  border-radius: 50% 50% 50% 0; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, .45); pointer-events: none; }
+[data-world="orbit"] .rc-av { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--being); color: #fff; font: 600 10px/1 var(--sans); letter-spacing: .02em; }
+[data-world="orbit"] .rc-card { position: absolute; z-index: 3; left: calc(min(62%, var(--u) * 290) - var(--u) * 30); width: min(calc(var(--u) * 250), 52%); box-sizing: border-box;
+  padding: 12px 14px 14px; border-radius: 12px; background: #fff; color: #1e1e1e; box-shadow: 0 8px 28px rgba(0, 0, 0, .4), 0 0 0 1px rgba(0, 0, 0, .08); font-family: var(--sans); text-align: left; }
+[data-world="orbit"] .fl-shot.doc .rc-card { left: auto; right: calc(var(--u) * -12); }
+[data-world="orbit"] .rc-head { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+[data-world="orbit"] .rc-who { font: 600 13px/1.2 var(--sans); color: #1e1e1e; }
+[data-world="orbit"] .rc-done { width: 18px; height: 18px; margin-left: auto; fill: none; stroke: #14ae5c; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+[data-world="orbit"] .rc-card .rc-text { margin: 0; font: 400 14px/1.4 var(--sans); color: #1e1e1e; }
 /* each note is a fixed shape, its words sized to it, so the pencil over the earlier one lands on its words at any width */
 [data-world="orbit"] .dr-doc { flex: none; width: 100%; container-type: inline-size; aspect-ratio: 5 / 4; border-radius: calc(var(--u) * 14); background: var(--night); box-shadow: inset 0 0 0 1px var(--line-2); }
 [data-world="orbit"] .dr-doc > .rl, [data-world="orbit"] .dr-doc > .dr-in { display: flex; flex-direction: column; gap: 5cqw; height: 100%; box-sizing: border-box; padding: 9cqw 8cqw 8cqw; }
@@ -278,11 +290,23 @@
   [data-world="orbit"] .sketch .st-v { display: block; max-width: 440px; margin: calc(var(--u) * 28) auto 0; }
   [data-world="orbit"] .st-card { position: relative; left: auto; top: auto; width: min(82%, 320px); margin: 0 auto; }
   [data-world="orbit"] .st-card img { box-shadow: 0 0 0 1px var(--line-2); }
-  [data-world="orbit"] .dr-stop { grid-template-columns: 40px minmax(0, 1fr); column-gap: 10px; }
-  [data-world="orbit"] .dr-body { display: block; padding: calc(var(--u) * 28) 0 calc(var(--u) * 64); }
-  [data-world="orbit"] .sketch .dr-off, [data-world="orbit"] .sketch .dr-fix { padding: 0; }
-  [data-world="orbit"] .dr-body > .dr-pair, [data-world="orbit"] .dr-pair { column-gap: 10px; margin: calc(var(--u) * 24) 0 calc(var(--u) * 28); padding: 16px 10px 14px; border-radius: 14px; }
-  [data-world="orbit"] .dr-pair.docs { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
+  [data-world="orbit"] .fl-stop { grid-template-columns: minmax(0, 1fr); row-gap: 44px; padding-bottom: 52px; }
+  [data-world="orbit"] .fl-plan, [data-world="orbit"] .fl-ai, [data-world="orbit"] .fl-fix { grid-column: 1; grid-row: auto; }
+  [data-world="orbit"] .fl-plan { justify-self: start; width: 50%; aspect-ratio: auto; }
+  [data-world="orbit"] .fl-ai { margin: 0 0 0 14%; }
+  [data-world="orbit"] .fl-fix { justify-self: stretch; width: auto; margin: 0 14% 0 0; }
+  [data-world="orbit"] .fl-fix .fl-shot .pm { width: 60%; }
+  [data-world="orbit"] .fl-step { padding: 16px 14px 18px; border-radius: 14px; }
+  [data-world="orbit"] .fl-ai { outline-offset: -5px; }
+  [data-world="orbit"] .fl-shot .pm { width: 60%; }
+  [data-world="orbit"] .rc-card { left: auto; right: -8px; width: 58%; padding: 9px 10px 10px; }
+  [data-world="orbit"] .rc-head { gap: 6px; }
+  [data-world="orbit"] .rc-card .rc-av { width: 20px; height: 20px; font-size: 9px; }
+  [data-world="orbit"] .rc-who { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  [data-world="orbit"] .rc-card .rc-text { font-size: 13px; }
+  [data-world="orbit"] .fl-shot.doc .dr-doc { width: 100%; }
+  [data-world="orbit"] .fl-shot.doc { padding-bottom: 70px; }
+  [data-world="orbit"] .fl-shot.doc .rc-card { top: auto !important; bottom: 0; left: auto; right: -6px; }
   [data-world="orbit"] .sketch .st-v .st-small { width: 12.5em; }
   [data-world="orbit"] .sketch .st-v .st-drift .st-note, [data-world="orbit"] .sketch .st-v .st-fixed .st-note { display: block; width: 9em; white-space: normal; text-align: left; }
   [data-world="orbit"] .stall .st-v .st-note.mine { white-space: normal; width: 8em; text-align: right; }

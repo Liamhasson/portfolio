@@ -17,7 +17,9 @@ import { OrbitSolution } from "./solution";
    Challenge 01's diagram (7 Dec 2026): its stage names are labels, and its phone layout (.st-v) repeats the same notes,
    so only one layout's notes count (the same for every pencil diagram); its three short notes lift the cap to 145, and
    round 6's notes on what each studio stage is (in the app's hand) to 170, and Challenge 02's redline notes (8 Dec
-   2026: four pencil captions on the AI's versions, six words at most each) to 180. How it was built, round 5 (7 Dec
+   2026: four pencil captions on the AI's versions, six words at most each) to 180. Round 9 (8 Dec 2026): Challenge 02 is a task flow, whose plan
+   steps are titles, and the redline captions became Figma comments, whose author, avatar and Corrected stamp are labels;
+   its three comments of five words each lift the cap to 185. How it was built, round 5 (7 Dec
    2026): the story of building it in code in his voice, a line on each tool and the strip's six moments, at most 140.
    Round 6 (Liam, 6 Dec 2026: each solution must read as the answer to a problem we found): Solution at most 85, for the
    goal with the Problem's two numbers and one short crossed-out problem per part. Round 7: each part says "Problem:"
@@ -37,7 +39,7 @@ afterEach(() => { vi.unstubAllGlobals(); });
 /** Liam's own words in a rendered section. */
 export function ownWords(section: Element) {
   const c = section.cloneNode(true) as Element;
-  c.querySelectorAll("h2, q, blockquote, .src, .vh, .label, .tag, .mood-name, .sol-n, .ff, .ch-num, .ch-title, .k, .pz-n, .pz-t, .pb-t, .pb-tag, .st-stage, .st-v").forEach((e) => e.remove());
+  c.querySelectorAll("h2, q, blockquote, .src, .vh, .label, .tag, .mood-name, .sol-n, .ff, .ch-num, .ch-title, .k, .pz-n, .pz-t, .pb-t, .pb-tag, .st-stage, .st-v, .rc-who, .rc-av, .fl-stamp, .fl-plan .fl-t").forEach((e) => e.remove());
   return (c.textContent ?? "").split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 }
 
@@ -67,8 +69,8 @@ describe("word limits per section", () => {
   });
   // round 5 (Liam, 6 Dec 2026): two challenges from the build, each a short story, the second with three examples and
   // their fixes (copy approved that day), so at most 140; its titles aren't counted, as before
-  test("Challenges: at most 180", () => {
+  test("Challenges: at most 185", () => {
     const { container } = render(<ChallengeList challenges={orbit.challenges} intro={orbit.challengesIntro} Extras={OrbitChallengeExtras} />);
-    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(180);
+    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(185);
   });
 });

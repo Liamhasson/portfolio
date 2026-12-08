@@ -9,8 +9,8 @@ import { OrbitBuilt, BUILT_LABELS, BUILT_LINE, BUILT_REPO, BUILT_STORY, BUILT_ST
 import { BUILD_DAYS, BUILD_MOMENTS, STUDIO_DAYS } from "./build-strip";
 import { OrbitPersonal, PERSONAL_LINE, PERSONAL_STEPS } from "./personal";
 import { OrbitChallengeExtras } from "./challenge-extras";
-import { DRIFTS, FACTS_PROOF, REDLINE_FRAMES, REDLINES, SLOWED_NOTE } from "./drift-diagram";
-import { redlineLayer } from "./redline";
+import { CORRECTED, DRIFTS, elbow, FACTS_PROOF, flowLines, REDLINE_FRAMES, REDLINES, SLOWED_NOTE } from "./drift-diagram";
+import { COMMENTER, redlineLayer } from "./redline";
 import { BUILD_DEF, STALL_NOTES, STALL_STAGES, STALL_TRIES, STUDIO_CARD } from "./stall-diagram";
 import { drawProgress } from "./draw-on-scroll";
 
@@ -108,64 +108,89 @@ describe("How it was built", () => {
 });
 
 describe("Challenges' examples (round 5)", () => {
-  test("the two challenges come from the build and the ideation; the second is a road down the page, one stop per drift", () => {
+  test("the two challenges come from the build and the ideation; the second is a task flow, one AI step off to the side per drift", () => {
     expect(orbit.challenges.map((c) => c.title)).toEqual(["The AI studio stalled at the build.", "Keeping AI on the plan."]);
     const story = orbit.challenges[1];
     if (!isStoryChallenge(story) || !story.examples) throw new Error("the second challenge has examples");
     const { container } = render(<OrbitChallengeExtras index={1} examples={story.examples} />);
-    // round 7 (Liam, 8 Dec 2026): one stop per example, down the page, each with the road, what went wrong, a big proof and the fix
+    // round 9 (Liam, 8 Dec 2026): the plan's steps down the page, the AI's step to the side marked Corrected with what
+    // was wrong, and the corrected step back on the plan
     expect(DRIFTS.map((x) => x.id)).toEqual(["bounce", "facts", "answer"]);
-    const stops = [...container.querySelectorAll(".drift .dr-stop")];
+    const stops = [...container.querySelectorAll(".flow .fl-stop")];
     expect(stops.map((n) => n.getAttribute("data-ex"))).toEqual(["bounce", "facts", "answer"]);
     stops.forEach((n, i) => {
-      expect(n.querySelector(".ex-t")?.textContent).toBe(story.examples![i].title);
-      expect(n.querySelector(".ex-happened")?.textContent).toBe(story.examples![i].happened);
-      expect(n.querySelector(".ex-fix")?.textContent).toBe(story.examples![i].fix);
-      expect(n.querySelector(".st-drift .st-stage")?.textContent).toBe("Off plan");
-      expect(n.querySelector(".st-fixed .st-stage")?.textContent).toBe("Back on plan");
-      // the road in pencil: its two edges, the AI easing off it and my line bringing it back, each drawn with the scroll
-      const road = n.querySelector(".dr-road svg")!;
-      expect(road.querySelectorAll(".st-plan path").length).toBeGreaterThanOrEqual(4);
-      expect(road.querySelectorAll(".st-try").length).toBeGreaterThanOrEqual(4);
-      expect(road.querySelectorAll(".st-mine").length).toBeGreaterThanOrEqual(2);
-      road.querySelectorAll("[data-d]").forEach((p) => expect(p.getAttribute("pathLength")).toBe("1"));
-      // each proof is a before and an after
-      expect([...n.querySelectorAll(".dr-pair .ch-side .tag")].map((t) => t.textContent)).toEqual(["Before", "After"]);
-    });
-    expect(container.querySelector(".st-key")?.textContent).toBe("AIMe");
-    expect(container.querySelector(".dr-start")?.textContent).toBe("The plan");
-    // round 8 (Liam, 8 Dec 2026: Redline, "a pencil sketching over the design"): each before is the AI's version under my
-    // pencil, its marks in layers that draw with the scroll and its notes in the app's hand
-    stops.forEach((n, i) => {
+      expect(n.querySelector(".fl-plan .st-stage")?.textContent).toBe(`Plan, step ${i + 1}`);
+      expect(n.querySelector(".fl-plan .fl-t")?.textContent).toBe(DRIFTS[i].step);
+      const ai = n.querySelector(".fl-ai")!;
+      expect(ai.querySelector(".fl-who")?.textContent).toBe("AI's step");
+      expect(ai.querySelector(".fl-stamp")?.textContent).toBe(CORRECTED);
+      expect(ai.querySelector(".fl-k")?.textContent).toBe("What was wrong");
+      expect(ai.querySelector(".ex-t")?.textContent).toBe(story.examples![i].title);
+      expect(ai.querySelector(".ex-happened")?.textContent).toBe(story.examples![i].happened);
+      const fix = n.querySelector(".fl-fix")!;
+      expect(fix.querySelector(".st-stage")?.textContent).toBe("Back on plan");
+      expect(fix.querySelector(".ex-fix")?.textContent).toBe(story.examples![i].fix);
+      // the AI's step under my pencil: its marks in layers that draw with the scroll
       const r = REDLINES[DRIFTS[i].id];
-      const rl = n.querySelector(`.before [data-rl="${r.id}"]`)!;
+      const rl = ai.querySelector(`[data-rl="${r.id}"]`)!;
       expect([...rl.querySelectorAll("img.rl-l")].map((im) => im.getAttribute("src"))).toEqual(r.marks.map((m) => redlineLayer(r.id, m.id)));
       rl.querySelectorAll("img.rl-l").forEach((im) => { expect(im.getAttribute("alt")).toBe(""); expect(im.getAttribute("aria-hidden")).toBe("true"); });
-      expect([...rl.querySelectorAll(".rl-note")].map((t) => t.textContent)).toEqual(r.notes.map((t) => t.text));
       for (const m of r.marks) expect(fs.existsSync(path.join(process.cwd(), "public", redlineLayer(r.id, m.id)))).toBe(true);
-      // the notes are captions, six words at most
-      for (const t of r.notes) expect(t.text.split(/\s+/).length).toBeLessThanOrEqual(6);
+      // and my comment on it, as a Figma comment: a pin on the design and a resolved card beside it, never on the screen
+      expect(rl.querySelectorAll(".rc-pin")).toHaveLength(1);
+      const card = ai.querySelector(".fl-shot > .rc-card")!;
+      expect(card.querySelector(".rc-who")?.textContent).toBe(COMMENTER.name);
+      expect(card.querySelector(".rc-text")?.textContent).toBe(r.comment.text);
+      expect(card.getAttribute("aria-label")).toBe(`Comment from ${COMMENTER.name}, resolved`);
+      expect(rl.querySelector(".rc-card")).toBeNull();
+      expect(r.comment.text.split(/\s+/).length).toBeLessThanOrEqual(6);
     });
+    expect(container.querySelector(".st-key")?.textContent).toBe("AIMe");
     const videos = (i: number) => [...stops[i].querySelectorAll(".pm-screen video")].map((v) => (v as HTMLVideoElement).dataset.src);
     // the bounce: a still of his spheres glued in place, marked up, then the real dive with them trailing, slowed and saying so
-    const glued = stops[0].querySelector(".before img.rl-pic") as HTMLImageElement;
+    const glued = stops[0].querySelector(".fl-ai img.rl-pic") as HTMLImageElement;
     expect(glued.getAttribute("src")).toBe(REDLINE_FRAMES.bounce);
     expect(glued.alt).toBe(REDLINES.bounce.alt);
     expect(videos(0)).toEqual([ORBIT_DRIFT_BOUNCE.after.src]);
-    expect(stops[0].querySelector(".after .dr-aside")?.textContent).toBe(SLOWED_NOTE);
+    expect(stops[0].querySelector(".fl-fix .dr-aside")?.textContent).toBe(SLOWED_NOTE);
     // the facts: the earlier claim struck through in pencil, the checked one with its source
     expect(FACTS_PROOF.before.lines.join(" ")).toBe(FACTS_PROOF.before.claim);
-    expect(stops[1].querySelector(".before .dr-claim s")?.textContent).toBe(FACTS_PROOF.before.lines.join(""));
-    expect(stops[1].querySelector(".after .dr-claim")?.textContent).toBe(FACTS_PROOF.after.claim);
-    const src = stops[1].querySelector(".after a.dr-src") as HTMLAnchorElement;
+    expect(stops[1].querySelector(".fl-ai .dr-claim s")?.textContent).toBe(FACTS_PROOF.before.lines.join(""));
+    expect(stops[1].querySelector(".fl-fix .dr-claim")?.textContent).toBe(FACTS_PROOF.after.claim);
+    const src = stops[1].querySelector(".fl-fix a.dr-src") as HTMLAnchorElement;
     expect(src.href).toBe(FACTS_PROOF.after.source.href);
     expect(src.rel).toBe("noopener noreferrer");
     // the answer: the screen before the usability round's fix, marked up, and after it, whole in the phone
-    expect(stops[2].querySelector(".before img.rl-pic")?.getAttribute("src")).toBe(REDLINE_FRAMES.answer);
+    expect(stops[2].querySelector(".fl-ai img.rl-pic")?.getAttribute("src")).toBe(REDLINE_FRAMES.answer);
     expect(videos(2)).toEqual([ORBIT_CHALLENGE_MEDIA[0].src]);
     for (const f of [...Object.values(REDLINE_FRAMES), ORBIT_DRIFT_BOUNCE.after.src, ORBIT_DRIFT_BOUNCE.after.poster!]) {
       expect(fs.existsSync(path.join(process.cwd(), "public", f))).toBe(true);
     }
+  });
+
+  test("challenge 02's lines: the AI goes sideways to its step, mine leads back to the corrected step, the flow goes on down", () => {
+    const box = (l: number, t: number, w: number, h: number) => ({ l, t, r: l + w, b: t + h, cx: l + w / 2, cy: t + h / 2 });
+    // wide: the AI's step to the right, the corrected step below the plan step, beside the AI's
+    const wide = flowLines({ w: 1100, h: 1600, plan: box(170, 0, 210, 210), ai: box(600, 170, 500, 1100), fix: box(55, 640, 440, 900) }, false, false);
+    expect(wide.ai).toEqual([[380, 105], [850, 105], [850, 170]]);           // out of the plan step, across, down into the AI's
+    expect(wide.back[0][0]).toBe(600);                                      // from the AI's step's left side...
+    expect(wide.back[wide.back.length - 1][0]).toBe(495);                   // ...straight across into the corrected step
+    expect(wide.back[0][1]).toBe(wide.back[1][1]);
+    expect(wide.plan).toEqual([[275, 210], [275, 640]]);                    // the plan's own way, straight down
+    expect(wide.into).toEqual([[275, 0], [275, 0]]);
+    expect(wide.on).toEqual([[275, 1540], [275, 1600]]);
+    expect(wide.heads[0].dir).toEqual([0, 1]);
+    expect(wide.heads[1].dir).toEqual([-1, 0]);
+    // phone: stacked, the AI's step indented; first and last stops have no line in or out
+    const phone = flowLines({ w: 360, h: 1800, plan: box(0, 0, 180, 120), ai: box(50, 160, 310, 800), fix: box(0, 1000, 310, 760) }, true, true);
+    expect(phone.into).toBeUndefined();
+    expect(phone.on).toBeUndefined();
+    expect(phone.ai[0]).toEqual([180, 60]);
+    expect(phone.ai[2][1]).toBe(160);
+    expect(phone.back).toEqual([[205, 960], [205, 1000]]);
+    expect(phone.plan[0][0]).toBe(36);                                      // the plan's way runs down the gutter, clear of the AI's step
+    // the corners are round, in the pencil's own path commands
+    expect(elbow([[0, 0], [100, 0], [100, 100]])).toMatch(/^M [\d. ]+ L [\d. ]+ C [\d. ]+ L [\d. ]+$/);
   });
 
   test("challenge 01 is a diagram: the studio's stages, its tries at the build hitting a wall, my line round it, and its Budget card", () => {

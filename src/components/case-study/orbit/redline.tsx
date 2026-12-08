@@ -19,7 +19,12 @@ export type Mark = {
 };
 /** A note in the hand, at `x`, `y` (% of the picture), its `side` on that point. */
 export type Note = { text: string; x: number; y: number; side: "left" | "center" | "right"; show: number; cls?: string };
-export type Redline = { id: string; marks: readonly Mark[]; notes: readonly Note[]; alt: string };
+/** My comment on the AI's version, as a comment in Figma (round 9, Liam, 8 Dec 2026: the notes looked like part of the
+ *  UI; "redesign the notes to look like comments in Figma I gave the design"): a pin dropped at `pin` (% of the picture)
+ *  and its card beside the picture, its top at `card` % of the figure's height, resolved. */
+export type Comment = { text: string; pin: readonly [number, number]; card: number; show: number };
+export type Redline = { id: string; marks: readonly Mark[]; notes: readonly Note[]; alt: string; comment: Comment };
+export const COMMENTER = { name: "Liam Hasson", initials: "LH" } as const;
 
 export const redlineLayer = (id: string, mark: string) => `/case-studies/orbit/challenges/redline/${id}-${mark}.webp`;
 
@@ -48,10 +53,27 @@ export function Marked({ r, children }: { r: Redline; children: ReactNode }) {
         <img key={m.id} className={`rl-l ${m.way === "round" ? "round" : "wipe"}`} src={redlineLayer(r.id, m.id)} alt="" aria-hidden="true"
           loading="lazy" decoding="async" style={markStyle(m)} />
       ))}
+      <span className="rc-pin" data-f="" aria-hidden="true" style={{ left: `${r.comment.pin[0]}%`, top: `${r.comment.pin[1]}%`, ...win(r.comment.show, r.comment.show) }}>
+        <span className="rc-av">{COMMENTER.initials}</span>
+      </span>
       {r.notes.map((n) => (
         <span key={n.text} className={`rl-note ${n.side}${n.cls ? ` ${n.cls}` : ""}`} data-f="" aria-hidden="true"
           style={{ left: `${n.x}%`, top: `${n.y}%`, ...win(n.show, n.show) }}>{n.text}</span>
       ))}
+    </div>
+  );
+}
+
+/** The comment's card, beside the picture as Figma opens it beside its pin, marked resolved. */
+export function CommentCard({ c }: { c: Comment }) {
+  return (
+    <div className="rc-card" data-f="" role="note" aria-label={`Comment from ${COMMENTER.name}, resolved`} style={{ top: `${c.card}%`, ...win(c.show, c.show) }}>
+      <div className="rc-head">
+        <span className="rc-av" aria-hidden="true">{COMMENTER.initials}</span>
+        <span className="rc-who">{COMMENTER.name}</span>
+        <svg className="rc-done" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" /><path d="M5 8.2 L7.2 10.3 L11 6" /></svg>
+      </div>
+      <p className="rc-text">{c.text}</p>
     </div>
   );
 }
