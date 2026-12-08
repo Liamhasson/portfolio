@@ -408,10 +408,11 @@
 [data-world="orbit"] .studio { margin-top: calc(var(--u) * 30); max-width: 40ch; font-size: max(15px, calc(var(--u) * 19)); line-height: 1.45; color: var(--muted); }
 [data-world="orbit"] .repo { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 10) calc(var(--u) * 28); margin-top: calc(var(--u) * 56); }
 [data-world="orbit"] .repo b { font-weight: 400; color: var(--ink); }
-[data-world="orbit"] .bt-one { width: calc(100% * 8 / 12); margin-top: calc(var(--u) * 64); }
-/* the studio page as a window: its own dark ground, a thin edge, never cropped */
+[data-world="orbit"] .bt-one { margin-top: calc(var(--u) * 64); }
+/* the studio's team as a window: its own dark ground, a thin edge, whole at its own shape */
 [data-world="orbit"] .bt-shot { margin: 0; }
-[data-world="orbit"] .bt-shot img { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 1058; object-fit: cover; border-radius: calc(var(--u) * 16); box-shadow: 0 0 0 1px var(--line-2); background: #0b0e1a; }
+[data-world="orbit"] .bt-shot img { display: block; width: 100%; height: auto; border-radius: calc(var(--u) * 16); box-shadow: 0 0 0 1px var(--line-2); background: #0b0e1a; }
+[data-world="orbit"] .bt-shot img.bt-phone { max-width: 560px; }
 [data-world="orbit"] .bt-shot figcaption { display: grid; row-gap: calc(var(--u) * 8); margin-top: calc(var(--u) * 16); }
 [data-world="orbit"] .bt-line { max-width: 40ch; font-size: max(15px, calc(var(--u) * 17)); line-height: 1.45; color: var(--ink-2); }
 [data-world="orbit"] .strip-days { margin-top: calc(var(--u) * 72); }

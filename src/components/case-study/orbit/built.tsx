@@ -12,7 +12,8 @@ import { BuildStrip } from "./build-strip";
    board shows how: the line, the story in his voice (mytone.md: plain, joined with because and so, Claude as a
    process), the 3½ weeks as a pencil strip of the repo's own days (build-strip.tsx), then his two tools with what each
    did. The studio's stall is Challenge 01's story, so it isn't told twice.
-   Round 6 (Liam, 8 Dec 2026): the lab moved to Character, live, so the studio's picture stands here alone. */
+   Round 6 (Liam, 8 Dec 2026): the lab moved to Character, live, so the studio's picture stands here alone, and it's
+   now its team at work on the research and the first build (Liam picked it from three studio views). */
 export const BUILT_LINE = "I designed and built Orbit in code in 3½ weeks.";
 export const BUILT_STORY =
   "Orbit was my experiment with a new design flow. I designed every screen and move inside the running app with Claude Code and the tools I built with it, and Claude wrote the code while I directed and reviewed every part. That meant there was no handoff because the design was the working app.";
@@ -21,10 +22,15 @@ export const BUILT_REPO = { commits: 218, testFiles: 68, at: "at the 5 Dec build
 export const BUILT_LABELS = {
   studio: { k: "My AI studio", line: "Its agents ran the research and the first design directions from 16 to 21 November." },
 } as const;
-/** The studio's Live build page for Orbit (its dashboard, 6 Dec 2026), cropped to the page. */
+/** The studio's team on Orbit at work (Liam, 8 Dec 2026: "the team ... in action"): its own Agents table as it stood at
+ *  08:01 on 17 Nov 2026, when the lead had just handed out the first three jobs. It's the dashboard's own data cut to the
+ *  events up to that minute, with its clock set to it, so every status and job is the one it showed then; only Agent,
+ *  Status and Doing now are kept, since the other columns are today's totals. On a phone the same moment at the
+ *  dashboard's own narrow layout, Agent and Status only (it drops Doing now there), so its words stay readable. */
 export const BUILT_STUDIO_SHOT = {
-  src: "/case-studies/orbit/built/studio-live.webp", width: 1600, height: 1058,
-  alt: "The AI studio's Live build page: Orbit running on a phone, beside the map of flows the team built, each marked Built.",
+  src: "/case-studies/orbit/built/studio-team.webp", width: 1600, height: 615,
+  phone: { src: "/case-studies/orbit/built/studio-team-phone.webp", width: 1056, height: 916 },
+  alt: "The AI studio's team on Orbit at 8:01 on 17 November: the Team Lead, Researcher, Product Designer and Developer all working at once. The Researcher is verifying the citizenship-test countries and the handbook's terms, the Product Designer is writing the spec for the picker, home and the UK class, and the Developer is working out the saved state.",
 } as const;
 
 export function OrbitBuilt({ kind, title }: { kind: "supporting"; title: string }) {
@@ -46,7 +52,9 @@ export function OrbitBuilt({ kind, title }: { kind: "supporting"; title: string 
         <div className="bt-one">
           <figure className="bt-shot">
             {/* eslint-disable-next-line @next/next/no-img-element -- a static webp at its own size, lazy, like the board's sketches */}
-            <img src={BUILT_STUDIO_SHOT.src} alt={BUILT_STUDIO_SHOT.alt} width={BUILT_STUDIO_SHOT.width} height={BUILT_STUDIO_SHOT.height} loading="lazy" decoding="async" />
+            <img className="only-d" src={BUILT_STUDIO_SHOT.src} alt={BUILT_STUDIO_SHOT.alt} width={BUILT_STUDIO_SHOT.width} height={BUILT_STUDIO_SHOT.height} loading="lazy" decoding="async" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- the same moment, narrow, for a phone */}
+            <img className="only-m bt-phone" src={BUILT_STUDIO_SHOT.phone.src} alt={BUILT_STUDIO_SHOT.alt} width={BUILT_STUDIO_SHOT.phone.width} height={BUILT_STUDIO_SHOT.phone.height} loading="lazy" decoding="async" />
             <figcaption><span className="label">{BUILT_LABELS.studio.k}</span><span className="bt-line">{BUILT_LABELS.studio.line}</span></figcaption>
           </figure>
         </div>

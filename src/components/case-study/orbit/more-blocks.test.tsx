@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ORBIT_CHALLENGE_BEFORE, ORBIT_CHALLENGE_MEDIA, ORBIT_PERSONAL } from "@/content/case-studies/orbit-media";
@@ -77,12 +79,19 @@ describe("How it was built", () => {
     expect(container.querySelector(".repo")?.textContent).toContain(`${BUILT_REPO.commits} commits`);
     expect(container.querySelector(".repo")?.textContent).toContain(`${BUILT_REPO.testFiles} test files`);
   });
-  test("the studio's picture alone, labelled; the lab moved to Character, live (round 6)", () => {
+  test("the studio's team at work, alone, labelled, a narrow twin for a phone; the lab moved to Character, live (round 6)", () => {
     const { container } = render(<OrbitBuilt kind="supporting" title="How it was built" />);
-    const img = container.querySelector(".bt-shot img") as HTMLImageElement;
-    expect(img.getAttribute("src")).toBe(BUILT_STUDIO_SHOT.src);
-    expect(img.getAttribute("alt")).toBe(BUILT_STUDIO_SHOT.alt);
-    expect(img.getAttribute("loading")).toBe("lazy");
+    const [wide, phone] = [...container.querySelectorAll(".bt-shot img")] as HTMLImageElement[];
+    expect(wide.getAttribute("src")).toBe(BUILT_STUDIO_SHOT.src);
+    expect(wide.classList.contains("only-d")).toBe(true);
+    expect(phone.getAttribute("src")).toBe(BUILT_STUDIO_SHOT.phone.src);
+    expect(phone.classList.contains("only-m")).toBe(true);
+    for (const img of [wide, phone]) {
+      expect(img.getAttribute("alt")).toBe(BUILT_STUDIO_SHOT.alt);
+      expect(img.getAttribute("loading")).toBe("lazy");
+      expect(fs.existsSync(path.join(process.cwd(), "public", img.getAttribute("src")!))).toBe(true);
+    }
+    expect(BUILT_STUDIO_SHOT.alt).toMatch(/Researcher/);
     expect(container.querySelectorAll(".bt-shot")).toHaveLength(1);
     expect(videos(container)).toHaveLength(0);
     expect([...container.querySelectorAll(".bt-shot figcaption .label")].map((f) => f.textContent)).toEqual([BUILT_LABELS.studio.k]);
