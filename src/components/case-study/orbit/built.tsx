@@ -20,10 +20,10 @@ import { BuildStrip } from "./build-strip";
    him the creative freedom where his creativity has the most impact; and for the learner, an app grounded only in
    research and proven teaching methods, delivered as a world of sketches. His words, approved that day. */
 export const BUILT_LINE = "Orbit was my experiment in making a whole product with agents, from the first idea to a working app.";
+/* Later that day (Liam: "its way too much text. shorten it to less than one paragraph and make it sound like me but
+   professional"): two sentences, the learner's side left to the Solution and Character, which show it. */
 export const BUILT_STORY =
-  "I designed the whole system and every screen in code, so it's all ready to hand over to developers. I stayed away from Figma and other design-only tools because working in code gives me a creative freedom they can't, and that's where my creativity has the most impact. Claude wrote the code while I directed and reviewed every part.";
-export const BUILT_LEARNER =
-  "For the learner, Orbit is a learning app grounded only in research and teaching methods that are proven to help people learn. Every class plays out as one world of sketches that never ends, which shows what they're learning in a way that's mesmerizing without being overwhelming.";
+  "I designed the whole system in code, with Claude writing it while I directed and reviewed every part, so it's ready to hand over to developers. I left Figma out because working in code gives me more creative freedom, and that's where my design has the most impact.";
 /** The app repo at the snapshot's commit: `git rev-list --count 2cd7e37` and its test files (tests/, *.test.*). */
 export const BUILT_REPO = { commits: 218, testFiles: 68, at: "at the 5 Dec build" } as const;
 export const BUILT_LABELS = {
@@ -48,10 +48,7 @@ export function OrbitBuilt({ kind, title }: { kind: "supporting"; title: string 
         <div className="bt-text">
           <h2 id={id} className="title">{title}</h2>
           <p className="display">{BUILT_LINE}</p>
-          <div className="studio">
-            <p>{BUILT_STORY}</p>
-            <p>{BUILT_LEARNER}</p>
-          </div>
+          <p className="studio">{BUILT_STORY}</p>
           <p className="repo label">
             <span><b>{BUILT_REPO.commits}</b> commits</span>
             <span><b>{BUILT_REPO.testFiles}</b> test files</span>

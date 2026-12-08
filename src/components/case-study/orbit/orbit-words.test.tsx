@@ -63,10 +63,9 @@ describe("word limits per section", () => {
     const { container } = render(<OrbitPersonal kind="supporting" title="Personalization" />);
     expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(110);
   });
-  // round 7 (Liam, 8 Dec 2026): his own answer on how he built it and what the learner gets, approved word for word, so 170
-  test("How it was built: at most 170", () => {
+  test("How it was built: at most 140", () => {
     const { container } = render(<OrbitBuilt kind="supporting" title="How it was built" />);
-    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(170);
+    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(140);
   });
   // round 5 (Liam, 6 Dec 2026): two challenges from the build, each a short story, the second with three examples and
   // their fixes (copy approved that day), so at most 140; its titles aren't counted, as before
