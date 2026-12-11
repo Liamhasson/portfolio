@@ -16,7 +16,9 @@ import { chapterAt, drift, pinProgress, scrollPose, springStep, stackPose, type 
    still (PhoneStage's still). Chips and the small print are the board's wording (ruling R6); each chip's source links to
    the paper. */
 
-export const SOLUTION_OPEN = "Built for one date in their calendar.";
+/** 11 Dec 2026 (Liam: the Solution must match the reframed Problem): the answer to "a bank only covers part of what the
+ *  test can ask" (was "Built for one date in their calendar.", the answer to the old streak problem). */
+export const SOLUTION_OPEN = "Orbit teaches, so new questions make sense.";
 /** Round 5 (Liam, 6 Dec 2026: the solutions must read as answers to the problem we found, short, not vague): the goal is
  *  the problem statement's own measure, with the Problem's two numbers (PROBLEM_STATS). Round 6 (Liam: "have a problem,
  *  the problem itself, then below it in bigger letters the solution", no crossed-out line): the opener and each step say
@@ -27,10 +29,13 @@ export const SOLUTION_GOAL = { line: "Pass on the first try.", today: "Life in t
 export const SOLUTION_PROBLEM_OPEN = "Study apps drill a question bank.";
 export const SOLUTION_SMALL_PRINT = "Research on learning, not a test of Orbit.";
 
+/** Step 03, 11 Dec 2026: the competitors do explain the right answer (the official app's study cards show an
+ *  "Explanation"; Knowunity's quizzes have "Why?"), so the problem is that they show it and move on (was "Apps say wrong
+ *  and move on."). */
 export const SOLUTION_STEPS: readonly { id: Step; n: string; problem: string; caption: string }[] = [
   { id: "guess", n: "01", problem: "They learn answers by heart.", caption: "A guess before the class." },
   { id: "ask", n: "02", problem: "Test day brings new questions.", caption: "A question one step later." },
-  { id: "explain", n: "03", problem: "Apps say wrong and move on.", caption: "Wrong? Orbit explains why." },
+  { id: "explain", n: "03", problem: "Apps show answers and move on.", caption: "Wrong? Orbit explains why." },
   { id: "teach", n: "04", problem: "No app asks them to explain.", caption: "Teach Orbit. They put him right." },
 ];
 
@@ -48,9 +53,12 @@ export const ORBIT_RESEARCH: Record<Step, Research> = {
     href: "https://doi.org/10.3758/s13423-023-02353-8",
   },
   ask: {
-    line: "Quizzing with feedback beats re-reading.",
-    source: "Rowland 2014 · meta-analysis",
-    href: "https://doi.org/10.1037/a0037559",
+    // 11 Dec 2026: the paper on the step's own problem, new questions on test day (was Rowland 2014, "Quizzing with
+    // feedback beats re-reading"). Pan & Rickard: testing transfers to new questions (d = 0.40). Kept short for the
+    // section's 95-word cap.
+    line: "Practice helps on new questions too.",
+    source: "Pan & Rickard 2018 · meta-analysis, 192 effects",
+    href: "https://doi.org/10.1037/bul0000151",
   },
   explain: {
     line: "Explained feedback works; right or wrong alone barely does.",
