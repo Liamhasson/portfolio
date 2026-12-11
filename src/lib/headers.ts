@@ -13,12 +13,18 @@ const SECURITY = [
 
 /** The story's and the case studies' media: a day fresh, then refreshed in the background for a week. Their names carry
  *  no hash, so never "immutable": an update must still arrive. */
-const MEDIA = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }];
+const LIVE_MEDIA = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }];
+/** On the dev server the browser asks again every time (a 304 when nothing changed), so a re-recorded video shows at
+ *  once instead of the copy it kept for a day (Liam, 6 Dec 2026: an old Duolingo cut kept playing on localhost). */
+const DEV_MEDIA = [{ key: "Cache-Control", value: "no-cache" }];
 
-export function siteHeaders(): Rule[] {
+export function siteHeaders(env: string | undefined = process.env.NODE_ENV): Rule[] {
+  const MEDIA = env === "development" ? DEV_MEDIA : LIVE_MEDIA;
   return [
     { source: "/:path*", headers: SECURITY },
     ...["/lab/:path*", "/work/:path*", "/case-studies/:path*"].map((source) => ({ source, headers: MEDIA })),
+    // Orbit's app snapshot (character page and engine), framed on /orbit (spec 2026-12-05 §7): out of search
+    { source: "/case-studies/orbit/app/:path*", headers: [...MEDIA, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     // the Cyvore new website's hero, framed on /cyvore-new (spec 2026-11-25 §2): a copy of an unlaunched site, out of search
     { source: "/cyvore-new/site/:path*", headers: [...MEDIA, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
   ];

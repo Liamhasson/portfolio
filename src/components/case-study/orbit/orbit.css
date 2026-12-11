@@ -1,0 +1,625 @@
+/* orbit: the frame's CSS in the board's units (docs/prototypes/orbit-mockups.html), scoped to the Orbit case study:
+   board chrome and mock shell dropped, selectors under [data-world="orbit"], Liam's text floored as on the other
+   studies. Every word Liam writes is Geist; Bricolage Grotesque, Inter and Caveat only inside the product pieces the
+   later blocks add. No glow, no gradients. The middle blocks bring their own rules as they are built. */
+/* ------------------------------ Liam's type (Geist 400) ------------------------------ */
+[data-world="orbit"] .label { font: 400 max(11px, calc(var(--u) * 12))/1.15 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+[data-world="orbit"] .title { font-size: calc(var(--u) * 72); line-height: .95; letter-spacing: -.025em; }
+[data-world="orbit"] .display { font-size: calc(var(--u) * 44); line-height: 1.14; letter-spacing: -.018em; }
+[data-world="orbit"] .quiet { color: var(--muted); }
+[data-world="orbit"] .body { font-size: max(15px, calc(var(--u) * 18)); line-height: 1.55; color: var(--ink-2); max-width: 46ch; }
+[data-world="orbit"] .body .lead { color: var(--ink); }
+[data-world="orbit"] .g12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: calc(var(--u) * 24); padding: 0 calc(var(--u) * 72); }
+[data-world="orbit"] .ic { width: calc(var(--u) * 16); height: calc(var(--u) * 16); fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+[data-world="orbit"] .btn { display: inline-flex; align-items: center; gap: calc(var(--u) * 10); height: calc(var(--u) * 48); padding: 0 calc(var(--u) * 20); border-radius: calc(var(--u) * 999); font: 500 max(15px, calc(var(--u) * 15))/1 var(--sans); white-space: nowrap; }
+[data-world="orbit"] .f .btn-ghost { color: var(--ink); box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--line-2); }
+[data-world="orbit"] .f .btn-ink { background: var(--ink); color: var(--night); }
+[data-world="orbit"] .btn:focus-visible { outline: 2px solid var(--being); outline-offset: 3px; }
+/* ------------------------------ 1 hero (the 3D scene replaces the still) ------------------------------ */
+[data-world="orbit"] .hero { height: calc(var(--u) * 1350); }
+[data-world="orbit"] .hero-head { position: absolute; left: calc(var(--u) * 72); right: calc(var(--u) * 72); top: calc(var(--u) * 132); display: flex; justify-content: space-between; align-items: flex-end; z-index: 4; }
+[data-world="orbit"] .hero .title { font-size: calc(var(--u) * 132); }
+[data-world="orbit"] .hero-right { display: flex; align-items: center; gap: calc(var(--u) * 36); padding-bottom: calc(var(--u) * 6); }
+[data-world="orbit"] .hero-line { font-size: calc(var(--u) * 28); line-height: 1.2; letter-spacing: -.01em; color: var(--ink-3); max-width: 22ch; }
+/* the scene (hero-visual.tsx): the phone's stage and the cards' layer share one box (the cards land through the same
+   perspective as the glass), Orbit has a canvas box of his own, the still is the composed final frame. Positions in the
+   board's units; where the phone and Orbit sit inside these boxes is hero-visual.tsx's LAYOUTS. */
+[data-world="orbit"] .hero-scene { --hero-layout: desktop; position: absolute; inset: 0; pointer-events: none; }
+[data-world="orbit"] .hero-stage, [data-world="orbit"] .hero-cards { position: absolute; left: calc(var(--u) * 698); top: calc(var(--u) * 9); width: calc(var(--u) * 598); height: calc(var(--u) * 1008); }
+[data-world="orbit"] .hero-stage { z-index: 1; opacity: 0; transition: opacity .6s var(--settle); }
+[data-world="orbit"] .hero-scene[data-ready="yes"] .hero-stage { opacity: 1; }
+/* the screen: the loop with the pieces' covers on it, fading in as one (and the glass's fill with it) */
+[data-world="orbit"] .hero-screen-box, [data-world="orbit"] .hero-screen-fill { opacity: 0; transition: opacity .35s ease-out; }
+[data-world="orbit"] .hero-scene[data-screen="on"] .hero-screen-box, [data-world="orbit"] .hero-scene[data-screen="on"] .hero-screen-fill { opacity: 1; }
+[data-world="orbit"] .hero-screen-box { position: absolute; inset: 0; }
+[data-world="orbit"] .hero-screen-box > video, [data-world="orbit"] .hero-covers { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+[data-world="orbit"] .hero-cards { z-index: 2; perspective: 1100px; perspective-origin: 50% 50%; }
+/* Orbit's canvas: in front of the phone, reaching past the hero's bottom edge, where he waits before he rises (the hero
+   clips him there, so he comes up from the screen's bottom edge) */
+[data-world="orbit"] .hero-orbit-box { position: absolute; z-index: 3; left: calc(var(--u) * 300); top: 0; width: calc(var(--u) * 900); height: calc(100% + var(--u) * 320); }
+[data-world="orbit"] .hero-orbit { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; }
+[data-world="orbit"] .hero-orbit-still { position: absolute; z-index: 3; display: block; height: auto; opacity: 0; transition: opacity .3s ease-out; }
+[data-world="orbit"] .hero-phone-hit { position: absolute; z-index: 4; left: calc(var(--u) * 842); top: calc(var(--u) * 152); width: calc(var(--u) * 329); height: calc(var(--u) * 752); border: 0; padding: 0; background: transparent; border-radius: calc(var(--u) * 54); cursor: zoom-in; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+[data-world="orbit"] .hero-phone-hit[aria-pressed="true"] { cursor: zoom-out; }
+[data-world="orbit"] .hero-phone-hit:focus-visible { outline: 2px solid var(--being); outline-offset: 6px; }
+[data-world="orbit"] .hero-still { position: absolute; left: calc(var(--u) * 462); top: calc(var(--u) * 18); width: calc(var(--u) * 907); height: calc(var(--u) * 1000); }
+[data-world="orbit"] .hero-still img { display: block; width: 100%; height: 100%; object-fit: contain; }
+[data-world="orbit"] .hero-scene [hidden] { display: none !important; }
+/* Round 6 (Liam, 6 Dec 2026): the hero is one screen. The words stack on the left; the phone sits higher and a little
+   smaller on the right, its whole screen above the fold, and Role, Timeline, Team and Tools come straight after. The
+   scene is drawn in its own unit, --hu: the board's 1440 x 900 frame fitted inside the viewport, so a wider screen
+   (16:9) shrinks the scene to its height instead of pushing the phone past the fold; the scene is centred. */
+@container (min-width: 1100px) {
+  [data-world="orbit"] .hero { --hu: min(calc(100cqw / 1440), calc(100svh / 900)); height: calc(var(--hu) * 900); }
+  [data-world="orbit"] .hero-head { flex-direction: column; align-items: flex-start; justify-content: flex-start; right: auto; }
+  [data-world="orbit"] .hero-right { flex-direction: column; align-items: flex-start; gap: calc(var(--u) * 28); margin-top: calc(var(--u) * 36); padding-bottom: 0; }
+  [data-world="orbit"] .hero-scene { --u: var(--hu); inset: 0 auto 0 calc(50% - var(--hu) * 720); width: calc(var(--hu) * 1440); }
+}
+/* first paint under reduced motion: the still, before any script has run (the stage then confirms it) */
+@media (prefers-reduced-motion: reduce) {
+  [data-world="orbit"] .hero-scene[data-mode="live"] > :not(.hero-still) { display: none !important; }
+  [data-world="orbit"] .hero-scene[data-mode="live"] > .hero-still[hidden] { display: block !important; }
+}
+/* the cards: pictures of Today's own pieces (scripts/capture/orbit-hero-pieces.mjs), laid out in app px on the glass's
+   plane (390 x 844), each the size of the rect it lands on */
+[data-world="orbit"] .hero-card { position: absolute; left: 0; top: 0; transform-origin: 0 0; opacity: 0; backface-visibility: hidden; will-change: transform, opacity; }
+[data-world="orbit"] .hero-card img { position: absolute; display: block; max-width: none; user-select: none; -webkit-user-select: none; }
+/* ------------------------------ 2 at a glance ------------------------------ */
+[data-world="orbit"] .glance { padding: calc(var(--u) * 56) 0; }
+[data-world="orbit"] .strip { margin: 0 calc(var(--u) * 72); display: grid; grid-template-columns: calc(var(--u) * 300) calc(var(--u) * 210) calc(var(--u) * 230) 1fr; border-top: calc(var(--u) * 1) solid var(--line-2); border-bottom: calc(var(--u) * 1) solid var(--line-2); }
+[data-world="orbit"] .strip > div { padding: calc(var(--u) * 28) calc(var(--u) * 24) calc(var(--u) * 30); border-left: calc(var(--u) * 1) solid var(--line); }
+[data-world="orbit"] .strip > div:first-child { padding-left: 0; border-left: 0; }
+[data-world="orbit"] .strip .label { margin-bottom: calc(var(--u) * 14); }
+[data-world="orbit"] .strip p { font-size: max(15px, calc(var(--u) * 17)); line-height: 1.5; max-width: 30ch; }
+[data-world="orbit"] .tools { display: flex; flex-wrap: wrap; gap: 0 calc(var(--u) * 20); font-size: max(15px, calc(var(--u) * 17)); line-height: 1.55; }
+[data-world="orbit"] .tools li { position: relative; white-space: nowrap; }
+[data-world="orbit"] .tools li:not(:last-child)::after { content: ""; position: absolute; right: calc(var(--u) * -12); top: .74em; width: calc(var(--u) * 3); height: calc(var(--u) * 3); border-radius: 50%; background: var(--ink-3); }
+/* the one headline result, as the board's chip under the strip */
+[data-world="orbit"] .strip.has-impact { border-bottom: 0; }
+[data-world="orbit"] .strip.has-impact > div:last-child { grid-column: 1 / -1; display: flex; align-items: center; gap: calc(var(--u) * 14); padding: calc(var(--u) * 6) 0 0; border-left: 0; }
+[data-world="orbit"] .strip.has-impact > div:last-child .label { margin: 0; }
+[data-world="orbit"] .strip.has-impact > div:last-child p { display: inline-flex; align-items: center; min-height: calc(var(--u) * 34); padding: 0 calc(var(--u) * 14); border-radius: calc(var(--u) * 999); box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--line-2); font: 400 max(11px, calc(var(--u) * 12))/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--good); max-width: none; }
+/* ------------------------------ the one phone mockup (phone-mock.tsx): every app video on the page ------------------------------
+   The hero's and the Solution's phone seen flat: its navy body, metal rim and dark glass (phone3d.ts materials), the
+   island on top. Its sizes come from phone-geometry.ts (inline percentages); the width comes from where it sits. */
+[data-world="orbit"] .pm { position: relative; width: 100%; background: #05060b; box-shadow: 0 calc(var(--u) * 22) calc(var(--u) * 44) calc(var(--u) * -22) rgba(0, 0, 0, .55); }
+/* the metal rim (phone3d.ts's rim, lit from the top left as the 3D phone's key light): a ring about 2 of the body's 172
+   units thick, the black bezel inside it, then the glass */
+[data-world="orbit"] .pm::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; padding: 1.2%; pointer-events: none;
+  background: linear-gradient(150deg, #7a82b8 0%, #3a4068 18%, #262a48 46%, #323856 70%, #5d6597 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+/* the side keys: the action key and the two volume keys on the left, the side key on the right */
+[data-world="orbit"] .pm-keys { position: absolute; inset: 0; pointer-events: none; }
+[data-world="orbit"] .pm-keys::before, [data-world="orbit"] .pm-keys::after { content: ""; position: absolute; width: 1.3%; border-radius: 1px; }
+[data-world="orbit"] .pm-keys::before { right: 100%; top: 17%; height: 30%;
+  background: linear-gradient(#3a4068 0 15%, transparent 15% 30%, #3a4068 30% 62%, transparent 62% 70%, #3a4068 70% 100%); }
+[data-world="orbit"] .pm-keys::after { left: 100%; top: 27%; height: 14%; background: #2d3255; }
+[data-world="orbit"] .pm-glass { position: absolute; z-index: 2; overflow: hidden; background: #0b0d18; box-shadow: 0 0 0 max(.5px, calc(var(--u) * .5)) #000; }
+/* the glass's reflection: a wash with a clean diagonal edge over the top left, and a faint streak further down; a
+   reflection, never a glow (the 3D phone's .phone-sheen is the same light) */
+[data-world="orbit"] .pm-glass::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: linear-gradient(118deg, rgba(255, 255, 255, .085) 0%, rgba(255, 255, 255, .03) 36%, transparent 36.2%),
+    linear-gradient(118deg, transparent 54%, rgba(255, 255, 255, .03) 60%, transparent 66%); }
+[data-world="orbit"] .pm-screen { position: absolute; overflow: hidden; }
+[data-world="orbit"] .pm-screen video { display: block; width: 100%; height: 100%; object-fit: contain; }
+[data-world="orbit"] .pm-status { position: absolute; left: 0; top: 0; display: block; color: #eef0f8; fill: currentColor; }
+[data-world="orbit"] .pm-island { position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); border-radius: 999px; background: #000; pointer-events: none; }
+
+/* ------------------------------ 3a the problem statement: a screen of its own, just the text (Liam, 8 Dec 2026) ------------------------------ */
+/* Large type centred on the night, a measure of about 40 characters. The quieter words in the sources' muted (5.3:1); each part's key words
+   light to ink in turn as the screen scrolls in (statement.tsx: --p from draw-on-scroll, each key's window --a to --b). */
+[data-world="orbit"] .pst { min-height: 100svh; display: grid; place-items: center; padding: calc(var(--u) * 120) calc(var(--u) * 72); }
+[data-world="orbit"] .pst-text { max-width: calc(var(--u) * 1060); margin: 0; font-size: calc(var(--u) * 50); font-weight: 400; line-height: 1.18; letter-spacing: -.024em; color: var(--muted-2); text-wrap: pretty; }
+[data-world="orbit"] .pst-text b { font-weight: inherit; --t: clamp(0, calc((var(--p, 1) - var(--a)) / (var(--b) - var(--a))), 1);
+  color: color-mix(in oklab, var(--ink) calc(var(--t) * 100%), var(--muted-2)); }
+
+/* ------------------------------ 3b competitor analysis: the two tests in numbers, then Duolingo and Knowunity as they are, real voices ------------------------------ */
+[data-world="orbit"] .problem { padding: calc(var(--u) * 88) 0 calc(var(--u) * 84); }
+[data-world="orbit"] .problem .title { grid-column: 1 / 8; margin: calc(var(--u) * 120) 0 0 calc(var(--u) * -3); }
+/* the two tests in numbers, right after the statement and before the title (Liam, 8 Dec 2026): why look at these apps */
+[data-world="orbit"] .pr-stats { grid-column: 1 / 13; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 48); margin: 0; padding: 0; }
+[data-world="orbit"] .pr-n { font-size: calc(var(--u) * 96); line-height: 1; letter-spacing: -.035em; color: var(--being); }
+[data-world="orbit"] .pr-l { margin-top: calc(var(--u) * 16); font-size: max(15px, calc(var(--u) * 22)); line-height: 1.4; color: var(--ink); }
+[data-world="orbit"] .pr-stats .src { margin-top: calc(var(--u) * 8); }
+[data-world="orbit"] .problem .src { font: 400 max(11px, calc(var(--u) * 11))/1.45 var(--mono); letter-spacing: .04em; color: var(--muted-2); }
+/* three kinds of study app, side by side: Duolingo and Knowunity (each the phone's whole screen in the mockup, its three
+   problems beside it and a store review under them), and test-prep apps (a real review). A problem lights while its
+   moment plays (problem-clip.tsx). */
+[data-world="orbit"] .pr-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) calc(var(--u) * 280); column-gap: calc(var(--u) * 48); align-items: stretch; margin: calc(var(--u) * 56) calc(var(--u) * 72) 0; }
+[data-world="orbit"] .pr-col { display: flex; flex-direction: column; }
+[data-world="orbit"] .pr-app { display: grid; grid-template-columns: calc(var(--u) * 170) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: calc(var(--u) * 24); align-items: start; }
+[data-world="orbit"] .pr-app > .pm { grid-row: 1 / 3; }
+[data-world="orbit"] .pr-app > .moments { margin: 0; }
+[data-world="orbit"] .pr-app > .rev { align-self: end; margin-top: calc(var(--u) * 18); }
+[data-world="orbit"] .rev.sm { gap: calc(var(--u) * 12); padding: calc(var(--u) * 18) calc(var(--u) * 20); border-radius: calc(var(--u) * 14); }
+[data-world="orbit"] .rev.sm q { font-size: max(14px, calc(var(--u) * 15)); line-height: 1.4; letter-spacing: 0; }
+[data-world="orbit"] .pr-col > .label { color: var(--ink); margin: 0 0 calc(var(--u) * 18); }
+/* how fast the recording runs between moments */
+[data-world="orbit"] .app .ff { position: absolute; z-index: 1; left: calc(var(--u) * 12); bottom: calc(var(--u) * 12); padding: calc(var(--u) * 6) calc(var(--u) * 10); border-radius: calc(var(--u) * 999); background: rgba(13, 16, 32, .82); color: var(--ink); font: 400 max(11px, calc(var(--u) * 12))/1 var(--mono); letter-spacing: .04em; }
+[data-world="orbit"] .moments { list-style: none; counter-reset: moment; display: grid; gap: calc(var(--u) * 10); margin: calc(var(--u) * 22) 0 0; padding: 0; }
+[data-world="orbit"] .moments li { counter-increment: moment; display: grid; grid-template-columns: calc(var(--u) * 24) minmax(0, 1fr); font-size: max(15px, calc(var(--u) * 17)); line-height: 1.35; color: var(--muted); transition: color .25s ease-out; }
+[data-world="orbit"] .moments li::before { content: counter(moment); font: 400 max(11px, calc(var(--u) * 12))/2 var(--mono); color: var(--muted-2); transition: color .25s ease-out; }
+[data-world="orbit"] .moments li[data-on="yes"] { color: var(--ink); }
+[data-world="orbit"] .moments li[data-on="yes"]::before { color: var(--being); }
+[data-world="orbit"] .app > .src { margin-top: auto; padding-top: calc(var(--u) * 16); }
+[data-world="orbit"] .bank .rev q { font-size: max(15px, calc(var(--u) * 26)); line-height: 1.28; }
+/* Orbit's phone on Today (problem-loop.tsx): on no block since round 3 (Business shows the flat date step instead), kept
+   until Liam decides whether it goes. The loop
+   fills the frame's height, centred, and moves closer as the frame scrolls by (--z about the card's middle and the
+   picture's top, and --ty), so no edge of the frame comes near a row of the screen. */
+[data-world="orbit"] .vis { position: relative; min-height: calc(var(--u) * 470); border-radius: calc(var(--u) * 18); background: var(--panel); overflow: hidden; isolation: isolate; }
+[data-world="orbit"] .vis video { position: absolute; top: 0; left: 50%; display: block; height: 100%; width: auto; max-width: none; aspect-ratio: 1476 / 1668; object-fit: cover; transform: translateX(-50%) translateY(var(--ty, 0%)) scale(var(--z, 1)); transform-origin: 49.55% 0; will-change: transform; backface-visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { [data-world="orbit"] .vis { --z: 1.07; --ty: 0%; } }   /* the middle, until the script measures it */
+/* the sources: links in the type they had, a quiet underline; on hover and focus, the ink and the underline lift */
+[data-world="orbit"] .problem .src a, [data-world="orbit"] .solution .src a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: var(--line-2); transition: color .15s ease-out, text-decoration-color .15s ease-out; }
+[data-world="orbit"] .problem .src a:hover, [data-world="orbit"] .problem .src a:focus-visible, [data-world="orbit"] .solution .src a:hover, [data-world="orbit"] .solution .src a:focus-visible { color: var(--ink); text-decoration-color: currentColor; }
+[data-world="orbit"] .problem .src a:focus-visible, [data-world="orbit"] .solution .src a:focus-visible { outline: 2px solid var(--being); outline-offset: 3px; border-radius: 2px; }
+[data-world="orbit"] .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+[data-world="orbit"] .rev { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; gap: calc(var(--u) * 20); background: var(--panel); border-radius: calc(var(--u) * 18); padding: calc(var(--u) * 38) calc(var(--u) * 44) calc(var(--u) * 34); }
+[data-world="orbit"] .rev q { display: block; font-size: max(15px, calc(var(--u) * 28)); line-height: 1.3; letter-spacing: -.01em; color: var(--ink); quotes: "\201C" "\201D"; }
+[data-world="orbit"] .rev .who { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 8) calc(var(--u) * 14); align-items: center; }
+[data-world="orbit"] .stars { display: inline-flex; gap: calc(var(--u) * 2); }
+[data-world="orbit"] .stars svg { display: block; width: max(13px, calc(var(--u) * 14)); height: max(13px, calc(var(--u) * 14)); fill: var(--being); }
+[data-world="orbit"] .stars svg.off { fill: var(--line-2); }
+/* ------------------------------ 8 challenges (the screens arrive with each challenge's extras) ------------------------------ */
+[data-world="orbit"] .chal { padding: calc(var(--u) * 112) 0 calc(var(--u) * 96); }
+[data-world="orbit"] .chal .intro { grid-column: 1 / 8; margin-top: calc(var(--u) * 22); font-size: max(15px, calc(var(--u) * 20)); color: var(--muted); }
+[data-world="orbit"] .chs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, auto); column-gap: calc(var(--u) * 48); margin: calc(var(--u) * 56) calc(var(--u) * 72) 0; }
+[data-world="orbit"] .ch { display: grid; grid-row: span 2; grid-template-rows: subgrid; border-top: calc(var(--u) * 1) solid var(--ink); padding-top: calc(var(--u) * 20); }
+[data-world="orbit"] .ch-head { display: flex; flex-direction: column; gap: calc(var(--u) * 16); }
+[data-world="orbit"] .ch-num { font: 400 max(11px, calc(var(--u) * 12))/1 var(--mono); letter-spacing: .08em; color: var(--muted); }
+[data-world="orbit"] .ch-title { font-size: calc(var(--u) * 26); line-height: 1.2; letter-spacing: -.012em; padding-right: calc(var(--u) * 24); }
+/* round 4: each challenge is a before and an after, side by side on the panel, a tag and one line under each phone */
+[data-world="orbit"] .ch-shot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 16); margin-top: calc(var(--u) * 22); padding: calc(var(--u) * 20) calc(var(--u) * 16) calc(var(--u) * 22); border-radius: calc(var(--u) * 16); background: var(--panel); }
+[data-world="orbit"] .ch-side { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+[data-world="orbit"] .ch-side .pm { width: min(100%, calc(var(--u) * 160)); }
+[data-world="orbit"] .ch-side figcaption { align-self: stretch; margin-top: calc(var(--u) * 16); }
+/* round 4 (Liam: the framed pills looked bad): the two words plain, no frame; After in Orbit's orange */
+[data-world="orbit"] .ch-side .tag { display: block; height: auto; padding: 0; border-radius: 0; box-shadow: none; margin: 0 0 calc(var(--u) * 8); }
+[data-world="orbit"] .ch-side.after .tag { color: var(--being); }
+[data-world="orbit"] .ch-side p { font-size: max(14px, calc(var(--u) * 15)); line-height: 1.45; color: var(--muted); }
+[data-world="orbit"] .ch-side.after p { color: var(--ink); }
+/* Challenges round 5: two challenges, each a full row (its title on the left, its short story on the right); the second's
+   three examples run across under it, each a visual on the panel ground over its title, what went wrong, and the fix */
+[data-world="orbit"] .chs.two { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: calc(var(--u) * 80); }
+[data-world="orbit"] .chs.two .ch { grid-row: auto; grid-template-rows: none; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: calc(var(--u) * 48); align-items: start; }
+[data-world="orbit"] .chs.two .ch-title { font-size: calc(var(--u) * 34); max-width: 16ch; }
+[data-world="orbit"] .ch-story { margin-top: calc(var(--u) * 30); max-width: 46ch; font-size: max(17px, calc(var(--u) * 21)); line-height: 1.45; color: var(--ink-2); }
+/* Challenge 01's diagram (stall-diagram.tsx): drawn as the page scrolls; --p is how far, each piece draws over its
+   window --a to --b. In the pencil of his look's sketchbook (pencil.ts): loose passes in the sketches' grey-white,
+   paper grain over all of it, notes in the app's hand. White is the studio's agents, orange is me. */
+[data-world="orbit"] .sketch { --pencil: #dfe2ef; grid-column: 1 / -1; position: relative; container-type: inline-size; margin-top: calc(var(--u) * 56); }
+[data-world="orbit"] .sketch .st-h, [data-world="orbit"] .sketch .st-v { position: relative; width: 100%; }
+[data-world="orbit"] .sketch .st-v { display: none; }
+[data-world="orbit"] .sketch .st-h > svg, [data-world="orbit"] .sketch .st-v > svg, [data-world="orbit"] .sketch .fl-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--pencil); stroke-linecap: round; stroke-linejoin: round;
+  -webkit-mask-image: url(/case-studies/orbit/grain.png); mask-image: url(/case-studies/orbit/grain.png); -webkit-mask-size: 100px; mask-size: 100px; }
+[data-world="orbit"] .sketch [data-d] { stroke-dasharray: 1 1.2; stroke-dashoffset: clamp(0, calc((var(--b) - var(--p)) / (var(--b) - var(--a))), 1.05); }
+[data-world="orbit"] .sketch [data-f] { opacity: clamp(0, calc((var(--p) - var(--a)) / .04 + 1), 1); transition: opacity .2s linear; }
+[data-world="orbit"] .sketch .st-guide path { stroke-opacity: .16; }
+[data-world="orbit"] .sketch .st-wall path, [data-world="orbit"] .sketch .st-frame path, [data-world="orbit"] .sketch .st-x path { stroke: var(--ink-3); }
+[data-world="orbit"] .sketch .st-lead path { stroke: var(--ink-3); stroke-opacity: .45; }
+[data-world="orbit"] .sketch .st-mine, [data-world="orbit"] .sketch .st-node.mine path { stroke: var(--being); }
+[data-world="orbit"] .sketch .st-l { position: absolute; white-space: nowrap; }
+[data-world="orbit"] .sketch .st-step { display: flex; flex-direction: column; align-items: center; row-gap: calc(var(--u) * 6); text-align: center; }
+[data-world="orbit"] .sketch .st-stage { font: 400 max(11px, calc(var(--u) * 12))/1.15 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+[data-world="orbit"] .sketch .st-def { width: 7.2em; white-space: normal; font: 600 max(16px, calc(var(--u) * 19))/1.05 var(--or-hand), cursive; color: var(--pencil); opacity: .78; }
+[data-world="orbit"] .sketch .st-note { font: 600 max(19px, calc(var(--u) * 24))/1.1 var(--or-hand), cursive; color: var(--pencil); }
+[data-world="orbit"] .sketch .mine { color: var(--being); }
+[data-world="orbit"] .sketch .an-below { transform: translate(-50%, calc(var(--u) * 18)); }
+[data-world="orbit"] .sketch .an-above { transform: translate(-50%, calc(-100% - var(--u) * 10)); }
+[data-world="orbit"] .sketch .an-left { transform: translate(calc(-100% - var(--u) * 20), -50%); }
+[data-world="orbit"] .sketch .an-left.st-step { align-items: flex-end; text-align: right; transform: translate(calc(-100% - var(--u) * 20), calc(var(--u) * -9)); }
+[data-world="orbit"] .sketch .an-right { transform: translate(calc(var(--u) * 16), -50%); }
+[data-world="orbit"] .sketch .an-right.st-step { align-items: flex-start; text-align: left; transform: translate(calc(var(--u) * 20), calc(var(--u) * -9)); }
+[data-world="orbit"] .sketch .an-below-start { transform: translate(0, calc(var(--u) * 16)); }
+/* Challenge 02's flow (drift-diagram.tsx): the plan's line, the AI's thick line going sideways, mine leading back */
+[data-world="orbit"] .drift .st-plan path { stroke: var(--ink-3); stroke-opacity: .6; }
+[data-world="orbit"] .drift .st-ghost path { stroke: var(--ink-3); stroke-opacity: .4; stroke-dasharray: 5 8; }
+[data-world="orbit"] .sketch .st-key { display: flex; gap: calc(var(--u) * 20); margin: 0 0 calc(var(--u) * 8); font: 400 max(11px, calc(var(--u) * 12))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+[data-world="orbit"] .sketch .st-key span { display: inline-flex; align-items: center; gap: calc(var(--u) * 8); }
+[data-world="orbit"] .sketch .st-key span::before { content: ""; width: calc(var(--u) * 26); height: 3px; border-radius: 2px; background: var(--pencil); }
+[data-world="orbit"] .sketch .st-key .me::before { background: var(--being); }
+[data-world="orbit"] .sketch .st-small { width: 15em; white-space: normal; font-size: max(14px, calc(var(--u) * 15)); line-height: 1.4; color: var(--muted); }
+[data-world="orbit"] .sketch .st-fixed .st-note { display: block; width: 10em; white-space: normal; }
+[data-world="orbit"] .sketch .ex-t, [data-world="orbit"] .sketch .ex-happened, [data-world="orbit"] .sketch .ex-fix { margin: 0; padding: 0; border: 0; }
+/* round 9 (Liam, 8 Dec 2026): Challenge 02 is a task flow. The plan's steps go down the left, the AI's step goes off to
+   the right, marked Corrected with what was wrong and its screen under my pencil, and the corrected step sits back on
+   the plan below it. Wide, the AI's step starts beside the plan step and the corrected one starts halfway down it, so
+   my line leads straight across from one to the other; on a phone they stack, the AI's step indented. */
+[data-world="orbit"] .flow .st-key { margin-bottom: calc(var(--u) * 32); }
+[data-world="orbit"] .fl-stop { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--u) * 112);
+  padding-bottom: calc(var(--u) * 110); }
+[data-world="orbit"] .fl-stop:last-child { padding-bottom: 0; }
+[data-world="orbit"] .sketch .fl-lines { inset: auto; left: 0; top: 0; z-index: 0; pointer-events: none; }
+[data-world="orbit"] .fl-step { position: relative; z-index: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; row-gap: calc(var(--u) * 8);
+  padding: calc(var(--u) * 26) calc(var(--u) * 28) calc(var(--u) * 30); border-radius: calc(var(--u) * 18); background: var(--panel); box-shadow: inset 0 0 0 1px var(--line-2); }
+[data-world="orbit"] .fl-plan { grid-column: 1; grid-row: 1; justify-self: center; align-self: start; width: calc(var(--u) * 210); aspect-ratio: 1; justify-content: center; }
+[data-world="orbit"] .fl-ai { grid-column: 2; grid-row: 1 / span 2; align-self: start; margin-top: calc(var(--u) * 170); box-shadow: inset 0 0 0 1.5px var(--line-2); outline: 1.5px dashed color-mix(in srgb, var(--pencil) 38%, transparent); outline-offset: calc(var(--u) * -8); }
+[data-world="orbit"] .fl-fix { grid-column: 1; grid-row: 2; align-self: start; justify-self: center; width: min(100%, calc(var(--u) * 440)); margin-top: calc(var(--u) * 430); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--being) 55%, transparent); }
+[data-world="orbit"] .fl-t { font-size: max(17px, calc(var(--u) * 21)); line-height: 1.25; font-weight: 600; color: var(--ink); }
+[data-world="orbit"] .fl-head { display: flex; width: 100%; justify-content: space-between; align-items: center; margin-bottom: calc(var(--u) * 10); }
+[data-world="orbit"] .fl-stamp { display: inline-flex; align-items: center; gap: calc(var(--u) * 7); padding: calc(var(--u) * 6) calc(var(--u) * 12) calc(var(--u) * 6) calc(var(--u) * 10);
+  border: 1.5px solid var(--being); border-radius: 999px; font: 400 max(11px, calc(var(--u) * 12))/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--being); }
+[data-world="orbit"] .fl-stamp svg { width: max(10px, calc(var(--u) * 11)); height: max(10px, calc(var(--u) * 11)); fill: none; stroke: var(--being); stroke-width: 2; stroke-linecap: round; }
+[data-world="orbit"] .fl-k { margin-top: calc(var(--u) * 4); color: var(--being); }
+[data-world="orbit"] .sketch .fl-ai .st-small { width: auto; max-width: 34ch; }
+[data-world="orbit"] .sketch .fl-fix .st-note { width: auto; max-width: 18em; }
+[data-world="orbit"] .fl-shot { position: relative; width: 100%; margin: calc(var(--u) * 22) 0 0; }
+[data-world="orbit"] .fl-shot .pm { width: min(62%, calc(var(--u) * 290)); }
+[data-world="orbit"] .fl-shot.doc .dr-doc { width: 72%; }
+[data-world="orbit"] .fl-fix .fl-shot.doc .dr-doc { width: 100%; }
+[data-world="orbit"] .fl-fix .fl-shot .pm { width: min(76%, calc(var(--u) * 290)); }
+[data-world="orbit"] .fl-fix .dr-aside { margin: calc(var(--u) * 10) 0 0; }
+/* my comment, as Figma draws one: a pin dropped on the design, its card beside it, resolved */
+[data-world="orbit"] .rc-pin { position: absolute; z-index: 2; display: grid; place-items: center; width: 32px; height: 32px; transform: translateY(-100%);
+  border-radius: 50% 50% 50% 0; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, .45); pointer-events: none; }
+[data-world="orbit"] .rc-av { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--being); color: var(--night); font: 700 10px/1 var(--sans); letter-spacing: .02em; }
+[data-world="orbit"] .rc-card { position: absolute; z-index: 3; left: calc(min(62%, var(--u) * 290) - var(--u) * 30); width: min(calc(var(--u) * 250), 52%); box-sizing: border-box;
+  padding: 12px 14px 14px; border-radius: 12px; background: #fff; color: #1e1e1e; box-shadow: 0 8px 28px rgba(0, 0, 0, .4), 0 0 0 1px rgba(0, 0, 0, .08); font-family: var(--sans); text-align: left; }
+[data-world="orbit"] .fl-shot.doc .rc-card { left: auto; right: calc(var(--u) * -12); }
+[data-world="orbit"] .rc-head { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+[data-world="orbit"] .rc-who { font: 600 13px/1.2 var(--sans); color: #1e1e1e; }
+[data-world="orbit"] .rc-done { width: 18px; height: 18px; margin-left: auto; fill: none; stroke: #14ae5c; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+[data-world="orbit"] .rc-card .rc-text { margin: 0; font: 400 14px/1.4 var(--sans); color: #1e1e1e; }
+/* each note is a fixed shape, its words sized to it, so the pencil over the earlier one lands on its words at any width */
+[data-world="orbit"] .dr-doc { flex: none; width: 100%; container-type: inline-size; aspect-ratio: 5 / 4; border-radius: calc(var(--u) * 14); background: var(--night); box-shadow: inset 0 0 0 1px var(--line-2); }
+[data-world="orbit"] .dr-doc > .rl, [data-world="orbit"] .dr-doc > .dr-in { display: flex; flex-direction: column; gap: 5cqw; height: 100%; box-sizing: border-box; padding: 9cqw 8cqw 8cqw; }
+[data-world="orbit"] .dr-doc-label { font: 400 max(11px, 3.6cqw)/1.15 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+[data-world="orbit"] .after .dr-doc-label { color: var(--being); }
+[data-world="orbit"] .dr-doc .dr-claim { margin: 0; font-size: 6.6cqw; line-height: 1.3; color: var(--ink); }
+[data-world="orbit"] .before .dr-doc .dr-claim { color: var(--ink-2); }
+[data-world="orbit"] .dr-struck { text-decoration: none; }
+[data-world="orbit"] .dr-src { margin-top: auto; font-size: max(13px, 4.2cqw); color: var(--muted); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: var(--line-2); }
+[data-world="orbit"] .dr-src:hover { color: var(--ink); }
+/* the redlines (redline.tsx): my pencil over the AI's version, each layer drawn in over its window of the stop's scroll,
+   a loop swept round from where the hand starts, a sketch wiped on the way the hand went; the notes in the app's hand */
+[data-world="orbit"] .rl { position: relative; width: 100%; height: 100%; }
+[data-world="orbit"] .rl-pic { display: block; width: 100%; height: 100%; }
+[data-world="orbit"] .rl-l { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; --t: clamp(0, calc((var(--p) - var(--a)) / (var(--b) - var(--a))), 1); }
+[data-world="orbit"] .rl-l.round { -webkit-mask-image: conic-gradient(from var(--from) at var(--cx) var(--cy), #000 calc(var(--t) * 1turn), transparent 0);
+  mask-image: conic-gradient(from var(--from) at var(--cx) var(--cy), #000 calc(var(--t) * 1turn), transparent 0); }
+[data-world="orbit"] .rl-l.wipe { --e: calc((var(--s0) + var(--t) * (var(--s1) - var(--s0))) * 1%);
+  -webkit-mask-image: linear-gradient(var(--dir), #000 var(--e), transparent calc(var(--e) + 2%)); mask-image: linear-gradient(var(--dir), #000 var(--e), transparent calc(var(--e) + 2%)); }
+[data-world="orbit"] .rl-note { position: absolute; font: 600 8.6cqw/1 var(--or-hand), cursive; color: var(--being); white-space: nowrap; pointer-events: none; }
+[data-world="orbit"] .pm-screen:has(> .rl) { container-type: inline-size; }
+[data-world="orbit"] .dr-doc .rl-note { font-size: 7.4cqw; }
+[data-world="orbit"] .rl-note.center { transform: translate(-50%, -50%); }
+[data-world="orbit"] .rl-note.left { transform: translate(-100%, -50%); }
+[data-world="orbit"] .rl-note.right { transform: translateY(-50%); }
+[data-world="orbit"] .st-card { position: absolute; z-index: 1; left: 49.17%; top: 2.59%; width: 25%; margin: 0; }
+[data-world="orbit"] .st-card img { display: block; width: 100%; height: auto; border-radius: calc(var(--u) * 10); }
+[data-world="orbit"] .st-card figcaption { position: absolute; left: calc(100% + var(--u) * 24); top: 50%; transform: translateY(-50%); width: 30ch; line-height: 1.5; }
+@container (max-width: 679px) {
+  [data-world="orbit"] .sketch .st-h { display: none; }
+  [data-world="orbit"] .sketch .st-v { display: block; max-width: 440px; margin: calc(var(--u) * 28) auto 0; }
+  [data-world="orbit"] .st-card { position: relative; left: auto; top: auto; width: min(82%, 320px); margin: 0 auto; }
+  [data-world="orbit"] .st-card img { box-shadow: 0 0 0 1px var(--line-2); }
+  [data-world="orbit"] .fl-stop { grid-template-columns: minmax(0, 1fr); row-gap: 44px; padding-bottom: 52px; }
+  [data-world="orbit"] .fl-plan, [data-world="orbit"] .fl-ai, [data-world="orbit"] .fl-fix { grid-column: 1; grid-row: auto; }
+  [data-world="orbit"] .fl-plan { justify-self: start; width: 50%; aspect-ratio: auto; }
+  [data-world="orbit"] .fl-ai { margin: 0 0 0 14%; }
+  [data-world="orbit"] .fl-fix { justify-self: stretch; width: auto; margin: 0 14% 0 0; }
+  [data-world="orbit"] .fl-fix .fl-shot .pm { width: 60%; }
+  [data-world="orbit"] .fl-step { padding: 16px 14px 18px; border-radius: 14px; }
+  [data-world="orbit"] .fl-ai { outline-offset: -5px; }
+  [data-world="orbit"] .fl-shot .pm { width: 60%; }
+  [data-world="orbit"] .rc-card { left: auto; right: -8px; width: 58%; padding: 9px 10px 10px; }
+  [data-world="orbit"] .rc-head { gap: 6px; }
+  [data-world="orbit"] .rc-card .rc-av { width: 20px; height: 20px; font-size: 9px; }
+  [data-world="orbit"] .rc-who { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  [data-world="orbit"] .rc-card .rc-text { font-size: 13px; }
+  [data-world="orbit"] .fl-shot.doc .dr-doc { width: 100%; }
+  [data-world="orbit"] .fl-shot.doc { padding-bottom: 70px; }
+  [data-world="orbit"] .fl-shot.doc .rc-card { top: auto !important; bottom: 0; left: auto; right: -6px; }
+  [data-world="orbit"] .sketch .st-v .st-small { width: 12.5em; }
+  [data-world="orbit"] .sketch .st-v .st-drift .st-note, [data-world="orbit"] .sketch .st-v .st-fixed .st-note { display: block; width: 9em; white-space: normal; text-align: left; }
+  [data-world="orbit"] .stall .st-v .st-note.mine { white-space: normal; width: 8em; text-align: right; }
+  [data-world="orbit"] .st-card figcaption { position: static; transform: none; width: auto; margin-top: calc(var(--u) * 12); }
+}
+[data-world="orbit"] .step { padding-top: calc(var(--u) * 18); }
+[data-world="orbit"] .step .k { font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+[data-world="orbit"] .step p { font-size: max(15px, calc(var(--u) * 16)); line-height: 1.55; color: var(--muted); margin-top: calc(var(--u) * 10); }
+[data-world="orbit"] .step.res { margin-top: calc(var(--u) * 18); padding-top: calc(var(--u) * 16); border-top: calc(var(--u) * 1) solid var(--line-2); }
+[data-world="orbit"] .step.res .k { color: var(--ink); }
+[data-world="orbit"] .step.res p { font-size: max(15px, calc(var(--u) * 20)); line-height: 1.32; color: var(--ink); }
+/* ------------------------------ 9 impact ------------------------------ */
+[data-world="orbit"] .outcome { padding: calc(var(--u) * 96) 0; }
+[data-world="orbit"] .outcome .display { margin-top: calc(var(--u) * 32); }
+[data-world="orbit"] .outcome .row-cta { margin-top: calc(var(--u) * 40); }
+/* ------------------------------ 10 next: Nordic Logic peeks in, in its Daylight (as at the foot of Pulse) ------------------------------ */
+[data-world="orbit"] .f.next { height: calc(var(--u) * 630); background: var(--panel); }
+[data-world="orbit"] .nl { position: absolute; left: 0; right: 0; top: calc(var(--u) * 64); bottom: calc(var(--u) * -40); background: #f9f9f8; color: #0c1116; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
+[data-world="orbit"] .nl-text { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 72); width: calc(var(--u) * 520); }
+[data-world="orbit"] .nl-next { display: flex; align-items: center; gap: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #5a6672; }
+[data-world="orbit"] .nl-next i { display: block; width: calc(var(--u) * 80); height: calc(var(--u) * 1); background: #d4d0c9; }
+[data-world="orbit"] .nl-title { font-size: calc(var(--u) * 72); line-height: .95; letter-spacing: -.025em; color: rgba(12,17,22,.55); margin-top: calc(var(--u) * 150); }
+[data-world="orbit"] .nl-line { font-size: max(15px, calc(var(--u) * 20)); line-height: 1.4; color: #363b40; margin-top: calc(var(--u) * 18); max-width: 30ch; }
+[data-world="orbit"] .nl-frame { position: absolute; left: calc(var(--u) * 640); top: calc(var(--u) * 72); width: calc(var(--u) * 728); height: calc(var(--u) * 560); border-radius: calc(var(--u) * 20); overflow: hidden; background: #efedeb; box-shadow: 0 0 0 calc(var(--u) * 1) #e4e1dc; }
+[data-world="orbit"] .nl-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
+
+/* ------------------------------ 4 solution: one floating phone, one reel (solution.tsx) ------------------------------ */
+/* From 1100 px: the opening and the four steps scroll in the left column; the phone stays in the right one (sticky, centred
+   below the site's nav, as tall as the screen allows) and plays one reel. The step under the reading line is lit. */
+[data-world="orbit"] .solution { padding: calc(var(--u) * 112) 0 calc(var(--u) * 140); }
+[data-world="orbit"] .sol { display: grid; grid-template-columns: calc(var(--u) * 560) minmax(0, 1fr); column-gap: calc(var(--u) * 96); padding: 0 calc(var(--u) * 72); }
+[data-world="orbit"] .sol-steps { grid-column: 1; grid-row: 1; }
+[data-world="orbit"] .sol-open { min-height: 56svh; }
+[data-world="orbit"] .sol-open .title { margin-left: calc(var(--u) * -3); }
+[data-world="orbit"] .sol-open .display { margin-top: calc(var(--u) * 40); max-width: 16ch; }
+[data-world="orbit"] .solution .src { font: 400 max(11px, calc(var(--u) * 11))/1.45 var(--mono); letter-spacing: .04em; color: var(--muted-2); }
+[data-world="orbit"] .sol-open .src { margin-top: calc(var(--u) * 20); }
+/* round 6: each part says "Problem:" and the problem plainly; the solution follows, big; the goal in the Problem's numbers */
+[data-world="orbit"] .sol-prob, [data-world="orbit"] .sol-goal { margin: calc(var(--u) * 18) 0 0; font-size: max(16px, calc(var(--u) * 20)); line-height: 1.35; color: var(--ink-2); max-width: 30ch; }
+[data-world="orbit"] .sol-prob .k, [data-world="orbit"] .sol-goal .k { font-weight: 500; color: var(--ink); }
+[data-world="orbit"] .sol-open .sol-prob { margin-top: calc(var(--u) * 40); }
+[data-world="orbit"] .sol-open .sol-prob + .display { margin-top: calc(var(--u) * 14); }
+[data-world="orbit"] .sol-open .display + .sol-goal { margin-top: calc(var(--u) * 28); }
+[data-world="orbit"] .sol-goal { margin-top: calc(var(--u) * 10); }
+[data-world="orbit"] .sol-today { margin: calc(var(--u) * 6) 0 0; max-width: 40ch; font-size: max(14px, calc(var(--u) * 15)); line-height: 1.4; color: var(--muted); }
+[data-world="orbit"] .sol-step { min-height: max(calc(var(--u) * 440), 52svh); border-top: calc(var(--u) * 1) solid var(--line); padding-top: calc(var(--u) * 64); }
+/* the step on the phone: its caption in ink; the others' captions quiet (still AA: muted is 7:1 on the night) */
+[data-world="orbit"] .sol-step .cap6 { color: var(--muted); transition: color .5s var(--settle); }
+[data-world="orbit"] .sol-step[data-on="yes"] .cap6 { color: var(--ink); }
+[data-world="orbit"] .sol-step:last-child { min-height: 64svh; }
+[data-world="orbit"] .sol-n { font: 400 max(11px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; color: var(--being); }
+[data-world="orbit"] .cap6 { margin-top: calc(var(--u) * 18); font-size: calc(var(--u) * 34); font-weight: 400; line-height: 1.12; letter-spacing: -.014em; }
+[data-world="orbit"] .chipr { margin-top: calc(var(--u) * 34); padding: calc(var(--u) * 20) calc(var(--u) * 22) calc(var(--u) * 18); border-radius: calc(var(--u) * 16); background: var(--panel); box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--line); max-width: calc(var(--u) * 480); }
+[data-world="orbit"] .chipr .label { color: var(--being); display: flex; gap: calc(var(--u) * 8); align-items: center; }
+[data-world="orbit"] .chipr .label .ic { width: calc(var(--u) * 14); height: calc(var(--u) * 14); }
+[data-world="orbit"] .chipr .chip-line { margin-top: calc(var(--u) * 12); font-size: max(15px, calc(var(--u) * 19)); line-height: 1.38; }
+[data-world="orbit"] .chipr .src { margin-top: calc(var(--u) * 12); }
+[data-world="orbit"] .sol-pin { --sol-h: min(calc(100svh - 140px), calc(var(--u) * 860)); grid-column: 2; grid-row: 1; align-self: start; position: sticky; top: max(116px, calc((100svh - var(--sol-h)) / 2)); height: var(--sol-h); }
+[data-world="orbit"] .sol-pin .sol-stage { position: absolute; inset: 0; }
+/* the four steps' loops, stacked on the glass: the step's own one shows, the rest wait, a soft cross-fade between them */
+[data-world="orbit"] .sol-loops { position: absolute; inset: 0; }
+[data-world="orbit"] .sol-loop { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .35s ease-out; }
+[data-world="orbit"] .sol-loop[data-on="yes"] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { [data-world="orbit"] .sol-loop { transition: none; } }
+/* each step's own loop in the flat mockup: only below 1100 px, where no phone is pinned */
+[data-world="orbit"] .sol-mob { display: none; }
+[data-world="orbit"] .sol-fill { display: block; }
+
+/* ------------------------------ 5 character (character.tsx) ------------------------------ */
+/* Character, round 4: the persona board, then the moods, then the link to his page. Orbit's own lines on the board are
+   Caveat (his hand); the tiles are on the ink ground (#171a2e, the board's --ink, O5 / R1). */
+[data-world="orbit"] .character { --ground: #171a2e; padding: calc(var(--u) * 112) 0 calc(var(--u) * 40); }
+[data-world="orbit"] .chr-head .title { grid-column: 1 / 7; }
+[data-world="orbit"] .chr-head .display { grid-column: 7 / 13; margin-top: calc(var(--u) * 14); }
+/* the persona board: a brainstorm that reads left to right, four stations joined by pencil arrows, on a dotted panel */
+[data-world="orbit"] .pboard { display: grid; row-gap: calc(var(--u) * 40); margin: calc(var(--u) * 96) calc(var(--u) * 72) 0; padding: calc(var(--u) * 44) calc(var(--u) * 44) calc(var(--u) * 48); border-radius: calc(var(--u) * 24); background: radial-gradient(circle, rgba(238, 240, 248, .07) 1px, transparent 1.4px) 0 0 / calc(var(--u) * 22) calc(var(--u) * 22), var(--panel); }
+/* round 5: three rows, read top to bottom: who he could have been, who he is, how he got his look */
+[data-world="orbit"] .pb-row > .label { margin: 0 0 calc(var(--u) * 20); }
+[data-world="orbit"] .pb-persona, [data-world="orbit"] .pb-look { padding-top: calc(var(--u) * 36); border-top: 1px dashed var(--line-2); }
+[data-world="orbit"] .pb-persona { display: grid; grid-template-columns: calc(var(--u) * 190) calc(var(--u) * 56) minmax(0, 1fr) calc(var(--u) * 56) calc(var(--u) * 200); align-items: start; }
+[data-world="orbit"] .pb-options { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1.2fr repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 22); align-items: stretch; }
+[data-world="orbit"] .pb-options .pb-card + .pb-card { margin-top: 0; }
+[data-world="orbit"] .pb-card s { text-decoration-color: var(--muted); text-decoration-thickness: 1px; }
+[data-world="orbit"] .pb-card .pb-say { display: block; margin-top: calc(var(--u) * 10); font-size: max(17px, calc(var(--u) * 21)); }
+[data-world="orbit"] .pb-why { display: block; margin: calc(var(--u) * 10) 0 0; font-size: max(13px, calc(var(--u) * 14)); line-height: 1.35; color: var(--ink-2); }
+[data-world="orbit"] .pb-card.other .pb-tag { color: var(--ink-2); }
+/* his look (round 6): a rough sketchbook of the looks he had and lost on the left, pieces overlapping, tilted, some
+   traced in pencil, some half inked, some in colour, a chalk loop round what was wrong or a cross through it, each with a
+   note in the app's hand; on the right, today's Orbit big on his own ground. Plenty of empty space round both. */
+[data-world="orbit"] .pb-look { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--u) * 430); column-gap: calc(var(--u) * 64); align-items: start; }
+[data-world="orbit"] .pb-look > .label { grid-column: 1 / -1; }
+[data-world="orbit"] .lk-book { position: relative; list-style: none; margin: 0; padding: 0; height: calc(var(--u) * 680); }
+[data-world="orbit"] .lk-sk { position: absolute; left: calc(var(--u) * var(--x)); top: calc(var(--u) * var(--y)); width: calc(var(--u) * var(--w)); transform: rotate(var(--r)); }
+[data-world="orbit"] .lk-sk figure { margin: 0; }
+[data-world="orbit"] .lk-img { position: relative; }
+[data-world="orbit"] .lk-img img { display: block; width: 100%; height: auto; }
+[data-world="orbit"] .lk-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(var(--u) * 4) calc(var(--u) * 10); margin-top: calc(var(--u) * 2); font: 600 max(19px, calc(var(--u) * 24))/1.15 var(--or-hand), cursive; color: #dfe2ef; }
+[data-world="orbit"] .lk-note q { quotes: "\201C" "\201D"; }
+[data-world="orbit"] .lk-note .k, [data-world="orbit"] .lk-final .k { font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+[data-world="orbit"] .lk-sk[data-id="wave"] .lk-img img, [data-world="orbit"] .lk-sk[data-id="burst"] .lk-img img { opacity: .9; }
+[data-world="orbit"] .lk-final { margin: calc(var(--u) * 12) 0 0; }
+[data-world="orbit"] .lk-stage { aspect-ratio: 1; border-radius: calc(var(--u) * 22); overflow: clip; background: #171a2e; box-shadow: 0 0 0 1px var(--line); }
+[data-world="orbit"] .lk-stage video, [data-world="orbit"] .lk-stage img { display: block; width: 100%; height: 100%; object-fit: cover; }
+[data-world="orbit"] .lk-final figcaption { display: grid; justify-items: start; row-gap: calc(var(--u) * 8); margin-top: calc(var(--u) * 18); }
+[data-world="orbit"] .lk-final .lk-final-tag { font-weight: 600; color: var(--being); }
+[data-world="orbit"] .lk-final .pb-t { font-size: max(18px, calc(var(--u) * 26)); }
+[data-world="orbit"] .lk-final .pb-why { margin: 0; font-size: max(15px, calc(var(--u) * 17)); }
+[data-world="orbit"] .pb-st > .label { margin: 0 0 calc(var(--u) * 20); }
+[data-world="orbit"] .pb-st ul { list-style: none; margin: 0; padding: 0; }
+[data-world="orbit"] .pb-arrow { width: calc(var(--u) * 52); height: calc(var(--u) * 34); margin-top: calc(var(--u) * 58); fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* 1 · which sibling: his pick circled in the app's pencil (the loop it draws round a question), the other set aside */
+[data-world="orbit"] .pb-card { position: relative; padding: calc(var(--u) * 16) calc(var(--u) * 18) calc(var(--u) * 18); border-radius: calc(var(--u) * 14); background: rgba(238, 240, 248, .04); border: 1px solid var(--line); }
+[data-world="orbit"] .pb-card + .pb-card { margin-top: calc(var(--u) * 28); }
+[data-world="orbit"] .pb-tag { font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--being); margin: 0 0 calc(var(--u) * 10); }
+[data-world="orbit"] .pb-t { font-size: max(15px, calc(var(--u) * 19)); line-height: 1.25; color: var(--ink); }
+[data-world="orbit"] .pb-card.other { opacity: .5; }
+[data-world="orbit"] .pb-card.other .pb-t { text-decoration: line-through; text-decoration-color: var(--muted); text-decoration-thickness: 1px; }
+[data-world="orbit"] .pb-loop { position: absolute; inset: calc(var(--u) * -12) calc(var(--u) * -10); width: calc(100% + var(--u) * 20); height: calc(100% + var(--u) * 24); fill: none; stroke: var(--being); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+/* 2 · traits: pinned notes, a little askew; under them one of the app's own sketches (its dark ground melts into the panel) */
+[data-world="orbit"] .pb-traits ul { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--u) * 10); }
+[data-world="orbit"] .pb-traits li { padding: calc(var(--u) * 8) calc(var(--u) * 14); border-radius: 999px; border: 1px solid var(--line-2); font-size: max(14px, calc(var(--u) * 16)); color: var(--ink); background: var(--ground); }
+[data-world="orbit"] .pb-traits li:nth-child(1) { transform: rotate(-2deg); }
+[data-world="orbit"] .pb-traits li:nth-child(2) { transform: rotate(1.5deg); margin-left: calc(var(--u) * 14); }
+[data-world="orbit"] .pb-traits li:nth-child(3) { transform: rotate(-1deg); margin-left: calc(var(--u) * 4); }
+[data-world="orbit"] .pb-traits li:nth-child(4) { transform: rotate(2deg); margin-left: calc(var(--u) * 18); }
+[data-world="orbit"] .pb-traits li:nth-child(5) { transform: rotate(-1.5deg); margin-left: calc(var(--u) * 6); }
+[data-world="orbit"] .pb-sketch { display: block; width: calc(100% + var(--u) * 40); height: auto; margin: calc(var(--u) * 26) 0 0 calc(var(--u) * -14); mix-blend-mode: lighten; opacity: .6; pointer-events: none; }
+/* 3 · what he says: each moment, his pose for it, and his line in his own hand */
+[data-world="orbit"] .pb-moments ul { display: grid; row-gap: calc(var(--u) * 28); }
+[data-world="orbit"] .pb-moments li { display: grid; row-gap: calc(var(--u) * 8); }
+[data-world="orbit"] .pb-moments .k { font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+[data-world="orbit"] .pb-say { font-family: var(--or-hand), cursive; font-weight: 600; font-size: max(19px, calc(var(--u) * 25)); line-height: 1.12; color: var(--ink); align-self: start; margin-top: calc(var(--u) * 4); }
+/* 4 · he never: struck out with the pencil */
+[data-world="orbit"] .pb-never ul { display: grid; row-gap: calc(var(--u) * 14); }
+[data-world="orbit"] .pb-never li { display: grid; grid-template-columns: calc(var(--u) * 26) minmax(0, 1fr); font-size: max(14px, calc(var(--u) * 16)); line-height: 1.35; color: var(--ink-2); }
+[data-world="orbit"] .pb-never li::before { content: ""; width: calc(var(--u) * 16); height: 2px; margin-top: .62em; border-radius: 2px; background: var(--being); transform: rotate(-8deg); }
+
+/* Orbit, live (round 10): his own character page in a window, the moods' place; it lays itself out at the frame's size */
+[data-world="orbit"] .live { margin: calc(var(--u) * 110) calc(var(--u) * 72) 0; }
+[data-world="orbit"] .live-frame { position: relative; height: calc(var(--u) * 600); border-radius: calc(var(--u) * 20); overflow: hidden; background: var(--night) url(/case-studies/orbit/poses/calm.png) 50% 34% / auto 32% no-repeat; }
+[data-world="orbit"] .live-frame::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
+[data-world="orbit"] .live-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--night); }
+[data-world="orbit"] .live figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(var(--u) * 8) calc(var(--u) * 20); margin-top: calc(var(--u) * 20); }
+[data-world="orbit"] .live-line { font-size: max(14px, calc(var(--u) * 16)); line-height: 1.45; color: var(--ink-2); }
+
+/* ------------------------------ the app's screens, flat (app-screen.tsx): Business, How it was built, Impact ------------------------------ */
+[data-world="orbit"] .scr { margin: 0; }
+[data-world="orbit"] .scr figcaption { margin-top: calc(var(--u) * 16); }
+
+/* ------------------------------ 6 personalization (personal.tsx): four moments, each a phone with its number, title and words ------------------------------ */
+[data-world="orbit"] .personal { padding: calc(var(--u) * 112) 0 calc(var(--u) * 96); }
+[data-world="orbit"] .pz { margin: 0 calc(var(--u) * 72); }
+[data-world="orbit"] .personal .title { margin-left: calc(var(--u) * -3); }
+[data-world="orbit"] .personal .display { margin-top: calc(var(--u) * 28); text-wrap: balance; }
+[data-world="orbit"] .pz-steps { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: calc(var(--u) * 40); margin: calc(var(--u) * 44) 0 0; padding: 0; }
+[data-world="orbit"] .pz-step { display: flex; flex-direction: column; }
+[data-world="orbit"] .pz-step .scr { margin: 0; padding: calc(var(--u) * 18) 0; border-radius: calc(var(--u) * 16); background: var(--panel); display: flex; justify-content: center; }
+[data-world="orbit"] .pz-step .pm { width: calc(var(--u) * 178); }
+[data-world="orbit"] .pz-n { margin-top: calc(var(--u) * 22); font: 400 max(11px, calc(var(--u) * 12))/1 var(--mono); letter-spacing: .08em; color: var(--muted); }
+[data-world="orbit"] .pz-t { margin-top: calc(var(--u) * 12); font-size: max(17px, calc(var(--u) * 21)); line-height: 1.25; letter-spacing: -.01em; color: var(--ink); }
+[data-world="orbit"] .pz-p { margin-top: calc(var(--u) * 10); font-size: max(14px, calc(var(--u) * 15)); line-height: 1.5; color: var(--muted); }
+
+/* ------------------------------ 7 how it was built (built.tsx): the words, then the lab and the app, both moving ------------------------------ */
+[data-world="orbit"] .built { padding: calc(var(--u) * 112) 0 calc(var(--u) * 96); }
+[data-world="orbit"] .bt { margin: 0 calc(var(--u) * 72); }
+/* the words in two columns (the line left, the studio story and the counts right), then the proof row under them */
+[data-world="orbit"] .bt-text { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--u) * 96); align-items: start; }
+[data-world="orbit"] .bt-text .title, [data-world="orbit"] .bt-text .display { grid-column: 1; }
+[data-world="orbit"] .bt-text .studio, [data-world="orbit"] .bt-text .repo { grid-column: 2; }
+/* round 7: the words start level with the title, and the counts end level with the line */
+[data-world="orbit"] .bt-text { grid-template-rows: auto auto; }
+[data-world="orbit"] .bt-text .studio { grid-row: 1 / 3; margin-top: calc(var(--u) * 18); align-self: start; }
+[data-world="orbit"] .bt-text .repo { grid-row: 1 / 3; margin: 0 0 calc(var(--u) * 12); align-self: end; }
+[data-world="orbit"] .built .title { margin-left: calc(var(--u) * -3); }
+[data-world="orbit"] .built .display { margin-top: calc(var(--u) * 36); }
+[data-world="orbit"] .studio { margin-top: calc(var(--u) * 30); max-width: 44ch; font-size: max(15px, calc(var(--u) * 19)); line-height: 1.45; color: var(--muted); }
+[data-world="orbit"] .repo { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 10) calc(var(--u) * 28); margin-top: calc(var(--u) * 56); }
+[data-world="orbit"] .repo b { font-weight: 400; color: var(--ink); }
+[data-world="orbit"] .bt-one { margin-top: calc(var(--u) * 64); }
+/* the studio's team as a window: its own dark ground, a thin edge, whole at its own shape */
+[data-world="orbit"] .bt-shot { margin: 0; }
+[data-world="orbit"] .bt-shot img { display: block; width: 100%; height: auto; border-radius: calc(var(--u) * 16); box-shadow: 0 0 0 1px var(--line-2); background: #0b0e1a; }
+[data-world="orbit"] .bt-shot img.bt-phone { max-width: 560px; }
+[data-world="orbit"] .bt-shot figcaption { display: grid; row-gap: calc(var(--u) * 8); margin-top: calc(var(--u) * 16); }
+[data-world="orbit"] .bt-line { max-width: 40ch; font-size: max(15px, calc(var(--u) * 17)); line-height: 1.45; color: var(--ink-2); }
+[data-world="orbit"] .strip-days { margin-top: calc(var(--u) * 72); }
+[data-world="orbit"] .strip-days .st-bar { stroke: var(--ink); }
+[data-world="orbit"] .strip-days .st-bracket path { stroke: var(--ink-3); }
+[data-world="orbit"] .strip-days .st-def { width: 9em; }
+[data-world="orbit"] .strip-days .st-v .st-studio { width: 9em; white-space: normal; }
+
+/* ------------------------------ 9 impact's visual (outcome-visual.tsx): three classes, each playing; it sits in Impact's grid ------------------------------ */
+/* round 4 (an approved cut): the three classes are a smaller row beside the lines, not a big row under them, so Impact
+   fits one screen; the lines and the link keep the left, the row sits on the right, top to the title */
+[data-world="orbit"] .outcome .g12 > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; column-gap: calc(var(--u) * 56); }
+[data-world="orbit"] .outcome .g12 > div > :not(.ov) { grid-column: 1; }
+[data-world="orbit"] .ov { grid-column: 2; grid-row: 1 / -1; align-self: start; list-style: none; display: grid; grid-template-columns: repeat(3, calc(var(--u) * 148)); column-gap: calc(var(--u) * 24); margin: calc(var(--u) * 12) 0 0; padding: 0; }
+[data-world="orbit"] .ov .scr figcaption { margin-top: calc(var(--u) * 12); font-size: max(11px, calc(var(--u) * 11)); line-height: 1.4; }
+
+/* ------------------------------ phones and tablets (< 1100px): the board's phone frames ------------------------------ */
+@container (max-width: 1099px) {
+  [data-world="orbit"] .g12 { grid-template-columns: minmax(0, 1fr); padding: 0 calc(var(--u) * 16); }
+  [data-world="orbit"] .g12 > * { grid-column: 1 / -1 !important; }
+  [data-world="orbit"] .title { font-size: calc(var(--u) * 44); }
+  [data-world="orbit"] .display { font-size: calc(var(--u) * 28); }
+  [data-world="orbit"] .hero { height: auto; padding: calc(var(--u) * 100) calc(var(--u) * 16) calc(var(--u) * 32); }
+  [data-world="orbit"] .hero-head { position: static; display: block; }
+  [data-world="orbit"] .hero .title { font-size: calc(var(--u) * 64); margin-top: calc(var(--u) * 14) !important; }
+  [data-world="orbit"] .hero-right { display: block; padding: 0; }
+  [data-world="orbit"] .hero-line { font-size: max(15px, calc(var(--u) * 20)); margin-top: calc(var(--u) * 14); max-width: none; }
+  [data-world="orbit"] .hero-right .btn { margin-top: calc(var(--u) * 20); }
+  /* the board's Mobile 390 frame: the scene under the words, the full width of the frame; three cards; Orbit above the phone */
+  [data-world="orbit"] .hero-scene { --hero-layout: phone; position: relative; inset: auto; width: calc(var(--u) * 390); height: calc(var(--u) * 780); margin: calc(var(--u) * 110) calc(var(--u) * -16) 0; }
+  [data-world="orbit"] .hero-stage, [data-world="orbit"] .hero-cards { left: 0; top: calc(var(--u) * 130); width: calc(var(--u) * 390); height: calc(var(--u) * 650); }
+  [data-world="orbit"] .hero-orbit-box { left: 0; top: calc(var(--u) * -90); width: calc(var(--u) * 390); height: calc(100% + var(--u) * 90); }
+  [data-world="orbit"] .hero-phone-hit { left: calc(var(--u) * 75); top: calc(var(--u) * 170); width: calc(var(--u) * 240); height: calc(var(--u) * 500); border-radius: calc(var(--u) * 36); }
+  [data-world="orbit"] .hero-still { left: 0; top: calc(var(--u) * -90); width: calc(var(--u) * 390); height: calc(var(--u) * 870); }
+  [data-world="orbit"] .hero-card[data-only="desktop"] { display: none; }
+  [data-world="orbit"] .glance { padding: calc(var(--u) * 24) calc(var(--u) * 16); }
+  [data-world="orbit"] .strip { margin: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  [data-world="orbit"] .strip > div { padding: calc(var(--u) * 18) calc(var(--u) * 12) calc(var(--u) * 18) 0; border-left: 0; border-top: calc(var(--u) * 1) solid var(--line); }
+  [data-world="orbit"] .strip > div:nth-child(-n + 2) { border-top: 0; }
+  [data-world="orbit"] .strip > div:nth-child(3) { grid-column: 1 / -1; }
+  [data-world="orbit"] .strip.has-impact > div:last-child { flex-wrap: wrap; padding-top: calc(var(--u) * 16); }
+  [data-world="orbit"] .strip p, [data-world="orbit"] .tools { font-size: max(15px, calc(var(--u) * 15)); }
+  [data-world="orbit"] .pst { padding: calc(var(--u) * 72) calc(var(--u) * 20); }
+  [data-world="orbit"] .pst-text { font-size: max(25px, calc(var(--u) * 28)); line-height: 1.24; letter-spacing: -.018em; }
+  [data-world="orbit"] .problem { padding: calc(var(--u) * 64) 0; }
+  [data-world="orbit"] .problem .title { margin: calc(var(--u) * 64) 0 0; }
+  [data-world="orbit"] .pr-stats { grid-column: 1 / -1; column-gap: calc(var(--u) * 16); }
+  [data-world="orbit"] .pr-n { font-size: calc(var(--u) * 48); }
+  [data-world="orbit"] .pr-l { font-size: 17px; }
+  /* below 1100: each app a row, its phone beside its problems; its review under both */
+  [data-world="orbit"] .pr-row { display: block; margin: calc(var(--u) * 40) calc(var(--u) * 16) 0; }
+  [data-world="orbit"] .pr-col + .pr-col { margin-top: calc(var(--u) * 40); }
+  [data-world="orbit"] .pr-app { grid-template-columns: 44% minmax(0, 1fr); grid-template-rows: auto; column-gap: calc(var(--u) * 16); align-items: center; }
+  [data-world="orbit"] .pr-app > .pm { grid-row: auto; }
+  [data-world="orbit"] .pr-app > .rev { grid-column: 1 / -1; margin-top: calc(var(--u) * 20); }
+  [data-world="orbit"] .moments { margin: 0; gap: calc(var(--u) * 14); }
+  [data-world="orbit"] .moments li { font-size: 15px; grid-template-columns: calc(var(--u) * 18) minmax(0, 1fr); }
+  [data-world="orbit"] .bank .rev q { font-size: max(15px, calc(var(--u) * 18)); }
+  [data-world="orbit"] .rev { display: block; padding: calc(var(--u) * 22) calc(var(--u) * 20) calc(var(--u) * 20); }
+  [data-world="orbit"] .rev q { font-size: max(15px, calc(var(--u) * 18)); line-height: 1.4; letter-spacing: 0; }
+  [data-world="orbit"] .rev .who { margin-top: calc(var(--u) * 16); }
+  /* the Solution below 1100 px: the opening, then the one phone (floating, playing the reel), then the steps */
+  [data-world="orbit"] .solution { padding: calc(var(--u) * 64) 0; }
+  [data-world="orbit"] .sol { display: flex; flex-direction: column; padding: 0 calc(var(--u) * 16); }
+  [data-world="orbit"] .sol-steps { display: contents; }
+  [data-world="orbit"] .sol-open { order: 0; min-height: 0; padding-bottom: 0; }
+  [data-world="orbit"] .sol-pin { display: none; }
+  [data-world="orbit"] .sol-mob { display: block; width: 58%; margin: calc(var(--u) * 20) auto calc(var(--u) * 4); }
+  [data-world="orbit"] .sol-step { order: 2; }
+  [data-world="orbit"] .sol-open .display { margin-top: calc(var(--u) * 16); }
+  [data-world="orbit"] .sol-step, [data-world="orbit"] .sol-step:last-child { display: block; min-height: 0; border-top: 0; padding: 0; margin-top: calc(var(--u) * 48); }
+  [data-world="orbit"] .cap6 { font-size: calc(var(--u) * 26); margin-top: calc(var(--u) * 10); }
+  [data-world="orbit"] .sol-step .cap6 { color: var(--ink); }
+  [data-world="orbit"] .chipr { max-width: none; margin-top: calc(var(--u) * 18); }
+  [data-world="orbit"] .chipr .chip-line { font-size: max(15px, calc(var(--u) * 16)); }
+  [data-world="orbit"] .chal { padding: calc(var(--u) * 64) 0 calc(var(--u) * 56); }
+  [data-world="orbit"] .chal .intro { margin-top: calc(var(--u) * 14); }
+  [data-world="orbit"] .chs { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: calc(var(--u) * 48); margin: calc(var(--u) * 32) calc(var(--u) * 16) 0; }
+  [data-world="orbit"] .ch { grid-row: auto; grid-template-rows: none; }
+  [data-world="orbit"] .ch-title { font-size: calc(var(--u) * 24); }
+  [data-world="orbit"] .chs.two { row-gap: calc(var(--u) * 56); }
+  [data-world="orbit"] .chs.two .ch { grid-template-columns: minmax(0, 1fr); }
+  [data-world="orbit"] .chs.two .ch-title { font-size: calc(var(--u) * 26); }
+  [data-world="orbit"] .ch-story { margin-top: calc(var(--u) * 14); }
+  [data-world="orbit"] .sketch { margin-top: calc(var(--u) * 28); }
+  [data-world="orbit"] .outcome { padding: calc(var(--u) * 64) 0; }
+  [data-world="orbit"] .f.next { height: auto; padding-bottom: calc(var(--u) * 40); }
+  [data-world="orbit"] .nl { position: relative; inset: auto; display: block; padding: calc(var(--u) * 40) calc(var(--u) * 16) calc(var(--u) * 24); margin-top: calc(var(--u) * 24); }
+  [data-world="orbit"] .nl-text { position: static; width: auto; }
+  [data-world="orbit"] .nl-title { font-size: calc(var(--u) * 48); margin-top: calc(var(--u) * 24); }
+  [data-world="orbit"] .nl-line { margin-top: calc(var(--u) * 16); }
+  [data-world="orbit"] .nl-frame { position: relative; left: auto; top: auto; width: 100%; height: calc(var(--u) * 240); margin-top: calc(var(--u) * 28); }
+  /* Business, How it was built and Impact below 1100: the words, then the screens; the flow runs down */
+  [data-world="orbit"] .personal, [data-world="orbit"] .built { padding: calc(var(--u) * 64) 0; }
+  [data-world="orbit"] .pz, [data-world="orbit"] .bt { display: block; margin: 0 calc(var(--u) * 16); }
+  [data-world="orbit"] .personal .title, [data-world="orbit"] .built .title { margin-left: 0; }
+  [data-world="orbit"] .personal .display, [data-world="orbit"] .built .display { margin-top: calc(var(--u) * 20); }
+  /* the four moments two by two, each phone whole on its panel */
+  [data-world="orbit"] .pz-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 16); row-gap: calc(var(--u) * 40); margin-top: calc(var(--u) * 36); }
+  [data-world="orbit"] .pz-step .scr { padding: calc(var(--u) * 14) 0; }
+  [data-world="orbit"] .pz-step .pm { width: min(82%, calc(var(--u) * 150)); }
+  [data-world="orbit"] .studio, [data-world="orbit"] .bt-text .studio { margin-top: calc(var(--u) * 20); }
+  [data-world="orbit"] .repo { margin-top: calc(var(--u) * 28); }
+  [data-world="orbit"] .bt-text { display: block; }
+  [data-world="orbit"] .bt-one { width: auto; margin-top: calc(var(--u) * 40); }
+  [data-world="orbit"] .scr figcaption { margin-top: calc(var(--u) * 12); }
+  /* Impact's three classes: the same small row under the lines, three across, each screen whole with its name under it */
+  [data-world="orbit"] .outcome .g12 > div { display: block; }
+  [data-world="orbit"] .ov { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: calc(var(--u) * 12); margin-top: calc(var(--u) * 32); }
+  [data-world="orbit"] .ov .scr figcaption { margin-top: calc(var(--u) * 10); font-size: 11px; letter-spacing: .02em; }
+  [data-world="orbit"] .ch-side .pm { width: min(100%, calc(var(--u) * 160)); }
+  /* Character: the board's stations stack, each arrow pointing down; the moods turn 3 × 4 */
+  [data-world="orbit"] .character { padding: calc(var(--u) * 64) 0; }
+  [data-world="orbit"] .chr-head .display { margin-top: calc(var(--u) * 16); }
+  [data-world="orbit"] .pboard { margin: calc(var(--u) * 32) calc(var(--u) * 16) 0; padding: calc(var(--u) * 26) calc(var(--u) * 22) calc(var(--u) * 30); border-radius: calc(var(--u) * 18); row-gap: calc(var(--u) * 28); }
+  [data-world="orbit"] .pb-persona { grid-template-columns: minmax(0, 1fr); }
+  [data-world="orbit"] .pb-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 14); }
+  [data-world="orbit"] .pb-options .pick { grid-column: 1 / -1; }
+  [data-world="orbit"] .pb-look { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--u) * 28); }
+  [data-world="orbit"] .lk-book { height: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 22) calc(var(--u) * 14); }
+  [data-world="orbit"] .lk-sk { position: relative; left: auto; top: auto; width: auto; transform: rotate(calc(var(--r) * .6)); }
+  [data-world="orbit"] .pb-arrow { justify-self: center; margin: calc(var(--u) * 14) 0; transform: rotate(90deg); }
+  [data-world="orbit"] .pb-traits ul { flex-direction: row; flex-wrap: wrap; }
+  [data-world="orbit"] .pb-traits li:nth-child(n) { margin-left: 0; }
+  [data-world="orbit"] .pb-sketch { width: 80%; margin: calc(var(--u) * 18) auto 0; }
+  [data-world="orbit"] .live { margin: calc(var(--u) * 48) calc(var(--u) * 16) 0; }
+  [data-world="orbit"] .live-frame { height: min(calc(var(--u) * 680), 86svh); border-radius: calc(var(--u) * 16); background-size: auto 22%; background-position: 50% 22%; }
+}

@@ -36,3 +36,10 @@ test("outcome with neither quote nor link renders just its lines", () => {
   expect(screen.queryByRole("blockquote")).not.toBeInTheDocument();
   expect(screen.queryByRole("link")).not.toBeInTheDocument();
 });
+
+test("a study can name the section itself (Orbit: Outcome, as it has no impact to report)", async () => {
+  const { orbit } = await import("@/content/case-studies/orbit");
+  render(<Outcome outcome={orbit.outcome} />);
+  expect(screen.getByRole("region", { name: "Outcome" })).toBeInTheDocument();
+  expect(screen.queryByText("Impact")).toBeNull();
+});

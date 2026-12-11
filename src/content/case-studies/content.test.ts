@@ -5,9 +5,11 @@ import { cyvore } from "./cyvore";
 import { eventread } from "./eventread";
 import { marniCame } from "./marni-came";
 import { nordicLogic } from "./nordic-logic";
+import { ORBIT_TOOLS, orbit } from "./orbit";
 import { pulse } from "./pulse";
+import { challengeTexts } from "@/lib/case-studies/types";
 
-const studies = [nordicLogic, eventread, cyvore, marniCame, pulse];
+const studies = [orbit, nordicLogic, eventread, cyvore, marniCame, pulse];
 
 describe("case-study content", () => {
   test.each(studies)("$slug fits the frame", (study) => {
@@ -46,8 +48,21 @@ describe("case-study content", () => {
     expect(pulse.screenCap).toBeUndefined();
   });
 
+  test("Orbit runs to 14 screens, reports counts, never a quote mark around a simulated tester, and keeps off the Don't-say list", () => {
+    const total = Object.values(orbit.budget).reduce((a, n) => a + n, 0);
+    expect(orbit.screenCap).toBe(14);
+    expect(Math.round(total * 10) / 10).toBe(13.7);   // 8 Dec 2026: the problem statement's own screen
+    // round 5: the build's and the ideation's challenges, the studio (engineering) and keeping AI on the plan (design)
+    expect(orbit.challenges.map((c) => c.kind)).toEqual(["engineering", "design"]);
+    const text = JSON.stringify(orbit);
+    expect(text).toContain("8 of 8");
+    expect(text).not.toMatch(/\d+%/);
+    expect(text).not.toMatch(/langdock/i);
+    expect(orbit.atAGlance.tools).toEqual(ORBIT_TOOLS);
+  });
+
   test("Pulse reports counts, not percentages", () => {
-    const text = [...pulse.challenges.map((c) => c.happened), ...pulse.outcome.lines].join(" ");
+    const text = [...pulse.challenges.flatMap(challengeTexts), ...pulse.outcome.lines].join(" ");
     expect(text).toContain("4 of 6");
     expect(text).toContain("5 of 6");
     expect(text).toContain("6 of 6");

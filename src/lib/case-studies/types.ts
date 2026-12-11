@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 
-export type CaseSlug = "eventread" | "cyvore" | "pulse" | "nordic-logic" | "marni-came";
+export type CaseSlug = "eventread" | "cyvore" | "pulse" | "nordic-logic" | "marni-came" | "orbit";
 
 /** Spec §2: the eight blocks of the frame, in page order. */
 export type BlockId =
@@ -16,9 +16,12 @@ export type BlockId =
 /** Engineering-only challenges are allowed, but never alone (spec §3.3). */
 export type ChallengeKind = "design" | "user" | "stakeholder" | "engineering";
 
-export interface Challenge {
+interface ChallengeBase {
   kind: ChallengeKind;
   title: string;
+}
+/** What happened, what I did, what it changed. */
+export interface StepChallenge extends ChallengeBase {
   /** What happened. */
   happened: string;
   /** What I did. */
@@ -26,6 +29,33 @@ export interface Challenge {
   /** What it changed: a number or a concrete fact. */
   changed: string;
 }
+/** A before and an after, each a screen with one line under it (Orbit, round 4). The study's ChallengeExtras shows the
+ *  two screens and gets these lines to put under them. */
+export interface PairChallenge extends ChallengeBase {
+  before: string;
+  after: string;
+}
+/** One example inside a story challenge: what went wrong, and the fix. `id` names the study's visual for it. */
+export interface ChallengeExample {
+  id: string;
+  title: string;
+  happened: string;
+  fix: string;
+}
+/** A challenge told as a short story, with examples under it (Orbit, round 5). The study's ChallengeExtras gets the
+ *  examples and sets each with its visual. */
+export interface StoryChallenge extends ChallengeBase {
+  story: string;
+  examples?: readonly ChallengeExample[];
+}
+export type Challenge = StepChallenge | PairChallenge | StoryChallenge;
+export const isPairChallenge = (c: Challenge): c is PairChallenge => "before" in c;
+export const isStoryChallenge = (c: Challenge): c is StoryChallenge => "story" in c;
+/** Every line of a challenge, in reading order (for checks over a study's words). */
+export const challengeTexts = (c: Challenge): string[] =>
+  isPairChallenge(c) ? [c.title, c.before, c.after]
+  : isStoryChallenge(c) ? [c.title, c.story, ...(c.examples ?? []).flatMap((e) => [e.title, e.happened, e.fix])]
+  : [c.title, c.happened, c.did, c.changed];
 
 export interface AtAGlance {
   role: string;
@@ -54,6 +84,9 @@ export interface Quote {
 }
 
 export interface Outcome {
+  /** The section's title where the study names it (Orbit: "Outcome", Liam, 8 Dec 2026: there was no impact to report);
+   *  "Impact" otherwise. */
+  title?: string;
   lines: readonly string[];
   quote?: Quote;
   link?: { href: string; label: string };
@@ -66,8 +99,12 @@ export interface CaseStudy {
   /** The one line approved for the home page. */
   line: string;
   liveUrl?: string;
+  /** The hero's link text where the board words it (Orbit: "Try Orbit"); "Visit site" otherwise. */
+  liveLabel?: string;
   atAGlance: AtAGlance;
   challenges: readonly Challenge[];
+  /** One line under the Challenges title, where the board has one (Orbit: who the testers were). */
+  challengesIntro?: string;
   outcome: Outcome;
   /** What the previous study shows of this one when it "peeks in" (Part C: next-project block). */
   peek: Media;
@@ -83,7 +120,7 @@ export interface CaseStudyEntry {
   /** The hero's product visual, from the board. */
   HeroVisual: ComponentType;
   /** Each challenge's chips (and final screen, where the board shows one), from the board. */
-  ChallengeExtras: ComponentType<{ index: number }>;
+  ChallengeExtras: ComponentType<{ index: number; pair?: { before: string; after: string } }>;
   /** Under the challenges, where a board shows something that belongs to all of them (Nordic Logic: the Claude Code exchanges). */
   ChallengesAfter?: ComponentType;
   /** In Impact, between the lines and the link (Nordic Logic: the site on a phone). */

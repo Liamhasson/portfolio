@@ -1,0 +1,659 @@
+/* Layout B: Orbit alone on a full-screen stage. Nothing scrolls. */
+:root{
+  --bg:#0d1020;
+  --panel:#151a30;
+  --line:#262c48;
+  --fg:#eef0f8;
+  --muted:#9aa1bd;
+  --fg2:#c9cee3;           /* quieter body text (a second line, an explanation) */
+  --faint:#5d6588;         /* hints and marks that should step back */
+  --good:#7ed6a7;          /* "Got it" on the skill bars */
+  --being:#ff8a4c;
+  --being-ink:#1a0e06;
+  --warn:#ff5a5a;
+  --display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{
+  position:fixed; inset:0; margin:0; overflow:hidden; overscroll-behavior:none;
+  background:var(--bg); color:var(--fg); font-family:var(--body); font-size:16px; line-height:1.5;
+}
+.stage{position:fixed; inset:0}
+.stage canvas{
+  position:fixed; inset:0; width:100vw; display:block;
+  height:100%; /* iOS before 15.4 has no dvh. On a fixed element 100% is the visible viewport (100vh would run under Safari's toolbar). */
+  height:100dvh;
+  touch-action:none; -webkit-user-select:none; user-select:none;
+  -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;
+}
+.say{
+  position:fixed; left:50%; top:70%; transform:translateX(-50%); margin:0;
+  width:min(30ch, calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  text-align:center; font-family:var(--display); font-weight:600; font-size:20px; line-height:1.3;
+  pointer-events:none; -webkit-user-select:none; user-select:none;
+}
+.motion-btn{
+  position:fixed; left:50%; transform:translateX(-50%);
+  bottom:calc(env(safe-area-inset-bottom) + 24px);
+  min-height:44px; padding:10px 22px; border:0; border-radius:999px;
+  background:var(--being); color:var(--being-ink); font:600 16px var(--body); cursor:pointer;
+}
+.motion-btn:focus-visible{outline:2px solid var(--fg); outline-offset:3px}
+.motion-btn[hidden]{display:none}
+
+/* ---------- Lab (only on ?lab; learners never get these elements) ---------- */
+.lab-btn{
+  position:fixed; z-index:20;
+  top:calc(env(safe-area-inset-top) + 12px); right:calc(env(safe-area-inset-right) + 12px);
+  width:44px; height:44px; border-radius:50%; display:grid; place-items:center;
+  background:var(--panel); color:var(--fg); border:1.5px solid var(--line); cursor:pointer;
+}
+.lab-fps{
+  position:fixed; z-index:20; top:calc(env(safe-area-inset-top) + 22px); left:calc(env(safe-area-inset-left) + 16px);
+  font:600 12px/1 var(--body); color:var(--muted); font-variant-numeric:tabular-nums; pointer-events:none;
+}
+.lab-fps.bad{color:var(--warn)}
+.lab-panel{
+  position:fixed; z-index:30; left:0; right:0; bottom:0; max-height:40%; max-height:40dvh; overflow:auto; /* 40%: fallback for iOS before 15.4 */
+  touch-action:pan-y; overscroll-behavior:contain;
+  background:var(--panel); border-top:1px solid var(--line); border-radius:16px 16px 0 0;
+  padding:12px max(16px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 16px) max(16px, env(safe-area-inset-left));
+}
+.lab-panel[hidden]{display:none}
+/* While the sheet is open the stage ends at its top edge, so Orbit and his line sit above it.
+   --lab-sheet is the sheet's height, set by lab.js. Learners never get the lab-open class. */
+html.lab-open .stage canvas{height:calc(100% - var(--lab-sheet, 0px)); height:calc(100dvh - var(--lab-sheet, 0px))}
+html.lab-open .say{top:auto; bottom:calc(var(--lab-sheet, 0px) + 12px)}
+.lab-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:4px}
+.lab-head strong{font-family:var(--display); font-size:18px}
+.lab-close,.lab-replay{
+  min-height:36px; padding:6px 14px; border-radius:999px; cursor:pointer;
+  font:600 14px var(--body); color:var(--fg); background:var(--bg); border:1.5px solid var(--line);
+}
+.lab-section{margin-top:12px}
+.lab-section h2{margin:0 0 6px; font:600 11.5px var(--body); letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+.lab-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.lab-pills{display:flex; flex-wrap:wrap; gap:8px}
+.lab-pills button{
+  min-height:36px; font:600 14px var(--body); color:var(--fg); background:var(--bg);
+  border:1.5px solid var(--line); border-radius:999px; padding:6px 14px; cursor:pointer;
+}
+.lab-pills button[aria-pressed="true"]{background:var(--being); border-color:var(--being); color:var(--being-ink)}
+.lab-toggles{display:flex; flex-wrap:wrap; gap:10px 18px}
+.lab-toggle{display:flex; align-items:center; gap:8px; min-height:36px; font-weight:500; color:var(--fg); cursor:pointer; user-select:none}
+.lab-toggle input{position:absolute; opacity:0; pointer-events:none}
+.lab-toggle span{width:34px; height:20px; border-radius:999px; background:var(--bg); border:1.5px solid var(--line); position:relative; flex:none}
+.lab-toggle span::after{content:""; position:absolute; top:2px; left:2px; width:13px; height:13px; border-radius:50%; background:var(--muted); transition:transform .2s}
+.lab-toggle input:checked + span{background:var(--being); border-color:var(--being)}
+.lab-toggle input:checked + span::after{transform:translateX(14px); background:var(--being-ink)}
+.lab-status{display:grid; grid-template-columns:auto 1fr; gap:4px 12px; margin:0; font-size:14px}
+.lab-status dt{color:var(--muted)}
+.lab-status dd{margin:0}
+.lab-btn:focus-visible,.lab-close:focus-visible,.lab-replay:focus-visible,.lab-pills button:focus-visible,.lab-toggle input:focus-visible + span{outline:2px solid var(--fg); outline-offset:2px}
+@media (prefers-reduced-motion: reduce){ .lab-toggle span::after{transition:none} }
+
+.lab-sub{margin:10px 0 6px; font-size:13px; color:var(--muted)}
+
+/* ---------- Lab: haptics test (iPhone). The switch stays native so iOS can tick it. ---------- */
+.lab-haptic{display:grid; gap:10px}
+.lab-haptic-hint{margin:0; font-size:14px; color:var(--muted)}
+.lab-haptic-row{display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px 12px; min-height:44px}
+.lab-haptic-label{display:grid; font-size:14px; color:var(--muted)}
+.lab-haptic-label strong{color:var(--fg); font-weight:600; font-size:15px}
+.lab-haptic-row input[type=checkbox]{justify-self:end; margin:0; accent-color:var(--being); cursor:pointer}
+.lab-haptic-count{grid-column:1 / -1; font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums}
+.lab-haptic-pick{display:grid; gap:6px}
+
+/* ================= Round 2: Orbit teaches a class (SPEC-CLASS) =================
+   Layers, bottom to top: #board (the sheet with the sketches), #c (Orbit, always running, never
+   hidden), then the UI. The UI containers let touches through (pointer-events:none); only the real
+   controls take them, so everywhere else a touch still reaches Orbit.
+   Everything here hangs off html.flow-on, which flow.js sets. If the flow fails to load, none of it
+   applies and the page is round 1. */
+#board{pointer-events:none; transition:opacity .35s ease-out}
+/* Off the board (home, "Again?", the mock test) the sheet has drifted out of view; it also fades, so
+   nothing is left showing through the lists. The sketches themselves are never erased or moved. */
+html.flow-on:not([data-screen="board"]):not([data-screen="class"]) #board{opacity:0}
+/* a sheet open over the class: the board stays put, dimmed, so Orbit and the sheet are what she reads */
+html.flow-on.sheet-open #board{opacity:.18}
+.sr-only{position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
+
+/* Orbit's line: under him, wherever he stands. flow.js moves it with a transform. */
+html.flow-on .say{
+  left:0; top:0; bottom:auto; transform:translate3d(0,0,0); will-change:transform;
+  width:min(340px, calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  text-wrap:balance; transition:font-size .2s;
+}
+html.flow-on:not([data-screen="home"]) .say{font-size:18px}
+
+/* "Turn on motion" moves to the top, clear of the input bar and the bubbles. */
+html.flow-on .motion-btn{top:calc(env(safe-area-inset-top) + 8px); bottom:auto; z-index:11}
+html.flow-on .lab-fps{top:calc(env(safe-area-inset-top) + 64px)}
+
+.ui{position:fixed; inset:0; z-index:10; pointer-events:none; font-family:var(--body)}
+.ui :where(button){font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
+.ui button:focus-visible, .ui a:focus-visible{outline:2px solid var(--fg); outline-offset:2px}
+.ui [hidden]{display:none !important}
+
+/* ---------- the dock: bubbles + the input bar. It never leaves; on a phone it rides above the keyboard. ---------- */
+.dock{
+  position:absolute; left:0; right:0; bottom:0; display:flex; flex-direction:column; align-items:center; gap:8px;
+  padding:8px max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  pointer-events:none; will-change:transform;
+}
+.dock.lifted{padding-bottom:8px}
+.bubbles{
+  display:flex; gap:8px; width:100%; max-width:560px; min-height:44px; pointer-events:none;
+  overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; -webkit-overflow-scrolling:touch;
+  transition:opacity .14s ease-out, transform .14s ease-out;
+}
+.bubbles::-webkit-scrollbar{display:none}
+.bubbles.wrap{flex-wrap:wrap; justify-content:center; overflow:visible}
+/* a long answer wraps inside its pill instead of running off the screen (user-test prep, 22 Nov 2026) */
+.bubbles.wrap .bubble{max-width:100%; white-space:normal; padding:9px 16px; line-height:1.3; border-radius:22px}
+.bubbles.pairs{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-rows:1fr; align-items:stretch; overflow:visible} /* every answer in a question the same height (task 7 r5) */ /* four answers: two and two, so none stands alone */
+/* B2: one shape for every answer in the grid, short or long: equal columns, equal height per row,
+   a fixed radius (a 999 px pill turns a 3-line answer into a blob), text from the left */
+.bubbles.pairs .bubble{white-space:normal; border-radius:22px; text-align:left; padding:10px 14px; line-height:1.3}
+.bubbles.centre{justify-content:center}
+/* Wider screens have room: the ways to learn wrap and centre instead of scrolling sideways. */
+@media (min-width: 640px){ html[data-screen="home"] .bubbles{flex-wrap:wrap; justify-content:center; overflow:visible} }
+/* On the board and in class the row keeps room for two rows of answers, bottom-aligned, so the dock
+   never grows under Orbit when four answers arrive (he'd have to jump up out of the way). */
+html[data-screen="board"] .bubbles, html[data-screen="class"] .bubbles{min-height:96px; align-items:flex-end; align-content:flex-end}
+html[data-screen="board"] .bubbles.pairs, html[data-screen="class"] .bubbles.pairs{align-content:end; align-items:stretch}
+.bubbles.out{opacity:0} /* fade only: no drop toward the input (keeps the 8 px gap, task 7 r5) */
+.bubbles.none{display:none}
+.bubble{
+  flex:none; min-height:44px; padding:0 16px; border-radius:999px; pointer-events:auto; position:relative;
+  background:var(--panel); border:1.5px solid var(--line); color:var(--fg); font-weight:500; font-size:16px; white-space:nowrap;
+  transition:transform .15s ease-out, background-color .15s, border-color .15s;
+}
+.bubble:active{transform:scale(.96)}
+.bubble.primary{background:var(--being); border-color:var(--being); color:var(--being-ink); font-weight:600; min-width:96px}
+/* a wrong pick stays, but no longer looks like a button: no fill, no edge, faint words (Liam, 19 Nov 2026:
+   "wrong answers don't seem clickable anymore after being selected"). No line through it, no red. */
+.bubble.struck{cursor:default; pointer-events:none; border-color:transparent; background:transparent; box-shadow:none}
+.bubble.struck .t{opacity:.32}
+.bubble.struck:active{transform:none}
+/* her right answer, held while he reacts (22 Nov 2026): marked, not tappable */
+.bubble.got{pointer-events:none; border-color:var(--being); color:var(--being)}
+.bubble.got.ok{border-color:var(--good); color:var(--good)}
+/* B1: "Tap to skip" is a control, not an answer: no fill, no border, muted, one level below the answers */
+.bubble.skip{background:transparent; border-color:transparent; color:var(--muted); font-weight:500; text-decoration:underline; text-underline-offset:4px; text-decoration-color:rgba(238,240,248,.3)}
+.bubble.skip:active{color:var(--fg)}
+@keyframes bubble-nudge{0%,100%{transform:translate3d(0,0,0)} 40%{transform:translate3d(0,-5px,0)}}
+.bubbles.nudge .bubble{animation:bubble-nudge .36s ease-out}
+.bubbles.nudge .bubble:nth-child(2){animation-delay:.05s}
+.bubbles.nudge .bubble:nth-child(3){animation-delay:.1s}
+.bubbles.nudge .bubble:nth-child(4){animation-delay:.15s}
+.bubbles.nudge .bubble:nth-child(5){animation-delay:.2s}
+
+.bar{
+  display:flex; align-items:center; gap:6px; width:100%; max-width:560px; pointer-events:auto;
+  background:var(--panel); border:1.5px solid var(--line); border-radius:999px; padding:4px 4px 4px 18px;
+}
+.bar:focus-within{border-color:var(--fg); box-shadow:0 0 0 2px var(--fg)} /* a visible ring on the field; box-shadow, so nothing moves (§2 rule 7) */
+.bar input{
+  flex:1; min-width:0; min-height:44px; border:0; outline:0; background:transparent; color:var(--fg);
+  font:400 16px var(--body); /* 16px: iPhone doesn't zoom the page on focus */
+}
+.bar input::placeholder{color:var(--muted); opacity:1}
+.bar input:focus-visible{outline:0}
+.send{
+  flex:none; width:44px; height:44px; border-radius:50%; border:0; display:grid; place-items:center;
+  background:var(--being); color:var(--being-ink); transition:transform .15s ease-out;
+}
+.send:active{transform:scale(.94)}
+
+/* ---------- leave (top left) ---------- */
+.leave{
+  position:absolute; top:calc(env(safe-area-inset-top) + 8px); left:calc(env(safe-area-inset-left) + 12px);
+  width:48px; height:48px; border-color:var(--muted) !important; /* §11: a large, clearly visible ✕ */ border-radius:50%; display:grid; place-items:center; pointer-events:auto;
+  background:var(--panel); border:1.5px solid var(--line); transition:opacity .2s, transform .15s ease-out;
+}
+.leave:active{transform:scale(.94)}
+
+/* ---------- the whole board (top right, mirroring the ✕) ---------- */
+.overview-btn{
+  position:absolute; top:calc(env(safe-area-inset-top) + 8px); right:calc(env(safe-area-inset-right) + 12px);
+  width:48px; height:48px; border-radius:50%; display:grid; place-items:center; pointer-events:auto;
+  background:var(--panel); border:1.5px solid var(--line); transition:transform .15s ease-out;
+}
+.overview-btn:active{transform:scale(.94)}
+.overview-btn[aria-pressed="true"]{color:var(--being); border-color:var(--being)}
+/* the lab button (only with ?lab) steps down out of the way of the whole-board button */
+html.flow-on .lab-btn{top:calc(env(safe-area-inset-top) + 64px)}
+/* "Turn on motion" is asked on home only: the class's top bar holds ✕ and the whole board */
+html.flow-on:not([data-screen="home"]) .motion-btn{display:none}
+
+/* ---------- the panels under Orbit: "Again?" and the mock test ----------
+   --below: where the room under Orbit and his line starts. --dock: the dock's height (+ keyboard). */
+.panel{
+  position:absolute; left:0; right:0; top:var(--below, 40%); bottom:var(--dock, 120px);
+  overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; -webkit-overflow-scrolling:touch; pointer-events:auto;
+  padding:14px max(16px, env(safe-area-inset-right)) 20px max(16px, env(safe-area-inset-left));
+  opacity:0; transform:translate3d(0,56px,0); transition:opacity .28s ease-out, transform .42s cubic-bezier(.2,.8,.2,1);
+  -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 18px), transparent 100%);
+  mask-image:linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 18px), transparent 100%);
+}
+.panel.show{opacity:1; transform:none}
+/* scrolled: a deeper fade at the top, so a card leaves under Orbit's line softly instead of sliced in half
+   (usability round, 26 Nov 2026). At rest the first line sits in full view, so only once it scrolls. */
+.panel.scrolled{
+  -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 48px, #000 calc(100% - 18px), transparent 100%);
+  mask-image:linear-gradient(to bottom, transparent 0, #000 48px, #000 calc(100% - 18px), transparent 100%);
+}
+.panel.show.under{opacity:0; pointer-events:none} /* a document is open over it */
+.panel-inner{max-width:560px; margin:0 auto; display:grid; gap:10px}
+.panel h2{margin:0; font:800 34px/1.1 var(--display); letter-spacing:-.01em}
+.panel h3{margin:12px 0 0; font:600 11.5px var(--body); letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+.card{
+  display:grid; gap:4px; width:100%; text-align:left; min-height:56px; padding:14px 16px; border-radius:16px; pointer-events:auto;
+  background:var(--panel); border:1.5px solid var(--line); transition:transform .15s ease-out, border-color .15s;
+}
+.card:active{transform:scale(.985)}
+.card strong{font:600 17px/1.25 var(--display)}
+.card span{color:var(--muted); font-size:15px; line-height:1.45}
+.card.recommended{border-color:var(--being)}
+.card .tag{
+  justify-self:start; font:600 11.5px/1 var(--body); letter-spacing:.06em; text-transform:uppercase;
+  color:var(--being-ink); background:var(--being); padding:5px 8px; border-radius:999px; margin-bottom:4px;
+}
+.card .check-q{color:var(--fg); font-size:15px; margin-top:6px}
+.group-sub{margin:4px 0 0; font-size:14px; color:var(--muted)}
+.check-box{max-width:62ch; margin:4px auto 18px; padding:14px 16px; border-radius:14px; background:var(--bg); border:1.5px solid var(--line); display:grid; gap:8px; justify-items:start}
+.check-box strong{font:600 11.5px var(--body); letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+.check-box p{margin:0}
+.check-box .check-a{color:var(--fg)}
+.time-toggle{display:flex; align-items:center; gap:12px; min-height:44px; font-size:16px; cursor:pointer; user-select:none}
+.time-toggle input{position:absolute; opacity:0; width:1px; height:1px}
+.time-toggle span{position:relative; flex:none; width:44px; height:26px; border-radius:999px; background:var(--panel); border:1.5px solid var(--line)}
+.time-toggle span::after{content:""; position:absolute; top:3px; left:3px; width:17px; height:17px; border-radius:50%; background:var(--muted); transition:transform .2s}
+.time-toggle input:checked + span{background:var(--being); border-color:var(--being)}
+.time-toggle input:checked + span::after{transform:translateX(18px); background:var(--being-ink)}
+.time-toggle input:focus-visible + span{outline:2px solid var(--fg); outline-offset:2px}
+.test-tally{margin:6px 0 0; font:600 18px var(--display); color:var(--muted)}
+.review .look-again{color:var(--fg2); font-size:13.5px; margin-top:6px}
+.review .answer strong{font-weight:600; color:var(--fg)}
+.review.quiet li{background:transparent}
+.card.plain{background:transparent; text-align:center; justify-items:center}
+.card .passage{color:var(--fg); margin-top:4px}
+.chips{display:flex; flex-wrap:wrap; gap:8px}
+mark, .card .passage mark{
+  background:rgba(255,138,76,.24); background:color-mix(in srgb, var(--being) 24%, transparent);
+  color:var(--fg); border-radius:4px; padding:1px 3px; -webkit-box-decoration-break:clone; box-decoration-break:clone;
+}
+
+/* ---------- mock test: the only place with a clock and a score ---------- */
+.test-head{display:flex; justify-content:space-between; align-items:baseline; gap:12px; color:var(--muted); font-size:15px}
+.test-time{font:600 20px/1 var(--display); color:var(--fg); font-variant-numeric:tabular-nums}
+.test-time.low{color:var(--warn)}
+.test-track{height:4px; border-radius:4px; background:var(--line); overflow:hidden}
+.test-fill{height:100%; background:var(--being); transform-origin:left center; transition:transform 1s linear}
+.test-q{margin:8px 0 4px; font:600 20px/1.3 var(--display)}
+.test-score{font:800 44px/1 var(--display); margin:4px 0}
+.review{display:grid; gap:8px; margin:0; padding:0; list-style:none}
+.review li{display:grid; grid-template-columns:24px 1fr; gap:4px 10px; align-items:start; padding:12px 14px; border-radius:14px; background:var(--panel); border:1.5px solid var(--line); font-size:15px}
+.review svg{margin-top:1px}
+.review .right{color:var(--fg)}
+/* a missed question: a quiet grey mark, never red (Liam, 19 Nov 2026: grade the question, never her) */
+.review .miss{color:var(--faint)}
+.review p{margin:0}
+.review .muted{color:var(--muted)}
+.row{display:flex; flex-wrap:wrap; gap:8px}
+.btn{min-height:48px; padding:0 20px; border-radius:999px; background:var(--panel); border:1.5px solid var(--line); font-weight:600; font-size:16px; pointer-events:auto; transition:transform .15s ease-out}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--being); border-color:var(--being); color:var(--being-ink)}
+
+/* ---------- document sheet ---------- */
+.sheet{
+  position:absolute; left:0; right:0; bottom:0; height:62%; z-index:2; display:flex; flex-direction:column; pointer-events:auto;
+  background:var(--panel); border-top:1px solid var(--line); border-radius:18px 18px 0 0; will-change:transform;
+  transform:translate3d(0,100%,0);
+}
+/* wide screens: the sheet is a centred panel, so its heading lines up with what's in it */
+@media (min-width: 720px){ .sheet{left:50%; right:auto; width:680px; margin-left:-340px; border:1px solid var(--line); border-bottom:0} }
+.sheet-head{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 12px 8px 20px}
+.sheet-head h2{margin:0; font:600 18px/1.25 var(--display)}
+.sheet-head p{margin:2px 0 0; color:var(--muted); font-size:13px}
+.sheet-close{flex:none; width:44px; height:44px; border-radius:50%; display:grid; place-items:center; background:var(--bg); border:1.5px solid var(--line)}
+.sheet-body{
+  flex:1; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; -webkit-overflow-scrolling:touch;
+  padding:4px max(20px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 28px) max(20px, env(safe-area-inset-left));
+}
+.sheet-body p{max-width:62ch; margin:0 auto 14px; font-size:16px; line-height:1.6; color:var(--fg)}
+.sheet-body p.dim{color:var(--muted)}
+.sheet-body h3{max-width:62ch; margin:14px auto 8px; font:600 11.5px var(--body); letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+.sheet-body h3:first-child{margin-top:4px}
+
+
+@media (prefers-reduced-motion: reduce){
+  .bubbles, .bubble, .panel, .card, .btn, .leave, .send{transition-duration:.01s}
+  .panel{transform:none}
+  .bubbles.nudge .bubble{animation:none}
+  .test-fill{transition:none}
+}
+
+/* ---------- round 2: the picker, coming soon and the personal home ----------
+   All three are panels (the scroll layer under Orbit's band, fix 9). One accent (--being) per
+   screen, on the one thing to do next. Dates are plain dates: no countdown, no ring (P5). */
+.panel.home .panel-inner, .panel.pick .panel-inner, .panel.soon .panel-inner{gap:12px}
+.eyebrow{margin:0; font:600 11.5px/1.2 var(--body); letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+.lede{margin:0; color:var(--muted); font-size:16px; line-height:1.5; max-width:34em}
+.panel .title{margin:0; font:800 28px/1.12 var(--display); letter-spacing:-.01em; text-wrap:balance}
+.card.test-card{grid-template-columns:1fr auto; align-items:center; column-gap:12px}
+.card.test-card .change{grid-row:1 / span 3; grid-column:2; color:var(--fg); font:600 14px var(--body); padding:8px 12px; border-radius:999px; border:1.5px solid var(--line)}
+.card .date{color:var(--fg); font-variant-numeric:tabular-nums}
+.card.next{border-color:var(--being)}
+.card.compact{grid-template-columns:1fr auto; align-items:center; column-gap:12px}
+.card.compact .go{margin-top:0; grid-row:1 / span 3; grid-column:2}
+.card .go{border:0; min-height:44px; justify-self:start; margin-top:8px; padding:10px 18px; border-radius:999px; background:var(--being); color:var(--being-ink); font:600 15px var(--body)}
+.card .go.quiet{background:transparent; color:var(--fg); border:1.5px solid var(--line)}
+.card.soon-row{grid-template-columns:1fr auto; align-items:center; column-gap:12px; background:transparent}
+.card.soon-row .soon-tag{grid-row:1 / span 2; grid-column:2; font:600 11px/1 var(--body); letter-spacing:.06em; text-transform:uppercase; color:var(--muted); border:1.5px solid var(--line); padding:6px 8px; border-radius:999px}
+.card.pick-row{grid-template-columns:1fr auto; align-items:center; column-gap:12px; min-height:64px}
+.card.pick-row .chev{grid-row:1 / span 2; grid-column:2; color:var(--muted)}
+.card.pick-row.ready{border-color:var(--being)}
+.notice{margin:0; font-size:14px; line-height:1.45; color:var(--muted); padding:10px 14px; border-radius:12px; border:1.5px dashed var(--line)}
+.date-field{display:grid; gap:6px; font-size:15px; color:var(--muted)}
+.date-field input{
+  font:500 17px var(--body); color:var(--fg); background:var(--panel); border:1.5px solid var(--line); border-radius:14px;
+  min-height:52px; padding:0 14px; color-scheme:dark; width:100%; box-sizing:border-box; pointer-events:auto;
+}
+.date-field input:focus-visible{outline:2px solid var(--fg); outline-offset:2px}
+.field-error{margin:0; color:var(--fg); font-size:14px}
+.pair{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.pair .btn{min-height:52px}
+@media (min-width:768px){
+  .panel .title{font-size:34px}
+}
+.bubbles:focus{outline:none} /* the group takes focus after a tap, so Enter can't pick an answer by itself (Tab goes into it) */
+
+/* ---------- the line board (js/lineboard.js): the history class's whole line, running down ----------
+   Real text over the drawn line and pictures, over the board's part of the screen only (lineboard.js
+   sets left/top/width/height). Scrolled natively; it takes touches only while it is open. */
+.lt{position:fixed; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; pointer-events:none; scrollbar-width:none}
+.lt::-webkit-scrollbar{display:none}
+.lt[hidden]{display:none}
+.lt-in{position:relative; width:100%; opacity:0}
+.lt-h{position:absolute; left:24px; right:24px; margin:0; font:800 24px/1.1 var(--display); letter-spacing:-.02em}
+.lt-sub{position:absolute; left:24px; margin:0; color:var(--muted); font-size:14px}
+.lt-list{list-style:none; margin:0; padding:0}
+.lt-card{position:absolute; right:12px; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:2px; text-align:left; background:transparent; border:0; border-radius:14px; padding:4px 8px}
+.lt-card:active{background:rgba(255,255,255,.05)}
+.lt-yr{font:700 25px/1 "Caveat",cursive; color:var(--fg)}
+.lt-card.cur .lt-yr{color:var(--being)}
+.lt-t{font:500 14px/1.3 var(--body); color:rgba(238,240,248,.8)}
+.lt-gap{position:absolute; font:500 17px/1 "Caveat",cursive; color:var(--muted); white-space:nowrap}
+/* the year, counting as the line travels: top right of the board's part of the screen */
+.lt-year{position:fixed; margin:0; font:700 28px/1 "Caveat",cursive; color:var(--fg); opacity:0; transition:opacity .3s; font-variant-numeric:tabular-nums; pointer-events:none}
+.lt-year.on{opacity:.9}
+html.flow-on:not([data-screen="board"]):not([data-screen="class"]) :is(.lt, .lt-year){display:none}
+html.flow-on.sheet-open :is(.lt, .lt-year){opacity:.18}
+
+/* ---------- onboarding chips and the notes cards (18 Nov 2026) ---------- */
+.panel .chips .bubble{pointer-events:auto}
+.chips.date-chips, .chips.score-chips{gap:10px}
+.chips .bubble.on{border-color:var(--being); color:var(--fg)}
+.score-chips .bubble{min-width:76px; justify-content:center}
+.card.notes-row{grid-template-columns:1fr auto; align-items:center; column-gap:12px}
+.card.notes-row .chev{grid-row:1 / span 2; grid-column:2; color:var(--muted)}
+/* one card per moment, side by side; she swipes through them (scroll snap), one in view with the next peeking */
+.notes-track{list-style:none; margin:4px -16px 0; padding:0 16px 6px; display:grid; grid-auto-flow:column; grid-auto-columns:86%;
+  gap:12px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scroll-padding:0 16px; scrollbar-width:none; touch-action:pan-x pan-y}
+.notes-track::-webkit-scrollbar{display:none}
+.note-card{scroll-snap-align:start; display:grid; gap:8px; align-content:start; padding:14px 14px 16px; border-radius:18px;
+  background:var(--panel); border:1.5px solid var(--line)}
+.note-card .note-sketch{width:100%; height:auto; display:block; border-radius:10px}
+.note-card strong{font:600 18px/1.25 var(--display)}
+.note-card p{margin:0; color:var(--muted); font-size:15px; line-height:1.5}
+.notes-count{margin:0; text-align:center; color:var(--muted); font:600 13px var(--body); font-variant-numeric:tabular-nums}
+
+/* ---------- the nav bar and the tabs (option B, 18 Nov 2026) ---------- */
+.bar[hidden]{display:none}
+.tabs{position:absolute; left:0; right:0; bottom:0; z-index:12; display:grid; grid-template-columns:repeat(5, 1fr); pointer-events:auto;
+  padding:4px max(6px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  background:rgba(13,16,32,.97); border-top:1px solid var(--line)}
+.tabs[hidden]{display:none}
+.tab{display:grid; justify-items:center; gap:2px; min-height:52px; padding:6px 0 2px; border:0; background:transparent; color:#69708f; font:500 11px var(--body)}
+.tab.on{color:var(--fg)}
+.tab.on svg{color:var(--being)}
+.tab:focus-visible{outline:2px solid var(--fg); outline-offset:-4px; border-radius:12px}
+.today-top{display:flex; justify-content:center}
+.test-chip{display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 14px 0 12px; border-radius:999px; border:1.5px solid var(--line); background:transparent; color:var(--muted); font:500 13.5px var(--body); pointer-events:auto}
+.test-chip strong{color:var(--fg); font-weight:600}
+.test-chip .dot{width:7px; height:7px; border-radius:50%; background:var(--being)}
+.path-strip{display:grid; gap:8px; width:100%; text-align:left; padding:12px 14px; border-radius:16px; background:var(--panel); border:1.5px solid var(--line); color:var(--fg); pointer-events:auto}
+.path-strip .h{display:flex; justify-content:space-between; gap:10px; font-size:13px; color:var(--muted)}
+.path-strip .h strong{color:var(--fg); font:600 14px var(--display)}
+.path-strip.on-track .h span:last-child{color:#7ed6a7}
+.path-strip.behind .h span:last-child{color:var(--being)}
+.path-strip .dots{display:flex; align-items:center}
+.path-strip i{width:12px; height:12px; flex:none; border-radius:50%; border:2px solid var(--line); background:var(--bg)}
+.path-strip i.d{background:#c9cee3; border-color:#c9cee3} .path-strip i.n{background:var(--being); border-color:var(--being)} .path-strip i.e{border-radius:3px; border-color:#c9cee3}
+.path-strip b{flex:1; height:2px; background:var(--line)} .path-strip b.d{background:#c9cee3}
+.up-next{display:grid; grid-template-columns:1fr; gap:12px; align-items:center; padding:12px; border-radius:20px; background:var(--panel); border:1.5px solid var(--being)}
+.up-next.slim{grid-template-columns:1fr auto}
+.up-text{display:grid; gap:1px}
+.up-text .eyebrow{color:var(--being)}
+.up-text strong{font:700 18px/1.2 var(--display); letter-spacing:-.01em}
+.up-text .meta{font-size:13px; color:var(--muted)}
+.btn.wide{grid-column:1 / -1; width:100%}
+.status{display:grid; gap:2px; padding:12px 14px; border-radius:16px; border:1.5px solid var(--line); background:var(--panel)}
+.status strong{font:700 16px var(--display)}
+.status span{font-size:14px; color:#c9cee3; line-height:1.45}
+.status.on-track{background:rgba(126,214,167,.07); border-color:rgba(126,214,167,.25)} .status.on-track strong{color:#7ed6a7}
+.status.behind{background:rgba(255,138,76,.07); border-color:rgba(255,138,76,.3)} .status.behind strong{color:var(--being)}
+ol.path{list-style:none; margin:4px 0 0; padding:0 0 0 28px; position:relative; display:grid; gap:6px}
+ol.path::before{content:""; position:absolute; left:10px; top:14px; bottom:18px; width:2px; background:var(--line)}
+.stop{position:relative}
+.stop > button, .stop > div{display:grid; gap:1px; width:100%; text-align:left; padding:6px 0; border:0; background:transparent; color:var(--fg); font:inherit; pointer-events:auto}
+.stop::before{content:""; position:absolute; left:-24px; top:12px; width:12px; height:12px; border-radius:50%; background:var(--bg); border:2px solid var(--line); z-index:1}
+.stop.done::before{background:#c9cee3; border-color:#c9cee3}
+.stop.next::before{background:var(--being); border-color:var(--being); box-shadow:0 0 0 5px rgba(255,138,76,.18)}
+.stop.end::before{border-radius:3px; border-color:#c9cee3}
+.stop .w{font:600 11px var(--body); letter-spacing:.06em; text-transform:uppercase; color:#69708f}
+.stop strong{font:600 16px/1.25 var(--display)}
+.stop .m{font-size:13px; color:var(--muted)}
+.stop.soon strong, .stop.later strong{color:#c9cee3}
+.stop.soon{opacity:.6}
+.cls-row{display:grid; grid-template-columns:1fr auto; gap:12px; align-items:center; width:100%; text-align:left; padding:10px 12px; border-radius:16px; background:var(--panel); border:1.5px solid var(--line); color:var(--fg); pointer-events:auto}
+.cls-row.soon{background:transparent}
+.cls-row .txt{display:grid; gap:1px}
+.cls-row strong{font:600 15.5px/1.25 var(--display)}
+.cls-row.soon strong{color:#c9cee3}
+.cls-row .txt span{font-size:13px; color:var(--muted)}
+.pill{justify-self:end; font:600 11px/1 var(--body); padding:6px 9px; border-radius:999px; border:1.5px solid var(--line); color:var(--muted); white-space:nowrap}
+.pill.done{color:#7ed6a7; border-color:rgba(126,214,167,.35)}
+.pill.next{color:var(--being); border-color:rgba(255,138,76,.45)}
+.bars{display:grid; gap:10px; padding:12px 14px; border-radius:16px; background:var(--panel); border:1.5px solid var(--line)}
+.bar{display:grid; grid-template-columns:1fr auto; gap:5px 10px; font-size:14px}
+.bar .n{color:var(--muted); font-size:13px}
+.bar .track{grid-column:1 / -1; height:6px; border-radius:6px; background:#22284a; overflow:hidden}
+.bar .fill{display:block; height:100%; border-radius:6px; background:var(--being)}
+.tiles{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.tile{display:grid; gap:2px; text-align:left; padding:12px 14px; border-radius:16px; background:var(--panel); border:1.5px solid var(--line); color:var(--fg); pointer-events:auto}
+.tile .l{font-size:13px; color:var(--muted)}
+.tile strong{font:700 18px var(--display)}
+.decks{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.deck{display:grid; gap:2px; text-align:left; padding:10px; border-radius:16px; background:var(--panel); border:1.5px solid var(--line); color:var(--fg); pointer-events:auto}
+.deck .deck-art{width:100%; height:auto; border-radius:10px; background:#0f1328; margin-bottom:6px}
+.deck strong{font:600 14.5px/1.25 var(--display)}
+.deck span{font-size:12.5px; color:var(--muted)}
+
+/* ---------- Orbit's line in parts (18 Nov 2026): a small note above, a bold lead, a lighter body, a small aside ---------- */
+.say.parts{display:grid; gap:4px; justify-items:center}
+.say.parts > span{display:block}
+.say.parts .pre{font:500 14px/1.35 var(--body); color:var(--muted)}
+.say.parts .lead{font:700 19px/1.25 var(--display); letter-spacing:-.01em; color:var(--fg)}
+.say.parts .body{font:400 15.5px/1.45 var(--body); color:#c9cee3}
+.say.parts .aside{font:400 13.5px/1.4 var(--body); color:var(--muted); margin-top:2px}
+
+/* ---------- onboarding B (18 Nov 2026): two doors, the ready test, the SAT areas in her order ----------
+   One accent per screen: the ready test, or the areas she picked (numbered in the order she tapped). */
+.card.door{grid-template-columns:52px 1fr 20px; align-items:center; column-gap:14px; min-height:92px; padding:16px; border-radius:20px}
+.card.door .door-ic{width:52px; height:52px; border-radius:16px; background:#0f1328; display:grid; place-items:center; color:var(--being)}
+.card.door .txt{display:grid; gap:2px}
+.card.door strong{font:700 19px/1.2 var(--display); letter-spacing:-.01em}
+.card.door .txt span{font-size:14px}
+.card.door .chev, .card.more-row .chev, .card.date-row .chev{color:var(--muted)}
+.card.big-test{gap:4px; padding:18px; border-radius:20px; border-color:var(--being)}
+.card.big-test .eyebrow{color:var(--being)}
+.card.big-test strong{font:800 23px/1.15 var(--display); letter-spacing:-.015em}
+.card.more-row, .card.date-row{grid-template-columns:1fr auto; align-items:center; column-gap:12px; background:transparent}
+.card.more-row .chev, .card.date-row .chev{grid-row:1 / span 2; grid-column:2}
+.card.more-row span:not(.chev), .card.date-row span:not(.chev){font-size:13.5px}
+.card.date-row{background:var(--panel)}
+.card.date-row.on{border-color:var(--being)}
+.card.date-row span.soon{color:var(--being)}
+.card.area-row{grid-template-columns:32px 1fr auto; align-items:center; column-gap:12px; min-height:64px; padding:10px 12px}
+.card.area-row .n{width:30px; height:30px; border-radius:50%; border:1.5px dashed #5d6588; display:grid; place-items:center; font:800 15px var(--display); color:var(--being-ink); transition:transform .18s ease-out, background .15s}
+.card.area-row[aria-pressed="true"]{border-color:var(--being); background:#1b1f39}
+.card.area-row[aria-pressed="true"] .n{background:var(--being); border:0; transform:scale(1.06)}
+.card.area-row .txt{display:grid; gap:1px}
+.card.area-row strong{font:600 15.5px/1.25 var(--display)}
+.card.area-row .txt span{font-size:13px}
+.pill.ok{color:#7ed6a7; border-color:rgba(126,214,167,.35)}
+.focus-dock{position:sticky; bottom:-20px; z-index:1; display:grid; gap:6px; margin:6px -16px 0; padding:26px 16px 8px; background:linear-gradient(rgba(13,16,32,0), #0d1020 22px)}
+/* its fade never takes a tap meant for the row under it (usability round: taps on the third row were lost) */
+.focus-dock{pointer-events:none} .focus-dock > .btn, .focus-dock > .link{pointer-events:auto}
+.level-row{scroll-margin-bottom:150px}
+.hint{margin:0; text-align:center; font-size:13.5px; color:var(--muted)}
+.link{justify-self:center; min-height:44px; padding:0 8px; background:none; border:0; color:#c9cee3; font:500 15px var(--body); text-decoration:underline; text-underline-offset:3px; pointer-events:auto}
+.facts{display:grid; gap:8px; padding:14px 16px; border-radius:16px; background:var(--panel); border:1.5px solid var(--line)}
+.facts p{margin:0; font-size:15px; line-height:1.45; color:#c9cee3}
+.facts strong{color:var(--fg)}
+.facts a{color:var(--being); font-weight:600; justify-self:start; min-height:44px; display:inline-flex; align-items:center}
+.chips.pair-chips{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.chips.pair-chips .bubble{justify-content:center}
+.my-order{display:grid; gap:6px; padding:12px 14px; border-radius:16px; background:var(--panel); border:1.5px solid var(--line)}
+.my-order .h{display:flex; justify-content:space-between; align-items:center}
+.my-order .h strong{font:600 15px var(--display)}
+.link.quiet-link{color:#8f95ad; font-size:14px}
+.my-order .h .link{min-height:36px; color:var(--being); text-decoration:none; font-weight:600}
+.my-order ol{margin:0; padding:0; list-style:none; display:grid; gap:6px; counter-reset:o}
+.my-order li{display:flex; align-items:center; gap:10px; font-size:14.5px; color:#c9cee3; counter-increment:o}
+.my-order li::before{content:counter(o); width:22px; height:22px; flex:none; border-radius:50%; background:var(--being); color:var(--being-ink); display:grid; place-items:center; font:800 12px var(--display)}
+.my-order .m{margin-left:auto; font-size:12px; color:var(--muted)}
+.my-order p.m{margin:0}
+.stop.head{margin-bottom:-6px}
+.stop.head::before{display:none}
+.stop .w.ar{color:var(--being)}
+.later-li{list-style:none}
+.later{display:flex; justify-content:space-between; align-items:center; width:100%; min-height:48px; padding:0 14px; border-radius:14px; background:none; border:1.5px dashed var(--line); color:#c9cee3; font:500 15px var(--body); text-align:left; pointer-events:auto}
+
+/* ---------- tap-a-word help (18 Nov 2026): a dotted underline, a small card with the plain meaning ---------- */
+.word{display:inline; margin:0; padding:2px 0; border:0; background:none; color:inherit; font:inherit; letter-spacing:inherit; line-height:inherit;
+  text-decoration:underline dotted; text-decoration-color:rgba(255,138,76,.85); text-decoration-thickness:2px; text-underline-offset:4px;
+  pointer-events:auto; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.word[aria-expanded="true"]{color:var(--being)}
+.word:focus-visible{outline:2px solid var(--being); outline-offset:2px; border-radius:4px}
+.gloss{position:fixed; z-index:40; display:grid; gap:4px; padding:12px 14px; border-radius:16px; background:#1b2040; border:1.5px solid var(--being);
+  box-shadow:0 12px 30px rgba(0,0,0,.45); pointer-events:auto; text-align:left}
+.gloss[hidden]{display:none}
+.gloss strong{font:700 16px var(--display); color:var(--fg)}
+.gloss p{margin:0; font:400 15px/1.45 var(--body); color:#c9cee3}
+.word-switch{margin-top:4px}
+.word-keep{white-space:nowrap; display:inline}
+@media (prefers-reduced-motion: no-preference){ .gloss:not([hidden]){animation:gloss-in .16s ease-out} }
+@keyframes gloss-in{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
+
+/* ---------- where she is with each subject (onboarding, 19 Nov 2026) ----------
+   one card per subject: its name and what's ready, then four levels to pick from (one at a time, the
+   same again takes it back). The picked one is filled; the card's edge warms once it has a level. */
+.card.area-row.level-row{grid-template-columns:1fr auto; row-gap:10px; cursor:default}
+.card.area-row.level-row.rated{border-color:rgba(255,138,76,.45)}
+.levels{grid-column:1 / -1; display:grid; grid-template-columns:repeat(4, 1fr); gap:6px}
+.lv{min-height:44px; padding:4px 6px; border-radius:12px; border:1.5px solid var(--line); background:transparent; color:var(--fg2);
+  font:500 12.5px/1.15 var(--body); text-wrap:balance; transition:background .15s, border-color .15s, color .15s}
+.lv:active{transform:scale(.97)}
+.lv.on{background:var(--being); border-color:var(--being); color:var(--being-ink); font-weight:600}
+
+/* ---------- Practice for you (22 Nov 2026; the lab mock: mock/practice-for-you.html) ----------
+   A skill's strength: four bars and a word, never a percentage. Orange while it's still tricky, quiet
+   while it's getting there, green once she's got it. The bars fill with a small overshoot when they move. */
+.meter{display:inline-flex; gap:3px; flex:none}
+.meter i{width:16px; height:6px; border-radius:3px; background:#232947; position:relative; overflow:hidden}
+.meter i::after{content:""; position:absolute; inset:0; background:var(--c, var(--fg2)); transform-origin:left; transform:scaleX(var(--f, 0)); transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.meter.tricky{--c:var(--being)} .meter.there{--c:var(--fg2)} .meter.got{--c:var(--good)}
+.lbl{font-weight:600; font-size:12.5px; white-space:nowrap}
+.lbl.tricky{color:var(--being)} .lbl.there{color:var(--fg2)} .lbl.got{color:var(--good)}
+.pfy{display:grid; gap:10px; padding:16px; border-radius:22px; background:var(--panel); border:1.5px solid var(--being); margin-bottom:12px}
+.pfy .eyebrow{color:var(--being)}
+.pfy .t{font:800 20px/1.15 var(--display); letter-spacing:-.015em}
+.pfy .m{font-size:13.5px; color:var(--muted)}
+.pfy ul{list-style:none; margin:0; padding:0; display:grid; gap:7px}
+.pfy li{display:flex; align-items:center; gap:10px; font-size:14px; color:var(--fg2)}
+.pfy li .n{flex:1; min-width:0}
+.skill-cls{margin:10px 0 4px; font:600 12px var(--body); color:var(--faint)}
+.skill{display:grid; grid-template-columns:1fr auto; gap:4px 10px; align-items:center; padding:10px 14px; border-radius:14px; border:1.5px solid var(--line); margin-bottom:8px}
+.skill strong{font:600 15px/1.25 var(--display)}
+.skill .meter{grid-column:2; grid-row:1; justify-self:end}
+.skill .open{grid-column:1; font-size:12.5px; color:var(--muted)}
+.skill .lbl{grid-column:2; grid-row:2; text-align:right}
+.skill.hot{border-color:rgba(255,138,76,.55); background:#171b33}
+/* the run */
+.panel.test .prog{display:flex; gap:4px; margin:8px 0 12px}
+.panel.test .prog i{flex:1; height:4px; border-radius:2px; background:#232947}
+.panel.test .prog i.d{background:var(--fg2)} .panel.test .prog i.n{background:var(--being)}
+.working{display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:14px; background:var(--panel); border:1.5px solid var(--line)}
+.working .w{display:grid; margin-right:auto; min-width:0}
+.working .k{font:600 10.5px var(--body); letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+.working strong{font:600 15px/1.2 var(--display)}
+.working .why{font-size:12.5px; color:var(--muted)}
+.choices{display:grid; gap:8px; margin-top:6px}
+.card.choice{text-align:left; min-height:52px}
+.card.choice.struck{opacity:.32; background:transparent; border-color:transparent; pointer-events:none}
+.card.choice.right{border-color:var(--good)} .card.choice.right strong{color:var(--good)}
+.card.choice[disabled]:not(.right):not(.struck){opacity:.6}
+.fb{margin:12px 0 0; padding:12px 14px; border-radius:14px; background:#11152a; border:1.5px solid var(--line); font-size:15px; color:var(--fg2)}
+.fb strong{color:var(--fg)}
+.fb.ok{border-color:rgba(126,214,167,.4)} .fb.no{border-color:rgba(255,138,76,.45)}
+.moved{display:grid; gap:8px; margin:8px 0 4px}
+.mv{display:grid; grid-template-columns:1fr auto; gap:2px 10px; align-items:center; padding:12px 14px; border-radius:14px; border:1.5px solid var(--line)}
+.mv strong{font:600 15px/1.25 var(--display)} .mv .from{font-size:13px; color:var(--muted)}
+.mv .meter{grid-column:2; grid-row:1 / 3}
+@media (prefers-reduced-motion: reduce){.meter i::after{transition:none}}
+
+/* ---------- Add to Home Screen (22 Nov 2026): quiet on the first screen, one card on Today ---------- */
+.install-link{display:block; margin:14px auto 0; color:var(--fg2); font-size:14px}
+.install-first .facts{margin-top:8px}
+.install-card{display:grid; gap:10px; padding:14px; border-radius:18px; background:var(--panel); border:1.5px dashed var(--line); margin-bottom:12px}
+.install-card .txt{display:grid; gap:2px}
+.install-card strong{font:600 15px/1.25 var(--display)}
+.install-card span{font-size:13.5px; color:var(--muted)}
+.install-card .row{display:flex; gap:8px}
+.settings-head{margin-top:28px}
+
+/* ---------- the swell into a class (js/swell-in.js; on for everyone since Liam's OK, 27 Nov) ----------
+   The card spreads like water from Start. Above Today while it plays: the wave's bent picture of Today, then the card's board, then Orbit and his
+   line (the stage is lifted over the UI for the dive, so his jump is never under Today's cards). */
+.swell-wave{position:fixed; left:0; top:0; z-index:11; pointer-events:none}
+.swell-board{position:fixed; inset:0; z-index:12; background:var(--bg); visibility:hidden; display:grid; place-items:center; pointer-events:none}
+.swell-board .words{position:fixed; margin:0; background:transparent; border-color:transparent; visibility:hidden}
+/* the card's orange outline along the water's edge: half its stroke is inside the clip, so 1.5 px shows */
+.swell-board .swell-edge{position:fixed; inset:0; width:100%; height:100%; overflow:visible}
+.swell-board .swell-edge path{fill:none; stroke:var(--being); stroke-width:3; stroke-linejoin:round; visibility:hidden}
+html.swelling .stage{z-index:13}
+/* the cutouts (js/cutout-stage.js, 29 Nov 2026): the wave (z 11) and the dim (z 12) over the page, Orbit's
+   layer over both, the big line on top (z 14). His board and his own line are in his layer, so they dim
+   with --cut-page instead (0 while the wave's picture of them is up). */
+html.cutting .stage{z-index:13}
+html.cut-held .stage .say{opacity:0; transition:none}
+html.cutting:is([data-screen="class"],[data-screen="board"]):not(.sheet-open) #board, html.cutting .stage .say{opacity:var(--cut-page, 1); transition:none}
+.cut{font:700 clamp(30px, 9.5vw, 44px)/1.08 var(--display); color:var(--fg); text-wrap:balance; letter-spacing:-.01em; -webkit-user-select:none; user-select:none}
+html.swelling .stage canvas{pointer-events:none}
+html.swelling:not(.arriving) .say{opacity:0}
+/* the class arrives: his line, then the answers rise in one after another */
+html.arriving .say{animation:swell-fade .32s .1s both}
+html.arriving .bubble{animation:swell-rise .44s cubic-bezier(.2,.8,.2,1) both}
+html.arriving .bubble:nth-child(1){animation-delay:.16s}
+html.arriving .bubble:nth-child(2){animation-delay:.21s}
+html.arriving .bubble:nth-child(3){animation-delay:.26s}
+html.arriving .bubble:nth-child(4){animation-delay:.31s}
+html.arriving .bubble:nth-child(n+5){animation-delay:.36s}
+@keyframes swell-fade{from{opacity:0}}
+@keyframes swell-rise{from{opacity:0; transform:translateY(18px)}}

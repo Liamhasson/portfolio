@@ -1,0 +1,79 @@
+[
+  {
+    "id": "title",
+    "x": 25,
+    "y": 149.6,
+    "w": 340,
+    "h": 26,
+    "text": "Your first class is ready.",
+    "parts": [
+      "Your first class is ready."
+    ],
+    "onScreen": true,
+    "img": {
+      "dx": 0,
+      "dy": -0.1,
+      "w": 340,
+      "h": 27
+    }
+  },
+  {
+    "id": "class-card",
+    "x": 16.5,
+    "y": 203,
+    "w": 358,
+    "h": 142.9,
+    "text": "YOUR FIRST CLASS A long and illustrious history AD 43 to 1215, as one timeline · 10 min Start",
+    "parts": [
+      "YOUR FIRST CLASS",
+      "A long and illustrious history",
+      "AD 43 to 1215, as one timeline · 10 min",
+      "Start"
+    ],
+    "onScreen": true,
+    "img": {
+      "dx": 0,
+      "dy": 0,
+      "w": 358,
+      "h": 143
+    }
+  },
+  {
+    "id": "test-chip",
+    "x": 77.3,
+    "y": 357.4,
+    "w": 235.4,
+    "h": 40,
+    "text": "Life in the UK Test · Tue 5 Jan",
+    "parts": [
+      "Life in the UK Test",
+      "· Tue 5 Jan"
+    ],
+    "onScreen": true,
+    "img": {
+      "dx": -0.281,
+      "dy": -0.891,
+      "w": 236,
+      "h": 41
+    }
+  },
+  {
+    "id": "path-card",
+    "x": 16.5,
+    "y": 410.4,
+    "w": 358,
+    "h": 65.5,
+    "text": "Path to Tue 5 Jan On time",
+    "parts": [
+      "Path to Tue 5 Jan",
+      "On time"
+    ],
+    "onScreen": true,
+    "img": {
+      "dx": 0,
+      "dy": -0.891,
+      "w": 358,
+      "h": 67
+    }
+  }
+]

@@ -1,0 +1,4 @@
+2cd7e3702466988d7ad778c3df8b6fc877de6ce7
+feat: the swell into a class is slower and softer: 1100 ms in, 800 ms back, gentle in and out
+2026-12-05T18:18:55+01:00
+Liamhasson/orbit (studio/learning-app): character.html, js, styles.css, icons

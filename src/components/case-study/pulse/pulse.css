@@ -148,6 +148,15 @@
 [data-world="pulse"] .f .nl-line { font-size: max(15px, calc(var(--u) * 19)); line-height: 1.5; color: #363b40; margin-top: calc(var(--u) * 40); max-width: 32ch; }
 [data-world="pulse"] .nl-frame { position: absolute; left: calc(var(--u) * 640); top: calc(var(--u) * 72); width: calc(var(--u) * 728); height: calc(var(--u) * 560); border-radius: calc(var(--u) * 20); overflow: hidden; background: #efedeb; box-shadow: 0 0 0 calc(var(--u) * 1) #e4e1dc; }
 [data-world="pulse"] .nl-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
+/* Orbit peeks in (orbit-mockups.html frame 10b: Pulse's next project since 2026-12-05), in its night */
+[data-world="pulse"] .or { position: absolute; left: 0; right: 0; top: calc(var(--u) * 64); bottom: calc(var(--u) * -40); background: #0d1020; color: #eef0f8; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
+[data-world="pulse"] .or-text { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 72); width: calc(var(--u) * 520); }
+[data-world="pulse"] .or-next { display: flex; align-items: center; gap: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #9aa1bd; }
+[data-world="pulse"] .or-next i { display: block; width: calc(var(--u) * 80); height: calc(var(--u) * 1); background: #343b5e; }
+[data-world="pulse"] .or-title { font-size: calc(var(--u) * 72); line-height: .95; letter-spacing: -.025em; color: rgba(238,240,248,.55); margin-top: calc(var(--u) * 150); }
+[data-world="pulse"] .or-line { font-size: max(15px, calc(var(--u) * 20)); line-height: 1.4; color: #9aa1bd; margin-top: calc(var(--u) * 18); max-width: 30ch; }
+[data-world="pulse"] .or-frame { position: absolute; left: calc(var(--u) * 640); top: calc(var(--u) * 72); width: calc(var(--u) * 728); height: calc(var(--u) * 560); border-radius: calc(var(--u) * 20); overflow: hidden; background: #151a30; }
+[data-world="pulse"] .or-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
 /* ------------------------------ the button that opens the clickable prototype ------------------------------ */
 [data-world="pulse"] .ob-try { align-self: flex-start; display: inline-flex; align-items: center; gap: calc(var(--u) * 10); height: calc(var(--u) * 48); padding: 0 calc(var(--u) * 22); border: 0; border-radius: 999px; cursor: pointer; font: 500 max(15px, calc(var(--u) * 15))/1 var(--sans); color: var(--ink); background: linear-gradient(var(--void), var(--void)) padding-box, var(--grad) border-box; border: calc(var(--u) * 1.5) solid transparent; transition: transform 160ms var(--settle), box-shadow 320ms var(--settle); }
 [data-world="pulse"] .ob-try:hover { box-shadow: 0 0 calc(var(--u) * 28) rgba(51,208,231,.25); }
@@ -212,11 +221,11 @@
   [data-world="pulse"] .outcome { padding: calc(var(--u) * 64) 0; }
   [data-world="pulse"] .out-lines, [data-world="pulse"] .outcome .display, [data-world="pulse"] .quote p { font-size: calc(var(--u) * 30); }
   [data-world="pulse"] .next { height: auto; padding-bottom: calc(var(--u) * 40); }
-  [data-world="pulse"] :is(.er, .cy, .pu, .nl) { position: relative; inset: auto; display: block; padding: calc(var(--u) * 40) calc(var(--u) * 16) calc(var(--u) * 24); margin-top: calc(var(--u) * 24); }
-  [data-world="pulse"] :is(.er-text, .cy-text, .pu-text, .nl-text) { position: static; width: auto; }
-  [data-world="pulse"] :is(.er-title, .cy-title, .pu-title, .nl-title) { font-size: calc(var(--u) * 48); margin-top: calc(var(--u) * 24); }
-  [data-world="pulse"] :is(.er-line, .cy-line, .pu-line, .nl-line) { margin-top: calc(var(--u) * 16); }
-  [data-world="pulse"] :is(.er-frame, .cy-frame, .nl-frame) { position: relative; left: auto; top: auto; width: 100%; height: calc(var(--u) * 240); margin-top: calc(var(--u) * 28); }
+  [data-world="pulse"] :is(.er, .cy, .pu, .nl, .or) { position: relative; inset: auto; display: block; padding: calc(var(--u) * 40) calc(var(--u) * 16) calc(var(--u) * 24); margin-top: calc(var(--u) * 24); }
+  [data-world="pulse"] :is(.er-text, .cy-text, .pu-text, .nl-text, .or-text) { position: static; width: auto; }
+  [data-world="pulse"] :is(.er-title, .cy-title, .pu-title, .nl-title, .or-title) { font-size: calc(var(--u) * 48); margin-top: calc(var(--u) * 24); }
+  [data-world="pulse"] :is(.er-line, .cy-line, .pu-line, .nl-line, .or-line) { margin-top: calc(var(--u) * 16); }
+  [data-world="pulse"] :is(.er-frame, .cy-frame, .nl-frame, .or-frame) { position: relative; left: auto; top: auto; width: 100%; height: calc(var(--u) * 240); margin-top: calc(var(--u) * 28); }
   [data-world="pulse"] .pu-phone { position: relative; left: auto; top: auto; width: calc(var(--u) * 200); margin: calc(var(--u) * 28) auto 0; }
 }
 
