@@ -397,7 +397,7 @@ async function testimonials(page, gpu, contaminated) {
       console.log(`    ${`${i + 1} ${where === "sweep" ? "scroll" : "slot"}, lens ${r.lens ? "on" : "off"}`.padEnd(26)} ${fmt(st.median).padStart(7)}  ${fmt(st.p95).padStart(6)}  ${share(st.over12).padStart(7)}  ${share(st.over16).padStart(7)}  ${fmt(pct(x.pendant, 50)).padStart(15)}  ${fmt(pct(x.light, 50)).padStart(13)}`);
     }
   });
-  // The window's start still has the work section's three clips (cyvore, eventread, nordic-logic-live: 1280 x 800 videos
+  // The window's start still has the work section's three clips (cyvore, eventread, nordic-logic-home: 1280 x 800 videos
   // shown as thumbnails) playing on screen, and while any plays this Chromium paces rAF at 30 Hz, testimonials or not (the
   // same 33 ms at q 0, before the window). Those frames are left out of the rows above and shown here on their own.
   for (const lens of [true, false]) {
@@ -443,9 +443,9 @@ async function loops(page, gpu, contaminated) {
   const rvfc = process.env.RVFC === "1";
   const OLD = {
     "marni-came": "/playground/after-heartbreaks-loop.mp4", sanskrit: "/playground/my-small-world-loop.mp4",
-    cyvore: "/work/cyvore.mp4", eventread: "/work/eventread.mp4", "nordic-logic": "/work/nordic-logic-live.mp4",
+    cyvore: "/work/cyvore.mp4", eventread: "/work/eventread.mp4", "nordic-logic": "/work/nordic-logic-home.mp4",
   };
-  const NAME = { "marni-came": "after-heartbreaks-loop", sanskrit: "my-small-world-loop", cyvore: "cyvore", eventread: "eventread", "nordic-logic": "nordic-logic-live" };
+  const NAME = { "marni-came": "after-heartbreaks-loop", sanskrit: "my-small-world-loop", cyvore: "cyvore", eventread: "eventread", "nordic-logic": "nordic-logic-home" };
   const srcFor = (set, id) => {
     if (set === "page") return null;
     if (set === "old") return OLD[id];

@@ -11,7 +11,7 @@ const MIDDLES: Record<string, [string, string][]> = {
   // 8 Dec 2026: the problem statement on a screen of its own (its title is for screen readers only), then Competitor analysis
   orbit: [["problem", "Problem statement"], ["problem", "Competitor analysis"], ["signature", "Solution"], ["supporting", "Character"], ["supporting", "Personalization"], ["supporting", "How it was built"]],
   pulse: [["problem", "Problem"], ["signature", "Solution"], ["supporting", "How it works"]],
-  "nordic-logic": [["problem", "Problem"], ["signature", "Solution"], ["supporting", "How it works"], ["supporting", "Brand"]],
+  "nordic-logic": [["problem", "Problem"], ["signature", "Solution"], ["supporting", "How it works"], ["supporting", "Brand"], ["supporting", "Dashboard"]],
   // the brand book as its middle (spec 2026-10-20 §3)
   "marni-came": [["problem", "Problem"], ["supporting", "Strategy"], ["signature", "Solution"], ["supporting", "Identity"], ["supporting", "Imagery"], ["supporting", "Applications"], ["supporting", "Website"]],
 };

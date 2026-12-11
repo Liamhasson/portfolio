@@ -26,7 +26,7 @@ const CARDS: { n: string; name: string; tags: string[]; line?: string; href?: st
   // the work being made now, first (Liam, 2026-11-25): Cyvore's new website, its teaser open, "In progress" on its loop
   // (it took over from the "Coming soon" card of 2026-10-20: always more on the way, now a real one)
   { n: "01", name: cyvoreNew.title, tags: ["Web design", "Brand"], line: cyvoreNew.line, href: "/cyvore-new", video: "/work/cyvore-new", poster: "/work/cyvore-new.jpg", progress: true },
-  { n: "02", name: "Nordic Logic", tags: ["B2B website", "Design system"], line: "A launch site for a startup with no clients to point to yet.", href: "/nordic-logic", video: "/work/nordic-logic-live", poster: "/work/nordic-logic-live.jpg" },
+  { n: "02", name: "Nordic Logic", tags: ["B2B website", "Design system"], line: "A launch site for a startup with no clients to point to yet.", href: "/nordic-logic", video: "/work/nordic-logic-home", poster: "/work/nordic-logic-home.jpg" },
   { n: "03", name: "Eventread", tags: ["SaaS web app", "Designer-builder"], line: "The check every booker skips.", href: "/eventread", video: "/work/eventread", poster: "/work/eventread.jpg" },
   { n: "04", name: "Cyvore", tags: ["B2B website", "Information architecture"], line: "A cybersecurity startup needed a site investors would believe in.", href: "/cyvore", video: "/work/cyvore", poster: "/work/cyvore.jpg" },
   { n: "05", name: "Marni Came", tags: ["Brand identity", "Art direction"], line: "A Berlin grunge rock band that kept its mistakes, in sound and in brand.", href: "/marni-came", video: "/work/marni-came-lido", poster: "/work/marni-came-lido.jpg" },

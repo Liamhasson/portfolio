@@ -70,7 +70,7 @@ export function NordicLogicSolution({ kind, title }: { kind: "signature"; title:
         <div className="side">
           <p className="label">Pricing · live on the site</p>
           <h3 className="w-title">What this costs.</h3>
-          <p className="body">The fee is stated, not argued. Drag your delivery spend and the estimate moves as a 1–3% range; under it, a sample $1,000 recovery shows what you keep and what the one invoice is for.</p>
+          <p className="body">The fee is stated, not argued. Drag your delivery spend and the estimate moves as a 1–3% range; under it, a $1,000 recovery shows what you keep and what the one invoice is for.</p>
         </div>
       </div>
 

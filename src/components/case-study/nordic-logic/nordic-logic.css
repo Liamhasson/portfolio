@@ -37,8 +37,6 @@
 [data-world="nordic-logic"] .hero-right { display: flex; align-items: center; gap: calc(var(--u) * 36); padding-bottom: calc(var(--u) * 6); }
 [data-world="nordic-logic"] .hero-line { font-size: calc(var(--u) * 28); line-height: 1.2; letter-spacing: -.01em; color: var(--ink-2); max-width: 24ch; }
 [data-world="nordic-logic"] .tray { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 276); width: calc(var(--u) * 1296); height: calc(var(--u) * 1177); border-radius: calc(var(--u) * 24); background: var(--mist); overflow: hidden; }
-[data-world="nordic-logic"] .nl-sample { position: absolute; right: calc(var(--u) * 56); bottom: calc(var(--u) * 56); margin: 0; padding: calc(var(--u) * 8) calc(var(--u) * 12); border-radius: calc(var(--u) * 6); background: rgba(10,12,16,.82); color: #fff; }
-[data-world="nordic-logic"] .nl-sample-note { width: calc(var(--u) * 1296); max-width: 100%; margin: calc(var(--u) * 16) auto 0; text-align: center; }
 [data-world="nordic-logic"] .tray video { position: absolute; left: calc(var(--u) * 40); top: calc(var(--u) * 40); display: block; width: calc(var(--u) * 1216); height: auto; aspect-ratio: 2400 / 2166; border-radius: calc(var(--u) * 12); background: var(--canvas); box-shadow: 0 0 0 calc(var(--u) * 1) var(--hair); }
 
 /* ------------------------------ 2 at a glance ------------------------------ */
@@ -279,12 +277,33 @@
 [data-world="nordic-logic"] .b3-prod { grid-area: 2 / 10 / 3 / 13; }
 [data-world="nordic-logic"] .b3-prod img { display: block; width: 100%; height: auto; border-radius: calc(var(--u) * 5); }
 
+/* ------------------------------ Dashboard (after Brand): the portal film, and what it shares with the site ------------------------------ */
+[data-world="nordic-logic"] .dash { padding: calc(var(--u) * 104) 0 calc(var(--u) * 88); }
+[data-world="nordic-logic"] .dash-row { margin-top: calc(var(--u) * 56); align-items: end; }
+/* the portal's own corner (20px at 1152 wide) at this width (856u), so the frame's corner is the portal's */
+[data-world="nordic-logic"] .dash video.dash-film { grid-column: 1 / 9; display: block; width: 100%; height: auto; aspect-ratio: 2304 / 1566; border-radius: calc(var(--u) * 15); background: var(--canvas); box-shadow: 0 0 0 calc(var(--u) * 1) var(--hair); }
+[data-world="nordic-logic"] .dash-side { grid-column: 9 / 13; display: flex; flex-direction: column; gap: calc(var(--u) * 18); padding-bottom: calc(var(--u) * 4); }
+[data-world="nordic-logic"] .dash-item { display: flex; flex-direction: column; gap: calc(var(--u) * 12); padding-top: calc(var(--u) * 18); border-top: calc(var(--u) * 1) solid var(--hair-2); }
+[data-world="nordic-logic"] .dash-item p { margin: 0; font-size: max(15px, calc(var(--u) * 16)); line-height: 1.5; color: var(--ink-2); }
+[data-world="nordic-logic"] .dash-sw { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 8) calc(var(--u) * 12); margin: 0; padding: 0; list-style: none; }
+[data-world="nordic-logic"] .dash-sw li { display: flex; align-items: center; gap: calc(var(--u) * 8); font: 500 max(11px, calc(var(--u) * 11))/1.2 var(--nl-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
+[data-world="nordic-logic"] .dash-sw i { width: calc(var(--u) * 20); height: calc(var(--u) * 20); border-radius: calc(var(--u) * 4); box-shadow: inset 0 0 0 1px rgba(12,17,22,.14); flex: none; }
+[data-world="nordic-logic"] p.dash-type { display: flex; flex-direction: column; gap: calc(var(--u) * 8); color: var(--ink); }
+[data-world="nordic-logic"] .dash-type .n1 { font: 500 max(18px, calc(var(--u) * 22))/1 var(--nl-display); letter-spacing: -.02em; }
+[data-world="nordic-logic"] .dash-type .n2 { font: 400 max(16px, calc(var(--u) * 19))/1 var(--nl-body); letter-spacing: .01em; }
+[data-world="nordic-logic"] .dash-type .n3 { font: 500 max(12px, calc(var(--u) * 13))/1 var(--nl-mono); letter-spacing: .06em; text-transform: uppercase; }
+
 @media (prefers-reduced-motion: reduce) {
   [data-world="nordic-logic"] :is(.fa .w, .fa-node, .fa-out) { transition: none; }
 }
 
 /* ------------------------------ phones and tablets (< 1100px): the board's phone frame ------------------------------ */
 @container (max-width: 1099px) {
+  /* Dashboard: the film full width, what it shares under it */
+  [data-world="nordic-logic"] .dash { padding: calc(var(--u) * 64) 0 calc(var(--u) * 56); }
+  [data-world="nordic-logic"] .dash > .g12:first-child .body { margin-top: calc(var(--u) * 18); }
+  [data-world="nordic-logic"] .dash-row { margin-top: calc(var(--u) * 28); row-gap: calc(var(--u) * 24); }
+  [data-world="nordic-logic"] .dash video.dash-film { border-radius: calc(var(--u) * 10); }
   /* Brand: one column; the construction keeps its drawing with nothing named on it (the caption under it names the error); the suite in two columns; the bento stacked */
   [data-world="nordic-logic"] .brand { padding: calc(var(--u) * 64) 0 calc(var(--u) * 56); }
   [data-world="nordic-logic"] .brand > .g12:first-child .body { margin-top: calc(var(--u) * 18); }
@@ -319,7 +338,6 @@
   [data-world="nordic-logic"] .hero-right .btn { margin-top: calc(var(--u) * 22); }
   [data-world="nordic-logic"] .tray { position: relative; left: auto; top: auto; width: auto; height: auto; margin-top: calc(var(--u) * 32); padding: calc(var(--u) * 12); border-radius: calc(var(--u) * 20); }
   [data-world="nordic-logic"] .tray video { position: static; width: 100%; border-radius: calc(var(--u) * 10); }
-  [data-world="nordic-logic"] .nl-sample { position: static; margin-top: calc(var(--u) * 10); padding: 0; background: none; color: var(--ink-3); }
   [data-world="nordic-logic"] .glance { height: auto; padding: calc(var(--u) * 24) calc(var(--u) * 16); }
   [data-world="nordic-logic"] .strip { margin: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   [data-world="nordic-logic"] .strip > div { padding: calc(var(--u) * 18) calc(var(--u) * 12) calc(var(--u) * 18) 0; border-left: 0; border-top: calc(var(--u) * 1) solid var(--hair); }

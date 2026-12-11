@@ -38,7 +38,7 @@ const PICTURES: Pictures = {
   strip: [
     { id: "cyvore", src: "/about/loops/cyvore.mp4", poster: "/work/cyvore.jpg", alt: "The Cyvore investor site", caption: "Cyvore", href: "/cyvore", loop: true },
     { id: "eventread", src: "/about/loops/eventread.mp4", poster: "/work/eventread.jpg", alt: "Eventread, the night's risk read in the app", caption: "Eventread", href: "/eventread", loop: true },
-    { id: "nordic-logic", src: "/about/loops/nordic-logic-live.mp4", poster: "/work/nordic-logic-live.jpg", alt: "The Nordic Logic site, live", caption: "Nordic Logic", href: "/nordic-logic", loop: true },
+    { id: "nordic-logic", src: "/about/loops/nordic-logic-home.mp4", poster: "/work/nordic-logic-home.jpg", alt: "The Nordic Logic site, live", caption: "Nordic Logic", href: "/nordic-logic", loop: true },
   ],
   // (the desk film, "This desk · wire to final", right of "Build it.", left About on 2026-10-18: Liam, "Remove the desk. Let's
   // focus on the pendant." Its files stay in public/about/desk-build.{mp4,jpg}; restoring it is a `desk` entry here and its <Pic>.)

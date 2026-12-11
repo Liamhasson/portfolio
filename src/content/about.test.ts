@@ -98,7 +98,7 @@ describe("About and Contact content (spec 2026-10-12-about-contact-design.md)", 
   test("the band and strip loops play About's own right-sized copies, not the shared full-size files (Liam, 2026-10-17)", () => {
     // (two 1280-wide /work or /playground files playing at once dropped the page to 30 fps; the posters stay the shared ones)
     for (const p of [...ABOUT.pictures.bands, ...ABOUT.pictures.strip]) expect(p.src).toMatch(/^\/about\/loops\/[a-z-]+\.mp4$/);
-    expect(ABOUT.pictures.strip.map((p) => p.poster)).toEqual(["/work/cyvore.jpg", "/work/eventread.jpg", "/work/nordic-logic-live.jpg"]);
+    expect(ABOUT.pictures.strip.map((p) => p.poster)).toEqual(["/work/cyvore.jpg", "/work/eventread.jpg", "/work/nordic-logic-home.jpg"]);
   });
   test("those loops run at 120 fps (each frame repeated), at their right size: two or more playing at 30 fps cap the whole page at 30 fps in Chrome", () => {
     // (Chrome's compositor holds the page to the fastest playing video's rate once two or more videos play and nothing is

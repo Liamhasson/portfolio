@@ -20,7 +20,7 @@ export function NordicLogicHowItWorks({ kind, title }: { kind: "supporting"; tit
         <div className="how-left">
           <h2 id={id} className="title" style={{ marginLeft: "calc(var(--u) * -3)" }}>{title}</h2>
           <p className="body">
-            <span className="lead">Where the money hides.</span> The home page names five billing errors a shipper will recognise from their own invoices. Each one opens on the invoice line it hides in, marked as sample data.
+            <span className="lead">Where the money hides.</span> The home page names five billing errors a shipper will recognise from their own invoices. Each one opens on the invoice line it hides in.
           </p>
         </div>
         <LazyVideo
