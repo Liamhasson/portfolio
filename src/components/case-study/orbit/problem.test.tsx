@@ -5,26 +5,29 @@ import { describe, expect, test } from "vitest";
 import { AV1_LEVEL, ORBIT_PROBLEM_CLIPS, ORBIT_PROBLEM_CUES } from "@/content/case-studies/orbit-media";
 import { OrbitProblem, PROBLEM_APPS } from "./problem";
 
-/* Problem, merged (docs/superpowers/specs/2026-12-06-orbit-round-3-design.md §3): the line, then three kinds of study
-   app. Duolingo and Knowunity are Liam's own recordings of 5 Dec 2026, each line exactly what its moment shows (checked
-   frame by frame: matching pairs 5.3 to 90.5 s; the Super pitch 138 to 155.5 s; "Let's commit to learning with a Streak
-   Goal!" with gem prizes; "You get 1 free whiteboard question every 5 days"; the board drawn with no question for the
-   learner; "Test about this" typed, then "You've used your free whiteboard questions"). The third column is a real
-   store review (evidence.md, word for word). */
+/* Competitor analysis, reframed 11 Dec 2026 (Liam: compare Orbit with the apps people actually use for these tests).
+   The research is products/orbit/work/researcher/competitors-reframe-2026-12-11.md. Knowunity is Liam's own recording of
+   5 Dec 2026, each line exactly what its moment shows (checked frame by frame: "You get 1 free whiteboard question every
+   5 days"; the board drawn with no question for the learner; "Test about this" typed, then "You've used your free
+   whiteboard questions"). Every review is word for word. */
 const APPS = [
-  { name: "Duolingo", lines: ["85 seconds of matching word pairs.", "17 seconds selling Super.", "A streak goal that pays in gems."],
-    source: "Duolingo · one lesson, recorded 5 Dec 2026", href: "https://apps.apple.com/us/app/id570060128" },
-  { name: "Knowunity", lines: ["One free board every 5 days.", "It draws and asks nothing.", "Asking for a quiz hits the paywall."],
-    source: "Knowunity · one class, recorded 5 Dec 2026", href: "https://apps.apple.com/us/app/id1484296272" },
+  { name: "Knowunity", why: "An AI study app with SAT mocks.",
+    lines: ["One free board every 5 days.", "It draws and asks nothing.", "Asking for a quiz hits the paywall."],
+    source: "Knowunity · one class, recorded 5 Dec 2026", href: "https://apps.apple.com/us/app/id1484296272",
+    review: { quote: "now everything is behind a paywall and the ai is very inaccurate I dont use it anymore",
+      stars: "3 of 5 stars", who: "23 Oct 2026 · Knowunity, App Store", href: "https://apps.apple.com/us/app/id1484296272" } },
 ] as const;
-/** Each app's review, from evidence.md word for word (the Knowunity one has no name recorded). */
-const APP_REVIEWS = [
-  { quote: "Has become difficult to use since the introduction of new non-learning related features... the mountain of post-lesson animations now break concentration.",
-    stars: "2 of 5 stars", who: "flat_D · 11 Nov 2026 · Duolingo, App Store", href: "https://apps.apple.com/gb/app/id570060128" },
-  { quote: "now everything is behind a paywall and the ai is very inaccurate I dont use it anymore",
-    stars: "3 of 5 stars", who: "23 Oct 2026 · Knowunity, App Store", href: "https://apps.apple.com/us/app/id1484296272" },
-] as const;
-const REVIEW = {
+const OFFICIAL = {
+  why: "The one GOV.UK points to.",
+  line: "20 of its latest 50 reviews say the real test didn't match.",
+  quote: "5 out of the +400 multiple choice questions are in the real test.",
+  who: "MsolHK · 8 Sep 2026 · Official Life in the UK Test, App Store",
+  shot: "/case-studies/orbit/problem/official-store.webp",
+  store: "https://apps.apple.com/gb/app/id632064672",
+  gov: "https://www.gov.uk/life-in-the-uk-test",
+};
+const BANK = {
+  why: "The biggest is rated 4.8 by 20,000 people.",
   quote: "Went through over 400 questions on here just to barely see any in the actual test.",
   who: "Sasco876 · 12 Dec 2024 · Life in the UK - 2026, App Store",   // the app as evidence.md names it (a hyphen)
   href: "https://apps.apple.com/gb/app/id1556292798",
@@ -45,13 +48,16 @@ function renderBlock() {
 }
 
 describe("Orbit Problem", () => {
-  test("Competitor analysis (Liam, 8 Dec 2026): the two tests in numbers first, then its title, no statement (it has its own screen)", () => {
+  test("Competitor analysis (Liam, 8 Dec 2026; reframed 11 Dec): one number for each test first, then its title, no statement", () => {
     const section = renderBlock();
     expect(screen.getByRole("region", { name: "Competitor analysis" })).toBe(section);
     expect(section.dataset.block).toBe("problem");
     expect(section.querySelector(".statement, .pst-text")).toBeNull();
     expect(section.textContent).not.toContain("People with a test date");
     expect([...section.querySelectorAll(".pr-stats .pr-n")].map((n) => n.textContent)).toEqual(["1 in 4", "6 in 10"]);
+    // Liam, 11 Dec 2026: at least one number for each test, so Orbit reads as made for many tests
+    expect([...section.querySelectorAll(".pr-stats .pr-l")].map((l) => l.textContent)).toEqual(["Life in the UK tests are failed.", "SAT takers miss a college-ready score."]);
+    expect(section.textContent).not.toMatch(/Duolingo/);
     // between the statement and the competitor analysis: the numbers come before the title and the apps
     const stats = section.querySelector(".pr-stats")!, title = section.querySelector("h2")!, row = section.querySelector(".pr-row")!;
     expect(section.querySelector(".g12")!.firstElementChild).toBe(stats);
@@ -59,13 +65,41 @@ describe("Orbit Problem", () => {
     expect(title.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  test("three columns in order: Duolingo, Knowunity, test-prep apps", () => {
+  test("three columns in order: the official app, question-bank apps, Knowunity; each says in one line why it's here", () => {
     const cols = [...renderBlock().querySelectorAll(".pr-row > .pr-col")];
-    expect(cols.map((c) => c.querySelector("h3")?.textContent)).toEqual(["Duolingo", "Knowunity", "Test-prep apps"]);
+    expect(cols.map((c) => c.querySelector("h3")?.textContent)).toEqual(["The official app", "Question-bank apps", "Knowunity"]);
+    expect(cols.map((c) => c.querySelector("h3 + .pr-why")?.textContent)).toEqual([OFFICIAL.why, BANK.why, APPS[0].why]);
+  });
+
+  test("the official app: its own store image (no recording, Liam won't buy it), whole, with alt text; the file exists", () => {
+    const col = renderBlock().querySelector(".pr-row > .pr-col.official") as HTMLElement;
+    const img = col.querySelector(".pr-app > img.pr-shot") as HTMLImageElement;
+    expect(img.getAttribute("src")).toBe(OFFICIAL.shot);
+    expect(img.getAttribute("alt")).toMatch(/App Store image: \+400 practice questions/);
+    expect([img.getAttribute("width"), img.getAttribute("height")]).toEqual(["720", "1280"]);
+    expect(img.getAttribute("loading")).toBe("lazy");
+    expect(fs.existsSync(pub(OFFICIAL.shot))).toBe(true);
+    expect(col.querySelector("video")).toBeNull();
+  });
+
+  test("the official app: its 50 latest reviews as dots, 20 lit, read out as one picture; one quoted; GOV.UK and the store linked", () => {
+    const col = renderBlock().querySelector(".pr-row > .pr-col.official") as HTMLElement;
+    const dots = within(col).getByRole("img", { name: "20 of 50 reviews" });
+    expect(dots.querySelectorAll("span")).toHaveLength(50);
+    expect(dots.querySelectorAll("span.on")).toHaveLength(20);
+    expect(col.querySelector(".pr-dl")?.textContent).toBe(OFFICIAL.line);
+    const rev = col.querySelector("figure.rev")!;
+    expect(rev.querySelector("q")?.textContent).toBe(OFFICIAL.quote);
+    within(rev as HTMLElement).getByRole("img", { name: "1 of 5 stars" });
+    expect(visible(rev.querySelector(".who .src"))).toBe(OFFICIAL.who);
+    const links = [...col.querySelectorAll(":scope > .src a")];
+    expect(links.map((a) => a.getAttribute("href"))).toEqual([OFFICIAL.gov, OFFICIAL.store]);
+    for (const a of links) expect(a.getAttribute("target")).toBe("_blank");
+    expect(col.querySelector("video")).toBeNull();
   });
 
   test("each app: its recording with its three lines, verbatim, and its source linking to its store page", () => {
-    const cols = [...renderBlock().querySelectorAll(".pr-row > .pr-col")].slice(0, 2);
+    const cols = [...renderBlock().querySelectorAll(".pr-row > .pr-col.app")];
     expect(PROBLEM_APPS.map((a) => a.lines)).toEqual(APPS.map((a) => a.lines));
     cols.forEach((col, i) => {
       const a = APPS[i];
@@ -80,8 +114,8 @@ describe("Orbit Problem", () => {
   });
 
   test("each recording is a muted, looping, inline video with its poster, webm before mp4; files and cues exist", () => {
-    const cols = [...renderBlock().querySelectorAll(".pr-row > .pr-col")].slice(0, 2);
-    (["duolingo", "knowunity"] as const).forEach((id, i) => {
+    const cols = [...renderBlock().querySelectorAll(".pr-row > .pr-col.app")];
+    (["knowunity"] as const).forEach((id, i) => {
       const m = ORBIT_PROBLEM_CLIPS[id];
       const v = cols[i].querySelector(".pm-screen video") as HTMLVideoElement;
       expect(v.muted).toBe(true);
@@ -106,27 +140,27 @@ describe("Orbit Problem", () => {
     });
   });
 
-  test("the test-prep column is the real review, quoted, with its stars, name, date and store link", () => {
-    const col = renderBlock().querySelectorAll(".pr-row > .pr-col")[2] as HTMLElement;
+  test("the question-bank column is the real review, quoted, with its stars, name, date and store link", () => {
+    const col = renderBlock().querySelector(".pr-row > .pr-col.bank") as HTMLElement;
     const rev = col.querySelector("figure.rev")!;
-    expect(rev.querySelector("q")?.textContent).toBe(REVIEW.quote);
+    expect(rev.querySelector("q")?.textContent).toBe(BANK.quote);
     const stars = within(rev as HTMLElement).getByRole("img", { name: "1 of 5 stars" });
     expect(stars.querySelectorAll(".on")).toHaveLength(1);
-    expect(visible(rev.querySelector(".who .src"))).toBe(REVIEW.who);
+    expect(visible(rev.querySelector(".who .src"))).toBe(BANK.who);
     const a = within(rev as HTMLElement).getByRole("link");
-    expect(a.getAttribute("href")).toBe(REVIEW.href);
+    expect(a.getAttribute("href")).toBe(BANK.href);
     expect(a.getAttribute("target")).toBe("_blank");
     expect(col.querySelector("video")).toBeNull();
   });
 
   test("each app's recording is in the page's phone mockup, whole (the phone's full screen), with its store review", () => {
-    const cols = [...renderBlock().querySelectorAll(".pr-row > .pr-col")].slice(0, 2);
+    const cols = [...renderBlock().querySelectorAll(".pr-row > .pr-col.app")];
     cols.forEach((col, i) => {
       const pm = col.querySelector(".pr-app > .pm") as HTMLElement;
       expect(pm.dataset.fit).toBe("full");
       expect(pm.querySelector(".pm-screen video")).not.toBeNull();
       const rev = col.querySelector(".pr-app > figure.rev.sm")!;
-      const r = APP_REVIEWS[i];
+      const r = APPS[i].review;
       expect(rev.querySelector("q")?.textContent).toBe(r.quote);
       within(rev as HTMLElement).getByRole("img", { name: r.stars });
       expect(visible(rev.querySelector(".who .src"))).toBe(r.who);
@@ -134,12 +168,14 @@ describe("Orbit Problem", () => {
     });
   });
 
-  test("nothing else: no story, no fact strip, no Orbit phone; three reviews, seven links in all (round 4: the two stats' sources)", () => {
+  test("nothing else: no story, no fact strip, no Orbit phone; three reviews, one recording, one store image, eight links in all", () => {
     const section = renderBlock();
-    expect(section.querySelector(".story, .gap3, .row2, .vis, canvas, img")).toBeNull();
+    expect(section.querySelector(".story, .gap3, .row2, .vis, canvas")).toBeNull();
+    expect([...section.querySelectorAll("img")].map((i) => i.className)).toEqual(["pr-shot"]);
     expect(section.querySelectorAll("figure.rev")).toHaveLength(3);
-    expect(section.querySelectorAll("video")).toHaveLength(2);
-    expect(within(section).getAllByRole("link")).toHaveLength(7);
+    expect(section.querySelectorAll("video")).toHaveLength(1);
+    // two stats, the official app's two sources and its review, the bank's review, Knowunity's source and review
+    expect(within(section).getAllByRole("link")).toHaveLength(8);
     expect(section.textContent).not.toMatch(/Orbit|remake/);
   });
 
