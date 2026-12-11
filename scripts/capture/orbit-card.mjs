@@ -4,10 +4,8 @@
 // it with a hard cut, one way, never there and back.
 // Needs the site running (default http://localhost:3123; SITE=... to change it).
 // Usage: node scripts/capture/orbit-card.mjs  -> test-results/work/frames-orbit/f_0001.png ...
-// Then:
-//   ffmpeg -y -framerate 30 -i test-results/work/frames-orbit/f_%04d.png -vf "scale=1280:800:flags=lanczos,format=yuv420p" \
-//     -c:v libx264 -preset slow -crf 24 -movflags +faststart -an public/work/orbit.mp4
-//   ffmpeg -y -i test-results/work/frames-orbit/f_0001.png -vf "scale=1280:800:flags=lanczos" -q:v 3 public/work/orbit.jpg
+// Then Orbit himself, floating in front of them (Liam, 2026-12-11): node scripts/capture/orbit-card-orbit.mjs, and
+// python3 scripts/capture/orbit-card-compose.py, which puts the two together (its header has the ffmpeg lines).
 import { chromium } from "playwright";
 import fs from "node:fs";
 
