@@ -22,7 +22,9 @@ export const SOLUTION_OPEN = "Built for one date in their calendar.";
  *  the problem itself, then below it in bigger letters the solution", no crossed-out line): the opener and each step say
  *  "Problem:" and the problem plainly, in the Problem's own words, and the solution follows. */
 export const SOLUTION_GOAL = { line: "Pass on the first try.", today: "Life in the UK: 1 in 4 fail. SAT: 6 in 10 miss." } as const;
-export const SOLUTION_PROBLEM_OPEN = "Study apps are built for streaks.";
+/** 11 Dec 2026: the competitor reframe, the store reviews' complaint in the Problem's own words (was "Study apps are built
+ *  for streaks."). */
+export const SOLUTION_PROBLEM_OPEN = "Study apps drill a question bank.";
 export const SOLUTION_SMALL_PRINT = "Research on learning, not a test of Orbit.";
 
 export const SOLUTION_STEPS: readonly { id: Step; n: string; problem: string; caption: string }[] = [

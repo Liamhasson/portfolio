@@ -114,19 +114,34 @@
 [data-world="orbit"] .pst-text b { font-weight: inherit; --t: clamp(0, calc((var(--p, 1) - var(--a)) / (var(--b) - var(--a))), 1);
   color: color-mix(in oklab, var(--ink) calc(var(--t) * 100%), var(--muted-2)); }
 
-/* ------------------------------ 3b competitor analysis: the two tests in numbers, then Duolingo and Knowunity as they are, real voices ------------------------------ */
+/* ------------------------------ 3b competitor analysis: the Life in the UK test in numbers, then the apps people use for it, real voices (reframed 11 Dec 2026) ------------------------------ */
 [data-world="orbit"] .problem { padding: calc(var(--u) * 88) 0 calc(var(--u) * 84); }
 [data-world="orbit"] .problem .title { grid-column: 1 / 8; margin: calc(var(--u) * 120) 0 0 calc(var(--u) * -3); }
-/* the two tests in numbers, right after the statement and before the title (Liam, 8 Dec 2026): why look at these apps */
+/* the test in numbers, right after the statement and before the title (Liam, 8 Dec 2026): why look at these apps */
 [data-world="orbit"] .pr-stats { grid-column: 1 / 13; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 48); margin: 0; padding: 0; }
 [data-world="orbit"] .pr-n { font-size: calc(var(--u) * 96); line-height: 1; letter-spacing: -.035em; color: var(--being); }
 [data-world="orbit"] .pr-l { margin-top: calc(var(--u) * 16); font-size: max(15px, calc(var(--u) * 22)); line-height: 1.4; color: var(--ink); }
 [data-world="orbit"] .pr-stats .src { margin-top: calc(var(--u) * 8); }
 [data-world="orbit"] .problem .src { font: 400 max(11px, calc(var(--u) * 11))/1.45 var(--mono); letter-spacing: .04em; color: var(--muted-2); }
-/* three kinds of study app, side by side: Duolingo and Knowunity (each the phone's whole screen in the mockup, its three
-   problems beside it and a store review under them), and test-prep apps (a real review). A problem lights while its
-   moment plays (problem-clip.tsx). */
-[data-world="orbit"] .pr-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) calc(var(--u) * 280); column-gap: calc(var(--u) * 48); align-items: stretch; margin: calc(var(--u) * 56) calc(var(--u) * 72) 0; }
+/* three kinds of study app, side by side (11 Dec 2026): the official app (its latest 50 reviews as dots, one quoted),
+   question-bank apps (a real review), and Knowunity (the phone's whole screen in the mockup, its three problems beside
+   it and a store review under them; a problem lights while its moment plays, problem-clip.tsx). Each name has one quiet
+   line under it saying why it's here. */
+[data-world="orbit"] .pr-row { display: grid; grid-template-columns: minmax(0, .9fr) calc(var(--u) * 280) minmax(0, 1.1fr); column-gap: calc(var(--u) * 48); align-items: stretch; margin: calc(var(--u) * 56) calc(var(--u) * 72) 0; }
+[data-world="orbit"] .pr-col > .label + .pr-why { margin: calc(var(--u) * -10) 0 calc(var(--u) * 22); font-size: max(14px, calc(var(--u) * 15)); line-height: 1.4; color: var(--muted); }
+/* the official app's 50 reviews, ten to a row; the ones that say the test didn't match in Orbit's colour */
+[data-world="orbit"] .pr-dots { display: grid; grid-template-columns: repeat(10, calc(var(--u) * 14)); gap: calc(var(--u) * 9); }
+[data-world="orbit"] .pr-dots span { width: calc(var(--u) * 14); aspect-ratio: 1; border-radius: 50%; background: var(--line-2); }
+[data-world="orbit"] .pr-dots span.on { background: var(--being); }
+[data-world="orbit"] .pr-dl { margin: calc(var(--u) * 18) 0 calc(var(--u) * 22); max-width: calc(var(--u) * 300); font-size: max(15px, calc(var(--u) * 17)); line-height: 1.35; color: var(--ink); }
+[data-world="orbit"] .pr-dl b { font-weight: inherit; color: var(--being); }
+/* the official app's own store image, whole: no recording (Liam won't buy the app), so it sits where a phone would, the
+   same width, rounded as the store shows it; the dots shrink to fit beside it */
+[data-world="orbit"] .pr-shot { grid-row: 1 / 3; display: block; width: 100%; height: auto; border-radius: calc(var(--u) * 14); }
+[data-world="orbit"] .pr-tally .pr-dots { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: calc(var(--u) * 6); max-width: calc(var(--u) * 220); }
+[data-world="orbit"] .pr-tally .pr-dots span { width: 100%; }
+[data-world="orbit"] .pr-tally .pr-dl { margin-bottom: 0; }
+[data-world="orbit"] .official > .src { margin-top: auto; padding-top: calc(var(--u) * 16); }
 [data-world="orbit"] .pr-col { display: flex; flex-direction: column; }
 [data-world="orbit"] .pr-app { display: grid; grid-template-columns: calc(var(--u) * 170) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: calc(var(--u) * 24); align-items: start; }
 [data-world="orbit"] .pr-app > .pm { grid-row: 1 / 3; }
@@ -548,7 +563,7 @@
   [data-world="orbit"] .pr-row { display: block; margin: calc(var(--u) * 40) calc(var(--u) * 16) 0; }
   [data-world="orbit"] .pr-col + .pr-col { margin-top: calc(var(--u) * 40); }
   [data-world="orbit"] .pr-app { grid-template-columns: 44% minmax(0, 1fr); grid-template-rows: auto; column-gap: calc(var(--u) * 16); align-items: center; }
-  [data-world="orbit"] .pr-app > .pm { grid-row: auto; }
+  [data-world="orbit"] .pr-app > .pm, [data-world="orbit"] .pr-shot { grid-row: auto; }
   [data-world="orbit"] .pr-app > .rev { grid-column: 1 / -1; margin-top: calc(var(--u) * 20); }
   [data-world="orbit"] .moments { margin: 0; gap: calc(var(--u) * 14); }
   [data-world="orbit"] .moments li { font-size: 15px; grid-template-columns: calc(var(--u) * 18) minmax(0, 1fr); }
