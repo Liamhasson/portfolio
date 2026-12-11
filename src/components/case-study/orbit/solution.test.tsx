@@ -108,7 +108,7 @@ describe("the words", () => {
   test("the chips are the board's wording and claim nothing about completion, retention or engagement", () => {
     expect(ORBIT_RESEARCH.guess.line).toBe("Guessing first helps them remember: about 3× more than only reading the question.");
     expect(ORBIT_RESEARCH.guess.source).toBe("St. Hilaire, Chan & Ahn 2024 · meta-analysis, 97 effects");
-    expect(ORBIT_RESEARCH.ask).toMatchObject({ line: "Quizzing with feedback beats re-reading.", source: "Rowland 2014 · meta-analysis" });
+    expect(ORBIT_RESEARCH.ask).toMatchObject({ line: "Practice helps on new questions too.", source: "Pan & Rickard 2018 · meta-analysis, 192 effects" });
     expect(ORBIT_RESEARCH.explain).toMatchObject({ line: "Explained feedback works; right or wrong alone barely does.", source: "Van der Kleij, Feskens & Eggen 2015 · meta-analysis" });
     expect(ORBIT_RESEARCH.teach).toMatchObject({ line: "Inspired by explain-back research.", source: "Bisra et al. 2018 · meta-analysis" });
     for (const r of Object.values(ORBIT_RESEARCH)) expect(`${r.line} ${r.source}`).not.toMatch(/complet|retention|engag/i);
@@ -118,7 +118,7 @@ describe("the words", () => {
     const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
     const links = [...container.querySelectorAll<HTMLAnchorElement>(".chipr .src a")];
     expect(links.map((a) => a.getAttribute("href"))).toEqual([
-      "https://doi.org/10.3758/s13423-023-02353-8", "https://doi.org/10.1037/a0037559",
+      "https://doi.org/10.3758/s13423-023-02353-8", "https://doi.org/10.1037/bul0000151",
       "https://doi.org/10.3102/0034654314564881", "https://doi.org/10.1007/s10648-018-9434-x",
     ]);
     for (const a of links) {
