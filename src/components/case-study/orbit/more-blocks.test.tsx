@@ -18,7 +18,7 @@ const second = orbit.challenges[1];
 const EXAMPLES = isStoryChallenge(second) ? second.examples ?? [] : [];
 import { OrbitOutcomeVisual, ORBIT_CLASSES } from "./outcome-visual";
 
-vi.mock("next/font/google", () => ({ Caveat: () => ({ className: "caveat", variable: "or-hand", style: { fontFamily: "Caveat" } }) }));
+vi.mock("next/font/local", () => ({ default: () => ({ className: "caveat", variable: "or-hand", style: { fontFamily: "Caveat" } }) }));
 
 /* Round 3's last blocks (round 4: Personalization in place of Business): How it was built, each challenge's screen and Impact's three classes. Every one shows
    the app moving (a LazyVideo: it loads near the screen, plays while on it, and stays on its poster under reduced motion). */

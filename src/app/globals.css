@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../fonts/fallbacks.css";
 
 /* z-index scale: page 0 · shell (nav, back button) 50 · loader/transition overlays 80 · skip link 100 */
 @theme static {
