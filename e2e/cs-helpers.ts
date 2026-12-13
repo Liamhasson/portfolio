@@ -11,6 +11,8 @@ export function collectConsoleErrors(page: Page): string[] {
 }
 
 export async function expectNoSeriousA11y(page: Page) {
+  // (read at rest: a fade caught half way has the colours of neither end. Orbit's drawings fade out as its page wakes)
+  await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
   // (type that is part of a picture, marked data-product, is exempt from contrast as from the floors below: WCAG 1.4.3)
   const { violations } = await new AxeBuilder({ page }).include("article[data-world]").exclude("[data-product]").analyze();
   const bad = violations.filter((v) => v.impact === "serious" || v.impact === "critical");

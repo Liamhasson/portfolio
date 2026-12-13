@@ -292,7 +292,8 @@
 [data-world="cyvore"] .is-phone .eng h5 { font-size: calc(var(--s) * 15); }
 [data-world="cyvore"] .site.is-phone .eng-x { font-size: calc(var(--s) * 9.5); }
 [data-world="cyvore"] .site.is-phone .eng-d { font-size: calc(var(--s) * 10.5); margin-top: calc(var(--s) * 8); }
-[data-world="cyvore"] .is-phone .s-chapters { left: calc(var(--s) * 18); right: calc(var(--s) * 18); bottom: calc(var(--s) * 18); height: auto; grid-template-columns: 1fr 1fr; grid-auto-rows: calc(var(--s) * 44); padding: calc(var(--s) * 6); gap: calc(var(--s) * 6); }
+/* (45, not 44: on a 390 × 844 phone the pin is scaled to 0.989 to clear the nav, and the tabs stay 44px) */
+[data-world="cyvore"] .is-phone .s-chapters { left: calc(var(--s) * 18); right: calc(var(--s) * 18); bottom: calc(var(--s) * 18); height: auto; grid-template-columns: 1fr 1fr; grid-auto-rows: calc(var(--s) * 45); padding: calc(var(--s) * 6); gap: calc(var(--s) * 6); }
 [data-world="cyvore"] .is-phone .chap { font-size: calc(var(--s) * 11); letter-spacing: .1em; }
 /* nav-motion demo (board) */
 
