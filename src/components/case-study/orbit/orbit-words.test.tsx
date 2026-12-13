@@ -25,7 +25,7 @@ import { OrbitSolution } from "./solution";
    goal with the Problem's two numbers and one short crossed-out problem per part. Round 7: each part says "Problem:"
    and the problem as one plain sentence (Liam: no crossed-out line), at most 95. */
 
-vi.mock("next/font/google", () => ({ Caveat: () => ({ className: "caveat", variable: "or-hand", style: { fontFamily: "Caveat" } }) }));
+vi.mock("next/font/local", () => ({ default: () => ({ className: "caveat", variable: "or-hand", style: { fontFamily: "Caveat" } }) }));
 
 beforeEach(() => {
   vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} disconnect() {} });

@@ -65,7 +65,7 @@ test.describe("markup", () => {
         color: getComputedStyle(desc).color,
       };
     });
-    expect(t).toMatchObject({ desc: "Inter", heading: "Michroma", column: "Michroma", color: "rgb(223, 225, 244)" });
+    expect(t).toMatchObject({ desc: "inter", heading: "michroma", column: "michroma", color: "rgb(223, 225, 244)" });
     expect(t.size).toBeCloseTo(15, 0);
   });
 

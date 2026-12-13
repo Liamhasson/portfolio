@@ -4,7 +4,7 @@ import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { CHARACTER_LINE, DEBATE, DROPPED, FINAL, FINAL_CLIP, CYCLE_MS, LIVE_LABEL, LIVE_LINE, LIVE_SRC, OrbitCharacter, PERSONA_SKETCH, RESUME_MS, SKETCHES, cycleMoods, releaseScroll, sketchSrc } from "./character";
 
-vi.mock("next/font/google", () => ({ Caveat: () => ({ className: "caveat", variable: "or-hand", style: { fontFamily: "Caveat" } }) }));
+vi.mock("next/font/local", () => ({ default: () => ({ className: "caveat", variable: "or-hand", style: { fontFamily: "Caveat" } }) }));
 
 type IOEntry = { isIntersecting: boolean; intersectionRatio?: number };
 type Obs = { cb: (e: IOEntry[]) => void; opts?: IntersectionObserverInit; targets: Element[]; disconnected: boolean };
