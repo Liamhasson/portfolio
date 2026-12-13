@@ -22,14 +22,35 @@ test("Eventread's middle is the board: problem stat, the Danger Score band, the 
   await expectNoSeriousA11y(page);
 });
 
+test("Eventread's hero plays the search-to-calendar film, one film per layout", async ({ page }) => {
+  for (const [width, height, want] of [[1440, 900, "hero-flow.mp4"], [820, 1180, "hero-flow.mp4"], [390, 844, "hero-flow-phone.mp4"]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/eventread");
+    const playing = () => page.evaluate(() => [...document.querySelectorAll<HTMLVideoElement>("header video")].filter((v) => v.currentTime > 0 && !v.paused).map((v) => v.currentSrc.split("/").pop()));
+    await expect.poll(playing).toEqual([want]);
+    // the other layout's film is never fetched
+    expect(await page.evaluate(() => [...document.querySelectorAll<HTMLVideoElement>("header video")].filter((v) => v.getAttribute("src")).length)).toBe(1);
+  }
+});
+
+test("under reduced motion Eventread's hero is the calendar, still", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/eventread");
+  const img = page.locator("header .tray img");
+  await expect(img).toBeVisible();
+  expect(await img.evaluate((i: HTMLImageElement) => i.currentSrc)).toContain("hero-flow-still.jpg");
+  await expect(page.locator("header video").first()).toBeHidden();
+});
+
 test("Eventread's videos are only fetched near the screen", async ({ page }) => {
   const mp4: string[] = [];
   page.on("request", (r) => { if (r.url().endsWith(".mp4")) mp4.push(r.url()); });
   await page.goto("/eventread");
   await page.waitForLoadState("networkidle");
-  expect(mp4).toEqual([]); // the walkthrough is far below the fold
+  const walkthrough = () => mp4.filter((u) => u.includes("/flow-"));
+  expect(walkthrough()).toEqual([]); // the walkthrough is far below the fold; the hero's film is on screen
   await page.getByRole("region", { name: "How it works" }).scrollIntoViewIfNeeded();
-  await expect.poll(() => mp4.length).toBeGreaterThan(0);
+  await expect.poll(() => walkthrough().length).toBeGreaterThan(0);
 });
 
 test("Eventread at 390: the band runs edge to edge with the phone calculator, nothing scrolls sideways", async ({ page }) => {
@@ -61,14 +82,15 @@ test("followed dates and the tour line up: both screenshots start on the same li
   expect(Math.abs(tops[0] - tops[1])).toBeLessThan(1);
 });
 
-test("on a phone the hero shows the board's crop of the day tiles, not the whole month shrunk", async ({ page }) => {
+test("on a phone the hero's film fills its tray", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/eventread");
-  const w = await page.evaluate(() => {
-    const tray = document.querySelector("header .tray")!.getBoundingClientRect(), img = document.querySelector("header .tray img")!.getBoundingClientRect();
-    return img.width / tray.width;
+  const r = await page.evaluate(() => {
+    const tray = document.querySelector("header .tray")!.getBoundingClientRect(), v = document.querySelector("header .film-phone video")!.getBoundingClientRect();
+    return { w: v.width / tray.width, shape: v.height / v.width };
   });
-  expect(w).toBeGreaterThan(1.5); // 720 units of image in a 358-unit tray, as the board's phone frame
+  expect(r.w).toBeGreaterThan(0.9);
+  expect(r.shape).toBeCloseTo(1200 / 780, 1);
 });
 
 test("Eventread's design system is its own section: three references, the core components; challenge 03 folded in", async ({ page }) => {
