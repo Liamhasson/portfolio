@@ -105,7 +105,8 @@ test("reduced motion: the still of the first screen, with its text, stands in fo
   const still = page.locator(".cn-site img");
   await expect(still).toBeVisible();
   await expect(page.locator(".cn-site iframe")).toHaveCount(0);
-  expect(await still.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(1200);
+  // (visible is its box, which the CSS sizes before the picture has loaded)
+  await expect.poll(() => still.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(1200);
   await expect(still).toHaveAttribute("alt", /Agentic workspace security/);
 });
 
@@ -115,8 +116,7 @@ test("reduced motion on phones: the portrait still, its text in view (final revi
   await page.goto(URL);
   const still = page.locator(".cn-site img");
   await expect(still).toHaveAttribute("src", /peek-phone\.jpg$/);
-  const { w, h } = await still.evaluate((img: HTMLImageElement) => ({ w: img.naturalWidth, h: img.naturalHeight }));
-  expect(h).toBeGreaterThan(w);
+  await expect.poll(() => still.evaluate((img: HTMLImageElement) => img.complete && img.naturalHeight > img.naturalWidth)).toBe(true);
 });
 
 test("the link preview is the first screen's still", async ({ page }) => {

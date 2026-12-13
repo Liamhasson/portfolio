@@ -14,9 +14,10 @@ test("Pulse's coded screens keep the app's own type (30px/700 titles, 15px body)
 });
 
 for (const [slug, fonts] of [["eventread", 2], ["cyvore", 5], ["pulse", 4]] as const) {
-  test(`/${slug} preloads only its own fonts (${fonts})`, async ({ page }) => {
-    await page.goto(`/${slug}`);
-    expect(await page.locator('link[rel="preload"][as="font"]').count()).toBe(fonts);
+  test(`/${slug} preloads only its own fonts (${fonts})`, async ({ request }) => {
+    // (the page as served: once awake, the nav's links prefetch About and Contact, whose fonts join the live page)
+    const html = await (await request.get(`/${slug}`)).text();
+    expect(html.match(/<link rel="preload"[^>]* as="font"/g) ?? []).toHaveLength(fonts);
   });
 }
 

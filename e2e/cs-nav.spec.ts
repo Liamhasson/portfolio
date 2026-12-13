@@ -35,14 +35,12 @@ test("the light follows the pointer inside a pill", async ({ page }) => {
   await expect.poll(() => pill.evaluate((el) => parseFloat(el.style.getPropertyValue("--x")))).toBeGreaterThan(box.width - 14);
 });
 
-test("About and Contact go nowhere yet", async ({ page }) => {
-  await page.goto("/pulse");
-  const url = page.url();
-  // marked aria-disabled, so Playwright won't click it unforced; a visitor still can, and nothing happens
-  await page.getByRole("button", { name: "About, coming soon" }).click({ force: true });
-  await page.getByRole("button", { name: "Contact, coming soon" }).click({ force: true });
-  await page.waitForTimeout(300);
-  expect(page.url()).toBe(url);
+test("About and Contact lead to their pages", async ({ page }) => {
+  for (const [name, path] of [["About", "/about"], ["Contact", "/contact"]] as const) {
+    await page.goto("/pulse");
+    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+  }
 });
 
 test("on a case study Projects is the filled pill, and Back goes to the projects index", async ({ page }) => {

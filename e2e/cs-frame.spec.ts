@@ -40,9 +40,16 @@ for (const slug of STUDIES) {
   test(`/${slug} shared blocks follow the board`, async ({ page }) => {
     await page.goto(`/${slug}`);
     const challenges = page.getByRole("region", { name: "Challenges" });
-    await expect(challenges.getByText("What happened").first()).toBeVisible();
-    await expect(challenges.getByText("What I did").first()).toBeVisible();
-    await expect(challenges.getByText("What it changed").first()).toBeVisible();
+    if (slug === "orbit") {
+      // its challenges are a short story and a drawing each (Liam, 2026-12-06 to 08): the second one's three drifts are
+      // each marked with what was wrong and brought back on plan
+      await expect(challenges.getByText("What was wrong")).toHaveCount(3);
+      await expect(challenges.getByText("Back on plan")).toHaveCount(3);
+    } else {
+      await expect(challenges.getByText("What happened").first()).toBeVisible();
+      await expect(challenges.getByText("What I did").first()).toBeVisible();
+      await expect(challenges.getByText("What it changed").first()).toBeVisible();
+    }
     const next = page.getByRole("navigation", { name: "Next case study" });
     await expect(next.locator("img")).toHaveCount(1); // the next study peeks in
     await expectNoSeriousA11y(page);
@@ -83,6 +90,17 @@ for (const slug of STUDIES) {
       if (r) missing.push(r);
     }
     expect(missing).toEqual([]);
+  });
+}
+
+// The drawings are hidden until they are scrolled to; under reduced motion they stand whole, so all of it is read here.
+for (const width of [1440, 390]) {
+  test(`Orbit's challenge drawings, whole, are accessible at ${width}px`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/orbit");
+    await expect(page.locator(".rc-card").first()).toHaveCSS("opacity", "1");
+    await expectNoSeriousA11y(page);
   });
 }
 

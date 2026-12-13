@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const loop = [
-  ["orbit", "Nordic Logic", "nordic-logic", "Built for one date in their calendar."],
+  ["orbit", "Nordic Logic", "nordic-logic", "Orbit teaches, so new questions make sense."],
   ["eventread", "Cyvore", "cyvore", "The Danger Score."],
   ["cyvore", "Marni Came", "marni-came", "One story, told in one screen."],
   ["marni-came", "Pulse", "pulse", "on purpose."],
