@@ -17,7 +17,7 @@ export function AtAGlance({ data }: { data: Data }) {
           <dt className="label">Team</dt>
           <dd><p>{data.team}</p></dd>
         </div>
-        {/* (no tools yet: the Cyvore new website teaser until Liam gives them; the column goes unless a Type is in it) */}
+        {/* (no tools: the column goes unless a Type is in it) */}
         {(data.tools.length > 0 || data.type) && <div>
           {data.tools.length > 0 && (
             <>

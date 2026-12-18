@@ -11,22 +11,22 @@ export function ChallengeList({ challenges, intro, Extras, After }: { challenges
     <section aria-labelledby={headingId} className="f chal">
       <div className="g12">
         <h2 id={headingId} className="title" style={{ gridColumn: "1 / 10", marginLeft: "calc(var(--u) * -3)" }}>
-          Challenges
+          {challenges.length === 1 ? "Challenge" : "Challenges"}
         </h2>
         {intro && <p className="intro">{intro}</p>}
       </div>
-      <ol role="list" className={challenges.length === 2 ? "chs two" : "chs"}>
+      <ol role="list" className={["chs", challenges.length === 1 && "one", challenges.length === 2 && "two"].filter(Boolean).join(" ")}>
         {challenges.map((c, i) => (
           <li key={c.title} className="ch">
             <div className="ch-head">
               <span className="ch-num">{String(i + 1).padStart(2, "0")}</span>
-              <h3 className="ch-title">{c.title}</h3>
+              <h3 className="ch-title">{c.key && c.title.startsWith(c.key) ? <><b>{c.key}</b>{c.title.slice(c.key.length)}</> : c.title}</h3>
             </div>
             {isPairChallenge(c) ? (
               Extras && <Extras index={i} pair={{ before: c.before, after: c.after }} />
             ) : isStoryChallenge(c) ? (
               <>
-                <p className="ch-story">{c.story}</p>
+                <p className="ch-story">{c.story}{c.lesson && <> <b>{c.lesson}</b></>}</p>
                 {Extras && <Extras index={i} examples={c.examples} />}
               </>
             ) : (

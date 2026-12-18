@@ -19,14 +19,14 @@
 }
 [data-world="cyvore"] .f { background: var(--void); color: var(--ink); }
 
-/* The Cyvore new website teaser (spec 2026-11-25): the portfolio's own dark around the client's storybook frame */
+/* Cyvore · New website: the approved site's own ink, paper and orange */
 [data-world="cyvore-new"] {
-  --nav-ink: #0a0a0b; --nav-canvas: #f4f1ee;
-  --void: #0a0a0b; --raise: #151516; --hair: rgba(244,241,238,.09); --hair-2: rgba(244,241,238,.16);
-  --ink: #f4f1ee; --ink-2: rgba(244,241,238,.74); --ink-3: rgba(244,241,238,.52);
-  background: var(--void); color: var(--ink);
+  --nav-ink: #0d1838; --nav-canvas: #eef2f8; /* the site nav and Back in this world */
+  --ink: #0d1838; --ink-2: #46506f; --ink-3: #46506f; --paper: #eef2f8; --white: #ffffff; --line: #ccd5e5; --cream: #f4efe8;
+  --acc: #ee7a2c; --on: #eef2f8; --on-2: #97a3c4;
+  background: var(--paper); color: var(--ink);
 }
-[data-world="cyvore-new"] .f { background: var(--void); color: var(--ink); }
+[data-world="cyvore-new"] .f { background: var(--paper); color: var(--ink); }
 
 [data-world="pulse"] {
   --nav-ink: #0b1422; --nav-canvas: #eef3fa; /* the site nav and Back in this world (each board's .sh-nav colours) */

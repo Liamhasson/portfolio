@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { cyvoreNew } from "@/content/case-studies/cyvore-new";
 import { cyvore } from "@/content/case-studies/cyvore";
 import { eventread } from "@/content/case-studies/eventread";
 import { marniCame } from "@/content/case-studies/marni-came";
@@ -10,8 +11,8 @@ import type { CaseSlug, CaseStudy } from "@/lib/case-studies/types";
 import { nextProject } from "@/lib/projects";
 import { Icon } from "./icons";
 
-const STUDIES: Record<CaseSlug, CaseStudy> = { eventread, cyvore, pulse, "nordic-logic": nordicLogic, "marni-came": marniCame, orbit };
-/** Each board styles the next study peeking in under its own prefix: er-, cy-, pu-, nl-, mc-, or-. */
+const STUDIES: Record<CaseSlug, CaseStudy> = { eventread, cyvore, pulse, "nordic-logic": nordicLogic, "marni-came": marniCame, orbit, "cyvore-new": cyvoreNew };
+/** Each board styles the next study peeking in under its own prefix: er-, cy-, pu-, nl-, mc-, or-, cn-. */
 const PEEK: Record<CaseSlug, { p: string; frame: string }> = {
   eventread: { p: "er", frame: "er-frame" },
   cyvore: { p: "cy", frame: "cy-frame" },
@@ -19,11 +20,11 @@ const PEEK: Record<CaseSlug, { p: string; frame: string }> = {
   "nordic-logic": { p: "nl", frame: "nl-frame" },
   "marni-came": { p: "mc", frame: "mc-frame" },
   orbit: { p: "or", frame: "or-frame" },
+  "cyvore-new": { p: "cn", frame: "cn-frame" },
 };
 
-/** Board frame 08 · Next project: the next study peeks in, in its own world. (From the Cyvore new website teaser:
- *  the first finished study, spec 2026-11-25 §2.) */
-export function NextProject({ from }: { from: CaseSlug | "cyvore-new" }) {
+/** Board frame 08 · Next project: the next study peeks in, in its own world. */
+export function NextProject({ from }: { from: CaseSlug }) {
   const next = STUDIES[nextProject(from).slug as CaseSlug];
   const { p, frame } = PEEK[next.slug];
   return (

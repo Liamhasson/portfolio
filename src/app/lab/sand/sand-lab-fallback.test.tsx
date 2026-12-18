@@ -32,7 +32,7 @@ test("without WebGL, arriving at /#projects (Back from a case study) lands on th
   window.history.replaceState(null, "", "/");
 });
 
-test("the index leads with the Cyvore new website teaser, then Orbit second, the other five studies, and Coming soon at 08 (Liam, 2026-12-05)", async () => {
+test("the index leads with the Cyvore new website, then Orbit second, the other five studies, and Coming soon at 08 (Liam, 2026-12-05)", async () => {
   window.history.replaceState(null, "", "/");
   render(<SandLab hero />);
   await waitFor(() => expect(screen.getByTestId("sand-fallback")).toBeInTheDocument());
@@ -40,7 +40,7 @@ test("the index leads with the Cyvore new website teaser, then Orbit second, the
   expect(names).toEqual(["Cyvore · New website", "Orbit", "Nordic Logic", "Eventread", "Cyvore", "Marni Came", "Pulse", "Coming soon"]);
   const teaser = screen.getByRole("link", { name: /Cyvore · New website/ });
   expect(teaser).toHaveAttribute("href", "/cyvore-new");
-  expect(teaser).toHaveTextContent("In progress");
+  expect(teaser).not.toHaveTextContent("In progress");
   expect(teaser).toHaveTextContent("01");
   const orbit = screen.getByRole("link", { name: /Orbit/ });
   expect(orbit).toHaveAttribute("href", "/orbit");

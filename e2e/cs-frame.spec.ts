@@ -8,6 +8,7 @@ const WORLD_BG: Record<(typeof STUDIES)[number], string> = {
   "nordic-logic": "rgb(249, 249, 248)", // --canvas #f9f9f8 (Nordic Logic's Daylight)
   "marni-came": "rgb(10, 9, 8)",   // Blackout #0a0908
   orbit: "rgb(13, 16, 32)",        // --night #0d1020
+  "cyvore-new": "rgb(238, 242, 248)", // --paper #eef2f8
 };
 
 for (const slug of STUDIES) {
@@ -39,10 +40,10 @@ test("below 1100px the sections switch to the phone unit", async ({ page }) => {
 for (const slug of STUDIES) {
   test(`/${slug} shared blocks follow the board`, async ({ page }) => {
     await page.goto(`/${slug}`);
-    const challenges = page.getByRole("region", { name: "Challenges" });
-    await expect(challenges.getByText("What happened").first()).toBeVisible();
-    await expect(challenges.getByText("What I did").first()).toBeVisible();
-    await expect(challenges.getByText("What it changed").first()).toBeVisible();
+    const challenges = page.getByRole("region", { name: slug === "cyvore-new" ? "Challenge" : "Challenges" });
+    // (Orbit and Cyvore · New website tell each challenge as one short story, without the three labels)
+    if (slug === "orbit" || slug === "cyvore-new") await expect(challenges.locator(".ch-story").first()).toBeVisible();
+    else for (const label of ["What happened", "What I did", "What it changed"]) await expect(challenges.getByText(label).first()).toBeVisible();
     const next = page.getByRole("navigation", { name: "Next case study" });
     await expect(next.locator("img")).toHaveCount(1); // the next study peeks in
     await expectNoSeriousA11y(page);

@@ -10,8 +10,9 @@ export function validateCaseStudy(study: CaseStudy): string[] {
   const problems: string[] = [];
   const { slug, challenges, outcome, budget } = study;
 
-  if (challenges.length < 2 || challenges.length > 3) {
-    problems.push(`${slug}: ${challenges.length} challenges (2–3 allowed)`);
+  const least = study.oneChallenge ? 1 : 2;
+  if (challenges.length < least || challenges.length > 3) {
+    problems.push(`${slug}: ${challenges.length} challenges (${least}–3 allowed)`);
   }
   if (!challenges.some((c) => c.kind !== "engineering")) {
     problems.push(`${slug}: no design, user or stakeholder challenge`);

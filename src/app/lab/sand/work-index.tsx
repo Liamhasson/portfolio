@@ -18,14 +18,12 @@ import { useEffect, useId, useRef, useState } from "react";
 import { matrix3d, type Pt } from "@/three/sand/homography";
 import { holdLoop, loopVideo } from "@/three/sand/card-loops";
 import { NextPagePull } from "@/components/shell/next-page-pull";
-import { cyvoreNew } from "@/content/cyvore-new";
 
 /** The projects (copy and tags from the approved plan and the current portfolio). Each opens its case study and plays a
  *  loop of the product in use (Nordic Logic live since 2026-10-13: its hero film landing on the portal). */
-const CARDS: { n: string; name: string; tags: string[]; line?: string; href?: string; video?: string; poster?: string; progress?: boolean }[] = [
-  // the work being made now, first (Liam, 2026-11-25): Cyvore's new website, its teaser open, "In progress" on its loop
-  // (it took over from the "Coming soon" card of 2026-10-20: always more on the way, now a real one)
-  { n: "01", name: cyvoreNew.title, tags: ["Web design", "Brand"], line: cyvoreNew.line, href: "/cyvore-new", video: "/work/cyvore-new", poster: "/work/cyvore-new.jpg", progress: true },
+const CARDS: { n: string; name: string; tags: string[]; line?: string; href?: string; video?: string; poster?: string }[] = [
+  // the newest first (Liam, 2026-11-25): Cyvore's new website, a full case study since 2026-12-18
+  { n: "01", name: "Cyvore · New website", tags: ["Web design", "Brand"], line: "A cybersecurity website made to be remembered.", href: "/cyvore-new", video: "/work/cyvore-new", poster: "/work/cyvore-new.jpg" },
   // Orbit second, the first finished study (Liam, 2026-12-05): its card plays three of its classes, each whole in the
   // case study's phone (scripts/capture/orbit-card.mjs); its line is the case study's own
   { n: "02", name: "Orbit", tags: ["Mobile app", "Product design"], line: "Every class in Orbit is built on how people really learn.", href: "/orbit", video: "/work/orbit", poster: "/work/orbit.jpg" },
@@ -139,7 +137,6 @@ function Media({ c, playing }: { c: (typeof CARDS)[number]; playing: boolean }) 
       {/* eslint-disable-next-line @next/next/no-img-element -- a still inside a transformed layer (no layout shift) */}
       {c.poster && <img src={c.poster} alt="" />}
       {c.video && <canvas ref={ref} aria-hidden />}
-      {c.progress && <span className="tag">In progress</span>}
     </div>
   );
 }

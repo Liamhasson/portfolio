@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 
-export type CaseSlug = "eventread" | "cyvore" | "pulse" | "nordic-logic" | "marni-came" | "orbit";
+export type CaseSlug = "eventread" | "cyvore" | "pulse" | "nordic-logic" | "marni-came" | "orbit" | "cyvore-new";
 
 /** Spec §2: the eight blocks of the frame, in page order. */
 export type BlockId =
@@ -19,6 +19,8 @@ export type ChallengeKind = "design" | "user" | "stakeholder" | "engineering";
 interface ChallengeBase {
   kind: ChallengeKind;
   title: string;
+  /** The opening words of the title that carry its weight (Cyvore · New website: bold, the rest light). */
+  key?: string;
 }
 /** What happened, what I did, what it changed. */
 export interface StepChallenge extends ChallengeBase {
@@ -46,6 +48,8 @@ export interface ChallengeExample {
  *  examples and sets each with its visual. */
 export interface StoryChallenge extends ChallengeBase {
   story: string;
+  /** The story's last line, set in bold (Cyvore · New website). */
+  lesson?: string;
   examples?: readonly ChallengeExample[];
 }
 export type Challenge = StepChallenge | PairChallenge | StoryChallenge;
@@ -54,7 +58,7 @@ export const isStoryChallenge = (c: Challenge): c is StoryChallenge => "story" i
 /** Every line of a challenge, in reading order (for checks over a study's words). */
 export const challengeTexts = (c: Challenge): string[] =>
   isPairChallenge(c) ? [c.title, c.before, c.after]
-  : isStoryChallenge(c) ? [c.title, c.story, ...(c.examples ?? []).flatMap((e) => [e.title, e.happened, e.fix])]
+  : isStoryChallenge(c) ? [c.title, c.story, ...(c.lesson ? [c.lesson] : []), ...(c.examples ?? []).flatMap((e) => [e.title, e.happened, e.fix])]
   : [c.title, c.happened, c.did, c.changed];
 
 export interface AtAGlance {
@@ -108,6 +112,8 @@ export interface CaseStudy {
   outcome: Outcome;
   /** What the previous study shows of this one when it "peeks in" (Part C: next-project block). */
   peek: Media;
+  /** One challenge is enough: the others are told where they happened (Cyvore · New website, Liam, 18 Dec 2026). */
+  oneChallenge?: true;
   /** A study's own screen cap, when Liam has chosen to let it run longer than SCREEN_CAP. */
   screenCap?: number;
   /** Screens per block at 1440×900 (spec §2). */
@@ -123,6 +129,11 @@ export interface CaseStudyEntry {
   ChallengeExtras: ComponentType<{ index: number; pair?: { before: string; after: string } }>;
   /** Under the challenges, where a board shows something that belongs to all of them (Nordic Logic: the Claude Code exchanges). */
   ChallengesAfter?: ComponentType;
+  /** Between the Challenges and the Outcome, where the challenges led to the solution and so come before it (Cyvore · New
+   *  website, Liam, 18 Dec 2026: the story never goes back in time). */
+  AfterChallenges?: ComponentType;
+  /** After the Outcome, what came of the project next (Cyvore · New website: Scan My SMS). */
+  AfterOutcome?: ComponentType;
   /** In Impact, between the lines and the link (Nordic Logic: the site on a phone). */
   OutcomeVisual?: ComponentType;
   /** Page-wide controls a study adds to the shell, after Back (Marni Came: its sound toggle). */

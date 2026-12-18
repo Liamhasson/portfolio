@@ -15,22 +15,16 @@ describe("project registry", () => {
     ]);
   });
 
-  test("Orbit, Nordic Logic, Eventread, Cyvore, Marni Came and Pulse are live, in that order (Liam, 5 Dec 2026: Orbit first)", () => {
-    expect(liveProjects.map((p) => p.slug)).toEqual(["orbit", "nordic-logic", "eventread", "cyvore", "marni-came", "pulse"]);
+  test("Cyvore's new website, Orbit, Nordic Logic, Eventread, Cyvore, Marni Came and Pulse are live, in that order", () => {
+    expect(liveProjects.map((p) => p.slug)).toEqual(["cyvore-new", "orbit", "nordic-logic", "eventread", "cyvore", "marni-came", "pulse"]);
   });
 
   test("tags have no duplicates", () => {
     for (const p of projects) expect(new Set(p.tags).size).toBe(p.tags.length);
   });
 
-  test("the Cyvore new website teaser leads the grid, outside the finished studies (Liam, 2026-11-25)", () => {
-    expect(projects[0]).toMatchObject({ slug: "cyvore-new", name: "Cyvore · New website", status: "preview", tags: ["Web design", "Brand"] });
-    expect(liveProjects.map((p) => p.slug)).not.toContain("cyvore-new");
-  });
-
-  test("the teaser opens onto the first finished study and no study leads to it", () => {
-    expect(nextProject("cyvore-new").slug).toBe("orbit");
-    for (const p of liveProjects) expect(nextProject(p.slug).slug).not.toBe("cyvore-new");
+  test("Cyvore's new website leads the grid, a finished study since 18 Dec 2026", () => {
+    expect(projects[0]).toMatchObject({ slug: "cyvore-new", name: "Cyvore · New website", status: "live", tags: ["Web design", "Brand"] });
   });
 
   test("next project cycles through live projects, in their order", () => {
@@ -39,7 +33,8 @@ describe("project registry", () => {
     expect(nextProject("eventread").slug).toBe("cyvore");
     expect(nextProject("cyvore").slug).toBe("marni-came");
     expect(nextProject("marni-came").slug).toBe("pulse");
-    expect(nextProject("pulse").slug).toBe("orbit"); // (the last back to the first)
+    expect(nextProject("pulse").slug).toBe("cyvore-new"); // (the last back to the first)
+    expect(nextProject("cyvore-new").slug).toBe("orbit");
   });
 
   test("next project rejects in-progress or unknown slugs", () => {
