@@ -36,7 +36,7 @@ const PICTURES: Pictures = {
   studio: { id: "studio", src: "/playground/studio-overhead.jpg", alt: "The studio desk from above, mid-session", caption: "Producing · Marni Came", loop: false },
   // under "End to end", each loop captioned and linking to its case study
   strip: [
-    { id: "cyvore", src: "/about/loops/cyvore.mp4", poster: "/work/cyvore.jpg", alt: "The Cyvore investor site", caption: "Cyvore", href: "/cyvore", loop: true },
+    { id: "cyvore", src: "/about/loops/cyvore.mp4", poster: "/work/cyvore-new.jpg", alt: "The Cyvore website: a pixel-art cat at a desk", caption: "Cyvore", href: "/cyvore", loop: true },
     { id: "eventread", src: "/about/loops/eventread.mp4", poster: "/work/eventread.jpg", alt: "Eventread, the night's risk read in the app", caption: "Eventread", href: "/eventread", loop: true },
     { id: "nordic-logic", src: "/about/loops/nordic-logic-home.mp4", poster: "/work/nordic-logic-home.jpg", alt: "The Nordic Logic site, live", caption: "Nordic Logic", href: "/nordic-logic", loop: true },
   ],
@@ -74,13 +74,14 @@ export const ABOUT = {
   ] as Quote[],
   // (plain text, not a link: it didn't read as clickable; Liam, 2026-10-12)
   opening: { text: [{ t: "End to end", hi: true }, { t: ", from the problem to the shipped product." }] as Line },
+  // (no link where the proof was told in the older Cyvore study, which left on 2026-12-19)
   verbs: [
     {
       title: "Find the problem.",
       skills: [
         { name: "User research", proof: "Pulse: what 5 of 6 testers expected reshaped the onboarding", href: "/pulse" },
         { name: "Market & competitor research", proof: "Eventread: Prism.fm, TourSmart, ChatGPT each answer part; none checks the whole night", href: "/eventread" },
-        { name: "Information architecture", proof: "Cyvore: finding a section, 35s → 8s", href: "/cyvore" },
+        { name: "Information architecture", proof: "Cyvore: finding a section, 35s → 8s" },
       ],
     },
     {
@@ -88,15 +89,15 @@ export const ABOUT = {
       skills: [
         { name: "Usability testing", proof: "Pulse round 2, returning and new testers: 6 of 6 completed every task", href: "/pulse" },
         { name: "Data-informed decisions", proof: "Eventread: risk bands checked on 3,172 real listings", href: "/eventread" },
-        { name: "Stakeholder communication", proof: "Cyvore: argued for a 7-second animation over the full video; it shipped", href: "/cyvore" },
+        { name: "Stakeholder communication", proof: "Cyvore: argued for a 7-second animation over the full video; it shipped" },
       ],
     },
     {
       title: "Build it.",
       skills: [
-        { name: "Interaction & motion", proof: "Cyvore: the mission animation, the CTA’s states", href: "/cyvore" },
+        { name: "Interaction & motion", proof: "Cyvore: the mission animation, the CTA’s states" },
         { name: "Design systems", proof: "Eventread: one type family, three risk colours, a CI test", href: "/eventread" },
-        { name: "Web design", proof: "Cyvore’s investor site, and this one", href: "/cyvore" },
+        { name: "Web design", proof: "Cyvore’s website, and this one", href: "/cyvore" },
         { name: "Branding", proof: "Nordic Logic: the mark, its logo suite and the system around it", href: "/nordic-logic" },
         { name: "Prototyping in code", proof: "Eventread: built and shipped in Next.js", href: "/eventread" },
         { name: "3D modeling", proof: "This site: the desk and the laptop, modelled and lit in Blender" },

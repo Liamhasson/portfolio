@@ -22,18 +22,16 @@ import { NextPagePull } from "@/components/shell/next-page-pull";
 /** The projects (copy and tags from the approved plan and the current portfolio). Each opens its case study and plays a
  *  loop of the product in use (Nordic Logic live since 2026-10-13: its hero film landing on the portal). */
 const CARDS: { n: string; name: string; tags: string[]; line?: string; href?: string; video?: string; poster?: string }[] = [
-  // the newest first (Liam, 2026-11-25): Cyvore's new website, a full case study since 2026-12-18
-  { n: "01", name: "Cyvore · New website", tags: ["Web design", "Brand"], line: "A cybersecurity website made to be remembered.", href: "/cyvore-new", video: "/work/cyvore-new", poster: "/work/cyvore-new.jpg" },
+  // the newest first (Liam, 2026-11-25): Cyvore's website, a full case study since 2026-12-18
+  { n: "01", name: "Cyvore", tags: ["Web design", "Brand"], line: "A cybersecurity website made to be remembered.", href: "/cyvore", video: "/work/cyvore-new", poster: "/work/cyvore-new.jpg" },
   // Orbit second, the first finished study (Liam, 2026-12-05): its card plays three of its classes, each whole in the
   // case study's phone (scripts/capture/orbit-card.mjs); its line is the case study's own
   { n: "02", name: "Orbit", tags: ["Mobile app", "Product design"], line: "Every class in Orbit is built on how people really learn.", href: "/orbit", video: "/work/orbit", poster: "/work/orbit.jpg" },
   { n: "03", name: "Nordic Logic", tags: ["B2B website", "Design system"], line: "A launch site for a startup with no clients to point to yet.", href: "/nordic-logic", video: "/work/nordic-logic-home", poster: "/work/nordic-logic-home.jpg" },
   { n: "04", name: "Eventread", tags: ["SaaS web app", "Designer-builder"], line: "The check every booker skips.", href: "/eventread", video: "/work/eventread", poster: "/work/eventread.jpg" },
-  { n: "05", name: "Cyvore", tags: ["B2B website", "Information architecture"], line: "A cybersecurity startup needed a site investors would believe in.", href: "/cyvore", video: "/work/cyvore", poster: "/work/cyvore.jpg" },
-  { n: "06", name: "Marni Came", tags: ["Brand identity", "Art direction"], line: "A Berlin grunge rock band that kept its mistakes, in sound and in brand.", href: "/marni-came", video: "/work/marni-came-lido", poster: "/work/marni-came-lido.jpg" },
-  { n: "07", name: "Pulse", tags: ["Fitness app", "User research"], line: "A goal-focused fitness app designed around four retention milestones.", href: "/pulse", video: "/work/pulse", poster: "/work/pulse.jpg" },
-  // and the Coming soon card back at 08, so the grid closes on a full row (Liam, 2026-12-05)
-  { n: "08", name: "Coming soon", tags: ["In progress"] },
+  { n: "05", name: "Marni Came", tags: ["Brand identity", "Art direction"], line: "A Berlin grunge rock band that kept its mistakes, in sound and in brand.", href: "/marni-came", video: "/work/marni-came-lido", poster: "/work/marni-came-lido.jpg" },
+  { n: "06", name: "Pulse", tags: ["Fitness app", "User research"], line: "A goal-focused fitness app designed around four retention milestones.", href: "/pulse", video: "/work/pulse", poster: "/work/pulse.jpg" },
+  // (six studies close the grid on a full row by themselves: the Coming soon card, there for that, left on 2026-12-19)
 ];
 
 export interface WorkIndexHandle {

@@ -1,9 +1,9 @@
 import { useId } from "react";
-import { STILLS } from "@/content/case-studies/cyvore-new";
+import { STILLS } from "@/content/case-studies/cyvore";
 import { Still } from "./media";
 
 /** Three findings. Charm Security: Liam, 18 Dec 2026, a big influence on the character Cyvore wanted. */
-export function CyvoreNewResearch({ kind, title }: { kind: "supporting"; title: string }) {
+export function CyvoreResearch({ kind, title }: { kind: "supporting"; title: string }) {
   const id = useId();
   return (
     <section aria-labelledby={id} data-block={kind}>

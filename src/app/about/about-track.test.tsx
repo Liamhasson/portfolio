@@ -42,11 +42,12 @@ test("the quotes are quotes: a blockquote with who said it", () => {
   expect(within(fig).getByText(/we closed our funding round/).closest("blockquote")).not.toBeNull();
 });
 
-test("What I do: three verbs, twelve skills, each proof linking to its case study (3D modeling: no link)", () => {
+test("What I do: three verbs, twelve skills, each proof linking to its case study where one tells it", () => {
   render(<AboutTrack />);
   expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Find the problem.", "Check I’m right.", "Build it."]);
   expect(screen.getAllByRole("listitem")).toHaveLength(12);
-  expect(screen.getByRole("link", { name: /finding a section, 35s → 8s/ })).toHaveAttribute("href", "/cyvore");
+  expect(screen.getByRole("link", { name: /Cyvore’s website, and this one/ })).toHaveAttribute("href", "/cyvore");
+  expect(screen.getByText(/finding a section, 35s → 8s/).closest("a")).toBeNull(); // (told in the older study, gone)
   expect(screen.queryByRole("link", { name: /modelled and lit in Blender/ })).toBeNull();
 });
 
@@ -62,7 +63,7 @@ test("the resume opens in a new tab, safely; the pull leads to Contact", () => {
 test("tabbing to a link on the track scrolls the page to its slide, not the clip (final review I3)", () => {
   window.scrollTo = vi.fn() as never;
   render(<AboutTrack />);
-  screen.getByRole("link", { name: /finding a section, 35s → 8s/ }).focus();
+  screen.getByRole("link", { name: /Cyvore’s website, and this one/ }).focus();
   expect(window.scrollTo).toHaveBeenCalled();
 });
 

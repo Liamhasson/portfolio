@@ -20,6 +20,12 @@ for (const slug of ["pulse", "cyvore", "eventread"]) {
   });
 }
 
+test("Cyvore's study answers at its first address too", async ({ request }) => {
+  const res = await request.get("/cyvore-new", { maxRedirects: 0 });
+  expect(res.status()).toBe(308);
+  expect(res.headers()["location"]).toBe("/cyvore");
+});
+
 test("skip link moves focus to main content", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");

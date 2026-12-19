@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { FILMS, STILLS } from "@/content/case-studies/cyvore-new";
+import { FILMS, STILLS } from "@/content/case-studies/cyvore";
 import { Film, Still } from "./media";
 
 /** The reason behind a step: why the first cat changed (Liam, 19 Dec 2026), then why each version made way for the next
@@ -15,7 +15,7 @@ function Why({ lead, children, film }: { lead: string; children: ReactNode; film
 
 /** The cat Liam was given, then the versions in the order they were made, each followed by why it changed; the mascot lab
  *  in version A's time. */
-export function CyvoreNewProcess({ kind, title }: { kind: "supporting"; title: string }) {
+export function CyvoreProcess({ kind, title }: { kind: "supporting"; title: string }) {
   const id = useId();
   return (
     <section aria-labelledby={id} data-block={kind}>

@@ -1,12 +1,15 @@
-import { CyvoreProblem } from "@/components/case-study/cyvore/problem";
-import { CyvoreStory } from "@/components/case-study/cyvore/story";
-import { CyvoreHowItWorks } from "@/components/case-study/cyvore/how-it-works";
+import { CyvoreStatement } from "@/components/case-study/cyvore/statement";
+import { CyvoreBefore } from "@/components/case-study/cyvore/before";
+import { CyvoreResearch } from "@/components/case-study/cyvore/research";
+import { CyvoreProcess } from "@/components/case-study/cyvore/process";
 
-{/* Cyvore's middle is its board (docs/prototypes/cyvore-mockups.html, frames 03–05); the copy lives in the
-    components, exactly as approved on the board. */}
+{/* The story runs forward in time only (Liam, 18 Dec 2026): the problem, the site Cyvore had, the research, then the cat he
+    was given and the versions in the order they were made. The Solution follows the Challenges (AfterChallenges). */}
 
-<CyvoreProblem kind="problem" title="Problem" />
+<CyvoreStatement kind="problem" title="Problem statement" />
 
-<CyvoreStory kind="signature" title="Solution" />
+<CyvoreBefore kind="problem" title="The site Cyvore had" />
 
-<CyvoreHowItWorks kind="supporting" title="How it works" />
+<CyvoreResearch kind="supporting" title="Research" />
+
+<CyvoreProcess kind="supporting" title="Process" />

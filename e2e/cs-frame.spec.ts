@@ -3,12 +3,11 @@ import { STUDIES, expectNoHorizontalScroll, expectNoSeriousA11y, expectTextFloor
 
 const WORLD_BG: Record<(typeof STUDIES)[number], string> = {
   eventread: "rgb(248, 248, 246)", // --canvas #f8f8f6
-  cyvore: "rgb(11, 8, 20)",        // --void #0b0814
   pulse: "rgb(6, 11, 20)",         // --void #060b14
   "nordic-logic": "rgb(249, 249, 248)", // --canvas #f9f9f8 (Nordic Logic's Daylight)
   "marni-came": "rgb(10, 9, 8)",   // Blackout #0a0908
   orbit: "rgb(13, 16, 32)",        // --night #0d1020
-  "cyvore-new": "rgb(238, 242, 248)", // --paper #eef2f8
+  cyvore: "rgb(238, 242, 248)", // --paper #eef2f8
 };
 
 for (const slug of STUDIES) {
@@ -40,9 +39,9 @@ test("below 1100px the sections switch to the phone unit", async ({ page }) => {
 for (const slug of STUDIES) {
   test(`/${slug} shared blocks follow the board`, async ({ page }) => {
     await page.goto(`/${slug}`);
-    const challenges = page.getByRole("region", { name: slug === "cyvore-new" ? "Challenge" : "Challenges" });
-    // (Orbit and Cyvore · New website tell each challenge as one short story, without the three labels)
-    if (slug === "orbit" || slug === "cyvore-new") await expect(challenges.locator(".ch-story").first()).toBeVisible();
+    const challenges = page.getByRole("region", { name: slug === "cyvore" ? "Challenge" : "Challenges" });
+    // (Orbit and Cyvore tell each challenge as one short story, without the three labels)
+    if (slug === "orbit" || slug === "cyvore") await expect(challenges.locator(".ch-story").first()).toBeVisible();
     else for (const label of ["What happened", "What I did", "What it changed"]) await expect(challenges.getByText(label).first()).toBeVisible();
     const next = page.getByRole("navigation", { name: "Next case study" });
     await expect(next.locator("img")).toHaveCount(1); // the next study peeks in
@@ -87,11 +86,9 @@ for (const slug of STUDIES) {
   });
 }
 
-test("Cyvore's quote carries its impact, in quotation marks", async ({ page }) => {
+test("Cyvore's quote carries its outcome, in quotation marks", async ({ page }) => {
   await page.goto("/cyvore");
-  const impact = page.getByRole("region", { name: "Impact" });
-  await expect(impact.locator("blockquote")).toContainText("“We weren't looking for a designer.");
-  await expect(impact.locator("blockquote")).toContainText("funding round.”");
-  await expect(impact.getByText("Yoav Rotem", { exact: true })).toBeVisible();
-  await expect(impact.getByText("CTO, Cyvore", { exact: true })).toBeVisible();
+  const outcome = page.getByRole("region", { name: "Outcome" });
+  await expect(outcome.locator("blockquote")).toContainText("“Looks good, everyone's happy");
+  await expect(outcome.getByText("Business development manager", { exact: true })).toBeVisible();
 });

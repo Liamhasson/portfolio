@@ -9,10 +9,11 @@ export interface Project {
 }
 
 /** Order = order on the home grid (Liam, 2026-10-19: Nordic Logic, Eventread, Cyvore, Pulse; 2026-10-20: Marni Came
- *  before Pulse; 2026-11-25: Cyvore's new website first, a full study since 2026-12-18; 2026-12-05: Orbit second), and of the next-project banners at the foot of each
+ *  before Pulse; 2026-11-25: Cyvore's new website first, a full study since 2026-12-18; 2026-12-05: Orbit second; 2026-12-19: the older Cyvore study
+ *  left and the new one took its name and address), and of the next-project banners at the foot of each
  *  case study. */
 export const projects: readonly Project[] = [
-  { slug: "cyvore-new", name: "Cyvore · New website", status: "live", tags: ["Web design", "Brand"] },
+  { slug: "cyvore", name: "Cyvore", status: "live", tags: ["Web design", "Brand"] },
   { slug: "orbit", name: "Orbit", status: "live", tags: ["Mobile app", "Character & motion", "Product design"] },
   {
     slug: "nordic-logic",
@@ -21,12 +22,6 @@ export const projects: readonly Project[] = [
     tags: ["B2B", "Web design", "Motion", "Brand", "Design system"],
   },
   { slug: "eventread", name: "Eventread", status: "live", tags: ["B2B", "Web design", "Designer-builder"] },
-  {
-    slug: "cyvore",
-    name: "Cyvore",
-    status: "live",
-    tags: ["B2B website design", "Information architecture", "Advanced animation"],
-  },
   {
     slug: "marni-came",
     name: "Marni Came",

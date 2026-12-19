@@ -1,11 +1,11 @@
 import Image from "next/image";
 import { useId } from "react";
-import { FILMS, STILLS } from "@/content/case-studies/cyvore-new";
+import { FILMS, STILLS } from "@/content/case-studies/cyvore";
 import { Film, Still } from "./media";
 
 /** What the call settled, on a screen of its own, then the Solution: the still picture and the characters from Cyvore's team, the
  *  whole site in one film on a computer screen, then two decisions. */
-export function CyvoreNewSolution() {
+export function CyvoreSolution() {
   const id = useId();
   return (
     <>

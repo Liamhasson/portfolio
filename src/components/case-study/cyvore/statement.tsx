@@ -1,6 +1,6 @@
 "use client";
 import { useRef } from "react";
-import { PROBLEM_STATEMENT } from "@/content/case-studies/cyvore-new";
+import { PROBLEM_STATEMENT } from "@/content/case-studies/cyvore";
 import { useDrawProgress } from "../orbit/draw-on-scroll";
 
 /** The problem statement alone on its own screen, its key words lighting in turn as it scrolls in, all lit by the time it
@@ -8,7 +8,7 @@ import { useDrawProgress } from "../orbit/draw-on-scroll";
 export const STATEMENT_LIGHT = PROBLEM_STATEMENT.map((_, i) => [0.2 + i * 0.12, 0.32 + i * 0.12] as const);
 
 /** `title`: the section's name for screen readers; the screen shows no title. */
-export function CyvoreNewStatement({ kind, title }: { kind: "problem"; title: string }) {
+export function CyvoreStatement({ kind, title }: { kind: "problem"; title: string }) {
   const ref = useRef<HTMLElement>(null);
   useDrawProgress(ref);
   return (

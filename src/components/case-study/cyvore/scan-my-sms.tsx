@@ -1,9 +1,9 @@
 import { useId } from "react";
-import { FILMS } from "@/content/case-studies/cyvore-new";
+import { FILMS } from "@/content/case-studies/cyvore";
 import { Film } from "./media";
 
 /** After the approval, the same style on Cyvore's second product. */
-export function CyvoreNewScanMySms() {
+export function CyvoreScanMySms() {
   const id = useId();
   return (
     <section aria-labelledby={id} className="f ver r sms">

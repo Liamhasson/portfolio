@@ -1,8 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { liveProjects } from "@/lib/projects";
 import { validateCaseStudy } from "@/lib/case-studies/validate";
-import { cyvore } from "./cyvore";
-import { PROBLEM_STATEMENT, cyvoreNew } from "./cyvore-new";
+import { PROBLEM_STATEMENT, cyvore } from "./cyvore";
 import { eventread } from "./eventread";
 import { marniCame } from "./marni-came";
 import { nordicLogic } from "./nordic-logic";
@@ -10,7 +9,7 @@ import { ORBIT_TOOLS, orbit } from "./orbit";
 import { pulse } from "./pulse";
 import { challengeTexts } from "@/lib/case-studies/types";
 
-const studies = [cyvoreNew, orbit, nordicLogic, eventread, cyvore, marniCame, pulse];
+const studies = [cyvore, orbit, nordicLogic, eventread, marniCame, pulse];
 
 describe("case-study content", () => {
   test.each(studies)("$slug fits the frame", (study) => {
@@ -28,14 +27,8 @@ describe("case-study content", () => {
     }
   });
 
-  test("Cyvore's quote is the home-page wording", () => {
-    expect(cyvore.outcome.quote?.text).toBe(
-      "We weren't looking for a designer. Liam reached us and thanks to his work, we closed our funding round.",
-    );
-  });
-
   test.each(studies)("$slug has a peek image for the next-project block", (study) => {
-    expect(study.peek.src).toMatch(new RegExp(`^/case-studies/${study.slug}/`));
+    expect(study.peek.src).toMatch(new RegExp(`^/case-studies/${study.slug}(-new)?/`));   // (Cyvore's media: cyvore-new)
     expect(study.peek.alt.length).toBeGreaterThan(10);
     expect(study.peek.width).toBeGreaterThan(0);
     expect(study.peek.height).toBeGreaterThan(0);
@@ -45,7 +38,6 @@ describe("case-study content", () => {
     const total = Object.values(eventread.budget).reduce((a, n) => a + n, 0);
     expect(eventread.screenCap).toBe(9.5);
     expect(total).toBeGreaterThan(9);
-    expect(cyvore.screenCap).toBeUndefined();
     expect(pulse.screenCap).toBeUndefined();
   });
 
@@ -62,14 +54,14 @@ describe("case-study content", () => {
     expect(orbit.atAGlance.tools).toEqual(ORBIT_TOOLS);
   });
 
-  test("Cyvore · New website: one challenge, its title led by its key words, and only what Cyvore said", () => {
-    expect(cyvoreNew.challenges.map((c) => c.kind)).toEqual(["stakeholder"]);
-    for (const c of cyvoreNew.challenges) expect(c.title.startsWith(c.key!)).toBe(true);
-    expect(cyvoreNew.outcome.quote).toEqual({ text: "Looks good, everyone's happy … it's fire.", name: "Business development manager", title: "Cyvore" });
+  test("Cyvore: one challenge, its title led by its key words, and only what Cyvore said", () => {
+    expect(cyvore.challenges.map((c) => c.kind)).toEqual(["stakeholder"]);
+    for (const c of cyvore.challenges) expect(c.title.startsWith(c.key!)).toBe(true);
+    expect(cyvore.outcome.quote).toEqual({ text: "Looks good, everyone's happy … it's fire.", name: "Business development manager", title: "Cyvore" });
     // the brand felt serious and scary; "generic" cut (Liam, 18 Dec 2026)
     const statement = PROBLEM_STATEMENT.map((p) => p.lead + p.key + p.rest).join("");
     expect(statement).toContain("because the brand felt serious and scary.");
-    expect(JSON.stringify(cyvoreNew) + statement).not.toMatch(/\d+%|generic/i);
+    expect(JSON.stringify(cyvore) + statement).not.toMatch(/\d+%|generic/i);
   });
 
   test("Pulse reports counts, not percentages", () => {

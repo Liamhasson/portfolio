@@ -25,7 +25,7 @@ test("robots allow everything and point at the sitemap; the sitemap lists every 
   expect(r.rules).toMatchObject({ userAgent: "*", allow: "/" });
   expect(r.sitemap).toBe("https://liamhasson.com/sitemap.xml");
   expect(sitemap().map((e) => e.url)).toEqual(PAGES.map((p) => `https://liamhasson.com${p}`));
-  expect(PAGES).toEqual(["/", "/cyvore-new", "/eventread", "/cyvore", "/marni-came", "/pulse", "/nordic-logic", "/orbit", "/about", "/contact"]);
+  expect(PAGES).toEqual(["/", "/cyvore", "/eventread", "/marni-came", "/pulse", "/nordic-logic", "/orbit", "/about", "/contact"]);
   expect(sitemap().map((e) => e.url)).not.toContain("https://liamhasson.com/case-studies/orbit/app"); // Orbit's snapshot stays out too
   expect(sitemap().map((e) => e.url)).not.toContain("https://liamhasson.com/marni-came/site"); // the band site stays out of search
 });
@@ -34,7 +34,7 @@ test("each page names its own canonical address; a case study shares its own pic
   expect(about.alternates?.canonical).toBe("/about");
   expect(contact.alternates?.canonical).toBe("/contact");
   expect(cyvore.alternates?.canonical).toBe("/cyvore");
-  expect(JSON.stringify(cyvore.openGraph?.images)).toContain("/case-studies/cyvore/peek.jpg");
+  expect(JSON.stringify(cyvore.openGraph?.images)).toContain("/case-studies/cyvore-new/peek.jpg");
 });
 
 test("every page's link preview keeps the site's picture and name: a page's own openGraph replaces the root's whole (final review #1)", () => {
@@ -44,5 +44,5 @@ test("every page's link preview keeps the site's picture and name: a page's own 
     expect(JSON.stringify(m.twitter)).toContain("/twitter-image.jpg");
   }
   expect(cyvore.openGraph).toMatchObject({ siteName: "Liam Hasson", locale: "en_US" });
-  expect(JSON.stringify(cyvore.twitter?.images)).toContain("/case-studies/cyvore/peek.jpg");
+  expect(JSON.stringify(cyvore.twitter?.images)).toContain("/case-studies/cyvore-new/peek.jpg");
 });

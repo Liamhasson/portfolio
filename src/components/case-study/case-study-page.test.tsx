@@ -14,7 +14,7 @@ test("the frame in order: hero, at a glance, middle, challenges, impact, next", 
   expect(landmarks).toEqual(["Middle", "Challenges", "Impact"]);
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Pulse");
   expect(screen.getByRole("link", { name: "Back to projects" })).toHaveAttribute("href", "/#projects"); // Back goes to the projects index, in the story (Liam, 2026-10-11)
-  expect(screen.getByRole("link", { name: /Next project: Cyvore · New website/ })).toBeInTheDocument(); // Pulse → Cyvore · New website since 2026-12-18
+  expect(screen.getByRole("link", { name: /Next project: Cyvore/ })).toBeInTheDocument(); // Pulse → Cyvore since 2026-12-18
   expect(document.querySelector("article")).toHaveAttribute("data-world", "pulse");
   expect(screen.getByText("visual")).toBeInTheDocument();
   expect(screen.getByText("extras 2")).toBeInTheDocument();

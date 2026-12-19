@@ -1,6 +1,6 @@
 import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
-import { labRedirect, legacyRedirects } from "./src/lib/redirects";
+import { labRedirect, legacyRedirects, movedRedirects } from "./src/lib/redirects";
 import { siteHeaders } from "./src/lib/headers";
 
 const nextConfig: NextConfig = {
@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
     return siteHeaders();
   },
   async redirects() {
-    return [...legacyRedirects, ...labRedirect(process.env.NODE_ENV)];
+    return [...legacyRedirects, ...movedRedirects, ...labRedirect(process.env.NODE_ENV)];
   },
 };
 

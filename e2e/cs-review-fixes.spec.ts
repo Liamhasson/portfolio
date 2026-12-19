@@ -13,7 +13,7 @@ test("Pulse's coded screens keep the app's own type (30px/700 titles, 15px body)
   expect(t).toEqual({ display: "30px/700", body: "15px/400" });
 });
 
-for (const [slug, fonts] of [["eventread", 2], ["cyvore", 5], ["pulse", 4]] as const) {
+for (const [slug, fonts] of [["eventread", 2], ["cyvore", 2], ["pulse", 4]] as const) {
   test(`/${slug} preloads only its own fonts (${fonts})`, async ({ page }) => {
     await page.goto(`/${slug}`);
     expect(await page.locator('link[rel="preload"][as="font"]').count()).toBe(fonts);
@@ -67,7 +67,7 @@ test("the focus trap works where checkVisibility doesn't exist (Safari < 17.4)",
 });
 
 /* Liam, 2026-10-11: "two videos have changed into still images". The board's recordings play when on screen. */
-for (const [slug, sel] of [["eventread", ".w-step"], ["cyvore", ".f.how"], ["pulse", ".f.how"]] as const) {
+for (const [slug, sel] of [["eventread", ".w-step"], ["pulse", ".f.how"]] as const) {
   test(`/${slug}: videos play once on screen, even after a jump straight to them`, async ({ page }) => {
     await page.goto(`/${slug}`, { waitUntil: "networkidle" });
     await page.evaluate((s) => document.querySelector(s)!.scrollIntoView(), sel);

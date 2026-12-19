@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { collectConsoleErrors, expectNoSeriousA11y } from "./cs-helpers";
 
-/** Cyvore · New website. */
-const URL = "/cyvore-new";
+/** Cyvore. */
+const URL = "/cyvore";
 
 async function scrollThrough(page: Page) {
   const h = await page.evaluate(() => document.documentElement.scrollHeight);
@@ -18,6 +18,14 @@ for (const [name, width, height] of [["desktop", 1440, 900], ["phone", 390, 844]
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await expect.poll(() => page.locator("article img").evaluateAll((els) => els.filter((e) => !(e as HTMLImageElement).naturalWidth).length)).toBe(0);
     await expect(page.locator("article video")).toHaveCount(12);
+    // every film and picture whole, in its own proportions (Liam, 19 Dec 2026)
+    const cropped = () => page.locator("article :is(.v, .or-frame) > :is(video, img)").evaluateAll((els) => els.flatMap((e) => {
+      const [w, h] = e instanceof HTMLVideoElement ? [e.videoWidth, e.videoHeight] : [(e as HTMLImageElement).naturalWidth, (e as HTMLImageElement).naturalHeight];
+      const r = e.getBoundingClientRect(), f = e.parentElement!.getBoundingClientRect();
+      const whole = w > 0 && Math.abs(w / h / (r.width / r.height) - 1) < 0.01 && r.right <= f.right + 1 && r.bottom <= f.bottom + 1;
+      return whole ? [] : [e.getAttribute("src") ?? e.outerHTML.slice(0, 80)];
+    }));
+    await expect.poll(cropped, { timeout: 15000 }).toEqual([]);
     const blurred = await page.evaluate(() => [...document.querySelectorAll("article *")].filter((el) => {
       const s = getComputedStyle(el);
       return s.textShadow !== "none" || s.boxShadow.split(/,(?![^(]*\))/).some((sh) => parseFloat((sh.match(/(-?\d*\.?\d+)px/g) ?? [])[2] ?? "0") > 0);

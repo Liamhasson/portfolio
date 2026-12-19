@@ -26,7 +26,7 @@ describe("revealAt (the index's first reveal on the laptop screen)", () => {
     }
   });
   test("the rows surface in turn", () => {
-    // just after the last card has started (eight cards since Orbit joined: Liam, 2026-12-05), the first furthest along
+    // just after the last card has started (six cards since 2026-12-19), the first furthest along
     const cards = REVEAL.elements.filter((e) => e.name.startsWith("card"));
     const f = revealAt(Math.max(...cards.map((e) => e.delay)) + 0.05);
     const rows = f.elements.filter((_, i) => REVEAL.elements[i].name.startsWith("card"));

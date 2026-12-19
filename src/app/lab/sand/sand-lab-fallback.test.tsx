@@ -32,25 +32,21 @@ test("without WebGL, arriving at /#projects (Back from a case study) lands on th
   window.history.replaceState(null, "", "/");
 });
 
-test("the index leads with the Cyvore new website, then Orbit second, the other five studies, and Coming soon at 08 (Liam, 2026-12-05)", async () => {
+test("the index leads with Cyvore, then Orbit second and the other four studies (Liam, 2026-12-05; one Cyvore since 2026-12-19)", async () => {
   window.history.replaceState(null, "", "/");
   render(<SandLab hero />);
   await waitFor(() => expect(screen.getByTestId("sand-fallback")).toBeInTheDocument());
   const names = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
-  expect(names).toEqual(["Cyvore · New website", "Orbit", "Nordic Logic", "Eventread", "Cyvore", "Marni Came", "Pulse", "Coming soon"]);
-  const teaser = screen.getByRole("link", { name: /Cyvore · New website/ });
-  expect(teaser).toHaveAttribute("href", "/cyvore-new");
+  expect(names).toEqual(["Cyvore", "Orbit", "Nordic Logic", "Eventread", "Marni Came", "Pulse"]);
+  const teaser = screen.getByRole("link", { name: /Cyvore/ });
+  expect(teaser).toHaveAttribute("href", "/cyvore");
   expect(teaser).not.toHaveTextContent("In progress");
   expect(teaser).toHaveTextContent("01");
   const orbit = screen.getByRole("link", { name: /Orbit/ });
   expect(orbit).toHaveAttribute("href", "/orbit");
   expect(orbit).toHaveTextContent("02");
   expect(orbit).not.toHaveTextContent("In progress");
-  expect(screen.getByRole("link", { name: /Pulse/ })).toHaveTextContent("07");
+  expect(screen.getByRole("link", { name: /Pulse/ })).toHaveTextContent("06");
   expect(screen.getByRole("link", { name: /Marni Came/ })).toHaveAttribute("href", "/marni-came");
-  // the next one, still being made: a card that opens nothing
-  const soon = screen.getByText("Coming soon").closest(".card")!;
-  expect(soon.closest("a")).toBeNull();
-  expect(soon).toHaveTextContent("08");
-  expect(screen.queryByText(/more coming soon/i)).toBeNull();
+  expect(screen.queryByText(/coming soon/i)).toBeNull();
 });
