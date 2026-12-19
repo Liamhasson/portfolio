@@ -55,8 +55,11 @@ test("the statement's key words light in turn, and are all lit under reduced mot
 
 test("each version says why it made way for the next, and the Solution says what it kept", async ({ page }) => {
   await page.goto(URL);
-  await expect(page.locator(".why b")).toHaveText(["A strong site, but the mascot needed more personality.", "Memorable, but too much.", "The structure held. The look didn't."]);
+  await expect(page.locator(".why b")).toHaveText(["The cat I was given wasn't memorable enough.", "Then I simplified him.", "A strong site, but the mascot needed more personality.", "Memorable, but too much.", "The structure held. The look didn't."]);
   await expect(page.getByRole("region", { name: "Solution" })).toContainText("Something from every version.");
+  const solution = page.getByRole("region", { name: "Solution" });
+  await expect(solution.locator("h4")).toHaveText(["Back to pixel design.", "The assets, as they arrived.", "Pixel art, and a world of its own.", "Pixels for the world, not the interface.", "One office."]);
+  await expect(solution.locator("video")).toHaveCount(3);
 });
 
 test("reduced motion: stills, no film plays", async ({ page }) => {

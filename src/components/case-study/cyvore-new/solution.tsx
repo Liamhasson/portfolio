@@ -1,9 +1,10 @@
+import Image from "next/image";
 import { useId } from "react";
 import { FILMS, STILLS } from "@/content/case-studies/cyvore-new";
 import { Film, Still } from "./media";
 
-/** What the call settled, on a screen of its own, then the Solution: the still picture from Cyvore's team, the moving
- *  site, and three decisions that answer what the versions taught. */
+/** What the call settled, on a screen of its own, then the Solution: the still picture and the characters from Cyvore's team, the
+ *  whole site in one film on a computer screen, then two decisions. */
 export function CyvoreNewSolution() {
   const id = useId();
   return (
@@ -21,25 +22,28 @@ export function CyvoreNewSolution() {
         <div className="f dark ver">
           <Still still={STILLS.stillPicture} wide={60} className="pic" />
           <div className="t">
-            <h4 className="big small"><b>From a still picture</b> to a working site.</h4>
-            <p className="q">The direction came from Cyvore&apos;s team, with this picture and first assets. I remade them at higher quality and added the motion.</p>
+            <h4 className="big small"><b>Back to pixel design.</b></h4>
+            <p className="q">The direction came from Cyvore&apos;s team, with this picture of a homepage and a set of characters.</p>
           </div>
         </div>
-        <div className="f dark wide-row">
-          <Film film={FILMS.close} className="wide" />
-          <h4 className="big"><b>Pixel art,</b> and a world of its own.</h4>
-          <p className="q">None of the leading security companies I checked used pixel art.</p>
+        <div className="f dark dec">
+          <div className="kit">
+            <Image src={STILLS.assetsCharlie.src} alt={STILLS.assetsCharlie.alt} width={STILLS.assetsCharlie.width} height={STILLS.assetsCharlie.height} sizes="(min-width: 1100px) 42vw, 90vw" />
+            <Image src={STILLS.assetsVillains.src} alt={STILLS.assetsVillains.alt} width={STILLS.assetsVillains.width} height={STILLS.assetsVillains.height} sizes="(min-width: 1100px) 45vw, 90vw" />
+          </div>
+          <h4 className="big"><b>The assets,</b> as they arrived.</h4>
+          <p className="q">I recreated some at higher quality, generated more assets and added the motion.</p>
         </div>
         <div className="f dark dec">
-          <Film film={FILMS.console} className="con" />
-          <h4 className="big"><b>Pixels for the world,</b> not the interface.</h4>
-          <p className="q">Pixel text is hard to scan, so every pixel frame holds a clean, modern screen.</p>
+          <div className="desk"><div className="mon"><Film film={FILMS.whole} /></div></div>
+          <h4 className="big"><b>Pixel art,</b> and a world of its own.</h4>
+          <p className="q">None of the leading security companies I checked used pixel art. It still scrolls the way people expect.</p>
         </div>
         <div className="f dark dec two">
           <div>
-            <Film film={FILMS.scroll} />
-            <h4 className="big"><b>It scrolls</b> the way people expect.</h4>
-            <p className="q">One straight page, with sticky sections, hover animations and short loops.</p>
+            <Film film={FILMS.console} />
+            <h4 className="big"><b>Pixels for the world,</b> not the interface.</h4>
+            <p className="q">Pixel text is hard to scan, so every pixel frame holds a clean, modern screen.</p>
           </div>
           <div>
             <Film film={FILMS.rooms} />

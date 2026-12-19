@@ -103,15 +103,20 @@
 
 /* solution */
 [data-world="cyvore-new"] .dark.open { padding-bottom: calc(var(--u) * 28); }
-[data-world="cyvore-new"] .wide-row { padding: 0 0 calc(var(--u) * 96); }
-[data-world="cyvore-new"] .wide { border-radius: 0; aspect-ratio: 1440 / 590; }
-[data-world="cyvore-new"] .wide video { object-position: 50% 60%; }
-[data-world="cyvore-new"] .wide-row .big { margin: calc(var(--u) * 36) calc(var(--u) * 72) 0; }
-[data-world="cyvore-new"] .wide-row .q { margin: calc(var(--u) * 14) calc(var(--u) * 72) 0; max-width: 60ch; }
 [data-world="cyvore-new"] .dec { padding-top: 0; padding-bottom: calc(var(--u) * 96); }
 [data-world="cyvore-new"] .dec .v { aspect-ratio: 16 / 10; }
-[data-world="cyvore-new"] .dec .v.con { aspect-ratio: 1440 / 800; }
+[data-world="cyvore-new"] .kit { display: flex; align-items: center; justify-content: space-between; padding: calc(var(--u) * 48); border-radius: calc(var(--u) * 20); background: #14244f; }
+[data-world="cyvore-new"] .kit img { width: calc(var(--u) * 534); height: auto; } [data-world="cyvore-new"] .kit img + img { width: calc(var(--u) * 616); }
+/* the whole site on a computer screen, on the same panel as the assets; the stand rests on the panel's edge */
+[data-world="cyvore-new"] .desk { padding-top: calc(var(--u) * 48); border-radius: calc(var(--u) * 20); background: #14244f; overflow: hidden; }
+[data-world="cyvore-new"] .mon { position: relative; width: calc(var(--u) * 920); margin: 0 auto calc(var(--u) * 64); padding: calc(var(--u) * 14) calc(var(--u) * 14) calc(var(--u) * 30); border-radius: calc(var(--u) * 22); background: #e6ebf4; }
+[data-world="cyvore-new"] .mon .v { border-radius: calc(var(--u) * 10); }
+[data-world="cyvore-new"] .mon::before, [data-world="cyvore-new"] .mon::after { content: ""; position: absolute; left: 50%; translate: -50% 0; }
+[data-world="cyvore-new"] .mon::before { top: 100%; width: calc(var(--u) * 170); height: calc(var(--u) * 54); background: #b4bfd3; clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%); }
+[data-world="cyvore-new"] .mon::after { top: calc(100% + var(--u) * 54); width: calc(var(--u) * 280); height: calc(var(--u) * 10); border-radius: calc(var(--u) * 6) calc(var(--u) * 6) 0 0; background: #e6ebf4; }
 [data-world="cyvore-new"] .dec .big { margin-top: calc(var(--u) * 36); }
+[data-world="cyvore-new"] .f.kept { padding-bottom: calc(var(--u) * 88); }
+[data-world="cyvore-new"] .kept .v { aspect-ratio: 1920 / 800; background: var(--cream); }
 [data-world="cyvore-new"] .dec .q { margin-top: calc(var(--u) * 14); max-width: 44ch; }
 [data-world="cyvore-new"] .dec.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 48); }
 [data-world="cyvore-new"] .dec.two .big { margin-top: calc(var(--u) * 30); font-size: calc(var(--u) * 36); }
@@ -175,12 +180,14 @@
   [data-world="cyvore-new"] .lab .v { aspect-ratio: 1 / 1; } [data-world="cyvore-new"] .lab .v video { width: 133.4%; object-position: left; }
   [data-world="cyvore-new"] .chs { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 56); margin-top: calc(var(--u) * 36); }
   [data-world="cyvore-new"] .ch .v { margin-bottom: calc(var(--u) * 20); } [data-world="cyvore-new"] .ch-title { font-size: calc(var(--u) * 27); } [data-world="cyvore-new"] .ch-story { margin-top: calc(var(--u) * 10); font-size: max(16px, calc(var(--u) * 16)); }
-  [data-world="cyvore-new"] .wide-row { padding: 0 0 calc(var(--u) * 64); } [data-world="cyvore-new"] .wide { aspect-ratio: 1 / 1; border-radius: 0; } [data-world="cyvore-new"] .wide video { object-position: 100% 50%; }
-  [data-world="cyvore-new"] .wide-row .big { margin: calc(var(--u) * 20) var(--pad) 0; } [data-world="cyvore-new"] .wide-row .q { margin: calc(var(--u) * 8) var(--pad) 0; }
   [data-world="cyvore-new"] .why, [data-world="cyvore-new"] .why.has-film, [data-world="cyvore-new"] .lab + .why { display: block; padding-top: calc(var(--u) * 20); padding-bottom: calc(var(--u) * 84); } [data-world="cyvore-new"] .lab + .why { padding-top: calc(var(--u) * 72); }
   [data-world="cyvore-new"] .why .big, [data-world="cyvore-new"] .why.has-film .big { margin-left: 0; max-width: none; font-size: calc(var(--u) * 27); line-height: 1.2; } [data-world="cyvore-new"] .why .big b { margin-bottom: calc(var(--u) * 8); }
   [data-world="cyvore-new"] .why.has-film .v { margin-bottom: calc(var(--u) * 24); }
   [data-world="cyvore-new"] .chs.one .ch { display: flex; } [data-world="cyvore-new"] .chs.one .ch .v { margin-bottom: calc(var(--u) * 20); } [data-world="cyvore-new"] .chs.one :is(.ch-head, .ch-story) { align-self: auto; padding-left: 0; } [data-world="cyvore-new"] .chs.one .ch-title { font-size: calc(var(--u) * 27); }
+  [data-world="cyvore-new"] .kit { flex-direction: column; gap: calc(var(--u) * 28); padding: calc(var(--u) * 20); } [data-world="cyvore-new"] .kit img, [data-world="cyvore-new"] .kit img + img { width: 100%; }
+  [data-world="cyvore-new"] .kept .v { aspect-ratio: 1.55; } [data-world="cyvore-new"] .kept .v video { object-position: 50% 100%; }
+  [data-world="cyvore-new"] .desk { padding-top: calc(var(--u) * 20); border-radius: calc(var(--u) * 14); } [data-world="cyvore-new"] .mon { width: calc(100% - var(--u) * 28); margin-bottom: calc(var(--u) * 30); padding: calc(var(--u) * 6) calc(var(--u) * 6) calc(var(--u) * 12); border-radius: calc(var(--u) * 10); } [data-world="cyvore-new"] .mon .v { border-radius: calc(var(--u) * 5); }
+  [data-world="cyvore-new"] .mon::before { width: calc(var(--u) * 76); height: calc(var(--u) * 25); } [data-world="cyvore-new"] .mon::after { top: calc(100% + var(--u) * 25); width: calc(var(--u) * 124); height: calc(var(--u) * 5); }
   [data-world="cyvore-new"] .dec { padding-top: 0; padding-bottom: calc(var(--u) * 64); } [data-world="cyvore-new"] .dec .big { margin-top: calc(var(--u) * 20); } [data-world="cyvore-new"] .dec .q { margin-top: calc(var(--u) * 8); }
   [data-world="cyvore-new"] .dec.two { grid-template-columns: minmax(0, 1fr); } [data-world="cyvore-new"] .dec.two .big { margin-top: calc(var(--u) * 20); font-size: calc(var(--u) * 27); }
   [data-world="cyvore-new"] .out-lines span:first-child { margin-top: calc(var(--u) * 28); font-size: calc(var(--u) * 46); }

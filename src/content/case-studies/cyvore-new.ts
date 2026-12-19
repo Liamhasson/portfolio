@@ -9,13 +9,13 @@ export const FILMS = {
   hero: film("hero", 1920, 1200, "The approved homepage: a pixel-art cat chases the cursor, then catches a fake caller on the screen"),
   oldSite: film("old-site", 1440, 900, "Cyvore's website before the project: a detective under a street lamp in the rain, on a dark purple page"),
   versionA: film("version-a", 1440, 900, "The first version: a 3D pixel cat on a cream page, walking on as the page changes"),
+  agents: film("agents", 1920, 800, "Three identical pixel cats in kilts, until each takes his own equipment: a magnifying glass, a notepad and night-vision goggles"),
   lab: film("lab", 1600, 1000, "The mascot lab: the cat turns, then changes style, outfit and glasses as the controls are clicked"),
   versionB: film("version-b", 1280, 800, "The second version: a painted village gate, then trolls planning around a map"),
   versionC: film("version-c", 1280, 800, "The third version scrolling: channels, the three agents and a case"),
   versionBScroll: film("version-b-scroll", 1120, 700, "The second version scrolled from start to end, through all its scenes"),
-  close: film("close", 1920, 786, "The closing scene: two villains sneak up on the sleeping cat, who wakes and chases them away"),
+  whole: film("whole", 1600, 1000, "The approved homepage scrolled from top to bottom, stopping at each section while its animation plays, ending on the cat chasing villains away and going back to sleep"),
   console: film("console", 1440, 800, "Cyvore's console inside a pixel-art monitor, its cases opened one by one"),
-  scroll: film("scroll", 1280, 800, "The approved homepage scrolled from top to bottom"),
   rooms: film("rooms", 1440, 900, "The cat runs from room to room as the pages change"),
   sms: film("scan-my-sms", 1440, 900, "Scan My SMS: a message is pasted, scanned and found to be a scam"),
 } as const;
@@ -26,6 +26,8 @@ export const STILLS = {
   charm: still("charm", 1600, 848, "The Charm Security homepage: small hooded characters with lanterns on a path through a purple forest"),
   catSheet: still("cat-sheet", 1536, 1024, "The character sheet Cyvore gave me: an orange cat in a vest and a red kilt, from every side"),
   stillPicture: still("still-picture", 1600, 938, "The still picture from Cyvore's team: a homepage in pixel art, with an orange cat and a black cat on a video call"),
+  assetsCharlie: { src: `${BASE}/assets-charlie.png`, width: 1520, height: 944, alt: "The orange cat as Cyvore's team sent him, frame by frame: running, jumping and grooming" },
+  assetsVillains: { src: `${BASE}/assets-villains.png`, width: 1780, height: 902, alt: "The villain cats as Cyvore's team sent them: hacker, boss, scientist, business cat, ninja and bot cat, and one pouncing" },
 } as const;
 
 /** The problem statement (Orbit's five-part template), one entry per part: the words in front, its key words, the rest.
@@ -66,7 +68,7 @@ export const cyvoreNew: CaseStudy = {
     quote: { text: "Looks good, everyone's happy … it's fire.", name: "Business development manager", title: "Cyvore" },
   },
   peek: { src: `${BASE}/peek.jpg`, alt: "The approved Cyvore homepage: a pixel-art cat at a desk, watching a caller on the screen", width: 1456, height: 1120 },
-  // measured at 1440 × 900 (18 Dec 2026); the turning point counts with the solution, Scan My SMS with the outcome
-  screenCap: 19.2,
-  budget: { hero: 1.2, atAGlance: 0.2, problem: 2.0, signature: 4.7, supporting: 7.8, challenges: 0.9, outcome: 1.7, next: 0.7 },
+  // measured at 1440 × 900 (19 Dec 2026); the turning point counts with the solution, Scan My SMS with the outcome
+  screenCap: 20.8,
+  budget: { hero: 1.2, atAGlance: 0.2, problem: 2.0, signature: 4.5, supporting: 9.5, challenges: 0.9, outcome: 1.7, next: 0.7 },
 };
