@@ -44,8 +44,8 @@ describe("case-study content", () => {
   test("Orbit runs to 16 screens, reports counts, never a quote mark around a simulated tester, and keeps off the Don't-say list", () => {
     const total = Object.values(orbit.budget).reduce((a, n) => a + n, 0);
     expect(orbit.screenCap).toBe(16);
-    expect(total).toBeLessThanOrEqual(13);
-    // 22 Dec 2026: one challenge, keeping AI on the plan
+    expect(total).toBeLessThanOrEqual(orbit.screenCap!);
+    // 22 Dec 2026, second round: three, each one other teams have too
     expect(orbit.challenges.map((c) => c.kind)).toEqual(["design", "design", "engineering"]);
     const text = JSON.stringify(orbit);
     expect(text).toContain("No real users yet.");
