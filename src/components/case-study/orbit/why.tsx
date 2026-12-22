@@ -1,39 +1,75 @@
 import { useId } from "react";
-import { PROBLEM_OFFICIAL, PROBLEM_STATS } from "./problem";
+import { LazyVideo } from "@/components/case-study/lazy-video";
+import { AV1_LEVEL, av1Type } from "@/content/case-studies/orbit-media";
+import { PhoneMock } from "./phone-mock";
+import { PROBLEM_BANK, PROBLEM_OFFICIAL, PROBLEM_STATS, ReviewDots, SourceLink, StoreReview } from "./problem";
+import { STATUS_ROW } from "./problem-clip";
 
-/** Problem on one screen (Liam, 22 Dec 2026): what goes wrong, in one sentence, then the proof. The numbers, the reviews
- *  and their sources are problem.tsx's own. Knowunity gets one fair line: its lessons are drawn too. */
+/** Problem (Liam, 22 Dec 2026, second round: "bring back the visuals of the competitor analysis"): what goes wrong, in one
+ *  sentence, the numbers, then the apps people use today. The numbers, the reviews and their sources are problem.tsx's.
+ *  Knowunity, last, is what Orbit is closest to: only its class drawing itself (no review, nothing about its prices), and
+ *  the one thing Orbit adds. The recording is Liam's own (5 Dec 2026), 6.0 to 14.0 s of knowunity.mp4, held at its end. */
 export const WHY_LINE = "Study apps drill a bank of questions. On test day the words change, and learners who know the answers by heart get stuck.";
-export const WHY_KNOWUNITY = "Knowunity draws its lessons too. What I wanted to add is the learner answering all the way through.";
-
-function Source({ href, children, note }: { href: string; children: string; note: string }) {
-  return <a href={href} target="_blank" rel="noopener noreferrer">{children}<span className="vh">{note}</span></a>;
-}
+export const WHY_KNOWUNITY = {
+  name: "Knowunity", why: "It draws the lesson, like Orbit.",
+  line: "In the class I recorded, it didn't ask anything back.",
+  source: "One class, recorded 5 Dec 2026", href: "https://apps.apple.com/us/app/id1484296272",
+  media: { src: "/case-studies/orbit/problem/knowunity-draws.mp4", poster: "/case-studies/orbit/problem/knowunity-draws.jpg", alt: "Knowunity's whiteboard drawing England's history: a title, a timeline, then a chart and a table.", width: 780, height: 1688 },
+  /** how fast the recording runs here */
+  speed: 12,
+} as const;
 
 export function OrbitWhy({ kind, title }: { kind: "problem"; title: string }) {
   const id = useId();
-  const r = PROBLEM_OFFICIAL.review;
+  const o = PROBLEM_OFFICIAL, b = PROBLEM_BANK, k = WHY_KNOWUNITY;
   return (
-    <section aria-labelledby={id} data-block={kind} className="f why">
+    <section aria-labelledby={id} data-block={kind} className="f problem why">
       <div className="g12">
         <h2 id={id} className="title">{title}</h2>
         <p className="display">{WHY_LINE}</p>
+        <ul role="list" className="pr-stats">
+          {PROBLEM_STATS.map((s) => (
+            <li key={s.n}>
+              <p className="pr-n">{s.n}</p>
+              <p className="pr-l">{s.line}</p>
+              <p className="src"><SourceLink href={s.href} note={s.note}>{s.source}</SourceLink></p>
+            </li>
+          ))}
+        </ul>
       </div>
-      <ul role="list" className="wy-row">
-        {PROBLEM_STATS.map((s) => (
-          <li key={s.n}>
-            <p className="wy-n">{s.n}</p>
-            <p className="wy-t">{s.line}</p>
-            <p className="src"><Source href={s.href} note={s.note}>{s.source}</Source></p>
-          </li>
-        ))}
-        <li>
-          <p className="wy-n">{`${PROBLEM_OFFICIAL.mismatch} of ${PROBLEM_OFFICIAL.reviews}`}</p>
-          <p className="wy-t">latest reviews of the official app say the real test didn&rsquo;t match.</p>
-          <p className="src"><Source href={r.href} note={PROBLEM_OFFICIAL.sources[1].note}>{PROBLEM_OFFICIAL.sources[1].text}</Source></p>
+      <ul role="list" className="wy-apps">
+        <li className="wy-app official">
+          <h3>{o.name}</h3>
+          <p className="wy-w">{o.why}</p>
+          <div className="wy-in">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a static webp at its own size, lazy, like the board's pictures */}
+            <img className="wy-shot" src={o.shot.src} alt={o.shot.alt} width={o.shot.width} height={o.shot.height} loading="lazy" decoding="async" />
+            <div className="wy-tally">
+              <ReviewDots total={o.reviews} lit={o.mismatch} />
+              <p className="pr-dl"><b>{o.mismatch}</b> {o.line}</p>
+              <p className="src"><SourceLink href={o.sources[1].href} note={o.sources[1].note}>{o.sources[1].text}</SourceLink></p>
+            </div>
+          </div>
+        </li>
+        <li className="wy-app bank">
+          <h3>{b.name}</h3>
+          <p className="wy-w">{b.why}</p>
+          <StoreReview r={b.review} />
+        </li>
+        <li className="wy-app known">
+          <h3>{k.name}</h3>
+          <p className="wy-w">{k.why}</p>
+          <div className="wy-in">
+            <PhoneMock fit="full" screen={{ width: k.media.width, height: k.media.height }} statusRow={STATUS_ROW}>
+              <LazyVideo deferPoster src={k.media.src} webm={k.media.src.replace(/\.mp4$/, ".webm")} webmType={av1Type(AV1_LEVEL.loops)} poster={k.media.poster} label={k.media.alt} />
+            </PhoneMock>
+            <div className="wy-tally">
+              <p className="pr-dl">{k.line}</p>
+              <p className="src"><SourceLink href={k.href} note=": the app's store page, opens in a new tab">{`${k.source}, shown ${k.speed}× faster`}</SourceLink></p>
+            </div>
+          </div>
         </li>
       </ul>
-      <p className="wy-kn">{WHY_KNOWUNITY}</p>
     </section>
   );
 }

@@ -15,7 +15,7 @@ export function ChallengeList({ challenges, intro, Extras, After }: { challenges
         </h2>
         {intro && <p className="intro">{intro}</p>}
       </div>
-      <ol role="list" className={["chs", challenges.length === 1 && "one", challenges.length === 2 && "two"].filter(Boolean).join(" ")}>
+      <ol role="list" className={["chs", challenges.length === 1 && "one", challenges.length === 2 && "two", Extras && challenges.length > 2 && challenges.every((c) => isStoryChallenge(c) && !c.examples) && "story"].filter(Boolean).join(" ")}>
         {challenges.map((c, i) => (
           <li key={c.title} className="ch">
             <div className="ch-head">

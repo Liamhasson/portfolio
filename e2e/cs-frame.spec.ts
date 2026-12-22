@@ -39,7 +39,7 @@ test("below 1100px the sections switch to the phone unit", async ({ page }) => {
 for (const slug of STUDIES) {
   test(`/${slug} shared blocks follow the board`, async ({ page }) => {
     await page.goto(`/${slug}`);
-    const challenges = page.getByRole("region", { name: ["orbit", "cyvore"].includes(slug) ? "Challenge" : "Challenges" });
+    const challenges = page.getByRole("region", { name: slug === "cyvore" ? "Challenge" : "Challenges" });
     // (Orbit and Cyvore tell each challenge as one short story, without the three labels)
     if (slug === "orbit" || slug === "cyvore") await expect(challenges.locator(".ch-story").first()).toBeVisible();
     else for (const label of ["What happened", "What I did", "What it changed"]) await expect(challenges.getByText(label).first()).toBeVisible();

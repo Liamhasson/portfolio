@@ -3,8 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ChallengeList } from "@/components/case-study/challenge-list";
 import { orbit } from "@/content/case-studies/orbit";
 import { ORBIT_JOURNEY } from "@/content/case-studies/orbit-journey";
-import { OrbitCorrections } from "./corrections";
-import { OrbitMobile } from "./mobile";
+import { OrbitChallengeVisual } from "./challenge-visuals";
 import { OrbitSystem } from "./system";
 import { OrbitWhy } from "./why";
 
@@ -42,16 +41,15 @@ export function ownWords(section: Element) {
   return (c.textContent ?? "").split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 }
 
-/* 22 Dec 2026 (Liam: "the best designed parts ... and also my reasonings"; few words): one learner's journey. Problem at
-   most 75; each step of the Solution at most 65, its decision not counted; Mobile details at most 120 for four details;
-   Design system at most 75 with its samples; the challenge at most 110 with its three examples. */
+/* 22 Dec 2026, second round (Liam: few words, and visuals to balance them): Problem at most 90 with the names and lines of
+   the three kinds of app; each step of the Solution at most 60, its decision and its source not counted; Design system at
+   most 125 with its samples, now that it holds the mobile details; Challenges at most 190 for three, visuals included. */
 describe("word limits per section", () => {
   const words = (ui: React.ReactElement) => ownWords(render(ui).container.querySelector("section")!);
-  test("Problem: at most 75", () => { expect(words(<OrbitWhy kind="problem" title="Problem" />)).toBeLessThanOrEqual(75); });
-  test("Solution: at most 65 a step", () => {
-    for (const s of ORBIT_JOURNEY) expect(`${s.problem} ${s.why}`.split(/\s+/).length, s.id).toBeLessThanOrEqual(65);
+  test("Problem: at most 90", () => { expect(words(<OrbitWhy kind="problem" title="Problem" />)).toBeLessThanOrEqual(90); });
+  test("Solution: at most 60 a step", () => {
+    for (const s of ORBIT_JOURNEY) expect(`${s.problem} ${s.why} ${s.research.line}`.split(/\s+/).length, s.id).toBeLessThanOrEqual(60);
   });
-  test("Mobile details: at most 120", () => { expect(words(<OrbitMobile kind="supporting" title="Mobile details" />)).toBeLessThanOrEqual(120); });
-  test("Design system: at most 75", () => { expect(words(<OrbitSystem kind="supporting" title="Design system" />)).toBeLessThanOrEqual(75); });
-  test("Challenge: at most 110", () => { expect(words(<ChallengeList challenges={orbit.challenges} Extras={OrbitCorrections} />)).toBeLessThanOrEqual(110); });
+  test("Design system: at most 125", () => { expect(words(<OrbitSystem kind="supporting" title="Design system" />)).toBeLessThanOrEqual(125); });
+  test("Challenges: at most 190", () => { expect(words(<ChallengeList challenges={orbit.challenges} Extras={OrbitChallengeVisual} />)).toBeLessThanOrEqual(190); });
 });

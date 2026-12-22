@@ -89,7 +89,7 @@ export const PROBLEM_APPS: readonly App[] = [
 ];
 
 /** A source, opening in a new tab; the words after the visible ones are for screen readers only (.vh). */
-function SourceLink({ href, children, note }: { href: string; children: string; note: string }) {
+export function SourceLink({ href, children, note }: { href: string; children: string; note: string }) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer">
       {children}<span className="vh">{note}</span>
@@ -111,7 +111,7 @@ function Stars({ n }: { n: number }) {
 }
 
 /** A store review: the quote, its stars, who and when, and the app's store page. */
-function StoreReview({ r, className }: { r: Review; className?: string }) {
+export function StoreReview({ r, className }: { r: Review; className?: string }) {
   return (
     <figure className={className ? `rev ${className}` : "rev"}>
       <blockquote><q>{r.quote}</q></blockquote>
@@ -127,7 +127,7 @@ function StoreReview({ r, className }: { r: Review; className?: string }) {
 }
 
 /** `total` reviews as dots, ten to a row; the first `lit` of them in Orbit's colour. One picture, read out as its count. */
-function ReviewDots({ total, lit }: { total: number; lit: number }) {
+export function ReviewDots({ total, lit }: { total: number; lit: number }) {
   return (
     <div className="pr-dots" role="img" aria-label={`${lit} of ${total} reviews`}>
       {Array.from({ length: total }, (_, i) => <span key={i} className={i < lit ? "on" : undefined} />)}

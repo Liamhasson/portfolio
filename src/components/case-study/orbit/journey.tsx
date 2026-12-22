@@ -1,15 +1,17 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { AV1_LEVEL, av1Type } from "@/content/case-studies/orbit-media";
-import { JOURNEY_SCREEN, ORBIT_JOURNEY } from "@/content/case-studies/orbit-journey";
+import { JOURNEY_SCREEN, ORBIT_JOURNEY, RESEARCH_NOTE } from "@/content/case-studies/orbit-journey";
 import { AppScreen } from "./app-screen";
+import { HearOrbit } from "./hear-orbit";
 import { PhoneMock } from "./phone-mock";
+import { SourceLink } from "./problem";
 
-/** Solution, told as one learner's way through the app (Liam, 22 Dec 2026). From 1100 px one large phone stays in the
- *  middle of the screen while the steps go by: the decision and the problem on its left, why on its right. The step at the
- *  middle of the screen plays on the phone, from its start. Below 1100 px every step has its own phone, under its decision.
- *  Reduced motion: each step's own picture, and nothing plays. */
-export const JOURNEY_LINE = "One learner's way through the app, and why each step works the way it does.";
+/** Solution (Liam, 22 Dec 2026): four problems other study apps have, and what Orbit does about each. From 1100 px one
+ *  large phone stays in the middle of the screen while the solutions go by: the problem and the solution on its left, why
+ *  and the research it rests on on its right. The one at the middle of the screen plays on the phone, from its start.
+ *  Below 1100 px each has its own phone, under its title. Reduced motion: each one's own picture, and nothing plays. */
+export const JOURNEY_LINE = "Learners do the thinking. Orbit draws and asks.";
 
 /** Reduced motion's picture over the film (CSS shows it only then, so it never loads otherwise). */
 // eslint-disable-next-line @next/next/no-img-element -- a static webp at its own size, lazy
@@ -54,6 +56,13 @@ export function OrbitJourney({ kind, title }: { kind: "signature"; title: string
     return () => { io.disconnect(); still?.removeEventListener?.("change", sync); };
   }, [on, near]);
 
+  /** The film of step `i` that is on the page now: the pinned phone's, or the step's own below 1100 px. */
+  const film = (i: number) => {
+    const pin = pinRef.current;
+    if (pin && pin.offsetParent !== null) return pin.querySelectorAll("video")[i] ?? null;
+    return rootRef.current?.querySelectorAll(".jr-step")[i]?.querySelector("video") ?? null;
+  };
+
   return (
     <section aria-labelledby={id} data-block={kind} className="f journey">
       <div className="g12 jr-head">
@@ -80,10 +89,16 @@ export function OrbitJourney({ kind, title }: { kind: "signature"; title: string
               <p className="jr-p"><span className="k">The problem</span>{s.problem}</p>
             </div>
             <div className="jr-own"><AppScreen m={s.media} fit="full" level={AV1_LEVEL.journey} still={<Still src={s.still} />} /></div>
-            <p className="jr-why"><span className="k">Why this way</span>{s.why}</p>
+            <div className="jr-side">
+              {s.voice && <HearOrbit voice={s.voice} on={i === on} onStart={() => setOn(i)} film={() => film(i)} />}
+              <p className="jr-why"><span className="k">Why this way</span>{s.why}</p>
+              <p className="jr-r">{s.research.line}</p>
+              <p className="src"><SourceLink href={s.research.href} note=": the paper, opens in a new tab">{s.research.source}</SourceLink></p>
+            </div>
           </article>
         ))}
       </div>
+      <p className="jr-note">{RESEARCH_NOTE}</p>
     </section>
   );
 }

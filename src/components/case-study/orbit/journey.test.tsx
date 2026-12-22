@@ -1,15 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
-import { act, render } from "@testing-library/react";
+import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { ORBIT_ANSWERS, ORBIT_BLOCKS, ORBIT_JOURNEY, ORBIT_SIZES } from "@/content/case-studies/orbit-journey";
+import { ORBIT_ANSWERS, ORBIT_BLOCKS, ORBIT_CLASS_FILM, ORBIT_CLASS_PICTURES, ORBIT_JOURNEY, ORBIT_PATH, ORBIT_ROWS, ORBIT_SIZES } from "@/content/case-studies/orbit-journey";
 import { orbit, ORBIT_TRY_URL } from "@/content/case-studies/orbit";
 import { AV1_LEVEL, av1Type } from "@/content/case-studies/orbit-media";
+import { ChallengeList } from "@/components/case-study/challenge-list";
+import { OrbitChallengeVisual } from "./challenge-visuals";
+import { HOME, QUIET } from "./drift";
 import { OrbitJourney } from "./journey";
-import { OrbitMobile } from "./mobile";
 import { OrbitNextSteps } from "./next-steps";
 import { OrbitSystem } from "./system";
-import { OrbitWhy } from "./why";
+import { OrbitWhy, WHY_KNOWUNITY } from "./why";
 
 vi.mock("next/font/local", () => ({ default: () => ({ className: "caveat", variable: "or-hand", style: { fontFamily: "Caveat" } }) }));
 
@@ -37,14 +39,17 @@ const near = () => act(() => { observers.filter((o) => o.margin === "120% 0px").
 const show = (el: Element) => act(() => { observers.filter((o) => o.els.includes(el)).forEach((o) => o.cb([{ isIntersecting: true, target: el, intersectionRatio: 1 }])); });
 
 describe("the journey", () => {
-  test("five steps in the learner's order, each with its problem, its decision and why", () => {
+  test("four solutions, each with its problem, its decision, why, and the research it rests on", () => {
     const { container } = render(<OrbitJourney kind="signature" title="Solution" />);
     const steps = [...container.querySelectorAll(".jr-step")];
-    expect(steps.map((s) => s.getAttribute("data-step"))).toEqual(["start", "class", "wrong", "practice", "path"]);
+    expect(steps.map((s) => s.getAttribute("data-step"))).toEqual(["guess", "ask", "practice", "teach"]);
     steps.forEach((s, i) => {
       expect(s.querySelector("h3")?.textContent).toBe(ORBIT_JOURNEY[i].decision);
       expect(s.querySelector(".jr-p")?.textContent).toContain(ORBIT_JOURNEY[i].problem);
       expect(s.querySelector(".jr-why")?.textContent).toContain(ORBIT_JOURNEY[i].why);
+      const paper = s.querySelector<HTMLAnchorElement>(".src a")!;
+      expect(paper.href).toMatch(/^https:\/\/doi\.org\//);
+      expect(paper.textContent).toContain(ORBIT_JOURNEY[i].research.source);
     });
   });
 
@@ -57,7 +62,7 @@ describe("the journey", () => {
     show(pin);
     expect(played).toEqual([vids[0]]);
     show(container.querySelectorAll(".jr-step")[2]);
-    expect(vids.map((v) => v.dataset.on)).toEqual(["no", "no", "yes", "no", "no"]);
+    expect(vids.map((v) => v.dataset.on)).toEqual(["no", "no", "yes", "no"]);
     show(pin);
     expect(played[played.length - 1]).toBe(vids[2]);
     expect(played).not.toContain(vids[3]);
@@ -74,9 +79,37 @@ describe("the journey", () => {
     expect(played.filter((v) => pin.contains(v))).toHaveLength(0);
   });
 
+  test("Orbit's voice: one button, silent until it's pressed, together with its film, and it stops when the step leaves", () => {
+    const { container } = render(<OrbitJourney kind="signature" title="Solution" />);
+    near();
+    const buttons = [...container.querySelectorAll<HTMLButtonElement>(".hear-b")], audio = container.querySelector("audio")!;
+    expect(buttons).toHaveLength(1);
+    expect(audio.preload).toBe("none");
+    expect(audio.autoplay).toBe(false);
+    show(container.querySelector(".jr-pin")!);
+    expect(played).not.toContain(audio);
+    fireEvent.click(buttons[0]);
+    const film = container.querySelectorAll<HTMLVideoElement>(".jr-pin video")[1];
+    expect(played).toContain(audio);
+    expect(played).toContain(film);
+    expect(audio.currentTime).toBe(film.currentTime);
+    expect(buttons[0].textContent).toBe("Stop");
+    film.currentTime = 5;                       // the film ran on while the recording loaded
+    fireEvent(audio, new Event("playing"));
+    expect(film.currentTime).toBe(audio.currentTime);
+    vi.mocked(HTMLMediaElement.prototype.pause).mockClear();
+    show(container.querySelectorAll(".jr-step")[2]);
+    expect(vi.mocked(HTMLMediaElement.prototype.pause).mock.contexts).toContain(audio);
+    fireEvent(audio, new Event("pause"));
+    expect(buttons[0].textContent).toBe("Hear Orbit");
+  });
+
   test("every film, picture and cut is on disk", () => {
-    for (const s of ORBIT_JOURNEY) for (const f of [s.media.src, s.media.src.replace(".mp4", ".webm"), s.media.poster!, s.still]) expect(fs.statSync(pub(f)).size, f).toBeGreaterThan(1000);
-    for (const i of [...ORBIT_SIZES, ...ORBIT_ANSWERS, ...ORBIT_BLOCKS]) expect(fs.existsSync(pub(i.src)), i.src).toBe(true);
+    for (const s of [...ORBIT_JOURNEY, ORBIT_CLASS_FILM, ORBIT_PATH]) for (const f of [s.media.src, s.media.src.replace(".mp4", ".webm"), s.media.poster!, s.still]) expect(fs.statSync(pub(f)).size, f).toBeGreaterThan(1000);
+    for (const i of [...ORBIT_SIZES, ...ORBIT_ANSWERS, ...ORBIT_BLOCKS, ...ORBIT_CLASS_PICTURES, ...ORBIT_ROWS]) expect(fs.existsSync(pub(i.src)), i.src).toBe(true);
+    for (const v of ORBIT_JOURNEY) if (v.voice) expect(fs.statSync(pub(v.voice.src)).size).toBeGreaterThan(1000);
+    for (const f of [WHY_KNOWUNITY.media.src, WHY_KNOWUNITY.media.src.replace(".mp4", ".webm"), WHY_KNOWUNITY.media.poster]) expect(fs.existsSync(pub(f)), f).toBe(true);
+    for (const d of [...QUIET, ...HOME]) expect(fs.existsSync(pub(`/case-studies/orbit/float/${d.id}.webp`)), d.id).toBe(true);
   });
 });
 
@@ -88,8 +121,9 @@ describe("the sections round it", () => {
 
   test("no invented users, no percentages, no she or her", () => {
     const { container } = render(<>
-      <OrbitWhy kind="problem" title="Problem" /><OrbitJourney kind="signature" title="Solution" /><OrbitMobile kind="supporting" title="Mobile details" />
+      <OrbitWhy kind="problem" title="Problem" /><OrbitJourney kind="signature" title="Solution" />
       <OrbitSystem kind="supporting" title="Design system" /><OrbitNextSteps />
+      <ChallengeList challenges={orbit.challenges} Extras={OrbitChallengeVisual} />
     </>);
     const text = `${container.textContent} ${JSON.stringify(orbit)}`;
     expect(text).not.toMatch(/\b(she|her|hers|herself)\b/i);
@@ -98,10 +132,23 @@ describe("the sections round it", () => {
     expect(text).not.toMatch(/figma/i);
   });
 
-  test("every source in Problem opens in its own tab", () => {
-    const { container } = render(<OrbitWhy kind="problem" title="Problem" />);
+  test("every source opens in its own tab", () => {
+    const { container } = render(<><OrbitWhy kind="problem" title="Problem" /><ChallengeList challenges={orbit.challenges} Extras={OrbitChallengeVisual} /></>);
     const links = [...container.querySelectorAll("a")];
-    expect(links).toHaveLength(3);
+    expect(links).toHaveLength(6);
     for (const a of links) { expect(a.getAttribute("href")).toMatch(/^https:/); expect(a.rel).toBe("noopener noreferrer"); }
+  });
+
+  test("Knowunity is shown fairly: only its class, nothing about its prices or its reviews", () => {
+    const { container } = render(<OrbitWhy kind="problem" title="Problem" />);
+    expect(container.querySelector(".known")?.textContent).not.toMatch(/paywall|free|pro\b|star|review/i);
+    expect(container.querySelector(".known .rev")).toBeNull();
+  });
+
+  test("three challenges, each with its visual; the floating pieces are hidden from screen readers", () => {
+    const { container } = render(<><ChallengeList challenges={orbit.challenges} Extras={OrbitChallengeVisual} /><OrbitNextSteps /></>);
+    expect(container.querySelectorAll(".chs.story > .ch")).toHaveLength(3);
+    for (const v of [".cv-class", ".cv-path", ".cv-check"]) expect(container.querySelector(v), v).toBeTruthy();
+    expect(container.querySelector(".drift")?.getAttribute("aria-hidden")).toBe("true");
   });
 });

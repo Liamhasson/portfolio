@@ -7,7 +7,7 @@ import { expect, test } from "vitest";
 const MIDDLES: Record<string, [string, string][]> = {
   eventread: [["problem", "Problem"], ["signature", "Solution"], ["supporting", "How it works"], ["supporting", "Design system"]],
   // 22 Dec 2026: told as one learner's journey on a phone (Liam: "the best designed parts ... and also my reasonings")
-  orbit: [["problem", "Problem"], ["signature", "Solution"], ["supporting", "Mobile details"], ["supporting", "Design system"]],
+  orbit: [["problem", "Problem"], ["signature", "Solution"], ["supporting", "Design system"]],
   // 18 Dec 2026: the problem, the site Cyvore had, the research, the versions; the Solution follows the Challenges (its entry)
   cyvore: [["problem", "Problem statement"], ["problem", "The site Cyvore had"], ["supporting", "Research"], ["supporting", "Process"]],
   pulse: [["problem", "Problem"], ["signature", "Solution"], ["supporting", "How it works"]],

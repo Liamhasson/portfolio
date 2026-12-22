@@ -1,63 +1,89 @@
 import type { Media } from "@/lib/case-studies/types";
 
-/** The case study told as one learner's way through the app (Liam, 22 Dec 2026: "the best designed parts ... and also my
- *  reasonings. Why did I do that?"; approved as a journey on a phone). Each step is a filmed screen of the live app
- *  (bee070b), in the app's own phone view at 402 x 874, 60 pictures a second on a stepped clock, with the learner's
- *  fingertip drawn in. `media.poster` is the film's first picture; `still` is the step's own point, for reduced motion. Words: the problem, the
- *  decision, why. Every "first version" here is a real one from the app's history. */
-export type JourneyId = "start" | "class" | "wrong" | "practice" | "path";
-export type JourneyStep = { id: JourneyId; k: string; decision: string; problem: string; why: string; media: Media; still: string };
+/** Solution (Liam, 22 Dec 2026, second round): the four solutions of the live page, each the answer to a problem other study
+ *  apps have (never one we made ourselves), with the research it rests on. Told in the layout they liked: one phone in the
+ *  middle, problem and solution on its left, why and its source on its right. Each is a film of the live app (bee070b), in
+ *  the app's own phone view at 402 x 874, 60 pictures a second on a stepped clock, with the learner's fingertip drawn in.
+ *  `media.poster` is the film's first picture; `still` is the step's own point, for reduced motion. */
+export type JourneyId = "guess" | "ask" | "practice" | "teach";
+export type Research = { line: string; source: string; href: string };
+export type JourneyStep = { id: JourneyId; k: string; decision: string; problem: string; why: string; research: Research; media: Media; still: string; voice?: Voice };
+/** Orbit's own voice over a step's film: both begin together. */
+export type Voice = { src: string; line: string };
 
 const BASE = "/case-studies/orbit/journey";
 /** The phone's whole glass, status bar and home bar drawn by the app's own phone view. */
 export const JOURNEY_SCREEN = { width: 804, height: 1748 } as const;
-const clip = (id: JourneyId, alt: string): Media => ({ src: `${BASE}/${id}.mp4`, poster: `${BASE}/${id}-first.webp`, alt, ...JOURNEY_SCREEN });
+const clip = (id: string, alt: string): Media => ({ src: `${BASE}/${id}.mp4`, poster: `${BASE}/${id}-first.webp`, alt, ...JOURNEY_SCREEN });
 
 export const ORBIT_JOURNEY: readonly JourneyStep[] = [
   {
-    id: "start", k: "Getting started",
-    decision: "A few taps, then one clear plan.",
-    problem: "Learners arrive with a test and a date, not a subject.",
-    why: "I only ask what changes the plan. The date sets the pace, and anything they already know becomes a quick check. Here, that takes 22 classes down to 16.",
-    media: clip("start", "Setting up Orbit: moving to a new country, the United Kingdom, a test on 21 January, government already known. Orbit answers with a plan of 16 classes in 30 days."),
-    still: `${BASE}/start.webp`,
+    id: "guess", k: "Before the class",
+    decision: "A guess before the class.",
+    problem: "People learn the answers by heart.",
+    why: "They guess the reason first. Then the class answers a question they already have.",
+    // St. Hilaire, Chan & Ahn (2024), the prequestion effect: 97 effects
+    research: { line: "Guessing first helps them remember: about 3× more than only reading the question.", source: "St. Hilaire, Chan & Ahn 2024 · meta-analysis, 97 effects", href: "https://doi.org/10.3758/s13423-023-02353-8" },
+    media: clip("guess", "Before the class, Orbit asks why the Romans left. They pick Boudicca's revolt, Orbit says hold on to that, and the years start counting."),
+    still: `${BASE}/guess.webp`,
   },
   {
-    id: "class", k: "The class",
-    decision: "One picture, one line, one Next.",
-    problem: "My first version split every picture into several lines, each with its own Next.",
-    why: "That was a lot of pressing and not much learning. Now each picture carries one idea, and when there's more to say, I draw another picture.",
-    media: clip("class", "A class: the years count up to 1066, the battle of Hastings draws itself in ink while one line is typed under it, King Harold's crown falls, and Next brings a question."),
-    still: `${BASE}/class.webp`,
-  },
-  {
-    id: "wrong", k: "A wrong answer",
-    decision: "A hint, never the answer.",
-    problem: "Showing the right answer feels kind, but it gives away the question they'll meet again later.",
-    why: "So a wrong pick stays on the screen with a hint, and they think again. What they miss comes back in a short warm-up before the next class.",
-    media: clip("wrong", "A wrong answer about King Harold stays on the screen with a hint: did he come out of it as king? The next pick is right and turns green."),
-    still: `${BASE}/wrong.webp`,
+    id: "ask", k: "In the class",
+    decision: "A question, one step later.",
+    problem: "Test day brings questions they haven't seen.",
+    why: "Orbit draws the next moment, then asks about the one before. They have to remember it, not repeat it.",
+    // Pan & Rickard (2018): being tested carries over to new questions (d = 0.40), 192 effects
+    research: { line: "Practice helps on new questions too.", source: "Pan & Rickard 2018 · meta-analysis, 192 effects", href: "https://doi.org/10.1037/bul0000151" },
+    media: clip("ask", "The army leaves in AD 410: the drawing appears as one line is typed under it. Next brings a question about the moment before, how much of Britain Rome took, and the right answer turns green."),
+    still: `${BASE}/ask.webp`,
+    // the recordings the app itself plays, put where the app said them while this film was made. Only this class has them.
+    voice: { src: `${BASE}/ask-voice.mp3`, line: "In the UK history class Orbit also says each moment out loud, as a full sentence, so it makes sense with your eyes closed." },
   },
   {
     id: "practice", k: "Practice",
     decision: "Finish the thought.",
-    problem: "My first practice asked what each sketch was. That's memorising, the thing Orbit is against.",
-    why: "Now Orbit starts a sentence and they finish it with the reason. Someone who knows why it happened can handle a question worded another way.",
+    problem: "Apps explain the answer, and people move on.",
+    why: "Orbit starts the sentence and they finish it with the reason. Choosing an ending keeps it to one thumb.",
+    // Bisra et al. (2018): explaining it yourself beats being given the explanation (g = .35), and beats no explanation (g = .55 over all 69)
+    research: { line: "Explaining it yourself helps more than having it explained.", source: "Bisra et al. 2018 · meta-analysis, 69 effects", href: "https://doi.org/10.1007/s10648-018-9434-x" },
     media: clip("practice", "Finish the thought: Rome needed its soldiers to defend the rest of the empire, so. A wrong ending gets a hint, and the right one is typed into the sentence in green."),
     still: `${BASE}/practice.webp`,
   },
   {
-    id: "path", k: "The way to test day",
-    decision: "The next step is always the closest.",
-    problem: "A full plan is long, and a long list makes people feel behind.",
-    why: "So the path turns like a wheel. What's next sits in the middle, biggest and within reach of the thumb. It stays orange while they look ahead, and one tap brings them back.",
-    media: clip("path", "Today: scrolling ahead along the path, with Orbit floating beside it. The next step stays orange, and Back to your step brings it to the middle again."),
-    still: `${BASE}/path.webp`,
+    id: "teach", k: "After the class",
+    decision: "Teach Orbit. They put him right.",
+    problem: "In most study apps, the app does all the explaining.",
+    why: "Orbit tells the story back and gets some of it wrong. To correct him, they need to know why it happened.",
+    // Kobayashi (2019), 28 studies: teaching after preparing to teach (g = 0.56). Orbit's version is smaller, so "inspired by"
+    research: { line: "Inspired by research on learning by teaching.", source: "Kobayashi 2019 · meta-analysis, 28 studies", href: "https://doi.org/10.1111/jpr.12221" },
+    media: clip("teach", "Teach Orbit: he says Rome left because Boudicca beat its army. They answer no, Rome needed its army elsewhere, it turns green, and he thanks them."),
+    still: `${BASE}/teach.webp`,
   },
 ];
+export const RESEARCH_NOTE = "Research on learning, not a test of Orbit.";
 
-/** The finished drawing, cut from the class. */
-export const ORBIT_DRAWN = { src: `${BASE}/drawn.webp`, alt: "The battle of Hastings, fully drawn: a line of soldiers on a hill, and a crown on the ground.", width: 804, height: 604 } as const;
+/** Challenge 01: the class, whole screens of the app, and the same moment in Notes. The middle one is the film. */
+export const ORBIT_CLASS_FILM = { media: clip("class", "A class: the years count up to 1066, the battle of Hastings draws itself in ink while one line is typed under it, King Harold's crown falls, and Next brings a question."), still: `${BASE}/class.webp` } as const;
+export const ORBIT_CLASS_PICTURES = [
+  { id: "h02", src: `${BASE}/m-h02.webp`, alt: "AD 410: a Roman eagle over the ships. One line: Rome calls its army home to defend the empire." },
+  { id: "h03", src: `${BASE}/m-h03.webp`, alt: "789: a Viking ship with an orange dragon head. One line: Vikings start raiding the separate kingdoms." },
+  { id: "h05", src: `${BASE}/m-h05.webp`, alt: "1215: Magna Carta and its orange seal. One line: nobles make King John obey the law." },
+  { id: "notes", src: `${BASE}/m-notes.webp`, alt: "Notes, on the light page: the AD 410 card with its drawing and the longer explanation." },
+] as const;
+/** Challenge 02: the path. */
+export const ORBIT_PATH = { media: clip("path", "Today: scrolling ahead along the path, with Orbit floating beside it. The next step stays orange, and Back to your step brings it to the middle again."), still: `${BASE}/path.webp` } as const;
+/** Challenge 03: a claim the AI got wrong, with what its source says; and the same rows on both grounds.
+ *  competitors-2026-11-26.md, row 4 (official): a study plan asks for the exam date. */
+export const ORBIT_CLAIM = {
+  first: "Knowunity doesn't know your test date.",
+  now: "It does. Its study plan asks for your exam date.",
+  source: "Knowunity help centre", checked: "Checked 26 Nov 2026",
+  href: "https://knowunity.co.uk/help/ai-and-study-tools/study-plans-and-the-timetable",
+} as const;
+export const ORBIT_ROWS = [
+  { id: "light", src: `${BASE}/rows-light.webp`, alt: "Four rows of the app on its light page." },
+  { id: "dark", src: `${BASE}/rows-dark.webp`, alt: "The same rows in the class, on dark brown." },
+] as const;
 
 /** The small-screen shots: one question on three phones, whole screens at 3x, scaled to 720 px wide. */
 export const ORBIT_SIZES = [

@@ -24,20 +24,24 @@ export const orbit: CaseStudy = {
     tools: ORBIT_TOOLS,
     type: "Personal project",
   },
-  // 22 Dec 2026 (Liam: the AI process shrinks to one short part): one challenge, with its three real examples: the
-  // spheres glued in place by a fix in one screen (17 Nov, 2f65bb6), the first comparison getting Knowunity wrong, and the
-  // answer gone after 1.3 s (fixed in the usability round, f3f87ea). The design challenges are told in the journey.
-  oneChallenge: true,
+  // 22 Dec 2026, second round (Liam: "present challenges that a recruiter could identify with ... not just things that were
+  // solved that we created in our work"): three that any team teaching on a phone, planning weeks of study or building
+  // with AI has too. Each has its visual (challenge-visuals.tsx).
   challenges: [
     {
       kind: "design",
+      title: "Fitting a real lesson on a phone screen.",
+      story: "Too much text and nobody reads it. Too little and nobody learns. So each picture carries one idea, one line and one Next. When there's more to say, I draw another picture. The longer explanation waits in Notes.",
+    },
+    {
+      kind: "design",
+      title: "Showing a long plan without overwhelming people.",
+      story: "A month of classes is a long list, and a long list makes people feel behind. So the path turns like a wheel. The next step is always the closest and the biggest, within reach of the thumb. They can look ahead, and it stays orange.",
+    },
+    {
+      kind: "engineering",
       title: "Keeping AI on the plan.",
-      story: "I designed Orbit in code, with Claude writing it while I directed and reviewed every part. With each new part it made its own calls, even on things the plan had already settled. So I let it decide what's objectively right, and every design decision comes to me.",
-      examples: [
-        { id: "bounce", title: "Orbit lost his bounce.", happened: "A fix in one screen glued his spheres in place.", fix: "Every move is now tuned in his own lab first." },
-        { id: "facts", title: "Strong research, wrong facts.", happened: "The first comparison got Knowunity wrong.", fix: "Every claim now links to its source." },
-        { id: "answer", title: "A basic answer state got skipped.", happened: "The answer vanished after 1.3 seconds, too fast to read.", fix: "Right answers now stay green while the class moves on." },
-      ],
+      story: "Claude wrote the code while I directed and reviewed every part. It's fast, and it can be sure and wrong. It got a competitor's feature wrong, so now every claim links to its source. Its screens drifted apart, so I made one system in code that they all use.",
     },
   ],
   outcome: {
@@ -51,7 +55,7 @@ export const orbit: CaseStudy = {
   },
   // the hero film's last picture (22 Dec 2026), so the way in from other pages shows the app as it looks now
   peek: { src: "/case-studies/orbit/peek-film.jpg", alt: "Orbit smiling in front of Magna Carta, its seal stamped with a crown", width: 1456, height: 1120 },
-  screenCap: 13,
-  // Measured at 1440 x 900 on the journey version (22 Dec 2026).
-  budget: { hero: 1.0, atAGlance: 0.3, problem: 0.95, signature: 4.65, supporting: 3.5, challenges: 0.8, outcome: 0.9, next: 0.7 },
+  screenCap: 16,
+  // Measured at 1440 x 900 on the second round (22 Dec 2026).
+  budget: { hero: 1.0, atAGlance: 0.3, problem: 2.1, signature: 3.95, supporting: 2.9, challenges: 3.15, outcome: 1.0, next: 0.7 },
 };

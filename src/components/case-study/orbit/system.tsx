@@ -1,12 +1,22 @@
 import { useId, type CSSProperties } from "react";
-import { ORBIT_BLOCKS, ORBIT_TOKENS } from "@/content/case-studies/orbit-journey";
+import { ORBIT_ANSWERS, ORBIT_BLOCKS, ORBIT_SIZES, ORBIT_TOKENS } from "@/content/case-studies/orbit-journey";
 import { LiveOrbit } from "./character";
 
-/** Design system (Liam, 22 Dec 2026: "we did work with a design system, just in code ... even show it"). The app's own
- *  tokens, its blocks photographed from its own system page on both grounds, and Orbit's moods, live, as part of it. */
+/** Design system (Liam, 22 Dec 2026: "we did work with a design system, just in code ... even show it"; second round: one
+ *  section, with what was Mobile details). The app's own tokens, its components photographed from its own system page on
+ *  both grounds, an answer's states, one screen on three phones, and Orbit's moods, live. The sizes were measured in the app. */
 export const SYSTEM_LINE = "Every screen is built from one system, in code.";
-export const SYSTEM_STORY = "The buttons on two screens didn't match, so I stopped adding screens and made the system first. Now one change reaches every screen.";
+export const SYSTEM_STORY = "Colours, type and components are set once. Change one, and every screen follows.";
+export const SYSTEM_WORDS = {
+  states: { t: "Every answer says what happened.", b: "Red has a cross and green has a tick, so nothing depends on colour. The hint opens inside the answer they picked." },
+  sizes: { t: "The drawing gives way. The answers don't.", b: "On a small phone the sketch shrinks, and every answer stays 48 px tall. They sit low, where the thumb already is." },
+} as const;
 export const SYSTEM_ORBIT = "Orbit is part of it too. His mood shows how it's going before they read a word.";
+
+const Img = ({ src, alt, width, height, className }: { src: string; alt: string; width: number; height: number; className?: string }) => (
+  // eslint-disable-next-line @next/next/no-img-element -- a static webp at its own size, lazy, like the board's pictures
+  <img className={className} src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+);
 
 export function OrbitSystem({ kind, title }: { kind: "supporting"; title: string }) {
   const id = useId();
@@ -44,10 +54,33 @@ export function OrbitSystem({ kind, title }: { kind: "supporting"; title: string
             </ul>
           </div>
         </div>
-        {ORBIT_BLOCKS.map((b) => (
-          // eslint-disable-next-line @next/next/no-img-element -- a static webp at its own size, lazy, like the board's pictures
-          <img key={b.id} className="sy-blocks" src={b.src} alt={b.alt} width={960} height={b.id === "light" ? 1681 : 1643} loading="lazy" decoding="async" />
-        ))}
+        {ORBIT_BLOCKS.map((b) => <Img key={b.id} className="sy-blocks" src={b.src} alt={b.alt} width={960} height={b.id === "light" ? 1681 : 1643} />)}
+      </div>
+      <div className="mb">
+        <div className="mb-c mb-states">
+          <ul role="list" aria-label="An answer's three states">
+            {ORBIT_ANSWERS.map((a) => (
+              <li key={a.k}>
+                <p className="label">{a.k}</p>
+                <Img src={a.src} alt={a.alt} width={960} height={a.k.startsWith("Wrong") ? 263 : 158} />
+              </li>
+            ))}
+          </ul>
+          <h3>{SYSTEM_WORDS.states.t}</h3>
+          <p className="mb-b">{SYSTEM_WORDS.states.b}</p>
+        </div>
+        <div className="mb-c mb-sizes">
+          <ul role="list" aria-label="The same question on three phones">
+            {ORBIT_SIZES.map((z) => (
+              <li key={z.w} style={{ flexGrow: z.w }}>
+                <Img src={z.src} width={z.width} height={z.height} alt={`Orbit's first question on a phone ${z.w} px wide, with all five answers on the screen.`} />
+                <p className="label">{`${z.w} × ${z.h}`}</p>
+              </li>
+            ))}
+          </ul>
+          <h3>{SYSTEM_WORDS.sizes.t}</h3>
+          <p className="mb-b">{SYSTEM_WORDS.sizes.b}</p>
+        </div>
       </div>
       <div className="sy-orbit">
         <p className="sy-line">{SYSTEM_ORBIT}</p>

@@ -41,12 +41,12 @@ describe("case-study content", () => {
     expect(pulse.screenCap).toBeUndefined();
   });
 
-  test("Orbit runs to 13 screens, reports counts, never a quote mark around a simulated tester, and keeps off the Don't-say list", () => {
+  test("Orbit runs to 16 screens, reports counts, never a quote mark around a simulated tester, and keeps off the Don't-say list", () => {
     const total = Object.values(orbit.budget).reduce((a, n) => a + n, 0);
-    expect(orbit.screenCap).toBe(13);
+    expect(orbit.screenCap).toBe(16);
     expect(total).toBeLessThanOrEqual(13);
     // 22 Dec 2026: one challenge, keeping AI on the plan
-    expect(orbit.challenges.map((c) => c.kind)).toEqual(["design"]);
+    expect(orbit.challenges.map((c) => c.kind)).toEqual(["design", "design", "engineering"]);
     const text = JSON.stringify(orbit);
     expect(text).toContain("No real users yet.");
     expect(text).not.toMatch(/\d+%/);
