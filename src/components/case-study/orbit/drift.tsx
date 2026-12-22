@@ -42,25 +42,24 @@ export function Drift({ pieces, className }: { pieces: readonly Piece[]; classNa
   );
 }
 
-/** One quiet moment between the problem and the solution. */
+/** One quiet moment between the problem and the solution, reaching into both. */
 export const QUIET: readonly Piece[] = [
-  { id: "ship-far", size: [489, 408], x: 17, y: 30, w: 150, d: 30, r: -3 },
-  { id: "eagle-far", size: [282, 535], x: 72, y: 22, w: 74, d: 24, r: 4 },
+  { id: "ship-far", size: [489, 408], x: 17, y: 16, w: 150, d: 30, r: -3 },
+  { id: "eagle-far", size: [282, 535], x: 72, y: 9, w: 74, d: 24, r: 4 },
   { id: "crown-hot", size: [385, 295], x: 50, y: 50, w: 250, d: 90, r: -5 },
-  { id: "dragon-near", size: [505, 564], x: 95, y: 74, w: 430, d: 240, r: 6 },
-  { id: "seal-near", size: [391, 382], x: 4, y: 92, w: 260, d: 200, r: -8 },
+  { id: "dragon-near", size: [505, 564], x: 95, y: 64, w: 430, d: 240, r: 6 },
+  { id: "seal-near", size: [391, 382], x: 4, y: 84, w: 260, d: 200, r: -8 },
 ];
 
-/** The app's home screen among its drawings, beside the outcome. */
+/** The app's home screen among its drawings, beside the outcome; each piece whole, never cut by the next project. */
 export const HOME: readonly Piece[] = [
   { id: "ballot-far", size: [402, 492], x: 22, y: 12, w: 84, d: 24, r: -6 },
   { id: "crown-far", size: [415, 325], x: 84, y: 9, w: 110, d: 30, r: 7 },
   { id: "chip", size: [708, 188], x: 60, y: 26, w: 208, d: 60 },
   { id: "disc", size: [430, 427], x: 44, y: 53, w: 176, d: 110 },
   { id: "say", size: [500, 221], x: 82, y: 43, w: 170, d: 84 },
-  { id: "seal-hot", size: [337, 328], x: 84, y: 69, w: 150, d: 90, r: 9 },
   { id: "days", size: [480, 188], x: 27, y: 78, w: 160, d: 70 },
-  { id: "dragon-near", size: [505, 564], x: 92, y: 103, w: 330, d: 210, r: 8 },
+  { id: "dragon-near", size: [505, 564], x: 82, y: 78, w: 280, d: 130, r: 8 },
 ];
 
 export const OrbitQuiet = () => <Drift pieces={QUIET} className="f drift-quiet" />;

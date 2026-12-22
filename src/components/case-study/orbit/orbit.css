@@ -817,7 +817,10 @@ html[data-over-film] .sh-scrim { opacity: 0; }
 /* pieces of the app and its drawings, floating at their own depths (drift.tsx: --p is where the box is on the screen) */
 [data-world="orbit"] .drift { position: relative; pointer-events: none; }
 [data-world="orbit"] .drift img { position: absolute; left: var(--x); top: var(--y); width: calc(var(--u) * var(--w) * var(--k, 1)); height: auto; max-width: none; transform: translate(-50%, -50%) translate3d(0, calc(var(--p, 0) * var(--d) * var(--u)), 0) rotate(var(--r)); will-change: transform; }
-[data-world="orbit"] .drift-quiet { height: calc(var(--u) * 620); overflow: hidden; }
+/* no edges of its own: the pieces pass over the end of the problem and the start of the solution, behind their words, and
+   only the page's own sides cut them (Liam, 22 Dec 2026: "it's like pasted there") */
+[data-world="orbit"] .drift-quiet { z-index: 0; height: calc(var(--u) * 520); background: none; overflow: visible; overflow-x: clip; }
+[data-world="orbit"] :is(.why, .journey) { z-index: 1; background: none; }
 [data-world="orbit"] .outcome { position: relative; overflow: hidden; }
 [data-world="orbit"] .outcome .g12 > div > :not(.drift) { max-width: calc(var(--u) * 740); }
 [data-world="orbit"] .drift-home { position: absolute; top: calc(var(--u) * 40); bottom: 0; right: 0; width: calc(var(--u) * 560); }
@@ -877,7 +880,7 @@ html[data-over-film] .sh-scrim { opacity: 0; }
   [data-world="orbit"] .cv-kept :is(img, video) { border-radius: calc(var(--u) * 22); }
   [data-world="orbit"] .cv-kept figcaption { margin-top: calc(var(--u) * 12); }
   [data-world="orbit"] .drift { --k: .62; }
-  [data-world="orbit"] .drift-quiet { height: calc(var(--u) * 380); }
+  [data-world="orbit"] .drift-quiet { height: calc(var(--u) * 340); }
   [data-world="orbit"] .outcome .g12 > div > :not(.drift) { max-width: none; }
   [data-world="orbit"] .drift-home { position: relative; inset: auto; width: auto; height: calc(var(--u) * 400); margin: calc(var(--u) * 12) calc(var(--u) * -16) 0; }
   [data-world="orbit"] .nxt { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 26); margin-top: calc(var(--u) * 40); }
