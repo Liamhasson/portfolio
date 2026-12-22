@@ -9,7 +9,7 @@ import { STATUS_ROW } from "./problem-clip";
  *  sentence, the numbers, then the apps people use today. The numbers, the reviews and their sources are problem.tsx's.
  *  Knowunity, last, is what Orbit is closest to: only its class drawing itself (no review, nothing about its prices), and
  *  the one thing Orbit adds. The recording is Liam's own (5 Dec 2026), 6.0 to 14.0 s of knowunity.mp4, held at its end. */
-export const WHY_LINE = "Study apps drill a bank of questions. On test day the words change, and learners who know the answers by heart get stuck.";
+export const WHY_LINE = "Study apps drill a bank of questions. On test day the phrasing changes and learners who memorized the answers by heart get stuck.";
 export const WHY_KNOWUNITY = {
   name: "Knowunity", why: "It draws the lesson, like Orbit.",
   line: "In the class I recorded, it didn't ask anything back.",
