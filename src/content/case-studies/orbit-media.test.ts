@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
-import { AV1_LEVEL, ORBIT_CHALLENGE_MEDIA, ORBIT_LOOPS, ORBIT_MORE, ORBIT_POSES, ORBIT_PROBLEM_LOOP, ORBIT_TODAY_LOOP, av1Type } from "./orbit-media";
+import { AV1_LEVEL, ORBIT_CHALLENGE_MEDIA, ORBIT_HERO_FILM, ORBIT_LOOPS, ORBIT_MORE, ORBIT_POSES, ORBIT_PROBLEM_LOOP, ORBIT_TODAY_LOOP, av1Type } from "./orbit-media";
 
 const pub = (p: string) => path.join(process.cwd(), "public", p);
 const exists = (p: string) => fs.existsSync(pub(p));
@@ -189,5 +189,16 @@ describe("Orbit media", () => {
     }
     // the reel they replaced is gone
     expect(exists("/case-studies/orbit/loops/reel.mp4")).toBe(false);
+  });
+});
+
+describe("the hero's film", () => {
+  test.each(["wide", "upright"] as const)("%s: every file is there, colours tagged alike, the AV1 type as the file says", (shape) => {
+    const m = ORBIT_HERO_FILM[shape];
+    for (const p of [m.start, m.end]) expect(webpSize(pub(p))).toEqual({ w: m.width, h: m.height });
+    for (const part of [m.film, m.rest]) {
+      for (const f of [part.mp4, part.webm]) { expect(exists(f), f).toBe(true); expect(colourTags(pub(f)), f).toEqual({ primaries: 1, transfer: 13, matrix: 1, fullRange: false }); }
+      expect(part.type).toContain(av1Codec(pub(part.webm)));
+    }
   });
 });

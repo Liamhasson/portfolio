@@ -64,6 +64,45 @@
    plane (390 x 844), each the size of the rect it lands on */
 [data-world="orbit"] .hero-card { position: absolute; left: 0; top: 0; transform-origin: 0 0; opacity: 0; backface-visibility: hidden; will-change: transform, opacity; }
 [data-world="orbit"] .hero-card img { position: absolute; display: block; max-width: none; user-select: none; -webkit-user-select: none; }
+/* The film hero (Liam, 22 Dec 2026; hero-film.tsx): the film across the whole width, the name and the line on the page
+   under it, on the film's own ground (its edges are exactly this colour). It melts into the ground only at its very foot,
+   under the words. One screen on desktop: a window wider than 16:10 fits the whole film above the words and lets its sides melt away, by as
+   much as the film is narrower than the window (none at 16:10). */
+[data-world="orbit"] .hero:has(.hf) { --film: #1e0d06; background: var(--film); --ink: #f3ece8; --ink-3: #cdbfb8; --muted: #b8a79f; --line-2: rgb(243 236 232 / .28); color: var(--ink); }
+[data-world="orbit"] .hf-box { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 16 / 9; }
+[data-world="orbit"] .hf-v, [data-world="orbit"] .hf-poster { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+[data-world="orbit"] .hf-rest { z-index: 1; }
+[data-world="orbit"] .hf-film { z-index: 2; }
+[data-world="orbit"] .hf-poster { z-index: 3; }
+[data-world="orbit"] .hf[data-phase="film"] .hf-poster, [data-world="orbit"] .hf[data-phase="rest"] :is(.hf-poster, .hf-film) { visibility: hidden; }
+.sh-scrim { transition: opacity .25s ease-out; }
+html[data-over-film] .sh-scrim { opacity: 0; }
+[data-world="orbit"] .hf-ctl { position: absolute; z-index: 5; display: flex; gap: 8px; }
+[data-world="orbit"] .hf-btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line-2); border-radius: 50%; background: var(--film); color: var(--ink); cursor: pointer; }
+[data-world="orbit"] .hf-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+[data-world="orbit"] .hf-btn:focus-visible { outline: 2px solid var(--being); outline-offset: 3px; }
+@media (hover: hover) { [data-world="orbit"] .hf-btn:hover { border-color: var(--ink); } }
+@container (min-width: 1100px) {
+  [data-world="orbit"] .hero:has(.hf) { --hero-h: clamp(42cqw, 100svh, 62.5cqw); --film-w: calc((var(--hero-h) - 6.25cqw) * 16 / 9); --side: max(0px, calc((100cqw - var(--film-w)) / 2)); height: var(--hero-h); }
+  [data-world="orbit"] .hf-box { position: absolute; inset: 0 auto auto var(--side); width: var(--film-w); mask-image: linear-gradient(90deg, transparent, #000 var(--side), #000 calc(100% - var(--side)), transparent); }
+  [data-world="orbit"] .hf-box::after { content: ""; position: absolute; z-index: 4; inset: auto 0 0; height: 14%; background: linear-gradient(rgb(30 13 6 / 0), var(--film)); }
+  [data-world="orbit"] .hero:has(.hf) .hero-head > :first-child { display: flex; flex-direction: row-reverse; align-items: flex-end; gap: calc(var(--u) * 28); }
+  [data-world="orbit"] .hero:has(.hf) .hero-head .label { padding-bottom: calc(var(--u) * 6); }
+  [data-world="orbit"] .hero:has(.hf) .hero-head { top: auto; bottom: calc(var(--u) * 40); right: calc(var(--u) * 72); flex-direction: row; align-items: flex-end; justify-content: space-between; }
+  [data-world="orbit"] .hero:has(.hf) .title { line-height: .86; }
+  [data-world="orbit"] .hero:has(.hf) .hero-right { flex-direction: row; align-items: flex-end; gap: calc(var(--u) * 32); margin: 0 calc(96px + var(--u) * 12) 0 0; }
+  [data-world="orbit"] .hero:has(.hf) .hero-line { font-size: calc(var(--u) * 20); line-height: 1.3; max-width: 28ch; }
+  [data-world="orbit"] .hero:has(.hf) .hero-right .btn { height: 44px; }
+  [data-world="orbit"] .hf-ctl { right: calc(var(--u) * 72); bottom: calc(var(--u) * 40); }
+}
+@container (max-width: 1099px) {
+  [data-world="orbit"] .hero:has(.hf) { display: flex; flex-direction: column; padding-top: 0; }
+  [data-world="orbit"] .hf { order: -1; width: 100cqw; margin-inline: calc(50% - 50cqw); }
+  [data-world="orbit"] .hero:has(.hf) .hero-head { padding-top: calc(var(--u) * 12); }
+  [data-world="orbit"] .hero:has(.hf) .hero-right .btn { height: 48px; }
+  [data-world="orbit"] .hf-ctl { right: calc(var(--u) * 16); bottom: calc(var(--u) * 32 + 2px); }
+}
+@media (max-width: 699px) { [data-world="orbit"] .hf-box { aspect-ratio: 3 / 4; } }
 /* ------------------------------ 2 at a glance ------------------------------ */
 [data-world="orbit"] .glance { padding: calc(var(--u) * 56) 0; }
 [data-world="orbit"] .strip { margin: 0 calc(var(--u) * 72); display: grid; grid-template-columns: calc(var(--u) * 300) calc(var(--u) * 210) calc(var(--u) * 230) 1fr; border-top: calc(var(--u) * 1) solid var(--line-2); border-bottom: calc(var(--u) * 1) solid var(--line-2); }

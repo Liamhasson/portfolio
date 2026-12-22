@@ -6,7 +6,7 @@ const WORLD_BG: Record<(typeof STUDIES)[number], string> = {
   pulse: "rgb(6, 11, 20)",         // --void #060b14
   "nordic-logic": "rgb(249, 249, 248)", // --canvas #f9f9f8 (Nordic Logic's Daylight)
   "marni-came": "rgb(10, 9, 8)",   // Blackout #0a0908
-  orbit: "rgb(13, 16, 32)",        // --night #0d1020
+  orbit: "rgb(30, 13, 6)",         // the film hero's own ground, #1e0d06 (the first .f; the rest is --night #0d1020)
   cyvore: "rgb(238, 242, 248)", // --paper #eef2f8
 };
 
