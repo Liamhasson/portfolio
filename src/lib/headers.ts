@@ -24,6 +24,6 @@ export function siteHeaders(env: string | undefined = process.env.NODE_ENV): Rul
     { source: "/:path*", headers: SECURITY },
     ...["/lab/:path*", "/work/:path*", "/case-studies/:path*"].map((source) => ({ source, headers: MEDIA })),
     // Orbit's app snapshot (character page and engine), framed on /orbit (spec 2026-12-05 §7): out of search
-    { source: "/case-studies/orbit/app/:path*", headers: [...MEDIA, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+    ...["app", "lab"].map((d) => ({ source: `/case-studies/orbit/${d}/:path*`, headers: [...MEDIA, { key: "X-Robots-Tag", value: "noindex, nofollow" }] })),
   ];
 }

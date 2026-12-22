@@ -217,9 +217,8 @@
 [data-world="eventread"] .outcome .display a { background-image: linear-gradient(currentColor, currentColor); background-size: 100% calc(var(--u) * 1.5); background-repeat: no-repeat; background-position: 0 92%; }
 [data-world="eventread"] .outcome .row-cta { margin-top: calc(var(--u) * 44); }
 /* ------------------------------ 8 next ------------------------------ */
-[data-world="eventread"] .next { height: calc(var(--u) * 630); }
 /* Marni Came peeks in (since 2026-12-19, when the older Cyvore study left) */
-[data-world="eventread"] .mc { position: absolute; left: 0; right: 0; top: calc(var(--u) * 64); bottom: calc(var(--u) * -40); background: #0a0908; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; box-shadow: inset 0 0 0 calc(var(--u) * 1) rgba(238,234,226,.12); }
+[data-world="eventread"] .mc { position: absolute; inset: 0; background: #0a0908; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; box-shadow: inset 0 0 0 calc(var(--u) * 1) rgba(238,234,226,.12); }
 [data-world="eventread"] .mc-text { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 72); width: calc(var(--u) * 520); }
 [data-world="eventread"] .mc-next { display: flex; align-items: center; gap: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(238,234,226,.62); }
 [data-world="eventread"] .mc-next i { display: block; width: calc(var(--u) * 80); height: calc(var(--u) * 1); background: rgba(238,234,226,.35); }
@@ -263,7 +262,6 @@
   [data-world="eventread"] .ch-title { font-size: calc(var(--u) * 24); }
   [data-world="eventread"] .outcome { padding: calc(var(--u) * 64) 0; }
   [data-world="eventread"] .out-lines, [data-world="eventread"] .outcome .display, [data-world="eventread"] .quote p { font-size: calc(var(--u) * 30); }
-  [data-world="eventread"] .next { height: auto; padding-bottom: calc(var(--u) * 40); }
   [data-world="eventread"] :is(.er, .mc, .pu) { position: relative; inset: auto; display: block; padding: calc(var(--u) * 40) calc(var(--u) * 16) calc(var(--u) * 24); margin-top: calc(var(--u) * 24); }
   [data-world="eventread"] :is(.er-text, .mc-text, .pu-text) { position: static; width: auto; }
   [data-world="eventread"] :is(.er-title, .mc-title, .pu-title) { font-size: calc(var(--u) * 48); margin-top: calc(var(--u) * 24); }

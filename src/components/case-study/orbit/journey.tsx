@@ -70,6 +70,7 @@ export function OrbitJourney({ kind, title }: { kind: "signature"; title: string
         <p className="display">{JOURNEY_LINE}</p>
       </div>
       <div ref={rootRef} className="jr">
+        <div className="jr-rail">
         <div ref={pinRef} className="jr-pin" aria-hidden="true">
           <PhoneMock fit="full" screen={JOURNEY_SCREEN} className="jr-phone">
             {ORBIT_JOURNEY.map((s, i) => (
@@ -80,6 +81,7 @@ export function OrbitJourney({ kind, title }: { kind: "signature"; title: string
             ))}
             <Still src={ORBIT_JOURNEY[on].still} />
           </PhoneMock>
+        </div>
         </div>
         {ORBIT_JOURNEY.map((s, i) => (
           <article key={s.id} className="jr-step" data-step={s.id} data-on={i === on ? "yes" : undefined}>

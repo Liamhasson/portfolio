@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fbe7ce">
+<title>Meet Orbit</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='17' r='11' fill='%23ff8a4c'/%3E%3C/svg%3E">
+<style>
+/* The case study's Orbit lab: Orbit on his own in the app's light colours (theme.css of the Orbit repo), every mood and
+   move one tap away, all of them in view. The case study frames it and gives it the height its buttons need. */
+:root{
+  --fg:#2b1608; --surface:#fff5e8; --edge:#dfb383; --being:#f26b12; --being-edge:#b84c07;
+  --ground:radial-gradient(120% 70% at 85% 8%, rgba(255,177,92,.57) 0%, rgba(255,177,92,0) 62%), radial-gradient(90% 60% at 0% 100%, rgba(255,177,92,.314) 0%, rgba(255,177,92,0) 70%), linear-gradient(180deg, #fbe7ce 0%, #f7cf9e 100%);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{position:fixed; inset:0; margin:0; overflow:hidden; font:16px/1.5 -apple-system,"SF Pro Display",system-ui,sans-serif; color:var(--fg); -webkit-tap-highlight-color:transparent}
+html{background:var(--ground) #f7cf9e}
+button,a{font:inherit; color:inherit; touch-action:manipulation}
+:where(button,a):focus-visible{outline:2px solid var(--fg); outline-offset:3px}
+#c{position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none}
+.embedded #c{touch-action:pan-y}
+/* always room for two lines, so he never moves when it changes */
+.say{position:fixed; left:50%; transform:translateX(-50%); margin:0; width:min(30ch, calc(100vw - 32px)); min-height:2.6em; display:flex; align-items:flex-end; justify-content:center;
+  text-align:center; font-weight:600; font-size:20px; line-height:1.3; letter-spacing:-.01em; text-wrap:balance; pointer-events:none}
+.dock{position:fixed; left:0; right:0; bottom:0; z-index:2; display:grid; gap:12px; padding:12px 12px max(24px, env(safe-area-inset-bottom))}
+.dock h1{margin:0 0 2px; text-align:center; font-weight:500; font-size:16px; line-height:1.3; color:#5b3a22}
+.row{display:flex; flex-wrap:wrap; justify-content:center; gap:12px 8px}
+.pill{min-height:44px; padding:0 18px; border:0; border-radius:999px; background:var(--surface); box-shadow:0 4px 0 var(--edge); font-weight:600; font-size:16px; white-space:nowrap; cursor:pointer;
+  transition:transform .12s ease-out, box-shadow .12s ease-out, background-color .16s ease-out}
+@media (hover:hover){ .pill:not([aria-pressed="true"]):hover{background:#fff} }
+.pill:active, .pill[aria-pressed="true"]{transform:translateY(3px); box-shadow:0 1px 0 var(--edge)}
+.pill[aria-pressed="true"]{background:var(--being); box-shadow:0 1px 0 var(--being-edge)}
+.full{position:fixed; top:14px; right:14px; z-index:3; min-height:44px; padding:0 18px; border-radius:999px; background:var(--surface); font-weight:600; font-size:15px; text-decoration:none; display:inline-flex; align-items:center}
+.full[hidden]{display:none}
+@media (max-width:640px){ .dock{gap:10px; padding-inline:10px} .row{gap:10px 7px} .pill{padding:0 13px; font-size:15px} #struggle,#moves{justify-self:center; max-width:264px} .full{top:10px; right:10px; padding:0 14px; font-size:14px} }
+@media (prefers-reduced-motion:reduce){ .pill{transition:none} }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Orbit"></canvas>
+<p class="say" id="line" aria-live="polite"></p>
+<a id="full" class="full" href="orbit.html" target="_blank" rel="noopener" hidden>Open full screen</a>
+<nav class="dock" aria-labelledby="ask">
+  <h1 id="ask">Tap a mood or a move</h1>
+  <div class="row" id="everyday" role="group" aria-label="Everyday moods"></div>
+  <div class="row" id="struggle" role="group" aria-label="When a learner struggles"></div>
+  <div class="row" id="moves" role="group" aria-label="Moves"></div>
+</nav>
+<script type="module" src="orbit.js"></script>
+</body>
+</html>

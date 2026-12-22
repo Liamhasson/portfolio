@@ -35,7 +35,8 @@ import { orbitHand } from "./fonts";
   their place is Orbit himself, live: the app's own character page (the lab's recording was of it) in a frame, mounted
   once the section comes near, at the frame's own size on any screen. Left alone, he goes through his moods in the
   app's order (cycleMoods); a tap or a key in the frame hands him to the visitor, and after a quiet while he carries
-  on by himself. Under reduced motion he never changes by himself. */
+  on by himself. Under reduced motion he never changes by himself.
+  Round 11 (Liam, 23 Dec 2026): that read as a video. His lab is now bright, with raised buttons, and he waits for a tap. */
 
 export const CHARACTER_LINE = "Orbit is their older sibling.";
 
@@ -129,13 +130,12 @@ function Arrow() {
   );
 }
 
-/** His character page: the app's own (public/case-studies/orbit/app, a snapshot that is never edited). */
-export const LIVE_SRC = "/case-studies/orbit/app/character.html";
+/** His lab (public/case-studies/orbit/lab): the app's own engine, from the snapshot beside it that is never edited. */
+export const LIVE_SRC = "/case-studies/orbit/lab/orbit.html";
 export const LIVE_LABEL = "Orbit, live";
-export const LIVE_LINE = "Tap any mood.";
-/** How long each mood shows when he plays them by himself, and how long he waits after the visitor's last touch. */
-export const CYCLE_MS = 4000;
-export const RESUME_MS = 15000;
+export const LIVE_LINE = "The app's own code, running here.";
+/** The room he gets above the lab's buttons on a narrow frame, his line included. */
+export const LAB_ROOM = 356;
 
 /** Lets a vertical swipe over the live page scroll this one, as its embedded mode means to (its canvas is pan-y), in two
  *  places where the snapshot still holds the page: its root's `overscroll-behavior: none`, which stops the scroll passing
@@ -147,78 +147,34 @@ export function releaseScroll(win: Window) {
   win.addEventListener("touchstart", (e) => { if ((e.target as Element | null)?.id === "c") e.stopPropagation(); }, { capture: true, passive: true });
 }
 
-/** Plays his moods in turn, by pressing the page's own mood pills in their order (Everyday, then Struggle), one every
- *  `every` ms, from the one that's on. A real pointer or key in the frame (a pill's own click is neither) hands him to
- *  the visitor until `resume` ms after their last touch. A tap can land before the frame has loaded and this starts, so
- *  a mood already on other than the first (Calm) counts as the visitor's pick too. `setOn(false)` holds him while the
- *  frame is off screen. */
-export function cycleMoods(win: Window, every = CYCLE_MS, resume = RESUME_MS) {
-  let on = true, held = false, tick = 0, hold = 0;
-  const step = () => {
-    const pills = [...win.document.querySelectorAll<HTMLButtonElement>(".pill[data-mood]")];
-    if (!pills.length) return;
-    const now = pills.findIndex((b) => b.getAttribute("aria-pressed") === "true");
-    pills[(now + 1) % pills.length].click();
-  };
-  const loop = () => { if (on && !held) step(); tick = window.setTimeout(loop, every); };
-  const touched = () => { held = true; window.clearTimeout(hold); hold = window.setTimeout(() => { held = false; }, resume); };
-  win.addEventListener("pointerdown", touched, { capture: true, passive: true });
-  win.addEventListener("keydown", touched, { capture: true });
-  const first = win.document.querySelector<HTMLButtonElement>(".pill[data-mood]");
-  const pressed = win.document.querySelector<HTMLButtonElement>('.pill[data-mood][aria-pressed="true"]');
-  if (pressed && pressed !== first) touched();
-  tick = window.setTimeout(loop, every);
-  return {
-    setOn: (v: boolean) => { on = v; },
-    stop: () => {
-      window.clearTimeout(tick); window.clearTimeout(hold);
-      try { win.removeEventListener("pointerdown", touched, { capture: true }); win.removeEventListener("keydown", touched, { capture: true }); } catch { /* the frame is gone */ }
-    },
-  };
-}
-
-/** His page was made in the app's first colours. Here it takes the ones the app has now (theme.css's class ground, 22 Dec
- *  2026), and its pills lose their outlines, as in the app; the snapshot's own file stays as it was. */
-export const EMBER_CSS = ":root{--bg:#1e0d06;--panel:#33190b;--line:transparent;--fg:#fff2e6;--muted:#c39f84;--being:#ff8a4c;--being-ink:#1f0e05}.pill,.corner{border-color:transparent!important}.pill[aria-pressed=true]{background:var(--being);color:var(--being-ink)}.corner{background:#33190b}";
-export function paintEmber(doc: Document) {
-  const el = doc.createElement("style");
-  el.textContent = EMBER_CSS;
-  doc.head.append(el);
-}
-
-/** Orbit, live: the frame mounts his page once the section comes near and keeps it; he plays by himself while on screen. */
+/** Orbit, live: the frame mounts his lab once the section comes near and keeps it. He waits for a tap, and the frame is
+ *  always tall enough for every button (Liam, 23 Dec 2026: "all the states are fitting in the screen"). */
 export function LiveOrbit() {
   const frameRef = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
-  const cycle = useRef<ReturnType<typeof cycleMoods> | null>(null);
-  const seen = useRef(false);
+  const sizes = useRef<ResizeObserver | null>(null);
   useEffect(() => {
-    const frame = frameRef.current!;
-    const io = new IntersectionObserver(([e]) => {
-      seen.current = e.isIntersecting;
-      cycle.current?.setOn(e.isIntersecting);
-      if (e.isIntersecting || e.intersectionRatio > 0) setNear(true);
-    }, { rootMargin: "100% 0px" });
-    io.observe(frame);
-    return () => { io.disconnect(); cycle.current?.stop(); cycle.current = null; };
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting || e.intersectionRatio > 0) { setNear(true); io.disconnect(); } }, { rootMargin: "100% 0px" });
+    io.observe(frameRef.current!);
+    return () => { io.disconnect(); sizes.current?.disconnect(); };
   }, []);
   const onLoad = (e: SyntheticEvent<HTMLIFrameElement>) => {
     const w = e.currentTarget.contentWindow;
-    e.currentTarget.dataset.ready = "yes";   // shown once he's in his colours (his page opens in its first, navy look)
+    e.currentTarget.dataset.ready = "yes";
     if (!w) return;
     try {
       releaseScroll(w);
-      if (w.document?.head) paintEmber(w.document);
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      cycle.current?.stop();
-      cycle.current = cycleMoods(w);
-      cycle.current.setOn(seen.current);
+      const dock = w.document.querySelector<HTMLElement>(".dock");
+      if (!dock || typeof ResizeObserver === "undefined") return;
+      sizes.current?.disconnect();
+      sizes.current = new ResizeObserver(() => frameRef.current?.style.setProperty("--lab-h", `${dock.offsetHeight + LAB_ROOM}px`));
+      sizes.current.observe(dock);
     } catch { /* not ours to reach */ }
   };
   return (
     <figure className="live">
       <div ref={frameRef} className="live-frame">
-        {near && <iframe src={LIVE_SRC} title="Orbit, live: tap a mood and watch him change" onLoad={onLoad} />}
+        {near && <iframe src={LIVE_SRC} title="Orbit, live: tap a mood or a move and watch him" onLoad={onLoad} />}
       </div>
       <figcaption>
         <span className="label">{LIVE_LABEL}</span>

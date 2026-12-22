@@ -130,8 +130,7 @@
 [data-world="pulse"] .out-lines span { display: block; }
 [data-world="pulse"] .out-lines span + span { color: var(--ink-3); margin-top: calc(var(--u) * 12); }
 /* ------------------------------ 8 next: Eventread closes the loop ------------------------------ */
-[data-world="pulse"] .next { height: calc(var(--u) * 630); }
-[data-world="pulse"] .er { position: absolute; left: 0; right: 0; top: calc(var(--u) * 64); bottom: calc(var(--u) * -40); background: #f8f8f6; color: #1a1a2e; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
+[data-world="pulse"] .er { position: absolute; inset: 0; background: #f8f8f6; color: #1a1a2e; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
 [data-world="pulse"] .er-text { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 72); width: calc(var(--u) * 520); }
 [data-world="pulse"] .er-next { display: flex; align-items: center; gap: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #6b6b80; }
 [data-world="pulse"] .er-next i { display: block; width: calc(var(--u) * 80); height: calc(var(--u) * 1); background: #d6d3cb; }
@@ -140,7 +139,7 @@
 [data-world="pulse"] .er-frame { position: absolute; left: calc(var(--u) * 640); top: calc(var(--u) * 72); width: calc(var(--u) * 728); height: calc(var(--u) * 560); border-radius: calc(var(--u) * 20); overflow: hidden; background: #f2f1ec; box-shadow: 0 0 0 calc(var(--u) * 1) #e6e4de; }
 [data-world="pulse"] .er-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; display: block; }
 /* Nordic Logic peeks in (nordic-logic-mockups.html frame 08b: Pulse's next project since 2026-10-13), in its Daylight */
-[data-world="pulse"] .nl { position: absolute; left: 0; right: 0; top: calc(var(--u) * 64); bottom: calc(var(--u) * -40); background: #f9f9f8; color: #0c1116; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
+[data-world="pulse"] .nl { position: absolute; inset: 0; background: #f9f9f8; color: #0c1116; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
 [data-world="pulse"] .nl-text { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 72); width: calc(var(--u) * 520); }
 [data-world="pulse"] .nl-next { display: flex; align-items: center; gap: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #5a6672; }
 [data-world="pulse"] .nl-next i { display: block; width: calc(var(--u) * 80); height: calc(var(--u) * 1); background: #d4d0c9; }
@@ -149,7 +148,7 @@
 [data-world="pulse"] .nl-frame { position: absolute; left: calc(var(--u) * 640); top: calc(var(--u) * 72); width: calc(var(--u) * 728); height: calc(var(--u) * 560); border-radius: calc(var(--u) * 20); overflow: hidden; background: #efedeb; box-shadow: 0 0 0 calc(var(--u) * 1) #e4e1dc; }
 [data-world="pulse"] .nl-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
 /* Orbit peeks in (orbit-mockups.html frame 10b: Pulse's next project since 2026-12-05), in its night */
-[data-world="pulse"] .cy { position: absolute; left: 0; right: 0; top: calc(var(--u) * 64); bottom: calc(var(--u) * -40); background: #eef2f8; color: #0d1838; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
+[data-world="pulse"] .cy { position: absolute; inset: 0; background: #eef2f8; color: #0d1838; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
 [data-world="pulse"] .cy-text { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 72); width: calc(var(--u) * 520); }
 [data-world="pulse"] .cy-next { display: flex; align-items: center; gap: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #46506f; }
 [data-world="pulse"] .cy-next i { display: block; width: calc(var(--u) * 80); height: calc(var(--u) * 1); background: #b4c0d6; }
@@ -220,7 +219,6 @@
   [data-world="pulse"] .ch-title { font-size: calc(var(--u) * 24); }
   [data-world="pulse"] .outcome { padding: calc(var(--u) * 64) 0; }
   [data-world="pulse"] .out-lines, [data-world="pulse"] .outcome .display, [data-world="pulse"] .quote p { font-size: calc(var(--u) * 30); }
-  [data-world="pulse"] .next { height: auto; padding-bottom: calc(var(--u) * 40); }
   [data-world="pulse"] :is(.er, .cy, .pu, .nl) { position: relative; inset: auto; display: block; padding: calc(var(--u) * 40) calc(var(--u) * 16) calc(var(--u) * 24); margin-top: calc(var(--u) * 24); }
   [data-world="pulse"] :is(.er-text, .cy-text, .pu-text, .nl-text) { position: static; width: auto; }
   [data-world="pulse"] :is(.er-title, .cy-title, .pu-title, .nl-title) { font-size: calc(var(--u) * 48); margin-top: calc(var(--u) * 24); }

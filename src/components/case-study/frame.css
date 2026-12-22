@@ -33,3 +33,25 @@
 /* The boards size and crop their pictures freely (a recording wider than its frame, slid into place); the site's base
    styles cap images and videos at their box. Lift the cap inside case studies (unlayered, so it beats Tailwind's base). */
 :where(.cs .f) :is(img, video) { max-width: none; }
+
+/* The next study's card, on every study (Liam, 23 Dec 2026: "it should overlap a bit the last section ... the card is
+   sliding up"). The last section runs on under it (a clear border shows the section's own background), so its round
+   corners sit on that section, never on a strip of their own; what the section says keeps its room above the card. As the
+   card comes into view it rises over that extra length. Where scroll timelines aren't supported, or with reduced motion,
+   it's simply in place. */
+.cs { --lap: 200; }
+.cs > .f:has(+ .f.next) { border-bottom: calc(var(--u) * var(--lap)) solid transparent; }
+.cs > nav.f.next { z-index: 2; height: calc(var(--u) * 590); margin-top: calc(var(--u) * var(--lap) * -1); padding: 0; background: none; }
+@container (max-width: 1099px) {
+  .cs .f { --lap: 96; }
+  .cs > nav.f.next { height: auto; }
+  .cs > nav.f.next > a { margin-top: 0; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0;
+    padding: calc(var(--u) * 40) calc(max(0px, (100cqw - var(--u) * 390) / 2) + var(--u) * 16) calc(var(--u) * 56); }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cs > nav.f.next { view-timeline: --next block; view-timeline-inset: 0px; /* (not the page's scroll padding: it would stop short) */ }
+    .cs > nav.f.next > a { animation: next-rise linear both; animation-timeline: --next; animation-range: entry 0% entry 100%; }
+  }
+}
+@keyframes next-rise { from { translate: 0 calc(var(--u) * (var(--lap) - 6)); } to { translate: 0 0; } }

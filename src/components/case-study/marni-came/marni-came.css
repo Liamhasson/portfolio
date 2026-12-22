@@ -248,8 +248,7 @@
 [data-world="marni-came"] .f .out-lines { margin-top: calc(var(--u) * 40); display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 18) calc(var(--u) * 56); font-size: calc(var(--u) * 24); line-height: 1.35; }
 [data-world="marni-came"] .out-lines span { display: block; padding-top: calc(var(--u) * 16); border-top: 1px solid var(--hair-2); color: var(--ink); }
 /* ------------------------------ 8 next: Pulse peeks in (as on Cyvore's page) ------------------------------ */
-[data-world="marni-came"] .next { height: calc(var(--u) * 630); }
-[data-world="marni-came"] .pu { position: absolute; left: 0; right: 0; top: calc(var(--u) * 64); bottom: calc(var(--u) * -40); background: #06122a; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
+[data-world="marni-came"] .pu { position: absolute; inset: 0; background: #06122a; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
 [data-world="marni-came"] .pu::before { content: ""; position: absolute; right: calc(var(--u) * -120); top: calc(var(--u) * -240); width: calc(var(--u) * 900); height: calc(var(--u) * 900); border-radius: 50%; background: radial-gradient(closest-side, rgba(37,140,235,.32), rgba(37,140,235,0)); }
 [data-world="marni-came"] .pu-text { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 72); width: calc(var(--u) * 560); }
 [data-world="marni-came"] .pu-next { display: flex; align-items: center; gap: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.62); }
@@ -327,7 +326,6 @@
   [data-world="marni-came"] .ch-title { font-size: calc(var(--u) * 22); }
   [data-world="marni-came"] .outcome { padding: calc(var(--u) * 56) 0; }
   [data-world="marni-came"] .f .out-lines { grid-template-columns: minmax(0, 1fr); font-size: calc(var(--u) * 20); }
-  [data-world="marni-came"] .next { height: auto; padding-bottom: calc(var(--u) * 40); }
   [data-world="marni-came"] .pu { position: relative; inset: auto; display: block; padding: calc(var(--u) * 40) calc(var(--u) * 16) calc(var(--u) * 24); margin-top: calc(var(--u) * 24); }
   [data-world="marni-came"] .pu-text { position: static; width: auto; }
   [data-world="marni-came"] .pu-title { font-size: calc(var(--u) * 48); margin-top: calc(var(--u) * 24); }

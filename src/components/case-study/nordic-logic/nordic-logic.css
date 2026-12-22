@@ -177,10 +177,9 @@
 [data-world="nordic-logic"] .phones img { display: block; width: calc(var(--u) * 276); height: auto; border-radius: calc(var(--u) * 36); box-shadow: 0 0 0 calc(var(--u) * 1) var(--hair); }
 
 /* ------------------------------ 8 next: Eventread peeks in, on Mist so its light page reads ------------------------------ */
-[data-world="nordic-logic"] .f.next { height: calc(var(--u) * 630); background: var(--mist); }
-[data-world="nordic-logic"] .er { position: absolute; left: 0; right: 0; top: calc(var(--u) * 64); bottom: calc(var(--u) * -40); background: #f8f8f6; color: #1a1a2e; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
+[data-world="nordic-logic"] .er { position: absolute; inset: 0; background: #eae7e0; /* a step darker than its own page, so its edge shows on this one */ color: #1a1a2e; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
 [data-world="nordic-logic"] .er-text { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 72); width: calc(var(--u) * 520); }
-[data-world="nordic-logic"] .er-next { display: flex; align-items: center; gap: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #6b6b80; }
+[data-world="nordic-logic"] .er-next { display: flex; align-items: center; gap: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #5c5c70; }
 [data-world="nordic-logic"] .er-next i { display: block; width: calc(var(--u) * 80); height: calc(var(--u) * 1); background: #d6d3cb; }
 [data-world="nordic-logic"] .er-title { font-size: calc(var(--u) * 72); line-height: .95; letter-spacing: -.025em; color: rgba(26,26,46,.55); margin-top: calc(var(--u) * 150); }
 [data-world="nordic-logic"] .f .er-line { font-size: max(15px, calc(var(--u) * 19)); line-height: 1.5; color: #4a4a5c; margin-top: calc(var(--u) * 40); max-width: 32ch; }
@@ -407,7 +406,6 @@
   /* the three phones as a swipeable row, the first whole and the next peeking */
   [data-world="nordic-logic"] .phones { width: auto; justify-content: flex-start; gap: calc(var(--u) * 12); margin-top: calc(var(--u) * 32); padding: calc(var(--u) * 16); border-radius: calc(var(--u) * 20); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   [data-world="nordic-logic"] .phones img { flex: none; width: calc(var(--u) * 220); border-radius: calc(var(--u) * 28); scroll-snap-align: start; }
-  [data-world="nordic-logic"] .f.next { height: auto; padding-bottom: calc(var(--u) * 40); }
   [data-world="nordic-logic"] .er { position: relative; inset: auto; display: block; padding: calc(var(--u) * 40) calc(var(--u) * 16) calc(var(--u) * 24); margin-top: calc(var(--u) * 24); }
   [data-world="nordic-logic"] .er-text { position: static; width: auto; }
   [data-world="nordic-logic"] .er-title { font-size: calc(var(--u) * 48); margin-top: calc(var(--u) * 24); }

@@ -29,7 +29,7 @@ test("the story's and the case studies' media is kept a day by browsers, then re
 });
 
 test("Orbit's app snapshot is kept out of search, framed only by this site, and cached like the other media (spec 2026-12-05 §7)", () => {
-  for (const p of ["/case-studies/orbit/app/character.html", "/case-studies/orbit/app/js/orbit.js"]) {
+  for (const p of ["/case-studies/orbit/app/character.html", "/case-studies/orbit/app/js/orbit.js", "/case-studies/orbit/lab/orbit.html"]) {
     const h = forPath(p);
     expect(h["X-Robots-Tag"], p).toBe("noindex, nofollow");
     expect(h["Cache-Control"], p).toBe("public, max-age=86400, stale-while-revalidate=604800");

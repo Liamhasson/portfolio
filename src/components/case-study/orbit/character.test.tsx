@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { CHARACTER_LINE, DEBATE, DROPPED, FINAL, FINAL_CLIP, CYCLE_MS, LIVE_LABEL, LIVE_LINE, LIVE_SRC, OrbitCharacter, PERSONA_SKETCH, RESUME_MS, SKETCHES, cycleMoods, releaseScroll, sketchSrc } from "./character";
+import { CHARACTER_LINE, DEBATE, DROPPED, FINAL, FINAL_CLIP, LAB_ROOM, LIVE_LABEL, LIVE_LINE, LIVE_SRC, OrbitCharacter, PERSONA_SKETCH, SKETCHES, releaseScroll, sketchSrc } from "./character";
 
 vi.mock("next/font/local", () => ({ default: () => ({ className: "caveat", variable: "or-hand", style: { fontFamily: "Caveat" } }) }));
 
@@ -149,7 +149,7 @@ describe("Orbit, live (round 10: the 12 tiles are gone)", () => {
     act(() => seen.cb([{ isIntersecting: true, intersectionRatio: 1 } as IOEntry]));
     const f = frame.querySelector("iframe")!;
     expect(f.getAttribute("src")).toBe(LIVE_SRC);
-    expect(LIVE_SRC).toBe("/case-studies/orbit/app/character.html");
+    expect(LIVE_SRC).toBe("/case-studies/orbit/lab/orbit.html");
     expect(fs.existsSync(pub(LIVE_SRC))).toBe(true);
     expect(f.getAttribute("title")).toMatch(/Orbit, live/);
     expect(container.querySelector(".live figcaption .label")?.textContent).toBe(LIVE_LABEL);
@@ -157,63 +157,32 @@ describe("Orbit, live (round 10: the 12 tiles are gone)", () => {
     expect(LIVE_LINE).not.toMatch(/—|–|\(/);
   });
 
-  test("left alone he goes through his moods in the page's order, one every CYCLE_MS, and round again", () => {
+  test("once loaded, the frame lets a swipe scroll the page, grows with his buttons, and he waits for a tap", () => {
+    let grow = () => {};
+    vi.stubGlobal("ResizeObserver", class { constructor(cb: () => void) { grow = cb; } observe() {} disconnect() {} });
     vi.useFakeTimers();
-    const on = pills(document);
-    const c = cycleMoods(window);
+    const { container } = render(<OrbitCharacter kind="supporting" title="Character" />);
+    const frame = container.querySelector<HTMLElement>(".live-frame")!;
+    act(() => observers.find((o) => o.targets[0] === frame)!.cb([{ isIntersecting: true, intersectionRatio: 1 } as IOEntry]));
+    const f = frame.querySelector("iframe")!, doc = f.contentDocument!;
+    const on = pills(doc);
+    const dock = doc.createElement("nav");
+    dock.className = "dock";
+    Object.defineProperty(dock, "offsetHeight", { value: 400 });
+    doc.body.append(dock);
+    act(() => { f.dispatchEvent(new Event("load")); });
+    expect(doc.documentElement.style.getPropertyValue("overscroll-behavior")).toBe("auto");
+    grow();
+    expect(frame.style.getPropertyValue("--lab-h")).toBe(`${400 + LAB_ROOM}px`);   // every button fits, whatever they wrap to
+    act(() => { vi.advanceTimersByTime(60_000); });
     expect(on()).toBe("calm");
-    for (const want of ["search", "think", "wrong", "calm"]) { vi.advanceTimersByTime(CYCLE_MS); expect(on()).toBe(want); }
-    c.stop();
-    vi.advanceTimersByTime(CYCLE_MS * 3);
-    expect(on()).toBe("calm");
+    vi.unstubAllGlobals();
   });
 
-  test("a visitor's touch hands him over until RESUME_MS after it; off screen he holds", () => {
-    vi.useFakeTimers();
-    const on = pills(document);
-    const c = cycleMoods(window);
-    window.dispatchEvent(new Event("pointerdown"));
-    vi.advanceTimersByTime(RESUME_MS - 1);
-    expect(on()).toBe("calm");
-    vi.advanceTimersByTime(CYCLE_MS + 1);
-    expect(on()).toBe("search");
-    c.setOn(false);
-    vi.advanceTimersByTime(CYCLE_MS * 3);
-    expect(on()).toBe("search");
-    c.setOn(true);
-    vi.advanceTimersByTime(CYCLE_MS);
-    expect(on()).toBe("think");
-    c.stop();
-  });
-
-  test("a mood the visitor picked before he started counts as their pick: he waits RESUME_MS before moving on", () => {
-    vi.useFakeTimers();
-    const on = pills(document);
-    (document.querySelector('.pill[data-mood="think"]') as HTMLButtonElement).click();
-    const c = cycleMoods(window);
-    vi.advanceTimersByTime(RESUME_MS - 1);
-    expect(on()).toBe("think");
-    vi.advanceTimersByTime(CYCLE_MS + 1);
-    expect(on()).toBe("wrong");
-    c.stop();
-  });
-
-  test("once loaded, the frame lets a swipe scroll the page; under reduced motion he never changes by himself", () => {
-    for (const r of [false, true]) {
-      vi.useFakeTimers();
-      reduce = r;
-      const { container, unmount } = render(<OrbitCharacter kind="supporting" title="Character" />);
-      const frame = container.querySelector(".live-frame")!;
-      act(() => observers.find((o) => o.targets[0] === frame)!.cb([{ isIntersecting: true, intersectionRatio: 1 } as IOEntry]));
-      const f = frame.querySelector("iframe")!, doc = f.contentDocument!;
-      const on = pills(doc);
-      act(() => { f.dispatchEvent(new Event("load")); });
-      expect(doc.documentElement.style.getPropertyValue("overscroll-behavior")).toBe("auto");
-      act(() => { vi.advanceTimersByTime(CYCLE_MS); });
-      expect(on(), `reduce ${r}`).toBe(r ? "calm" : "search");
-      unmount(); vi.useRealTimers(); observers = [];
-    }
-    expect(typeof releaseScroll).toBe("function");
+  test("the lab runs the app's own engine, from the snapshot, and offers every mood and move", () => {
+    const js = fs.readFileSync(pub("/case-studies/orbit/lab/orbit.js"), "utf8");
+    for (const [, file] of js.matchAll(/['"]\.\.\/(app\/js\/[\w-]+\.js)['"]/g)) expect(fs.existsSync(pub(`/case-studies/orbit/${file}`)), file).toBe(true);
+    expect(js).toMatch(/EVERYDAY, STRUGGLE, MOVES/);
   });
 
   test("no she or her", () => {

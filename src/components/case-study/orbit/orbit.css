@@ -382,8 +382,7 @@ html[data-over-film] .sh-scrim { opacity: 0; }
 [data-world="orbit"] .outcome .display { margin-top: calc(var(--u) * 32); }
 [data-world="orbit"] .outcome .row-cta { margin-top: calc(var(--u) * 40); }
 /* ------------------------------ 10 next: Nordic Logic peeks in, in its Daylight (as at the foot of Pulse) ------------------------------ */
-[data-world="orbit"] .f.next { height: calc(var(--u) * 630); background: var(--panel); }
-[data-world="orbit"] .nl { position: absolute; left: 0; right: 0; top: calc(var(--u) * 64); bottom: calc(var(--u) * -40); background: #f9f9f8; color: #0c1116; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
+[data-world="orbit"] .nl { position: absolute; inset: 0; background: #f9f9f8; color: #0c1116; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
 [data-world="orbit"] .nl-text { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 72); width: calc(var(--u) * 520); }
 [data-world="orbit"] .nl-next { display: flex; align-items: center; gap: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #5a6672; }
 [data-world="orbit"] .nl-next i { display: block; width: calc(var(--u) * 80); height: calc(var(--u) * 1); background: #d4d0c9; }
@@ -635,7 +634,6 @@ html[data-over-film] .sh-scrim { opacity: 0; }
   [data-world="orbit"] .ch-story { margin-top: calc(var(--u) * 14); }
   [data-world="orbit"] .sketch { margin-top: calc(var(--u) * 28); }
   [data-world="orbit"] .outcome { padding: calc(var(--u) * 64) 0; }
-  [data-world="orbit"] .f.next { height: auto; padding-bottom: calc(var(--u) * 40); }
   [data-world="orbit"] .nl { position: relative; inset: auto; display: block; padding: calc(var(--u) * 40) calc(var(--u) * 16) calc(var(--u) * 24); margin-top: calc(var(--u) * 24); }
   [data-world="orbit"] .nl-text { position: static; width: auto; }
   [data-world="orbit"] .nl-title { font-size: calc(var(--u) * 48); margin-top: calc(var(--u) * 24); }
@@ -712,7 +710,9 @@ html[data-over-film] .sh-scrim { opacity: 0; }
 /* Solution: one phone in the middle, the four solutions pass on both sides of it */
 [data-world="orbit"] .journey { padding: calc(var(--u) * 110) 0 calc(var(--u) * 40); overflow: visible; }
 [data-world="orbit"] .jr { position: relative; }
-[data-world="orbit"] .jr-pin { position: sticky; top: 0; height: 100svh; display: grid; place-items: center; margin-bottom: -100svh; pointer-events: none; }
+/* the rail is as tall as the solutions: the phone stops with the last one and leaves with it, never over the next section */
+[data-world="orbit"] .jr-rail { position: absolute; inset: 0; pointer-events: none; }
+[data-world="orbit"] .jr-pin { position: sticky; top: 0; height: 100svh; display: grid; place-items: center; }
 [data-world="orbit"] .jr-phone { --jr-h: min(84svh, calc(var(--u) * 860)); width: calc(var(--jr-h) * .478); margin-top: 5svh; }
 [data-world="orbit"] .jr-phone video { position: absolute; inset: 0; opacity: 0; transition: opacity .35s ease-out; }
 [data-world="orbit"] .jr-phone video[data-on="yes"] { opacity: 1; }
@@ -766,7 +766,9 @@ html[data-over-film] .sh-scrim { opacity: 0; }
 [data-world="orbit"] .sy-orbit { margin-top: calc(var(--u) * 24); }
 [data-world="orbit"] .sy-line { margin: calc(var(--u) * 80) calc(var(--u) * 72) 0; max-width: 24ch; font-size: calc(var(--u) * 36); line-height: 1.2; letter-spacing: -.016em; }
 [data-world="orbit"] .system .live { margin-top: calc(var(--u) * 36); }
-[data-world="orbit"] .system .live-frame { background: var(--night); height: calc(var(--u) * 500); }
+/* his lab (public/case-studies/orbit/lab): the app's own light ground; --lab-h is what its buttons and he need (character.tsx) */
+[data-world="orbit"] .system .live-frame { background: linear-gradient(#fbe7ce, #f7cf9e); height: max(calc(var(--u) * 700), var(--lab-h, 0px)); border-radius: calc(var(--u) * 40); }
+[data-world="orbit"] .system .live-frame iframe { background: none; }
 [data-world="orbit"] .live-frame iframe { opacity: 0; transition: opacity .3s ease-out; }
 [data-world="orbit"] .live-frame iframe[data-ready="yes"] { opacity: 1; }
 [data-world="orbit"] .system .live-frame::after { display: none; }
@@ -840,7 +842,7 @@ html[data-over-film] .sh-scrim { opacity: 0; }
   [data-world="orbit"] :is(.wy-in, .wy-app.official .wy-in) { grid-template-columns: 46% minmax(0, 1fr); column-gap: calc(var(--u) * 18); padding-top: calc(var(--u) * 20); }
   [data-world="orbit"] .wy-app .rev { padding: calc(var(--u) * 20) 0 0; }
   [data-world="orbit"] .wy-app .rev q { font-size: max(18px, calc(var(--u) * 20)); }
-  [data-world="orbit"] .jr-pin { display: none; }
+  [data-world="orbit"] :is(.jr-rail, .jr-pin) { display: none; }
   [data-world="orbit"] .jr-step, [data-world="orbit"] .jr-step:is(:first-of-type, :last-of-type) { display: block; min-height: 0; padding: calc(var(--u) * 56) calc(var(--u) * 16) 0; }
   [data-world="orbit"] .jr-t { margin-top: calc(var(--u) * 10); font-size: calc(var(--u) * 32); }
   [data-world="orbit"] :is(.jr-p, .jr-why, .jr-r, .hear p) { max-width: 44ch; }
@@ -857,7 +859,7 @@ html[data-over-film] .sh-scrim { opacity: 0; }
   [data-world="orbit"] .sy-say { font-size: calc(var(--u) * var(--fs) * .9); }
   [data-world="orbit"] .sy-line { margin: calc(var(--u) * 56) calc(var(--u) * 16) 0; font-size: calc(var(--u) * 24); }
   [data-world="orbit"] .system .live { margin-top: calc(var(--u) * 24); }
-  [data-world="orbit"] .system .live-frame { height: min(calc(var(--u) * 620), 80svh); }
+  [data-world="orbit"] .system .live-frame { height: var(--lab-h, 720px); border-radius: calc(var(--u) * 28); }
   [data-world="orbit"] .mb { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 14); margin: calc(var(--u) * 14) calc(var(--u) * 16) 0; }
   [data-world="orbit"] .mb-c { padding: calc(var(--u) * 20); border-radius: calc(var(--u) * 22); }
   [data-world="orbit"] .mb-c ul { padding-bottom: calc(var(--u) * 22); }
