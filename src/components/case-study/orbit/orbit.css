@@ -685,11 +685,11 @@ html[data-over-film] .sh-scrim { opacity: 0; }
 /* the films carry the app's own island, status bar and home bar */
 [data-world="orbit"] .pm:has(video[data-on]) .pm-island, [data-world="orbit"] :is(.jr-own, .cv-class, .cv-path) .pm-island { display: none; }
 /* the sources, on every new block */
-[data-world="orbit"] :is(.jr-side, .cv-claim) .src { font: 400 max(12px, calc(var(--u) * 12))/1.45 var(--mono); letter-spacing: .02em; color: var(--muted); }
+[data-world="orbit"] .jr-side .src { font: 400 max(12px, calc(var(--u) * 12))/1.45 var(--mono); letter-spacing: .02em; color: var(--muted); }
 [data-world="orbit"] .why .src { font-size: max(12px, calc(var(--u) * 12)); letter-spacing: .02em; color: var(--muted); }
-[data-world="orbit"] :is(.jr-side, .cv-claim) .src a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: var(--line-2); transition: color .15s ease-out, text-decoration-color .15s ease-out; }
-[data-world="orbit"] :is(.jr-side, .cv-claim) .src a:is(:hover, :focus-visible) { color: var(--ink); text-decoration-color: currentColor; }
-[data-world="orbit"] :is(.jr-side, .cv-claim) .src a:focus-visible { outline: 2px solid var(--being); outline-offset: 3px; border-radius: 2px; }
+[data-world="orbit"] .jr-side .src a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: var(--line-2); transition: color .15s ease-out, text-decoration-color .15s ease-out; }
+[data-world="orbit"] .jr-side .src a:is(:hover, :focus-visible) { color: var(--ink); text-decoration-color: currentColor; }
+[data-world="orbit"] .jr-side .src a:focus-visible { outline: 2px solid var(--being); outline-offset: 3px; border-radius: 2px; }
 
 /* Problem: the numbers, then the three kinds of app people use today */
 [data-world="orbit"] .why { padding: calc(var(--u) * 150) 0 calc(var(--u) * 60); }
@@ -726,7 +726,7 @@ html[data-over-film] .sh-scrim { opacity: 0; }
 [data-world="orbit"] .jr-side { justify-self: end; display: flex; flex-direction: column; width: min(100%, calc(var(--u) * 356)); }
 [data-world="orbit"] .jr-why { color: var(--ink); }
 [data-world="orbit"] .jr-r { margin: calc(var(--u) * 24) 0 calc(var(--u) * 8); font-size: max(15px, calc(var(--u) * 17)); }
-[data-world="orbit"] :is(.jr, .cv-claim) .k { display: block; margin-bottom: calc(var(--u) * 8); font: 500 max(14px, calc(var(--u) * 15))/1.3 var(--sans); color: var(--muted); }
+[data-world="orbit"] .jr .k { display: block; margin-bottom: calc(var(--u) * 8); font: 500 max(14px, calc(var(--u) * 15))/1.3 var(--sans); color: var(--muted); }
 [data-world="orbit"] .jr-note { padding: 0 calc(var(--u) * 72); text-align: right; font-size: max(14px, calc(var(--u) * 15)); line-height: 1.4; color: var(--muted); }
 /* his voice: silent until it's pressed */
 [data-world="orbit"] .hear { order: 2; margin-top: calc(var(--u) * 32); }
@@ -791,7 +791,7 @@ html[data-over-film] .sh-scrim { opacity: 0; }
 [data-world="orbit"] .chs.story .ch > :last-child { grid-column: 1 / -1; margin-top: calc(var(--u) * 64); }
 /* 01: the class, the picture in the middle nearest, the ones beside it further back */
 [data-world="orbit"] .cv-class { display: flex; justify-content: center; align-items: center; isolation: isolate; }
-[data-world="orbit"] .cv-class > * { position: relative; flex: none; width: calc(var(--u) * 236); }
+[data-world="orbit"] .cv-class > * { position: relative; z-index: 1; flex: none; width: calc(var(--u) * 236); }
 [data-world="orbit"] .cv-class > .scr { z-index: 3; width: calc(var(--u) * 344); margin: 0 calc(var(--u) * -14); }
 [data-world="orbit"] .cv-class > :is(:nth-child(2), :nth-child(4)) { z-index: 2; width: calc(var(--u) * 284); }
 [data-world="orbit"] .cv-class > :first-child { margin-right: calc(var(--u) * -22); }
@@ -807,14 +807,12 @@ html[data-over-film] .sh-scrim { opacity: 0; }
 [data-world="orbit"] .chs.story .ch:nth-child(2) > :last-child { grid-column: 7 / 13; grid-row: 1 / -1; margin-top: 0; }
 [data-world="orbit"] .cv-path { display: grid; place-items: center; }
 [data-world="orbit"] .cv-path .scr { width: calc(var(--u) * 372); }
-/* 03: a claim with its source, and the same rows on both grounds */
-[data-world="orbit"] .cv-check { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 24); }
-[data-world="orbit"] .cv-claim { display: flex; flex-direction: column; padding: calc(var(--u) * 32); border-radius: calc(var(--u) * 28); background: var(--panel); }
-[data-world="orbit"] :is(.cv-was, .cv-now) { font-size: max(18px, calc(var(--u) * 23)); line-height: 1.32; letter-spacing: -.01em; text-wrap: balance; }
-[data-world="orbit"] .cv-was { margin-bottom: calc(var(--u) * 26); color: var(--ink-3); }
-[data-world="orbit"] .cv-now { margin-bottom: calc(var(--u) * 26); color: var(--ink); }
-[data-world="orbit"] .cv-claim .src { margin-top: auto; }
-[data-world="orbit"] .cv-rows { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; border-radius: calc(var(--u) * 28); }
+/* 03: one row on two screens, and Orbit as his lab has him move */
+[data-world="orbit"] .cv-kept { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 24); }
+[data-world="orbit"] .cv-lists { grid-column: span 2; }
+[data-world="orbit"] .cv-lists > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 24); }
+[data-world="orbit"] .cv-kept :is(img, video) { display: block; width: 100%; height: auto; aspect-ratio: 960 / 1056; object-fit: cover; border-radius: calc(var(--u) * 28); background: var(--panel); }
+[data-world="orbit"] .cv-kept figcaption { margin-top: calc(var(--u) * 18); font-size: max(16px, calc(var(--u) * 18)); line-height: 1.45; color: var(--ink-2); text-wrap: balance; }
 
 /* pieces of the app and its drawings, floating at their own depths (drift.tsx: --p is where the box is on the screen) */
 [data-world="orbit"] .drift { position: relative; pointer-events: none; }
@@ -873,9 +871,11 @@ html[data-over-film] .sh-scrim { opacity: 0; }
   [data-world="orbit"] .cv-class > :nth-child(n) { width: calc(var(--u) * 268); margin: 0; scroll-snap-align: start; }
   [data-world="orbit"] .cv-class > .pm .pm-glass::before { display: none; }
   [data-world="orbit"] .cv-path .scr { width: min(calc(var(--u) * 300), calc(82svh * .478)); }
-  [data-world="orbit"] .cv-check { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 14); }
-  [data-world="orbit"] .cv-claim { padding: calc(var(--u) * 22); border-radius: calc(var(--u) * 22); }
-  [data-world="orbit"] .cv-rows { height: auto; border-radius: calc(var(--u) * 22); }
+  [data-world="orbit"] .cv-kept { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 28); }
+  [data-world="orbit"] .cv-lists { grid-column: auto; }
+  [data-world="orbit"] .cv-lists > div { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 14); }
+  [data-world="orbit"] .cv-kept :is(img, video) { border-radius: calc(var(--u) * 22); }
+  [data-world="orbit"] .cv-kept figcaption { margin-top: calc(var(--u) * 12); }
   [data-world="orbit"] .drift { --k: .62; }
   [data-world="orbit"] .drift-quiet { height: calc(var(--u) * 380); }
   [data-world="orbit"] .outcome .g12 > div > :not(.drift) { max-width: none; }
@@ -885,21 +885,22 @@ html[data-over-film] .sh-scrim { opacity: 0; }
 /* tablets: two columns where they fit */
 @container (min-width: 640px) and (max-width: 1099px) {
   [data-world="orbit"] :is(.sy, .sy-tokens, .mb, .nxt) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  [data-world="orbit"] :is(.sy-tokens, .cv-claim) { grid-column: 1 / -1; }
-  [data-world="orbit"] :is(.sy-blocks, .cv-rows) { height: 100%; }
+  [data-world="orbit"] .sy-tokens { grid-column: 1 / -1; }
+  [data-world="orbit"] .sy-blocks { height: 100%; }
+  [data-world="orbit"] .cv-lists > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-world="orbit"] .cv-glide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: calc(var(--u) * 14); }
   [data-world="orbit"] .sy-say { font-size: calc(var(--fs) * 1px); }
   [data-world="orbit"] :is(.mb-c, .wy-app) h3 { font-size: 22px; }
   [data-world="orbit"] :is(.mb-b, .wy-w, .hear p) { font-size: 17px; }
   [data-world="orbit"] :is(.wy-tally .pr-dl, .jr-p, .jr-why, .jr-r, .ch-story, .nxt p) { font-size: 19px; }
   [data-world="orbit"] .wy-app .rev q { font-size: 23px; }
   [data-world="orbit"] .why .pr-l { font-size: 18px; }
-  [data-world="orbit"] :is(.cv-was, .cv-now) { font-size: 24px; }
+  [data-world="orbit"] .cv-kept figcaption { font-size: 17px; }
   [data-world="orbit"] .nxt h3 { font-size: 22px; }
-  [data-world="orbit"] :is(.why, .jr-side, .cv-claim) .src { font-size: 13px; }
+  [data-world="orbit"] :is(.why, .jr-side) .src { font-size: 13px; }
   [data-world="orbit"] .sy-cols span { font-size: 15px; }
   [data-world="orbit"] :is(.mb, .sy) .label { font-size: 12px; }
   [data-world="orbit"] .wy-apps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-world="orbit"] .wy-app.official { grid-column: 1 / -1; }
   [data-world="orbit"] .wy-app.official .wy-in { grid-template-columns: 220px minmax(0, 1fr); column-gap: 32px; }
-  [data-world="orbit"] .cv-check { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

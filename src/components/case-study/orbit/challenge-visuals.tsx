@@ -1,12 +1,12 @@
-import { AV1_LEVEL } from "@/content/case-studies/orbit-media";
-import { JOURNEY_SCREEN, ORBIT_CLAIM, ORBIT_CLASS_FILM, ORBIT_CLASS_PICTURES, ORBIT_PATH, ORBIT_ROWS } from "@/content/case-studies/orbit-journey";
+import { LazyVideo } from "@/components/case-study/lazy-video";
+import { AV1_LEVEL, av1Type } from "@/content/case-studies/orbit-media";
+import { JOURNEY_SCREEN, ORBIT_CLASS_FILM, ORBIT_CLASS_PICTURES, ORBIT_GLIDE, ORBIT_KEPT, ORBIT_PATH, ORBIT_ROWS } from "@/content/case-studies/orbit-journey";
 import { AppScreen } from "./app-screen";
 import { PhoneMock } from "./phone-mock";
-import { SourceLink } from "./problem";
 
 /** Each challenge's own visual (Liam, 22 Dec 2026: "some visual to balance the text"), the final app only.
  *  01: the class as it runs, one picture and one line a screen, with the longer explanation in Notes at the end.
- *  02: the path, on one large phone. 03: a claim corrected by its source, and one set of rows on both grounds. */
+ *  02: the path, on one large phone. 03: one row on two screens, and Orbit moving by his lab's rules. */
 const Picture = ({ src, alt }: { src: string; alt: string }) => (
   <PhoneMock fit="full" screen={JOURNEY_SCREEN}>
     {/* eslint-disable-next-line @next/next/no-img-element -- a static webp at its own size, lazy, like the board's pictures */}
@@ -41,25 +41,26 @@ function PathPhone() {
   );
 }
 
-function Checked() {
-  const c = ORBIT_CLAIM;
+function Kept() {
   return (
-    <div className="cv-check">
-      <div className="cv-claim">
-        <p className="k">What the AI said</p>
-        <p className="cv-was">{c.first}</p>
-        <p className="k">What the source says</p>
-        <p className="cv-now">{c.now}</p>
-        <p className="src"><SourceLink href={c.href} note=": opens in a new tab">{c.source}</SourceLink>{` · ${c.checked}`}</p>
-      </div>
-      {ORBIT_ROWS.map((r) => (
-        // eslint-disable-next-line @next/next/no-img-element -- a static webp at its own size, lazy, like the board's pictures
-        <img key={r.id} className="cv-rows" src={r.src} alt={r.alt} width={960} height={800} loading="lazy" decoding="async" />
-      ))}
+    <div className="cv-kept">
+      <figure className="cv-lists">
+        <div>
+          {ORBIT_ROWS.map((r) => (
+            // eslint-disable-next-line @next/next/no-img-element -- a static webp at its own size, lazy, like the board's pictures
+            <img key={r.id} src={r.src} alt={r.alt} width={960} height={1056} loading="lazy" decoding="async" />
+          ))}
+        </div>
+        <figcaption>{ORBIT_KEPT.rows}</figcaption>
+      </figure>
+      <figure className="cv-glide">
+        <LazyVideo deferPoster src={ORBIT_GLIDE.src} poster={ORBIT_GLIDE.poster} label={ORBIT_GLIDE.alt} webm={ORBIT_GLIDE.src.replace(".mp4", ".webm")} webmType={av1Type(AV1_LEVEL.loops)} />
+        <figcaption>{ORBIT_KEPT.glide}</figcaption>
+      </figure>
     </div>
   );
 }
 
 export function OrbitChallengeVisual({ index }: { index: number }) {
-  return index === 0 ? <ClassRow /> : index === 1 ? <PathPhone /> : <Checked />;
+  return index === 0 ? <ClassRow /> : index === 1 ? <PathPhone /> : <Kept />;
 }

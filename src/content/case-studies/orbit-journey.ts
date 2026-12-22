@@ -72,18 +72,19 @@ export const ORBIT_CLASS_PICTURES = [
 ] as const;
 /** Challenge 02: the path. */
 export const ORBIT_PATH = { media: clip("path", "Today: scrolling ahead along the path, with Orbit floating beside it. The next step stays orange, and Back to your step brings it to the middle again."), still: `${BASE}/path.webp` } as const;
-/** Challenge 03: a claim the AI got wrong, with what its source says; and the same rows on both grounds.
- *  competitors-2026-11-26.md, row 4 (official): a study plan asks for the exam date. */
-export const ORBIT_CLAIM = {
-  first: "Knowunity doesn't know your test date.",
-  now: "It does. Its study plan asks for your exam date.",
-  source: "Knowunity help centre", checked: "Checked 26 Nov 2026",
-  href: "https://knowunity.co.uk/help/ai-and-study-tools/study-plans-and-the-timetable",
-} as const;
+/** Challenge 03 (Liam, 22 Dec 2026: "AI breaking the design system ... making Orbit's movement not natural"): one row on
+ *  two screens that used to be drawn differently (the design system's audit, 21 Dec), and Orbit moving by his lab's rules
+ *  (docs/ORBIT.md rule 3, held by tests/sphere-follow.test.js), filmed from the app's own engine
+ *  (the rings he rests in turn at nearly their own speed, so that the 11 seconds loop without a seam). */
 export const ORBIT_ROWS = [
-  { id: "light", src: `${BASE}/rows-light.webp`, alt: "Four rows of the app on its light page." },
-  { id: "dark", src: `${BASE}/rows-dark.webp`, alt: "The same rows in the class, on dark brown." },
+  { id: "goal", src: `${BASE}/row-pick.webp`, alt: "What are you preparing for? Three rows, each with an icon, a title and a line under it." },
+  { id: "country", src: `${BASE}/row-country.webp`, alt: "Which country? The same rows, with the United Kingdom picked in orange." },
 ] as const;
+export const ORBIT_GLIDE = {
+  src: `${BASE}/glide.mp4`, poster: `${BASE}/glide.webp`, width: 960, height: 1056,
+  alt: "Orbit floats from place to place. His spheres trail behind him, swing a little past and settle.",
+} as const;
+export const ORBIT_KEPT = { rows: "One row, for every list.", glide: "Orbit's spheres trail behind, then settle. A test checks it." } as const;
 
 /** The small-screen shots: one question on three phones, whole screens at 3x, scaled to 720 px wide. */
 export const ORBIT_SIZES = [

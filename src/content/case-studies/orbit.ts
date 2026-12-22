@@ -40,8 +40,8 @@ export const orbit: CaseStudy = {
     },
     {
       kind: "engineering",
-      title: "Keeping AI on the plan.",
-      story: "Claude wrote the code while I directed and reviewed every part. It's fast, and it can be sure and wrong. It got a competitor's feature wrong, so now every claim links to its source. Its screens drifted apart, so I made one system in code that they all use.",
+      title: "Keeping AI on the design system.",
+      story: "Claude wrote the code while I directed and reviewed it. It's fast, and it drifts. It drew the same kind of choice six different ways, and one fix took the life out of how Orbit moves. I kept reminding it, and that wasn't enough. So the rules went into the code: one set of components, one lab where Orbit's movement is decided, and tests that fail when either one slips.",
     },
   ],
   outcome: {
@@ -57,5 +57,5 @@ export const orbit: CaseStudy = {
   peek: { src: "/case-studies/orbit/peek-film.jpg", alt: "Orbit smiling in front of Magna Carta, its seal stamped with a crown", width: 1456, height: 1120 },
   screenCap: 16,
   // Measured at 1440 x 900 on the second round (22 Dec 2026).
-  budget: { hero: 1.0, atAGlance: 0.3, problem: 2.1, signature: 3.95, supporting: 2.9, challenges: 3.15, outcome: 1.0, next: 0.7 },
+  budget: { hero: 1.0, atAGlance: 0.3, problem: 2.1, signature: 3.95, supporting: 2.9, challenges: 3.45, outcome: 1.0, next: 0.7 },
 };

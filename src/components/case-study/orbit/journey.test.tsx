@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { ORBIT_ANSWERS, ORBIT_BLOCKS, ORBIT_CLASS_FILM, ORBIT_CLASS_PICTURES, ORBIT_JOURNEY, ORBIT_PATH, ORBIT_ROWS, ORBIT_SIZES } from "@/content/case-studies/orbit-journey";
+import { ORBIT_ANSWERS, ORBIT_BLOCKS, ORBIT_CLASS_FILM, ORBIT_CLASS_PICTURES, ORBIT_JOURNEY, ORBIT_PATH, ORBIT_GLIDE, ORBIT_ROWS, ORBIT_SIZES } from "@/content/case-studies/orbit-journey";
 import { orbit, ORBIT_TRY_URL } from "@/content/case-studies/orbit";
 import { AV1_LEVEL, av1Type } from "@/content/case-studies/orbit-media";
 import { ChallengeList } from "@/components/case-study/challenge-list";
@@ -107,6 +107,7 @@ describe("the journey", () => {
   test("every film, picture and cut is on disk", () => {
     for (const s of [...ORBIT_JOURNEY, ORBIT_CLASS_FILM, ORBIT_PATH]) for (const f of [s.media.src, s.media.src.replace(".mp4", ".webm"), s.media.poster!, s.still]) expect(fs.statSync(pub(f)).size, f).toBeGreaterThan(1000);
     for (const i of [...ORBIT_SIZES, ...ORBIT_ANSWERS, ...ORBIT_BLOCKS, ...ORBIT_CLASS_PICTURES, ...ORBIT_ROWS]) expect(fs.existsSync(pub(i.src)), i.src).toBe(true);
+    for (const f of [ORBIT_GLIDE.src, ORBIT_GLIDE.src.replace(".mp4", ".webm"), ORBIT_GLIDE.poster]) expect(fs.existsSync(pub(f)), f).toBe(true);
     for (const v of ORBIT_JOURNEY) if (v.voice) expect(fs.statSync(pub(v.voice.src)).size).toBeGreaterThan(1000);
     for (const f of [WHY_KNOWUNITY.media.src, WHY_KNOWUNITY.media.src.replace(".mp4", ".webm"), WHY_KNOWUNITY.media.poster]) expect(fs.existsSync(pub(f)), f).toBe(true);
     for (const d of [...QUIET, ...HOME]) expect(fs.existsSync(pub(`/case-studies/orbit/float/${d.id}.webp`)), d.id).toBe(true);
@@ -135,7 +136,7 @@ describe("the sections round it", () => {
   test("every source opens in its own tab", () => {
     const { container } = render(<><OrbitWhy kind="problem" title="Problem" /><ChallengeList challenges={orbit.challenges} Extras={OrbitChallengeVisual} /></>);
     const links = [...container.querySelectorAll("a")];
-    expect(links).toHaveLength(6);
+    expect(links).toHaveLength(5);
     for (const a of links) { expect(a.getAttribute("href")).toMatch(/^https:/); expect(a.rel).toBe("noopener noreferrer"); }
   });
 
@@ -148,7 +149,7 @@ describe("the sections round it", () => {
   test("three challenges, each with its visual; the floating pieces are hidden from screen readers", () => {
     const { container } = render(<><ChallengeList challenges={orbit.challenges} Extras={OrbitChallengeVisual} /><OrbitNextSteps /></>);
     expect(container.querySelectorAll(".chs.story > .ch")).toHaveLength(3);
-    for (const v of [".cv-class", ".cv-path", ".cv-check"]) expect(container.querySelector(v), v).toBeTruthy();
+    for (const v of [".cv-class", ".cv-path", ".cv-kept"]) expect(container.querySelector(v), v).toBeTruthy();
     expect(container.querySelector(".drift")?.getAttribute("aria-hidden")).toBe("true");
   });
 });
