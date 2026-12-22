@@ -1,20 +1,14 @@
-import { OrbitProblem } from "@/components/case-study/orbit/problem";
-import { OrbitStatement } from "@/components/case-study/orbit/statement";
-import { OrbitSolution } from "@/components/case-study/orbit/solution";
-import { OrbitCharacter } from "@/components/case-study/orbit/character";
-import { OrbitPersonal } from "@/components/case-study/orbit/personal";
-import { OrbitBuilt } from "@/components/case-study/orbit/built";
+import { OrbitWhy } from "@/components/case-study/orbit/why";
+import { OrbitJourney } from "@/components/case-study/orbit/journey";
+import { OrbitMobile } from "@/components/case-study/orbit/mobile";
+import { OrbitSystem } from "@/components/case-study/orbit/system";
 
-{/* The middle blocks, built from the approved board (docs/prototypes/orbit-mockups.html), round 3. */}
+{/* The middle, told as one learner's way through the app on a phone (Liam, 22 Dec 2026). */}
 
-<OrbitStatement kind="problem" title="Problem statement" />
+<OrbitWhy kind="problem" title="Problem" />
 
-<OrbitProblem kind="problem" title="Competitor analysis" />
+<OrbitJourney kind="signature" title="Solution" />
 
-<OrbitSolution kind="signature" title="Solution" />
+<OrbitMobile kind="supporting" title="Mobile details" />
 
-<OrbitCharacter kind="supporting" title="Character" />
-
-<OrbitPersonal kind="supporting" title="Personalization" />
-
-<OrbitBuilt kind="supporting" title="How it was built" />
+<OrbitSystem kind="supporting" title="Design system" />

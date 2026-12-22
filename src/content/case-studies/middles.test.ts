@@ -6,9 +6,8 @@ import { expect, test } from "vitest";
     (Liam, 2026-10-11: its own section, replacing challenge 03). */
 const MIDDLES: Record<string, [string, string][]> = {
   eventread: [["problem", "Problem"], ["signature", "Solution"], ["supporting", "How it works"], ["supporting", "Design system"]],
-  // Problem built (Task 6); placeholders until the later tasks build the rest (Solution, Character, Personalization, How it was built; round 4: Personalization replaced Business)
-  // 8 Dec 2026: the problem statement on a screen of its own (its title is for screen readers only), then Competitor analysis
-  orbit: [["problem", "Problem statement"], ["problem", "Competitor analysis"], ["signature", "Solution"], ["supporting", "Character"], ["supporting", "Personalization"], ["supporting", "How it was built"]],
+  // 22 Dec 2026: told as one learner's journey on a phone (Liam: "the best designed parts ... and also my reasonings")
+  orbit: [["problem", "Problem"], ["signature", "Solution"], ["supporting", "Mobile details"], ["supporting", "Design system"]],
   // 18 Dec 2026: the problem, the site Cyvore had, the research, the versions; the Solution follows the Challenges (its entry)
   cyvore: [["problem", "Problem statement"], ["problem", "The site Cyvore had"], ["supporting", "Research"], ["supporting", "Process"]],
   pulse: [["problem", "Problem"], ["signature", "Solution"], ["supporting", "How it works"]],

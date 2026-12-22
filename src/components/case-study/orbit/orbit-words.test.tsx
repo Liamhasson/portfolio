@@ -2,12 +2,11 @@ import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ChallengeList } from "@/components/case-study/challenge-list";
 import { orbit } from "@/content/case-studies/orbit";
-import { OrbitBuilt } from "./built";
-import { OrbitPersonal } from "./personal";
-import { OrbitChallengeExtras } from "./challenge-extras";
-import { OrbitCharacter } from "./character";
-import { OrbitProblem } from "./problem";
-import { OrbitSolution } from "./solution";
+import { ORBIT_JOURNEY } from "@/content/case-studies/orbit-journey";
+import { OrbitCorrections } from "./corrections";
+import { OrbitMobile } from "./mobile";
+import { OrbitSystem } from "./system";
+import { OrbitWhy } from "./why";
 
 /* Word limits (Liam, 6 Dec 2026: "make sure we are not deviating"; spec 2026-12-06 §3): Liam's own words per section,
    titles, labels, sources, quotes and step numbers not counted. Problem, Solution and Challenges (three stories in one
@@ -43,34 +42,16 @@ export function ownWords(section: Element) {
   return (c.textContent ?? "").split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 }
 
+/* 22 Dec 2026 (Liam: "the best designed parts ... and also my reasonings"; few words): one learner's journey. Problem at
+   most 75; each step of the Solution at most 65, its decision not counted; Mobile details at most 120 for four details;
+   Design system at most 75 with its samples; the challenge at most 110 with its three examples. */
 describe("word limits per section", () => {
-  // round 4: the two tests in numbers (Liam's approved stats, 6 Dec 2026) add their two lines, so Problem at most 120
-  test("Problem: at most 120", () => {
-    const { container } = render(<OrbitProblem kind="problem" title="Problem" />);
-    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(120);
+  const words = (ui: React.ReactElement) => ownWords(render(ui).container.querySelector("section")!);
+  test("Problem: at most 75", () => { expect(words(<OrbitWhy kind="problem" title="Problem" />)).toBeLessThanOrEqual(75); });
+  test("Solution: at most 65 a step", () => {
+    for (const s of ORBIT_JOURNEY) expect(`${s.problem} ${s.why}`.split(/\s+/).length, s.id).toBeLessThanOrEqual(65);
   });
-  test("Solution: at most 95", () => {
-    const { container } = render(<OrbitSolution kind="signature" title="Solution" />);
-    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(95);
-  });
-  test("Character: at most 40", () => {
-    const { container } = render(<OrbitCharacter kind="supporting" title="Character" />);
-    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(40);
-  });
-  // round 4: Personalization replaces Business; Liam asked for descriptions that aren't evasive, four moments with a line
-  // or two each (draft approved 6 Dec 2026), so at most 110; their titles aren't counted, as Challenges' aren't
-  test("Personalization: at most 110", () => {
-    const { container } = render(<OrbitPersonal kind="supporting" title="Personalization" />);
-    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(110);
-  });
-  test("How it was built: at most 140", () => {
-    const { container } = render(<OrbitBuilt kind="supporting" title="How it was built" />);
-    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(140);
-  });
-  // round 5 (Liam, 6 Dec 2026): two challenges from the build, each a short story, the second with three examples and
-  // their fixes (copy approved that day), so at most 140; its titles aren't counted, as before
-  test("Challenges: at most 185", () => {
-    const { container } = render(<ChallengeList challenges={orbit.challenges} intro={orbit.challengesIntro} Extras={OrbitChallengeExtras} />);
-    expect(ownWords(container.querySelector("section")!)).toBeLessThanOrEqual(185);
-  });
+  test("Mobile details: at most 120", () => { expect(words(<OrbitMobile kind="supporting" title="Mobile details" />)).toBeLessThanOrEqual(120); });
+  test("Design system: at most 75", () => { expect(words(<OrbitSystem kind="supporting" title="Design system" />)).toBeLessThanOrEqual(75); });
+  test("Challenge: at most 110", () => { expect(words(<ChallengeList challenges={orbit.challenges} Extras={OrbitCorrections} />)).toBeLessThanOrEqual(110); });
 });

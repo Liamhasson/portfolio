@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const loop = [
   ["cyvore", "Orbit", "orbit", "and a world of its own."],
-  ["orbit", "Nordic Logic", "nordic-logic", "Built for one date in their calendar."],
+  ["orbit", "Nordic Logic", "nordic-logic", "A hint, never the answer."],
   ["eventread", "Marni Came", "marni-came", "The Danger Score."],
   ["marni-came", "Pulse", "pulse", "on purpose."],
   ["pulse", "Cyvore", "cyvore", "Goal-based onboarding."],
@@ -15,7 +15,7 @@ for (const [slug, next, nextSlug, signature] of loop) {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("definition").first()).toBeVisible();
     await expect(page.getByRole("region", { name: "Solution" })).toContainText(signature);
-    await expect(page.getByRole("region", { name: slug === "cyvore" ? "Challenge" : "Challenges" })).toBeVisible();
+    await expect(page.getByRole("region", { name: ["orbit", "cyvore"].includes(slug) ? "Challenge" : "Challenges" })).toBeVisible();
     await expect(page.getByRole("region", { name: ["orbit", "cyvore"].includes(slug) ? "Outcome" : "Impact" })).toBeVisible();   // the two newest name it Outcome
     await page.getByRole("link", { name: `Next project: ${next}` }).click();
     await expect(page).toHaveURL(new RegExp(`/${nextSlug}$`));

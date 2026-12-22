@@ -121,20 +121,20 @@ html[data-over-film] .sh-scrim { opacity: 0; }
 /* ------------------------------ the one phone mockup (phone-mock.tsx): every app video on the page ------------------------------
    The hero's and the Solution's phone seen flat: its navy body, metal rim and dark glass (phone3d.ts materials), the
    island on top. Its sizes come from phone-geometry.ts (inline percentages); the width comes from where it sits. */
-[data-world="orbit"] .pm { position: relative; width: 100%; background: #05060b; box-shadow: 0 calc(var(--u) * 22) calc(var(--u) * 44) calc(var(--u) * -22) rgba(0, 0, 0, .55); }
+[data-world="orbit"] .pm { position: relative; width: 100%; background: #0a0503; box-shadow: 0 calc(var(--u) * 22) calc(var(--u) * 44) calc(var(--u) * -22) rgba(0, 0, 0, .55); }
 /* the metal rim (phone3d.ts's rim, lit from the top left as the 3D phone's key light): a ring about 2 of the body's 172
    units thick, the black bezel inside it, then the glass */
 [data-world="orbit"] .pm::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; padding: 1.2%; pointer-events: none;
-  background: linear-gradient(150deg, #7a82b8 0%, #3a4068 18%, #262a48 46%, #323856 70%, #5d6597 100%);
+  background: linear-gradient(150deg, #a08a7c 0%, #54443b 18%, #34281f 46%, #463830 70%, #806c60 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 /* the side keys: the action key and the two volume keys on the left, the side key on the right */
 [data-world="orbit"] .pm-keys { position: absolute; inset: 0; pointer-events: none; }
 [data-world="orbit"] .pm-keys::before, [data-world="orbit"] .pm-keys::after { content: ""; position: absolute; width: 1.3%; border-radius: 1px; }
 [data-world="orbit"] .pm-keys::before { right: 100%; top: 17%; height: 30%;
-  background: linear-gradient(#3a4068 0 15%, transparent 15% 30%, #3a4068 30% 62%, transparent 62% 70%, #3a4068 70% 100%); }
-[data-world="orbit"] .pm-keys::after { left: 100%; top: 27%; height: 14%; background: #2d3255; }
-[data-world="orbit"] .pm-glass { position: absolute; z-index: 2; overflow: hidden; background: #0b0d18; box-shadow: 0 0 0 max(.5px, calc(var(--u) * .5)) #000; }
+  background: linear-gradient(#54443b 0 15%, transparent 15% 30%, #54443b 30% 62%, transparent 62% 70%, #54443b 70% 100%); }
+[data-world="orbit"] .pm-keys::after { left: 100%; top: 27%; height: 14%; background: #463830; }
+[data-world="orbit"] .pm-glass { position: absolute; z-index: 2; overflow: hidden; background: #120804; box-shadow: 0 0 0 max(.5px, calc(var(--u) * .5)) #000; }
 /* the glass's reflection: a wash with a clean diagonal edge over the top left, and a faint streak further down; a
    reflection, never a glow (the 3D phone's .phone-sheen is the same light) */
 [data-world="orbit"] .pm-glass::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
@@ -676,4 +676,163 @@ html[data-over-film] .sh-scrim { opacity: 0; }
   [data-world="orbit"] .pb-sketch { width: 80%; margin: calc(var(--u) * 18) auto 0; }
   [data-world="orbit"] .live { margin: calc(var(--u) * 48) calc(var(--u) * 16) 0; }
   [data-world="orbit"] .live-frame { height: min(calc(var(--u) * 680), 86svh); border-radius: calc(var(--u) * 16); background-size: auto 22%; background-position: 50% 22%; }
+}
+
+/* ============================== the journey (Liam, 22 Dec 2026): Problem, Solution, Mobile details, Design system ============================== */
+[data-world="orbit"] :is(.why, .journey, .mobile, .system) .title { grid-column: 1 / 7; margin-left: calc(var(--u) * -3); }
+[data-world="orbit"] :is(.why, .journey, .mobile) .display, [data-world="orbit"] .sy-words { grid-column: 7 / 13; }
+[data-world="orbit"] :is(.why, .journey, .mobile, .system) .display { font-size: calc(var(--u) * 36); line-height: 1.2; letter-spacing: -.016em; text-wrap: balance; }
+/* the films carry the app's own island, status bar and home bar */
+[data-world="orbit"] .pm:has(video[data-on]) .pm-island, [data-world="orbit"] .jr-own .pm-island { display: none; }
+
+/* Problem */
+[data-world="orbit"] .why { padding: calc(var(--u) * 150) 0 calc(var(--u) * 60); }
+[data-world="orbit"] .wy-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 24); margin: calc(var(--u) * 110) calc(var(--u) * 72) 0; }
+[data-world="orbit"] .wy-row li { padding-top: calc(var(--u) * 24); border-top: 1px solid var(--line-2); }
+[data-world="orbit"] .wy-n { font-size: calc(var(--u) * 88); line-height: 1; letter-spacing: -.035em; color: var(--being); }
+[data-world="orbit"] .wy-t { margin-top: calc(var(--u) * 16); max-width: 26ch; font-size: max(16px, calc(var(--u) * 20)); line-height: 1.4; color: var(--ink); }
+[data-world="orbit"] .why .src { margin-top: calc(var(--u) * 14); }
+[data-world="orbit"] .why .src a:focus-visible { outline: 2px solid var(--being); outline-offset: 3px; }
+[data-world="orbit"] .wy-kn { margin: calc(var(--u) * 72) calc(var(--u) * 72) 0; max-width: 56ch; font-size: max(16px, calc(var(--u) * 20)); line-height: 1.5; color: var(--ink-2); }
+
+/* Solution: one phone in the middle, the steps pass on both sides of it */
+[data-world="orbit"] .journey { padding: calc(var(--u) * 130) 0 calc(var(--u) * 40); overflow: visible; }
+[data-world="orbit"] .jr { position: relative; }
+[data-world="orbit"] .jr-pin { position: sticky; top: 0; height: 100svh; display: grid; place-items: center; margin-bottom: -100svh; pointer-events: none; }
+[data-world="orbit"] .jr-phone { --jr-h: min(84svh, calc(var(--u) * 860)); width: calc(var(--jr-h) * .478); margin-top: 5svh; }
+[data-world="orbit"] .jr-phone video { position: absolute; inset: 0; opacity: 0; transition: opacity .35s ease-out; }
+[data-world="orbit"] .jr-phone video[data-on="yes"] { opacity: 1; }
+[data-world="orbit"] .jr-step { min-height: max(78svh, calc(var(--u) * 560)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(min(84svh, calc(var(--u) * 860)) * .478 + var(--u) * 150); align-items: center; padding: 0 calc(var(--u) * 72); }
+[data-world="orbit"] .jr-step:first-of-type { min-height: 100svh; }
+[data-world="orbit"] .jr-step:last-of-type { min-height: 100svh; }
+[data-world="orbit"] .jr-own { display: none; }
+[data-world="orbit"] .jr-k { color: var(--being); }
+[data-world="orbit"] .jr-t { margin-top: calc(var(--u) * 18); font-size: calc(var(--u) * 44); line-height: 1.08; letter-spacing: -.02em; font-weight: 400; text-wrap: balance; }
+[data-world="orbit"] .jr-p, [data-world="orbit"] .jr-why { font-size: max(16px, calc(var(--u) * 19)); line-height: 1.5; color: var(--ink-2); max-width: 34ch; text-wrap: pretty; }
+[data-world="orbit"] .jr-p { margin-top: calc(var(--u) * 28); }
+[data-world="orbit"] .jr-why { justify-self: end; color: var(--ink); }
+[data-world="orbit"] .jr .k { display: block; margin-bottom: calc(var(--u) * 8); font: 500 max(14px, calc(var(--u) * 15))/1.3 var(--sans); color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-world="orbit"] .jr-what, [data-world="orbit"] .jr-why { transition: opacity .5s ease-out; }
+}
+
+/* reduced motion: the step's own picture, over the film that isn't playing */
+[data-world="orbit"] .jr-still { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  [data-world="orbit"] .jr-still { display: block; position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; object-fit: cover; }
+}
+
+/* Mobile details */
+[data-world="orbit"] .mobile { padding: calc(var(--u) * 120) 0 calc(var(--u) * 60); }
+[data-world="orbit"] .mb { display: grid; grid-template-columns: 1.18fr 1fr; gap: calc(var(--u) * 24); margin: calc(var(--u) * 72) calc(var(--u) * 72) 0; }
+[data-world="orbit"] .mb-c { padding: calc(var(--u) * 36); border-radius: calc(var(--u) * 28); background: var(--panel); }
+[data-world="orbit"] .mb-c h3 { font-size: max(20px, calc(var(--u) * 26)); line-height: 1.2; letter-spacing: -.012em; font-weight: 400; }
+[data-world="orbit"] .mb-b { margin-top: calc(var(--u) * 10); max-width: 48ch; font-size: max(16px, calc(var(--u) * 18)); line-height: 1.5; color: var(--ink-2); }
+[data-world="orbit"] .mb-sizes { display: flex; flex-direction: column; }
+[data-world="orbit"] .mb-sizes ul { display: flex; align-items: flex-end; gap: calc(var(--u) * 22); margin-bottom: auto; padding-bottom: calc(var(--u) * 40); }
+[data-world="orbit"] .mb-sizes li { min-width: 0; flex-shrink: 1; flex-basis: 0; }
+[data-world="orbit"] .mb-sizes img { display: block; width: 100%; height: auto; border-radius: 9% / 5%; }
+[data-world="orbit"] .mb-sizes .label { margin-top: calc(var(--u) * 14); text-align: center; }
+[data-world="orbit"] .mb-states ul { display: grid; gap: calc(var(--u) * 14); margin-bottom: calc(var(--u) * 30); }
+[data-world="orbit"] .mb-states img { display: block; width: 100%; height: auto; margin-top: calc(var(--u) * 8); border-radius: calc(var(--u) * 14); }
+[data-world="orbit"] .mb-feel { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--u) * 32); }
+[data-world="orbit"] .mb-feel > :is(h3, .mb-b) { grid-column: 1 / -1; }
+[data-world="orbit"] .mb-still { display: grid; grid-template-columns: 1fr 1.1fr; gap: calc(var(--u) * 28); align-items: center; }
+[data-world="orbit"] .mb-still img { display: block; width: 100%; height: auto; border-radius: calc(var(--u) * 18); }
+[data-world="orbit"] .mb-buzz { margin-bottom: calc(var(--u) * 26); }
+[data-world="orbit"] .mb-buzz svg { display: block; width: 100%; height: auto; }
+[data-world="orbit"] .mb-buzz rect { fill: var(--line-2); }
+[data-world="orbit"] .mb-buzz rect.on { fill: var(--being); }
+[data-world="orbit"] .mb-buzz p { margin-top: calc(var(--u) * 6); font-size: max(14px, calc(var(--u) * 16)); color: var(--ink-3); }
+
+/* Design system */
+[data-world="orbit"] .system { padding: calc(var(--u) * 120) 0 calc(var(--u) * 60); }
+[data-world="orbit"] .sy-words .body { margin-top: calc(var(--u) * 22); }
+[data-world="orbit"] .sy { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: calc(var(--u) * 24); align-items: stretch; margin: calc(var(--u) * 72) calc(var(--u) * 72) 0; }
+[data-world="orbit"] .sy-blocks { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; border-radius: calc(var(--u) * 28); }
+[data-world="orbit"] .sy-tokens { display: grid; gap: calc(var(--u) * 24); }
+[data-world="orbit"] .sy-c { padding: calc(var(--u) * 30); border-radius: calc(var(--u) * 28); background: var(--panel); }
+[data-world="orbit"] .sy-cols { margin-top: calc(var(--u) * 20); }
+[data-world="orbit"] .sy-cols li { display: grid; grid-template-columns: 1fr 1fr 1.3fr; align-items: center; }
+[data-world="orbit"] .sy-cols i { display: grid; place-items: center; height: max(44px, calc(var(--u) * 58)); background: var(--on-light); }
+[data-world="orbit"] .sy-cols i:nth-child(2) { background: var(--on-dark); }
+[data-world="orbit"] .sy-cols li:first-child i:first-child { border-top-left-radius: calc(var(--u) * 18); }
+[data-world="orbit"] .sy-cols li:first-child i:nth-child(2) { border-top-right-radius: calc(var(--u) * 18); }
+[data-world="orbit"] .sy-cols li:last-child i:first-child { border-bottom-left-radius: calc(var(--u) * 18); }
+[data-world="orbit"] .sy-cols li:last-child i:nth-child(2) { border-bottom-right-radius: calc(var(--u) * 18); }
+[data-world="orbit"] .sy-cols b { width: max(24px, calc(var(--u) * 28)); aspect-ratio: 1; border-radius: 50%; }
+[data-world="orbit"] .sy-cols span { padding-left: calc(var(--u) * 16); font-size: max(14px, calc(var(--u) * 16)); color: var(--ink-2); }
+[data-world="orbit"] .sy-type { display: grid; gap: calc(var(--u) * 14); margin-top: calc(var(--u) * 18); }
+[data-world="orbit"] .sy-type li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+[data-world="orbit"] .sy-say { font-family: -apple-system, "SF Pro Display", system-ui, sans-serif; font-size: calc(var(--u) * var(--fs)); font-weight: var(--fw); line-height: 1.2; letter-spacing: -.01em; white-space: nowrap; }
+[data-world="orbit"] .sy-type .label { white-space: nowrap; }
+[data-world="orbit"] .sy-orbit { margin-top: calc(var(--u) * 24); }
+[data-world="orbit"] .sy-line { margin: calc(var(--u) * 80) calc(var(--u) * 72) 0; max-width: 24ch; font-size: calc(var(--u) * 36); line-height: 1.2; letter-spacing: -.016em; }
+[data-world="orbit"] .system .live { margin-top: calc(var(--u) * 36); }
+[data-world="orbit"] .system .live-frame { background: var(--night); height: calc(var(--u) * 500); }
+[data-world="orbit"] .live-frame iframe { opacity: 0; transition: opacity .3s ease-out; }
+[data-world="orbit"] .live-frame iframe[data-ready="yes"] { opacity: 1; }
+[data-world="orbit"] .system .live-frame::after { display: none; }
+
+/* the challenge's three corrections, and what comes after the outcome */
+[data-world="orbit"] :is(.cor, .nxt) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 24); }
+[data-world="orbit"] .chs.one { grid-template-columns: minmax(0, 1fr); }
+[data-world="orbit"] .chs.one .ch { grid-row: auto; display: grid; grid-template-rows: none; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: calc(var(--u) * 24); align-items: start; }
+[data-world="orbit"] .chs.one .ch-head { grid-column: 1 / 7; }
+[data-world="orbit"] .chs.one .ch-num { display: none; }
+[data-world="orbit"] .chs.one .ch-title { font-size: calc(var(--u) * 34); }
+[data-world="orbit"] .chs.one .ch-story { grid-column: 7 / 13; margin-top: 0; }
+[data-world="orbit"] .cor { grid-column: 1 / -1; margin-top: calc(var(--u) * 64); }
+[data-world="orbit"] .nxt { margin: calc(var(--u) * 72) 0 calc(var(--u) * 12); }
+[data-world="orbit"] :is(.cor, .nxt) li { padding-top: calc(var(--u) * 22); border-top: 1px solid var(--line-2); }
+[data-world="orbit"] :is(.cor, .nxt) :is(h3, h4) { font-size: max(18px, calc(var(--u) * 22)); line-height: 1.25; letter-spacing: -.01em; font-weight: 400; }
+[data-world="orbit"] :is(.cor, .nxt) p { margin-top: calc(var(--u) * 12); max-width: 36ch; font-size: max(16px, calc(var(--u) * 18)); line-height: 1.5; color: var(--ink-2); }
+[data-world="orbit"] .cor p + p { color: var(--ink); }
+
+@container (max-width: 1099px) {
+  [data-world="orbit"] :is(.why, .mobile, .system, .journey) { padding: calc(var(--u) * 72) 0 calc(var(--u) * 24); }
+  [data-world="orbit"] :is(.why, .journey, .mobile, .system) .title, [data-world="orbit"] :is(.why, .journey, .mobile) .display, [data-world="orbit"] .sy-words { grid-column: 1 / -1; margin-left: 0; }
+  [data-world="orbit"] :is(.why, .journey, .mobile, .system) .display { margin-top: calc(var(--u) * 20); font-size: calc(var(--u) * 24); line-height: 1.25; }
+  [data-world="orbit"] .wy-row { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 28); margin: calc(var(--u) * 44) calc(var(--u) * 16) 0; }
+  [data-world="orbit"] .wy-row li { padding-top: calc(var(--u) * 18); }
+  [data-world="orbit"] .wy-n { font-size: calc(var(--u) * 56); }
+  [data-world="orbit"] .wy-t { margin-top: calc(var(--u) * 8); }
+  [data-world="orbit"] .wy-kn { margin: calc(var(--u) * 40) calc(var(--u) * 16) 0; }
+  [data-world="orbit"] .jr-pin { display: none; }
+  [data-world="orbit"] .jr-step, [data-world="orbit"] .jr-step:is(:first-of-type, :last-of-type) { display: block; min-height: 0; padding: calc(var(--u) * 56) calc(var(--u) * 16) 0; }
+  [data-world="orbit"] .jr-t { margin-top: calc(var(--u) * 10); font-size: calc(var(--u) * 32); }
+  [data-world="orbit"] :is(.jr-p, .jr-why) { max-width: 44ch; }
+  [data-world="orbit"] .jr-p { margin-top: calc(var(--u) * 16); }
+  [data-world="orbit"] .jr-own { display: block; width: min(calc(var(--u) * 300), calc(82svh * .478)); margin: calc(var(--u) * 28) auto; }
+  [data-world="orbit"] .mb { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 14); margin: calc(var(--u) * 36) calc(var(--u) * 16) 0; }
+  [data-world="orbit"] .mb-c { padding: calc(var(--u) * 20); border-radius: calc(var(--u) * 22); }
+  [data-world="orbit"] .mb-sizes ul { gap: calc(var(--u) * 10); padding-bottom: calc(var(--u) * 22); }
+  [data-world="orbit"] .mb-sizes .label { letter-spacing: 0; margin-top: calc(var(--u) * 8); }
+  [data-world="orbit"] .mb-still { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 18); }
+  [data-world="orbit"] .sy { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 14); margin: calc(var(--u) * 36) calc(var(--u) * 16) 0; }
+  [data-world="orbit"] .sy-tokens { gap: calc(var(--u) * 14); }
+  [data-world="orbit"] .sy-c { padding: calc(var(--u) * 20); border-radius: calc(var(--u) * 22); }
+  [data-world="orbit"] .sy-blocks { height: auto; border-radius: calc(var(--u) * 22); }
+  [data-world="orbit"] .sy-say { font-size: calc(var(--u) * var(--fs) * .9); }
+  [data-world="orbit"] .sy-line { margin: calc(var(--u) * 56) calc(var(--u) * 16) 0; font-size: calc(var(--u) * 24); }
+  [data-world="orbit"] .system .live { margin-top: calc(var(--u) * 24); }
+  [data-world="orbit"] .system .live-frame { height: min(calc(var(--u) * 620), 80svh); }
+  [data-world="orbit"] .chs.one .ch { display: block; }
+  [data-world="orbit"] .chs.one .ch-title { font-size: calc(var(--u) * 26); }
+  [data-world="orbit"] .chs.one .ch-story { margin-top: calc(var(--u) * 14); }
+  [data-world="orbit"] .cor { margin-top: calc(var(--u) * 36); }
+  [data-world="orbit"] :is(.cor, .nxt) { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 26); }
+}
+/* tablets: the two grounds side by side, and the four details in two columns */
+@container (min-width: 640px) and (max-width: 1099px) {
+  [data-world="orbit"] .sy, [data-world="orbit"] .sy-tokens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-world="orbit"] .sy-tokens { grid-column: 1 / -1; }
+  [data-world="orbit"] .sy-blocks { height: 100%; }
+  [data-world="orbit"] .sy-say { font-size: calc(var(--fs) * 1px); }
+  [data-world="orbit"] .mb { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-world="orbit"] .mb-c h3 { font-size: 22px; }
+  [data-world="orbit"] .mb-b { font-size: 17px; }
+  [data-world="orbit"] .mb-feel { align-content: start; }
+  [data-world="orbit"] .mb-buzz p, [data-world="orbit"] .sy-cols span { font-size: 15px; }
+  [data-world="orbit"] :is(.mb, .sy) .label { font-size: 12px; }
 }

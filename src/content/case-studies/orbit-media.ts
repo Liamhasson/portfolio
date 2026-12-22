@@ -56,8 +56,8 @@ export const ORBIT_HERO_STILL = {
  *  browser that can't play it skips it and takes the mp4. The level follows the picture's size (scripts/encode-video.sh). */
 export const av1Type = (level: number) => `video/webm; codecs="av01.0.${String(level).padStart(2, "0")}M.08"`;
 /** The app loops (780 x 1688): level 4.0 (seq_level_idx 8). Problem's baked phone (1476 x 1668): level 5.0 (12). The mood
- *  loops (462 x 438): 2.1 (1). */
-export const AV1_LEVEL = { loops: 8, problem: 12, moods: 1 } as const;
+ *  loops (462 x 438): 2.1 (1). The journey's films (804 x 1748, 60 a second): 4.1 (9). */
+export const AV1_LEVEL = { loops: 8, problem: 12, moods: 1, journey: 9 } as const;
 
 /** Problem's two competitor loops (round 3, merged), re-cut from Liam's own screen recordings of 5 Dec 2026 by
  *  scripts/capture/orbit-competitor-cuts.mjs (the raw files stay on his Mac): fast between moments, slower on each; the

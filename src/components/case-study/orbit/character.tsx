@@ -177,8 +177,17 @@ export function cycleMoods(win: Window, every = CYCLE_MS, resume = RESUME_MS) {
   };
 }
 
+/** His page was made in the app's first colours. Here it takes the ones the app has now (theme.css's class ground, 22 Dec
+ *  2026), and its pills lose their outlines, as in the app; the snapshot's own file stays as it was. */
+export const EMBER_CSS = ":root{--bg:#1e0d06;--panel:#33190b;--line:transparent;--fg:#fff2e6;--muted:#c39f84;--being:#ff8a4c;--being-ink:#1f0e05}.pill,.corner{border-color:transparent!important}.pill[aria-pressed=true]{background:var(--being);color:var(--being-ink)}.corner{background:#33190b}";
+export function paintEmber(doc: Document) {
+  const el = doc.createElement("style");
+  el.textContent = EMBER_CSS;
+  doc.head.append(el);
+}
+
 /** Orbit, live: the frame mounts his page once the section comes near and keeps it; he plays by himself while on screen. */
-function LiveOrbit() {
+export function LiveOrbit() {
   const frameRef = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   const cycle = useRef<ReturnType<typeof cycleMoods> | null>(null);
@@ -195,9 +204,11 @@ function LiveOrbit() {
   }, []);
   const onLoad = (e: SyntheticEvent<HTMLIFrameElement>) => {
     const w = e.currentTarget.contentWindow;
+    e.currentTarget.dataset.ready = "yes";   // shown once he's in his colours (his page opens in its first, navy look)
     if (!w) return;
     try {
       releaseScroll(w);
+      if (w.document?.head) paintEmber(w.document);
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       cycle.current?.stop();
       cycle.current = cycleMoods(w);

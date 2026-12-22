@@ -6,7 +6,7 @@ const WORLD_BG: Record<(typeof STUDIES)[number], string> = {
   pulse: "rgb(6, 11, 20)",         // --void #060b14
   "nordic-logic": "rgb(249, 249, 248)", // --canvas #f9f9f8 (Nordic Logic's Daylight)
   "marni-came": "rgb(10, 9, 8)",   // Blackout #0a0908
-  orbit: "rgb(30, 13, 6)",         // the film hero's own ground, #1e0d06 (the first .f; the rest is --night #0d1020)
+  orbit: "rgb(30, 13, 6)",         // the film hero's own ground, #1e0d06 (the first .f; the rest is --night, the same colour since 22 Dec 2026)
   cyvore: "rgb(238, 242, 248)", // --paper #eef2f8
 };
 
@@ -39,7 +39,7 @@ test("below 1100px the sections switch to the phone unit", async ({ page }) => {
 for (const slug of STUDIES) {
   test(`/${slug} shared blocks follow the board`, async ({ page }) => {
     await page.goto(`/${slug}`);
-    const challenges = page.getByRole("region", { name: slug === "cyvore" ? "Challenge" : "Challenges" });
+    const challenges = page.getByRole("region", { name: ["orbit", "cyvore"].includes(slug) ? "Challenge" : "Challenges" });
     // (Orbit and Cyvore tell each challenge as one short story, without the three labels)
     if (slug === "orbit" || slug === "cyvore") await expect(challenges.locator(".ch-story").first()).toBeVisible();
     else for (const label of ["What happened", "What I did", "What it changed"]) await expect(challenges.getByText(label).first()).toBeVisible();
