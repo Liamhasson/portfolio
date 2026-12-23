@@ -1,7 +1,7 @@
 import type { CaseStudy } from "@/lib/case-studies/types";
 
-/** The public preview of the app (checked 5 Dec 2026: 200, no login). */
-export const ORBIT_PREVIEW_URL = "https://orbit-git-studio-learning-app-liamhasson-2414s-projects.vercel.app";
+/** The app's own address (Liam, 23 Dec 2026): the live app's branch, studio/learning-app, on Vercel. Open to anyone, no login. */
+export const ORBIT_PREVIEW_URL = "https://orbit.liamhasson.com";
 /** Try Orbit opens the app's first screen every time, also for someone who has used Orbit before (Liam, 23 Dec 2026; it was the
  *  history class's first question). The app keeps nothing from a ?screen= link, so a visitor's own progress is untouched. */
 export const ORBIT_TRY_URL = `${ORBIT_PREVIEW_URL}/?screen=welcome`;
