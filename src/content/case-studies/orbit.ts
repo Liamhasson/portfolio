@@ -54,7 +54,7 @@ export const orbit: CaseStudy = {
     link: { href: ORBIT_TRY_URL, label: "Try Orbit" },
   },
   // the hero film's last picture (22 Dec 2026), so the way in from other pages shows the app as it looks now
-  peek: { src: "/case-studies/orbit/peek-film.jpg", alt: "Orbit smiling in front of Magna Carta, its seal stamped with a crown", width: 1456, height: 1120 },
+  peek: { src: "/case-studies/orbit/peek-ad.jpg", alt: "Orbit smiling among a dragon, a seal and a crown, under the words Ohh, now it makes sense", width: 1456, height: 1120 },
   screenCap: 16,
   // Measured at 1440 x 900 on the second round (22 Dec 2026).
   budget: { hero: 1.0, atAGlance: 0.3, problem: 2.1, signature: 3.95, supporting: 2.9, challenges: 3.45, outcome: 1.0, next: 0.7 },

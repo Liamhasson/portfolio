@@ -193,12 +193,10 @@ describe("Orbit media", () => {
 });
 
 describe("the hero's film", () => {
-  test.each(["wide", "upright"] as const)("%s: every file is there, colours tagged alike, the AV1 type as the file says", (shape) => {
-    const m = ORBIT_HERO_FILM[shape];
+  test("every file is there, colours tagged alike, the AV1 type as the file says", () => {
+    const m = ORBIT_HERO_FILM;
     for (const p of [m.start, m.end]) expect(webpSize(pub(p))).toEqual({ w: m.width, h: m.height });
-    for (const part of [m.film, m.rest]) {
-      for (const f of [part.mp4, part.webm]) { expect(exists(f), f).toBe(true); expect(colourTags(pub(f)), f).toEqual({ primaries: 1, transfer: 13, matrix: 1, fullRange: false }); }
-      expect(part.type).toContain(av1Codec(pub(part.webm)));
-    }
+    for (const f of [m.mp4, m.webm]) { expect(exists(f), f).toBe(true); expect(colourTags(pub(f)), f).toEqual({ primaries: 1, transfer: 13, matrix: 1, fullRange: false }); }
+    expect(m.type).toContain(av1Codec(pub(m.webm)));
   });
 });

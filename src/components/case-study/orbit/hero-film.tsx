@@ -1,102 +1,92 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ORBIT_HERO_FILM, type HeroFilmShape } from "@/content/case-studies/orbit-media";
+import { ORBIT_HERO_FILM } from "@/content/case-studies/orbit-media";
 import "./orbit.css";
 
-/** Below this the upright film (its question above Orbit, the answers under him); from it, the wide one. As orbit.css. */
-const UPRIGHT = "(max-width: 699px)";
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
-type Phase = "poster" | "film" | "rest";
-
 /** The AV1 file where the browser says it plays it, else the mp4. */
-const sourceOf = (v: HTMLVideoElement, m: { webm: string; mp4: string; type: string }) => (v.canPlayType(m.type) === "probably" ? m.webm : m.mp4);
+const sourceOf = (v: HTMLVideoElement) => (v.canPlayType(ORBIT_HERO_FILM.type) === "probably" ? ORBIT_HERO_FILM.webm : ORBIT_HERO_FILM.mp4);
 
 /**
- * The hero (Liam, 22 Dec 2026): the film plays once, then its last picture stays alive: a quiet clip that starts on the
- * film's last frame and comes round to it, so nothing restarts in front of a reader. The name is the page's own text,
- * never in the film. The two clips are stacked, the resting one underneath: the film gives way only once the other has
- * a picture up. Two small buttons, pause and start over, and both clips stop while the hero is off the screen.
- * Reduced motion, or a browser that refuses to play by itself: the last picture, and play is one press away.
+ * The hero (Liam, 23 Dec 2026): his 27-second ad, in a frame of its own. It has cream scenes as well as black ones, so
+ * nothing of the page lies over it but its own buttons. It starts by itself without sound, the only way browsers allow,
+ * and "Play with sound" starts it over from its first beat. It plays once and rests on its last picture, Orbit and his
+ * name. It stops while the hero is off the screen. Reduced motion, or a browser that refuses to play by itself: the last
+ * picture, and play is one press away.
  */
 export function OrbitHeroFilm() {
-  const box = useRef<HTMLDivElement>(null), film = useRef<HTMLVideoElement>(null), rest = useRef<HTMLVideoElement>(null);
-  const [phase, setPhase] = useState<Phase>("poster");
+  const box = useRef<HTMLDivElement>(null), film = useRef<HTMLVideoElement>(null);
+  const [started, setStarted] = useState(false);  // the film has a picture up: the poster goes
   const [paused, setPaused] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const [sound, setSound] = useState(false);
   const [still, setStill] = useState(false);       // the poster shows the end of the film, not its start
-  const now = useRef({ phase, paused });
-  useEffect(() => { now.current.phase = phase; now.current.paused = paused; }, [phase, paused]);
+  const hold = useRef(false);                      // the reader's own pause, or the film's end: scrolling back doesn't undo it
 
-  /** The one that should be moving. */
-  const current = useCallback(() => (now.current.phase === "rest" ? rest.current : film.current), []);
-  const load = useCallback((v: HTMLVideoElement | null, part: "film" | "rest") => {
-    if (!v || v.getAttribute("src")) return;
-    const shape: HeroFilmShape = window.matchMedia?.(UPRIGHT).matches ? "upright" : "wide";
-    v.preload = "auto";
-    v.src = sourceOf(v, ORBIT_HERO_FILM[shape][part]);
+  const load = useCallback(() => {
+    const v = film.current; if (!v || v.getAttribute("src")) return;
+    v.preload = "auto"; v.src = sourceOf(v);
   }, []);
-  const play = useCallback((v: HTMLVideoElement | null, refused?: () => void) => {
-    void v?.play()?.catch((e: unknown) => { if ((e as Error)?.name === "NotAllowedError") refused?.(); });
-  }, []);
+  const refuse = useCallback(() => { hold.current = true; setStill(true); setPaused(true); }, []);
+  const play = useCallback(() => {
+    load(); hold.current = false; setPaused(false); setEnded(false);
+    void film.current?.play()?.catch((e: unknown) => { if ((e as Error)?.name === "NotAllowedError") refuse(); });
+  }, [load, refuse]);
 
   useEffect(() => {
-    const f = film.current!, r = rest.current!, el = box.current!;
-    const refuse = () => { setStill(true); setPaused(true); };
-    // the wide film and the upright one are two files: a turned tablet or a dragged window starts over with its own
-    const upright = window.matchMedia?.(UPRIGHT);
-    const reshape = () => { for (const v of [f, r]) { v.pause(); v.removeAttribute("src"); v.load(); } setPhase("poster"); if (!now.current.paused) { load(f, "film"); play(f, refuse); } };
-    upright?.addEventListener?.("change", reshape);
-    let seen: IntersectionObserver | undefined;
+    const v = film.current!;
     if (window.matchMedia?.(REDUCED).matches) queueMicrotask(refuse);
-    else { load(f, "film"); play(f, refuse); }
+    else queueMicrotask(play);
+    let seen: IntersectionObserver | undefined;
     if (typeof IntersectionObserver !== "undefined") {
       seen = new IntersectionObserver(([e]) => {
-        const on = e.intersectionRatio >= 0.15;
-        // the menu needs no backing over the film; it comes back before the page's words reach it (orbit.css)
-        document.documentElement.toggleAttribute("data-over-film", e.intersectionRatio >= 0.75);
-        const v = current();
-        if (!on) v?.pause();
-        else if (!now.current.paused && v?.paused && !v.ended && v.getAttribute("src")) play(v, refuse);
-      }, { threshold: [0, 0.15, 0.75] });
-      seen.observe(el);
+        // the menu's backing is the page's brown: it waits until the film goes under the menu (orbit.css)
+        document.documentElement.toggleAttribute("data-over-film", e.intersectionRatio >= 0.99);
+        if (e.intersectionRatio < 0.15) v.pause();
+        else if (!hold.current && v.paused && v.getAttribute("src")) play();
+      }, { threshold: [0, 0.15, 0.99] });
+      seen.observe(box.current!);
     }
-    return () => { upright?.removeEventListener?.("change", reshape); seen?.disconnect(); document.documentElement.removeAttribute("data-over-film"); f.pause(); r.pause(); };
-  }, [current, load, play]);
+    return () => { seen?.disconnect(); document.documentElement.removeAttribute("data-over-film"); v.pause(); };
+  }, [play, refuse]);
 
+  const again = () => { load(); film.current!.currentTime = 0; play(); };
   const toggle = () => {
-    const v = current();
-    if (paused) { load(v, phase === "rest" ? "rest" : "film"); setPaused(false); play(v); } else { setPaused(true); v?.pause(); }
+    if (ended) again();
+    else if (paused) play();
+    else { hold.current = true; setPaused(true); film.current?.pause(); }
   };
-  const replay = () => {
-    const f = film.current; if (!f) return;
-    load(f, "film"); setPaused(false); now.current.paused = false; now.current.phase = "film"; rest.current?.pause();
-    f.currentTime = 0; play(f);
+  const toggleSound = () => {
+    const v = film.current!, on = !sound;
+    setSound(on); v.muted = !on;
+    if (on) again();                                // the music is written to the picture: from its first beat
   };
 
-  const { wide, upright } = ORBIT_HERO_FILM;
+  const { start, end, alt, width, height } = ORBIT_HERO_FILM;
+  const resting = paused || ended;
   return (
-    <div className="hf" data-phase={phase} data-still={still || undefined}>
+    <div className="hf" data-started={started || undefined}>
       <div ref={box} className="hf-box">
-        <video ref={rest} className="hf-v hf-rest" muted playsInline loop preload="none" aria-hidden="true" tabIndex={-1}
-          onPlaying={() => { if (now.current.phase !== "film" || film.current?.ended) setPhase("rest") }} />
-        <video ref={film} className="hf-v hf-film" muted playsInline preload="none" aria-hidden="true" tabIndex={-1}
-          onPlaying={() => setPhase("film")}
-          onTimeUpdate={(e) => { const v = e.currentTarget; if (v.duration - v.currentTime < 6) load(rest.current, "rest"); }}
-          onEnded={() => { load(rest.current, "rest"); if (rest.current) rest.current.currentTime = 0; play(rest.current); }} />
+        <video ref={film} className="hf-v" muted playsInline preload="none" aria-hidden="true" tabIndex={-1}
+          onPlaying={() => setStarted(true)} onEnded={() => { hold.current = true; setEnded(true); }} />
         <picture>
-          <source media={`${REDUCED} and ${UPRIGHT}`} srcSet={upright.end} />
-          <source media={REDUCED} srcSet={wide.end} />
-          <source media={UPRIGHT} srcSet={still ? upright.end : upright.start} />
-          <img className="hf-poster" src={still ? wide.end : wide.start} alt={ORBIT_HERO_FILM.alt} width={wide.width} height={wide.height} fetchPriority="high" decoding="async" />
+          <source media={REDUCED} srcSet={end} />
+          <img className="hf-poster" src={still ? end : start} alt={alt} width={width} height={height} fetchPriority="high" decoding="async" />
         </picture>
-      </div>
-      <div className="hf-ctl">
-        <button type="button" className="hf-btn" onClick={replay} aria-label="Start the film again">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
-        </button>
-        <button type="button" className="hf-btn" onClick={toggle} aria-label={paused ? "Play the film" : "Pause the film"}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">{paused ? <path d="M7 4.5v15l12-7.5z" /> : <path d="M9 5v14M15 5v14" />}</svg>
-        </button>
+        <div className="hf-ctl">
+          <button type="button" className="hf-btn" onClick={toggle} aria-label={ended ? "Play the film again" : resting ? "Play the film" : "Pause the film"}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {ended ? <><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></> : resting ? <path d="M7 4.5v15l12-7.5z" /> : <path d="M9 5v14M15 5v14" />}
+            </svg>
+          </button>
+          <button type="button" className="hf-btn hf-sound" onClick={toggleSound}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11 5 6 9H3v6h3l5 4z" />{sound ? <path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" /> : <path d="m16 9.5 5 5m0-5-5 5" />}
+            </svg>
+            {sound ? "Sound off" : "Play with sound"}
+          </button>
+        </div>
       </div>
     </div>
   );

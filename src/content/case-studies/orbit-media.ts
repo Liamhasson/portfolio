@@ -31,17 +31,14 @@ export const ORBIT_LOOPS: Record<LoopId, Media & { rects: string }> = {
   teach: loop("teach", "Teach Orbit: Orbit says Rome left because Boudicca beat its army, and they put him right."),
 };
 
-/** The hero's film (Liam, 22 Dec 2026) in its two shapes: wide, and upright for phones. `film` plays once; `rest` starts on
- *  its last frame and comes round to it. Drawn in code (three.js) outside this repo; no name and no words of the page in it. */
-export type HeroFilmShape = "wide" | "upright";
-const heroFilm = (shape: HeroFilmShape, level: number) => {
-  const part = (id: "film" | "rest") => ({ mp4: `${BASE}/hero-film/${shape}-${id}.mp4`, webm: `${BASE}/hero-film/${shape}-${id}.webm`, type: `video/webm; codecs="av01.0.${String(level).padStart(2, "0")}M.08"` });
-  return { film: part("film"), rest: part("rest"), start: `${BASE}/hero-film/${shape}-start.webp`, end: `${BASE}/hero-film/${shape}-end.webp` };
-};
+/** The hero's film (Liam, 23 Dec 2026): his 27-second ad with its music, made in Blender outside this repo (Orbit-ad). These
+ *  files come from draft 9, 960 x 540 at 30 a second, enlarged; the full-quality export replaces them under new names, so no
+ *  browser keeps the draft. */
+const HERO = `${BASE}/hero-film/ad-draft`;
 export const ORBIT_HERO_FILM = {
-  alt: "A Viking ship draws itself in ink. Its dragon turns from a flat drawing into a solid one and becomes a crown on Orbit's head. Orbit says Harold beat William. The answer No, William won is pressed and turns green, the crown slips off and becomes the seal on Magna Carta, and Orbit floats in front of the nobles, smiling.",
-  wide: { ...heroFilm("wide", 9), width: 1920, height: 1080 },
-  upright: { ...heroFilm("upright", 9), width: 1080, height: 1440 },
+  alt: "Orbit's film. Big test coming up? Stop memorizing answers. Do you know why the Romans left Britain? Orbit, a round orange character with small ears, pops out. On a phone they guess first, Orbit draws the reason, Rome called its army home, and then they teach it back to him. The same question returns and the right answer turns green. It ends on Orbit beside his name: your private tutor for the big test.",
+  mp4: `${HERO}.mp4`, webm: `${HERO}.webm`, type: 'video/webm; codecs="av01.0.08M.08,opus"',
+  start: `${HERO}-start.webp`, end: `${HERO}-end.webp`, width: 1920, height: 1080,
 } as const;
 
 /** The hero's composed final frame (the phone on Today, Orbit calm in front of its left edge; on phones on its top edge, by the upper-left corner): the reduced-motion and
