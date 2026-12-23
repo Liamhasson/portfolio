@@ -682,7 +682,7 @@ html[data-over-film] .sh-scrim { opacity: 0; }
 [data-world="orbit"] :is(.why, .journey) .display, [data-world="orbit"] .sy-words { grid-column: 7 / 13; }
 [data-world="orbit"] :is(.why, .journey, .system) .display { font-size: calc(var(--u) * 36); line-height: 1.2; letter-spacing: -.016em; text-wrap: balance; }
 /* the films carry the app's own island, status bar and home bar */
-[data-world="orbit"] .pm:has(video[data-on]) .pm-island, [data-world="orbit"] :is(.jr-own, .cv-class, .cv-path) .pm-island { display: none; }
+[data-world="orbit"] .pm:has(video[data-on]) .pm-island, [data-world="orbit"] :is(.jr-own, .cv-class, .cv-path, .shown, .quiet-first) .pm-island { display: none; }
 /* the sources, on every new block */
 [data-world="orbit"] .jr-side .src { font: 400 max(12px, calc(var(--u) * 12))/1.45 var(--mono); letter-spacing: .02em; color: var(--muted); }
 [data-world="orbit"] .why .src { font-size: max(12px, calc(var(--u) * 12)); letter-spacing: .02em; color: var(--muted); }
@@ -692,11 +692,10 @@ html[data-over-film] .sh-scrim { opacity: 0; }
 
 /* The maths class, right after the hero: the words, and one phone playing it, on the app's bright ground */
 [data-world="orbit"] .shown { --sh-h: min(80svh, calc(var(--u) * 780)); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: calc(var(--u) * 96); padding: calc(var(--u) * 128) calc(var(--u) * 200) calc(var(--u) * 96) calc(var(--u) * 72); color: var(--night); background: radial-gradient(60% 70% at 78% 12%, #ffc98d, transparent), linear-gradient(#fbe7ce, #f7cf9e); }
-[data-world="orbit"] .sh-line { max-width: 11ch; font-size: calc(var(--u) * 84); line-height: 1.02; letter-spacing: -.035em; font-weight: 400; }
+[data-world="orbit"] .sh-line { font-size: calc(var(--u) * 72); line-height: 1.08; letter-spacing: -.035em; font-weight: 400; }
 [data-world="orbit"] .sh-line span { display: block; text-wrap: balance; }
 [data-world="orbit"] .sh-note { margin-top: calc(var(--u) * 32); max-width: 30ch; font-size: max(17px, calc(var(--u) * 21)); line-height: 1.45; text-wrap: pretty; }
 [data-world="orbit"] .shown .scr { width: calc(var(--sh-h) * .478); margin: 0; }
-[data-world="orbit"] .shown .pm-island { display: none; }
 
 /* Problem: the numbers, then the three kinds of app people use today */
 [data-world="orbit"] .why { padding: calc(var(--u) * 150) 0 calc(var(--u) * 60); }
@@ -830,7 +829,9 @@ html[data-over-film] .sh-scrim { opacity: 0; }
 [data-world="orbit"] .drift img { position: absolute; left: var(--x); top: var(--y); width: calc(var(--u) * var(--w) * var(--k, 1)); height: auto; max-width: none; transform: translate(-50%, -50%) translate3d(0, calc(var(--p, 0) * var(--d) * var(--u)), 0) rotate(var(--r)); will-change: transform; }
 /* no edges of its own: the pieces pass over the end of the problem and the start of the solution, behind their words, and
    only the page's own sides cut them (Liam, 22 Dec 2026: "it's like pasted there") */
-[data-world="orbit"] .drift-quiet { z-index: 0; height: calc(var(--u) * 520); background: none; overflow: visible; overflow-x: clip; }
+[data-world="orbit"] .quiet-first { position: relative; z-index: 0; display: grid; place-items: center; padding: calc(var(--u) * 120) 0 calc(var(--u) * 60); background: none; overflow: visible; overflow-x: clip; }
+[data-world="orbit"] .quiet-first .scr { position: relative; width: calc(min(80svh, calc(var(--u) * 780)) * .478); }
+[data-world="orbit"] .drift-quiet { position: absolute; inset: 0; }
 [data-world="orbit"] :is(.why, .journey) { z-index: 1; background: none; }
 [data-world="orbit"] .outcome { position: relative; overflow: hidden; }
 [data-world="orbit"] .outcome .g12 > div > :not(.drift) { max-width: calc(var(--u) * 740); }
@@ -843,7 +844,7 @@ html[data-over-film] .sh-scrim { opacity: 0; }
 @container (max-width: 1099px) {
   [data-world="orbit"] .shown { grid-template-columns: minmax(0, 1fr); justify-items: center; row-gap: calc(var(--u) * 36); padding: calc(var(--u) * 64) calc(var(--u) * 16) calc(var(--u) * 72); }
   [data-world="orbit"] .sh-words { justify-self: start; }
-  [data-world="orbit"] .sh-line { font-size: calc(var(--u) * 46); }
+  [data-world="orbit"] .sh-line { font-size: calc(var(--u) * 36); }
   [data-world="orbit"] .sh-note { margin-top: calc(var(--u) * 16); }
   [data-world="orbit"] .shown .scr { width: min(calc(var(--u) * 300), calc(82svh * .478)); }
   [data-world="orbit"] :is(.why, .system, .journey) { padding: calc(var(--u) * 72) 0 calc(var(--u) * 24); }
@@ -896,7 +897,11 @@ html[data-over-film] .sh-scrim { opacity: 0; }
   [data-world="orbit"] .cv-kept :is(img, video) { border-radius: calc(var(--u) * 22); }
   [data-world="orbit"] .cv-kept figcaption { margin-top: calc(var(--u) * 12); }
   [data-world="orbit"] .drift { --k: .62; }
-  [data-world="orbit"] .drift-quiet { height: calc(var(--u) * 340); }
+  [data-world="orbit"] .quiet-first { padding: calc(var(--u) * 72) 0 calc(var(--u) * 32); }
+  [data-world="orbit"] .quiet-first .scr { width: min(calc(var(--u) * 270), calc(78svh * .478)); }
+  /* beside the phone there's no room for the big ones: only those that fit whole, over and under it */
+  [data-world="orbit"] .drift-quiet img:is(:nth-child(3), :nth-child(4)) { display: none; }
+  [data-world="orbit"] .drift-quiet img:nth-child(5) { left: 24%; top: 96%; }
   [data-world="orbit"] .outcome .g12 > div > :not(.drift) { max-width: none; }
   [data-world="orbit"] .drift-home { position: relative; inset: auto; width: auto; height: calc(var(--u) * 400); margin: calc(var(--u) * 12) calc(var(--u) * -16) 0; }
   [data-world="orbit"] .nxt { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 26); margin-top: calc(var(--u) * 40); }

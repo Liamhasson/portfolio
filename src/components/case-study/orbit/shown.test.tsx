@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import { readFileSync } from "node:fs";
+import { OrbitQuiet, WELCOME_FILM } from "./drift";
 import { OrbitShown, SHOWN_FILM, SHOWN_LINE, SHOWN_NOTE } from "./shown";
 
 describe("The maths class, right after the hero (Liam, 23 Dec 2026)", () => {
@@ -20,5 +21,15 @@ describe("The maths class, right after the hero (Liam, 23 Dec 2026)", () => {
     const mdx = readFileSync("src/content/case-studies/orbit.mdx", "utf8");
     expect(mdx.indexOf("<OrbitShown")).toBeGreaterThan(-1);
     expect(mdx.indexOf("<OrbitShown")).toBeLessThan(mdx.indexOf("<OrbitWhy"));
+  });
+});
+
+describe("The app's first screen, between the problem and the solution (Liam, 23 Dec 2026)", () => {
+  test("one phone playing the opening, among drawings screen readers don't hear", () => {
+    const { container } = render(<OrbitQuiet />);
+    expect(container.querySelectorAll("video")).toHaveLength(1);
+    expect(WELCOME_FILM.alt).toMatch(/Understand it\. Remember it\./);
+    expect(container.querySelector(".drift")!.getAttribute("aria-hidden")).toBe("true");
+    expect(container.querySelector(".jr-still")).toBeTruthy();
   });
 });

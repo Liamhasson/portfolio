@@ -8,9 +8,10 @@ import { AppScreen } from "./app-screen";
  *  stronger than 3 still screens"). One phone plays the SAT maths class: the learner turns the line until each mile adds
  *  $2, Orbit draws why, then asks a question written like the test's. Filmed from the live app (bee070b), opened from Today the
  *  way a learner opens it, at 60 pictures a second. The film starts with the graph drawn, so its first picture says
- *  something where a phone won't autoplay. */
-export const SHOWN_LINE = ["Starts with a taxi fare.", "Ends with a test question."] as const;
-export const SHOWN_NOTE = "An SAT maths class. Orbit draws it. The learner turns the line, then answers.";
+ *  something where a phone won't autoplay. The title is what the film shows, in its order (Liam, 23 Dec 2026: "the text
+ *  and what I see on the screen" must match). */
+export const SHOWN_LINE = ["Turn the line.", "See the slope.", "Answer the question."] as const;
+export const SHOWN_NOTE = "An SAT maths class. Each mile of a taxi ride adds $2, and that's the slope.";
 const BASE = "/case-studies/orbit/shown";
 export const SHOWN_FILM: Media = {
   src: `${BASE}/slope.mp4`, poster: `${BASE}/slope-first.webp`, ...JOURNEY_SCREEN,
@@ -22,7 +23,7 @@ export function OrbitShown() {
   return (
     <section aria-labelledby={id} className="f shown">
       <div className="sh-words">
-        <h2 id={id} className="sh-line"><span>{SHOWN_LINE[0]}</span> <span>{SHOWN_LINE[1]}</span></h2>
+        <h2 id={id} className="sh-line"><span>{SHOWN_LINE[0]}</span> <span>{SHOWN_LINE[1]}</span> <span>{SHOWN_LINE[2]}</span></h2>
         <p className="sh-note">{SHOWN_NOTE}</p>
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element -- a static webp at its own size, lazy; shown only with reduced motion */}
