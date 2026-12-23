@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 
-/* The nav matches what's behind it (Liam, 2026-10-11): it reads the background right under itself as the page scrolls,
+/* The nav matches what's behind it (Liam, 2026-10-11): it reads the ground of the section it is over as the page scrolls,
    and sets html[data-nav-tone] ("light" over a light ground, "dark" over a dark one) and the two colours it draws with:
    --nav-ink (the dark one) and --nav-canvas (the light one). Inside a case study they are that study's own
    (--nav-ink / --nav-canvas on its [data-world]); elsewhere the site's (nav.css :root). Checked at most once a frame. */
@@ -17,12 +17,15 @@ const luminance = ({ r, g, b }: { r: number; g: number; b: number }) => {
   return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
 };
 
-/** The first painted background under a point, skipping the nav itself. */
+/** The page's own ground under a point: the first painted background as wide as the page, skipping the nav itself. What
+    merely passes under the nav (a button, a card, a film, the next study's link) is on the page, not the page, and never recolours it (Liam,
+    2026-12-23: Orbit's orange "Hear Orbit" button turned the bar orange for a moment). */
 function groundAt(x: number, y: number): { color: { r: number; g: number; b: number }; el: Element } | null {
+  const pageWidth = document.documentElement.clientWidth - 1;   // (a pixel for rounding)
   for (const el of document.elementsFromPoint(x, y)) {
-    if (el.closest("[data-nav-chrome]")) continue;
+    if (el.closest("[data-nav-chrome], a, button")) continue;
     const c = parse(getComputedStyle(el).backgroundColor);
-    if (c && c.a > 0.5) return { color: c, el };
+    if (c && c.a > 0.5 && el.getBoundingClientRect().width >= pageWidth) return { color: c, el };
   }
   const body = parse(getComputedStyle(document.body).backgroundColor);
   return body ? { color: body, el: document.body } : null;

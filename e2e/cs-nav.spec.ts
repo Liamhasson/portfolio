@@ -72,3 +72,34 @@ test("the Back button stays put while the page scrolls", async ({ page }) => {
   await page.waitForTimeout(200);
   expect(await top()).toBe(before);
 });
+
+/** The nav keeps one look all the way down a study; it changes only where a chapter as wide as the page has another
+    colour, never for a button, a card or a film passing under it (Liam, 2026-12-23). */
+const CHAPTERS: Record<string, string[]> = {
+  orbit: ["dark"], "marni-came": ["dark"], pulse: ["dark"],
+  eventread: ["light", "dark", "light"], "nordic-logic": ["light", "dark", "light"], cyvore: ["light", "dark", "light", "dark", "light"],
+};
+for (const [slug, chapters] of Object.entries(CHAPTERS)) {
+  test(`${slug}: the nav changes only with the page's own chapters`, async ({ page }) => {
+    await page.route(/\.(mp4|webm)(\?|$)/, (r) => r.abort());   // (the films don't matter here, and decoding them is slow)
+    await page.goto(`/${slug}`);
+    await expect.poll(() => tone(page)).toBe(chapters[0]);
+    const { tones, strays } = await page.evaluate(async () => {
+      const root = document.documentElement, tones: string[] = [], strays = new Set<string>();
+      const pages = new Set([...document.querySelectorAll<HTMLElement>("article.cs, article.cs .f")]
+        .filter((e) => e.getBoundingClientRect().width >= root.clientWidth - 1)
+        .map((e) => getComputedStyle(e).backgroundColor.match(/\d+/g)!.slice(0, 3).join(" ")));
+      for (let y = 0; y < root.scrollHeight - innerHeight; y += 40) {
+        window.scrollTo({ top: y, behavior: "instant" });
+        await new Promise(requestAnimationFrame);
+        await new Promise((r) => setTimeout(r));
+        if (tones.at(-1) !== root.dataset.navTone) tones.push(root.dataset.navTone!);
+        const ground = root.style.getPropertyValue("--nav-ground");
+        if (!pages.has(ground)) strays.add(ground);
+      }
+      return { tones, strays: [...strays] };
+    });
+    expect(strays).toEqual([]);
+    expect(tones).toEqual(chapters);
+  });
+}
