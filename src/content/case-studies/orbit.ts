@@ -2,8 +2,9 @@ import type { CaseStudy } from "@/lib/case-studies/types";
 
 /** The public preview of the app (checked 5 Dec 2026: 200, no login). */
 export const ORBIT_PREVIEW_URL = "https://orbit-git-studio-learning-app-liamhasson-2414s-projects.vercel.app";
-/** Try Orbit opens the first question of the history class, so a visitor is learning at once (Liam, 22 Dec 2026). */
-export const ORBIT_TRY_URL = `${ORBIT_PREVIEW_URL}/?screen=guess`;
+/** Try Orbit opens the app's first screen every time, also for someone who has used Orbit before (Liam, 23 Dec 2026; it was the
+ *  history class's first question). The app keeps nothing from a ?screen= link, so a visitor's own progress is untouched. */
+export const ORBIT_TRY_URL = `${ORBIT_PREVIEW_URL}/?screen=welcome`;
 
 /** Tools: only what the Orbit repo proves (ruling R2, 5 Dec 2026). Liam confirmed 6 Dec 2026: no Figma; "HTML Canvas" so it
  *  can't be read as Canva (the sketches and the character are drawn on the browser's canvas). */

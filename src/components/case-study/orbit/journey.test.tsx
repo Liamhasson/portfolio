@@ -115,8 +115,9 @@ describe("the journey", () => {
 });
 
 describe("the sections round it", () => {
-  test("Try Orbit opens the first question, on the page and at the end", () => {
-    expect(ORBIT_TRY_URL).toMatch(/\?screen=guess$/);
+  test("Try Orbit opens the app's first screen, on the page and at the end", () => {
+    expect(ORBIT_TRY_URL).toMatch(/\?screen=welcome$/);
+    expect(orbit.liveUrl).toBe(ORBIT_TRY_URL);
     expect(orbit.outcome.link?.href).toBe(ORBIT_TRY_URL);
   });
 
