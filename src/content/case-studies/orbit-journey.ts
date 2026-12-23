@@ -68,7 +68,7 @@ export const ORBIT_CLASS_PICTURES = [
   { id: "h02", src: `${BASE}/m-h02.webp`, alt: "AD 410: a Roman eagle over the ships. One line: Rome calls its army home to defend the empire." },
   { id: "h03", src: `${BASE}/m-h03.webp`, alt: "789: a Viking ship with an orange dragon head. One line: Vikings start raiding the separate kingdoms." },
   { id: "h05", src: `${BASE}/m-h05.webp`, alt: "1215: Magna Carta and its orange seal. One line: nobles make King John obey the law." },
-  { id: "notes", src: `${BASE}/m-notes.webp`, alt: "Notes, on the light page: the AD 410 card with its drawing and the longer explanation." },
+  { id: "notes", src: `${BASE}/m-notes-ink.webp`, alt: "Notes, on the light page: the AD 410 card with the same picture as the class and the longer explanation." },
 ] as const;
 /** Challenge 02: the path. */
 export const ORBIT_PATH = { media: clip("path", "Today: scrolling ahead along the path, with Orbit floating beside it. The next step stays orange, and Back to your step brings it to the middle again."), still: `${BASE}/path.webp` } as const;
