@@ -1,73 +1,50 @@
-// Records Orbit's index card: the Outcome's three classes (board, government, sat), each whole in the page's one phone
-// mockup, side by side on Orbit's night, as the case study shows them. Frame-stepped (every video paused and seeked to
-// each frame's time) so the loop is exact: it runs as long as the longest class, and the shorter ones start again inside
-// it with a hard cut, one way, never there and back.
-// Needs the site running (default http://localhost:3123; SITE=... to change it).
-// Usage: node scripts/capture/orbit-card.mjs  -> test-results/work/frames-orbit/f_0001.png ...
-// Then Orbit himself, floating in front of them (Liam, 2026-12-11): node scripts/capture/orbit-card-orbit.mjs, and
-// python3 scripts/capture/orbit-card-compose.py, which puts the two together (its header has the ffmpeg lines).
-import { chromium } from "playwright";
+// Records Orbit's index card (Liam, 2026-12-23: the old one still showed the navy app): Today, the app's first screen and the SAT
+// maths class, each whole in the case study's own phone, on its bright ground. The three films loop on the same length
+// (13.83 s), so the card's loop has no seam. Frame-stepped: each phone shows one numbered still of its film at a time.
+// Needs the site running (SITE, default http://localhost:3123) and FRAMES, a folder with today/, welcome/ and slope/, each the
+// film's pictures at 30 a second (0001.jpg ...): ffmpeg -i film.mp4 -vf fps=30 -q:v 2 FRAMES/today/%04d.jpg
+// Usage: FRAMES=... OUT=... node scripts/capture/orbit-card.mjs   (MAX=1: a test picture), then, in OUT:
+//   ffmpeg -framerate 30 -i f_%04d.png -vf "scale=1280:800:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p" \
+//     -c:v libx264 -preset slow -crf 24 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart -g 60 -an public/work/orbit-app.mp4
+// The poster (orbit-app.jpg) is the first picture. The laptop's screen: blender/lookdev/capture_index.mjs, then desk3d-screen-posters.py and desk3d-half.py.
+import { chromium } from "@playwright/test";
 import fs from "node:fs";
 
-const SITE = process.env.SITE ?? "http://localhost:3123";
-const FPS = 30;
-// where each class starts, in seconds into its own loop (board, government, sat): the government class opens on an empty
-// board, so the card starts it with its first part already drawn
-const START = (process.env.START ?? "0,4,0").split(",").map(Number);
-const dir = "test-results/work/frames-orbit";
-fs.rmSync(dir, { recursive: true, force: true });
-fs.mkdirSync(dir, { recursive: true });
+const SITE = process.env.SITE ?? "http://localhost:3123", { FRAMES, OUT } = process.env;
+if (!FRAMES || !OUT) throw new Error("FRAMES and OUT are needed");
+const LENGTH = 415;
+// where each film is when the card begins: Orbit among everything there is to learn, and the line just turned
+const PHONES = [{ id: "today", w: 292, from: 0 }, { id: "welcome", w: 338, from: 135 }, { id: "slope", w: 292, from: 160 }];
+fs.mkdirSync(OUT, { recursive: true });
 
-const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--autoplay-policy=no-user-gesture-required"] });
+const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
-await page.goto(`${SITE}/orbit`, { waitUntil: "networkidle" });
-const ov = page.locator(".ov");
-await ov.scrollIntoViewIfNeeded();
-await page.waitForFunction(() => document.querySelectorAll(".ov video").length === 3, null, { timeout: 20000 });
-
-// the stage: the three phones alone, centred on the night (the case study's own mockup and styles)
-await page.evaluate(() => {
-  const list = document.querySelector(".ov");
-  const stage = document.createElement("div");
-  stage.className = "ov-stage";
-  stage.dataset.world = "orbit";
-  document.body.appendChild(stage);
-  stage.appendChild(list);
+await page.route("**/__card/**", (r) => r.fulfill({ body: fs.readFileSync(`${FRAMES}/${r.request().url().split("/__card/")[1]}`), contentType: "image/jpeg" }));
+await page.goto(`${SITE}/orbit`, { waitUntil: "load" });
+await page.evaluate((phones) => {
+  const pm = document.querySelector(".quiet-first .pm"), stage = document.createElement("div");
+  stage.className = "card-stage"; stage.dataset.world = "orbit";
+  for (const { id, w } of phones) {
+    const li = document.createElement("div"), p = pm.cloneNode(true), img = new Image();
+    li.style.width = `${w}px`; img.id = `card-${id}`; img.style.cssText = "display:block;width:100%;height:100%";
+    p.querySelectorAll("video, .jr-still, .pm-island").forEach((e) => e.remove()); p.querySelector(".pm-screen").prepend(img);
+    li.append(p); stage.append(li);
+  }
+  document.body.append(stage);
   const css = document.createElement("style");
-  css.textContent = `
-    body > :not(.ov-stage) { display: none !important; }
-    html, body { background: #0d1020 !important; overflow: hidden !important; }
-    .ov-stage { position: fixed; inset: 0; display: grid; place-items: center; background: #0d1020; }
-    .ov-stage .ov { display: flex !important; gap: 64px; margin: 0 !important; padding: 0; list-style: none; align-self: center !important; justify-self: center !important; grid-column: auto !important; grid-row: auto !important; }
-    .ov-stage .ov li { width: 322px; }
-    .ov-stage figcaption { display: none !important; }`;
-  document.head.appendChild(css);
-});
+  css.textContent = `body > :not(.card-stage) { display: none !important; } html, body { overflow: hidden !important; }
+    .card-stage { --u: 1px; position: fixed; inset: 0; display: flex; justify-content: center; align-items: center; gap: 62px;
+      background: radial-gradient(60% 70% at 78% 12%, #ffc98d, transparent), linear-gradient(#fbe7ce, #f7cf9e) !important; }`;
+  document.head.append(css);
+}, PHONES);
 
-// every video ready and paused, then stepped frame by frame
-const durations = await page.evaluate(async () => {
-  const vs = [...document.querySelectorAll(".ov-stage video")];
-  await Promise.all(vs.map((v) => (v.readyState >= 2 ? null : new Promise((r) => { v.addEventListener("loadeddata", r, { once: true }); v.load(); }))));
-  vs.forEach((v) => { v.pause(); v.loop = false; });
-  return vs.map((v) => v.duration);
-});
-if (durations.some((d) => !(d > 1))) throw new Error(`a class did not load: ${durations}`);
-const length = Math.max(...durations);
-const frames = Math.min(Math.round(length * FPS), Number(process.env.MAX ?? Infinity));   // (MAX=1: a test frame)
-console.log("durations", durations.map((d) => d.toFixed(2)), "->", frames, "frames");
-
-for (let i = 0; i < frames; i++) {
-  const t = i / FPS;
-  await page.evaluate(async ([t, start]) => {
-    const vs = [...document.querySelectorAll(".ov-stage video")];
-    await Promise.all(vs.map((v, k) => {
-      // (a hair inside each frame, so a seek never lands on the frame before)
-      const to = Math.min(((t + start[k]) % v.duration) + 0.001, v.duration - 0.001);
-      return new Promise((r) => { v.addEventListener("seeked", r, { once: true }); v.currentTime = to; });
-    }));
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  }, [t, START]);
-  await page.screenshot({ path: `${dir}/f_${String(i + 1).padStart(4, "0")}.png` });
+// (PART=1/4: the first of four parts, so four can run at once)
+const [part, parts] = (process.env.PART ?? "1/1").split("/").map(Number);
+const frames = Math.min(LENGTH, Number(process.env.MAX ?? Infinity));
+for (let i = part - 1; i < frames; i += parts) {
+  await page.evaluate(([set]) => Promise.all(set.map(([id, n]) => { const im = document.getElementById(`card-${id}`); im.src = `/__card/${id}/${String(n).padStart(4, "0")}.jpg`; return im.decode(); })),
+    [PHONES.map(({ id, from }) => [id, ((from + i) % LENGTH) + 1])]);
+  await page.screenshot({ path: `${OUT}/f_${String(i + 1).padStart(4, "0")}.png` });
 }
 await browser.close();
-console.log("wrote", frames, "frames to", dir);
+console.log(`part ${part} of ${parts}: done`);

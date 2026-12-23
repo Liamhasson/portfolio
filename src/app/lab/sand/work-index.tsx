@@ -24,9 +24,9 @@ import { NextPagePull } from "@/components/shell/next-page-pull";
 const CARDS: { n: string; name: string; tags: string[]; line?: string; href?: string; video?: string; poster?: string }[] = [
   // the newest first (Liam, 2026-11-25): Cyvore's website, a full case study since 2026-12-18
   { n: "01", name: "Cyvore", tags: ["Web design", "Brand"], line: "A cybersecurity website made to be remembered.", href: "/cyvore", video: "/work/cyvore-new", poster: "/work/cyvore-new.jpg" },
-  // Orbit second, the first finished study (Liam, 2026-12-05): its card plays three of its classes, each whole in the
-  // case study's phone (scripts/capture/orbit-card.mjs); its line is the case study's own
-  { n: "02", name: "Orbit", tags: ["Mobile app", "Product design"], line: "Every class in Orbit is built on how people really learn.", href: "/orbit", video: "/work/orbit", poster: "/work/orbit.jpg" },
+  // Orbit second, the first finished study (Liam, 2026-12-05): its card plays Today, the app's first screen and the SAT
+  // maths class, each whole in the case study's phone (Liam, 2026-12-23; scripts/capture/orbit-card.mjs); its line is the case study's own
+  { n: "02", name: "Orbit", tags: ["Mobile app", "Product design"], line: "Every class in Orbit is built on how people really learn.", href: "/orbit", video: "/work/orbit-app", poster: "/work/orbit-app.jpg" },
   { n: "03", name: "Nordic Logic", tags: ["B2B website", "Design system"], line: "A launch site for a startup with no clients to point to yet.", href: "/nordic-logic", video: "/work/nordic-logic-home", poster: "/work/nordic-logic-home.jpg" },
   { n: "04", name: "Eventread", tags: ["SaaS web app", "Designer-builder"], line: "The check every booker skips.", href: "/eventread", video: "/work/eventread", poster: "/work/eventread.jpg" },
   { n: "05", name: "Marni Came", tags: ["Brand identity", "Art direction"], line: "A Berlin grunge rock band that kept its mistakes, in sound and in brand.", href: "/marni-came", video: "/work/marni-came-lido", poster: "/work/marni-came-lido.jpg" },

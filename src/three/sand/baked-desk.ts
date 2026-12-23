@@ -580,7 +580,7 @@ function fitScreen(mesh: THREE.Mesh): THREE.Vector3[] {
 
 /** The desk's bake, by name: its files are cached a day under fixed names, so a new bake changes this and every browser
  *  fetches it fresh (Liam's Chrome kept the old desk; 2026-10-15). Change it with every publish of public/lab/desk3d. */
-export const DESK_VERSION = "drive-2026-10-15";
+export const DESK_VERSION = "orbit-card-2026-12-23";
 
 export class BakedDesk {
   readonly group = new THREE.Group();
