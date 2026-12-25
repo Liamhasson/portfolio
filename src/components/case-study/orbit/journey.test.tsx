@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { ORBIT_ANSWERS, ORBIT_BLOCKS, ORBIT_CLASS_FILM, ORBIT_CLASS_PICTURES, ORBIT_JOURNEY, ORBIT_PATH, ORBIT_GLIDE, ORBIT_ROWS, ORBIT_SIZES } from "@/content/case-studies/orbit-journey";
+import { ORBIT_ANSWERS, ORBIT_BLOCKS, ORBIT_CLASS_FILM, ORBIT_CLASS_PICTURES, ORBIT_JOURNEY, ORBIT_PATH, ORBIT_GLIDE, ORBIT_HELP, ORBIT_ROWS, ORBIT_SIZES } from "@/content/case-studies/orbit-journey";
 import { orbit, ORBIT_TRY_URL } from "@/content/case-studies/orbit";
 import { AV1_LEVEL, av1Type } from "@/content/case-studies/orbit-media";
 import { ChallengeList } from "@/components/case-study/challenge-list";
@@ -105,7 +105,7 @@ describe("the journey", () => {
   });
 
   test("every film, picture and cut is on disk", () => {
-    for (const s of [...ORBIT_JOURNEY, ORBIT_CLASS_FILM, ORBIT_PATH]) for (const f of [s.media.src, s.media.src.replace(".mp4", ".webm"), s.media.poster!, s.still]) expect(fs.statSync(pub(f)).size, f).toBeGreaterThan(1000);
+    for (const s of [...ORBIT_JOURNEY, ORBIT_CLASS_FILM, ORBIT_HELP, ORBIT_PATH]) for (const f of [s.media.src, s.media.src.replace(".mp4", ".webm"), s.media.poster!, s.still]) expect(fs.statSync(pub(f)).size, f).toBeGreaterThan(1000);
     for (const i of [...ORBIT_SIZES, ...ORBIT_ANSWERS, ...ORBIT_BLOCKS, ...ORBIT_CLASS_PICTURES, ...ORBIT_ROWS]) expect(fs.existsSync(pub(i.src)), i.src).toBe(true);
     for (const f of [ORBIT_GLIDE.src, ORBIT_GLIDE.src.replace(".mp4", ".webm"), ORBIT_GLIDE.poster]) expect(fs.existsSync(pub(f)), f).toBe(true);
     for (const v of ORBIT_JOURNEY) if (v.voice) expect(fs.statSync(pub(v.voice.src)).size).toBeGreaterThan(1000);
@@ -147,10 +147,10 @@ describe("the sections round it", () => {
     expect(container.querySelector(".known .rev")).toBeNull();
   });
 
-  test("three challenges, each with its visual; the floating pieces are hidden from screen readers", () => {
+  test("four challenges, each with its visual; the floating pieces are hidden from screen readers", () => {
     const { container } = render(<><ChallengeList challenges={orbit.challenges} Extras={OrbitChallengeVisual} /><OrbitNextSteps /></>);
-    expect(container.querySelectorAll(".chs.story > .ch")).toHaveLength(3);
-    for (const v of [".cv-class", ".cv-path", ".cv-kept"]) expect(container.querySelector(v), v).toBeTruthy();
+    expect(container.querySelectorAll(".chs.story > .ch")).toHaveLength(4);
+    for (const v of [".cv-class", ".cv-help", ".cv-path", ".cv-kept"]) expect(container.querySelector(v), v).toBeTruthy();
     expect(container.querySelector(".drift")?.getAttribute("aria-hidden")).toBe("true");
   });
 });

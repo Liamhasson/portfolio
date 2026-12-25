@@ -2,7 +2,7 @@ import type { Media } from "@/lib/case-studies/types";
 
 /** Solution (Liam, 22 Dec 2026, second round): the four solutions of the live page, each the answer to a problem other study
  *  apps have (never one we made ourselves), with the research it rests on. Told in the layout they liked: one phone in the
- *  middle, problem and solution on its left, why and its source on its right. Each is a film of the live app (bee070b), in
+ *  middle, problem and solution on its left, why and its source on its right. Each is a film of the app (bee070b; those named -v2 of 25 Dec 2026), in
  *  the app's own phone view at 402 x 874, 60 pictures a second on a stepped clock, with the learner's fingertip drawn in.
  *  `media.poster` is the film's first picture; `still` is the step's own point, for reduced motion. */
 export type JourneyId = "guess" | "ask" | "practice" | "teach";
@@ -34,10 +34,10 @@ export const ORBIT_JOURNEY: readonly JourneyStep[] = [
     why: "Orbit draws the next moment, then asks about the one before. They have to remember it, not repeat it.",
     // Pan & Rickard (2018): being tested carries over to new questions (d = 0.40), 192 effects
     research: { line: "Practice helps on new questions too.", source: "Pan & Rickard 2018 · meta-analysis, 192 effects", href: "https://doi.org/10.1037/bul0000151" },
-    media: clip("ask", "The army leaves in AD 410: the drawing appears as one line is typed under it. Next brings a question about the moment before, how much of Britain Rome took, and the right answer turns green."),
-    still: `${BASE}/ask.webp`,
+    media: clip("ask-v2", "The army leaves in AD 410: the drawing appears as one line is typed under it. Next brings a question about the moment before, how much of Britain Rome took, and the right answer turns green."),
+    still: `${BASE}/ask-v2.webp`,
     // the recordings the app itself plays, put where the app said them while this film was made. Only this class has them.
-    voice: { src: `${BASE}/ask-voice.mp3`, line: "In the UK history class Orbit also says each moment out loud, as a full sentence, so it makes sense with your eyes closed." },
+    voice: { src: `${BASE}/ask-v2-voice.mp3`, line: "In the UK history class Orbit also says each moment out loud, as a full sentence, so it makes sense with your eyes closed." },
   },
   {
     id: "practice", k: "Practice",
@@ -46,8 +46,8 @@ export const ORBIT_JOURNEY: readonly JourneyStep[] = [
     why: "Orbit starts the sentence and they finish it with the reason. Choosing an ending keeps it to one thumb.",
     // Bisra et al. (2018): explaining it yourself beats being given the explanation (g = .35), and beats no explanation (g = .55 over all 69)
     research: { line: "Explaining it yourself helps more than having it explained.", source: "Bisra et al. 2018 · meta-analysis, 69 effects", href: "https://doi.org/10.1007/s10648-018-9434-x" },
-    media: clip("practice", "Finish the thought: Rome needed its soldiers to defend the rest of the empire, so. A wrong ending gets a hint, and the right one is typed into the sentence in green."),
-    still: `${BASE}/practice.webp`,
+    media: clip("practice-v2", "Finish the thought: Rome needed its soldiers to defend the rest of the empire, so. A wrong ending gets a hint, and the right one is typed into the sentence in green, with Orbit's reason beside it."),
+    still: `${BASE}/practice-v2.webp`,
   },
   {
     id: "teach", k: "After the class",
@@ -62,17 +62,20 @@ export const ORBIT_JOURNEY: readonly JourneyStep[] = [
 ];
 export const RESEARCH_NOTE = "Research on learning, not a test of Orbit.";
 
-/** Challenge 01: the class, whole screens of the app, and the same moment in Notes. The middle one is the film. */
+/** Challenge 01: whole screens of the app, one from each test round the film in the middle (Liam, 25 Dec 2026: only UK history
+ *  showed), and a moment of the class in Notes. */
 export const ORBIT_CLASS_FILM = { media: clip("class", "A class: the years count up to 1066, the battle of Hastings draws itself in ink while one line is typed under it, King Harold's crown falls, and Next brings a question."), still: `${BASE}/class.webp` } as const;
 export const ORBIT_CLASS_PICTURES = [
-  { id: "h02", src: `${BASE}/m-h02.webp`, alt: "AD 410: a Roman eagle over the ships. One line: Rome calls its army home to defend the empire." },
   { id: "h03", src: `${BASE}/m-h03.webp`, alt: "789: a Viking ship with an orange dragon head. One line: Vikings start raiding the separate kingdoms." },
-  { id: "h05", src: `${BASE}/m-h05.webp`, alt: "1215: Magna Carta and its orange seal. One line: nobles make King John obey the law." },
+  { id: "us", src: `${BASE}/m-us-congress.webp`, alt: "The US citizenship test. Congress: the Capitol over two groups of people and one orange page of law. One line: it has two halves, the Senate and the House. Both must agree." },
+  { id: "sat", src: `${BASE}/m-sat-curve.webp`, alt: "The SAT: a rocket's height drawn as a curve, with an orange point where it turns. One line: it climbs for 1 more second. Then it turns." },
   { id: "notes", src: `${BASE}/m-notes-ink.webp`, alt: "Notes, on the light page: the AD 410 card with the same picture as the class and the longer explanation." },
 ] as const;
-/** Challenge 02: the path. */
-export const ORBIT_PATH = { media: clip("path", "Today: scrolling ahead along the path, with Orbit floating beside it. The next step stays orange, and Back to your step brings it to the middle again."), still: `${BASE}/path.webp` } as const;
-/** Challenge 03 (Liam, 22 Dec 2026: "AI breaking the design system ... making Orbit's movement not natural"): one row on
+/** Challenge 02: the help that stops one step before the answer. */
+export const ORBIT_HELP = { media: clip("help", "An SAT question: how high is the kite now? They open the formula, sine = height ÷ string. On the calculator they use 20 and 0.6 from the drawing, it shows 12, and they answer 12 m, which turns green."), still: `${BASE}/help.webp` } as const;
+/** Challenge 03: the path. */
+export const ORBIT_PATH = { media: clip("path-v2", "Today: scrolling ahead along the path, with Orbit floating beside it. The next step stays orange, and Back to your step brings it to the middle again."), still: `${BASE}/path-v2.webp` } as const;
+/** Challenge 04 (Liam, 22 Dec 2026: "AI breaking the design system ... making Orbit's movement not natural"): one row on
  *  two screens that used to be drawn differently (the design system's audit, 21 Dec), and Orbit moving by his lab's rules
  *  (docs/ORBIT.md rule 3, held by tests/sphere-follow.test.js), filmed from the app's own engine
  *  (the rings he rests in turn at nearly their own speed, so that the 11 seconds loop without a seam). */

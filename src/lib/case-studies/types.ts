@@ -114,6 +114,8 @@ export interface CaseStudy {
   peek: Media;
   /** One challenge is enough: the others are told where they happened (Cyvore, Liam, 18 Dec 2026). */
   oneChallenge?: true;
+  /** A study's own most challenges, when Liam has chosen more than 3 (Orbit, 25 Dec 2026: 4). */
+  challengeCap?: number;
   /** A study's own screen cap, when Liam has chosen to let it run longer than SCREEN_CAP. */
   screenCap?: number;
   /** Screens per block at 1440×900 (spec §2). */

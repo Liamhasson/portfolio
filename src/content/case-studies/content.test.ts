@@ -45,8 +45,9 @@ describe("case-study content", () => {
     const total = Object.values(orbit.budget).reduce((a, n) => a + n, 0);
     expect(orbit.screenCap).toBe(16);
     expect(total).toBeLessThanOrEqual(orbit.screenCap!);
-    // 22 Dec 2026, second round: three, each one other teams have too
-    expect(orbit.challenges.map((c) => c.kind)).toEqual(["design", "design", "engineering"]);
+    // each one other teams have too; the fourth by Liam's call (25 Dec 2026)
+    expect(orbit.challenges.map((c) => c.kind)).toEqual(["design", "design", "design", "engineering"]);
+    expect(orbit.challengeCap).toBe(4);
     const text = JSON.stringify(orbit);
     expect(text).toContain("No real users yet.");
     expect(text).not.toMatch(/\d+%/);

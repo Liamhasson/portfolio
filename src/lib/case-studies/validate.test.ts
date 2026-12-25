@@ -41,6 +41,10 @@ describe("validateCaseStudy", () => {
     );
   });
 
+  test("a study can have its own most challenges", () => {
+    expect(validateCaseStudy({ ...base, challenges: [design, design, design, engineering], challengeCap: 4 })).toEqual([]);
+  });
+
   test("exactly 3 challenges is valid", () => {
     expect(validateCaseStudy({ ...base, challenges: [design, design, engineering] })).toEqual([]);
   });

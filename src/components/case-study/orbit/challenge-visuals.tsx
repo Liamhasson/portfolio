@@ -1,12 +1,13 @@
 import { LazyVideo } from "@/components/case-study/lazy-video";
 import { AV1_LEVEL, av1Type } from "@/content/case-studies/orbit-media";
-import { JOURNEY_SCREEN, ORBIT_CLASS_FILM, ORBIT_CLASS_PICTURES, ORBIT_GLIDE, ORBIT_KEPT, ORBIT_PATH, ORBIT_ROWS } from "@/content/case-studies/orbit-journey";
+import { JOURNEY_SCREEN, ORBIT_CLASS_FILM, ORBIT_CLASS_PICTURES, ORBIT_GLIDE, ORBIT_HELP, ORBIT_KEPT, ORBIT_PATH, ORBIT_ROWS } from "@/content/case-studies/orbit-journey";
 import { AppScreen } from "./app-screen";
 import { PhoneMock } from "./phone-mock";
 
 /** Each challenge's own visual (Liam, 22 Dec 2026: "some visual to balance the text"), the final app only.
  *  01: the class as it runs, one picture and one line a screen, with the longer explanation in Notes at the end.
- *  02: the path, on one large phone. 03: one row on two screens, and Orbit moving by his lab's rules. */
+ *  02: the formula and the calculator. 03: the path. Each on one large phone. 04: one row on two screens, and Orbit moving by
+ *  his lab's rules. */
 const Picture = ({ src, alt }: { src: string; alt: string }) => (
   <PhoneMock fit="full" screen={JOURNEY_SCREEN}>
     {/* eslint-disable-next-line @next/next/no-img-element -- a static webp at its own size, lazy, like the board's pictures */}
@@ -23,7 +24,7 @@ function ClassRow() {
   const [a, b, c, notes] = ORBIT_CLASS_PICTURES;
   return (
     // on a phone the row is swiped, so it takes the keyboard too
-    <div className="cv-class" role="group" aria-label="Five screens of the UK history class" tabIndex={0}>
+    <div className="cv-class" role="group" aria-label="Five screens, from classes for all three tests" tabIndex={0}>
       <Picture src={a.src} alt={a.alt} />
       <Picture src={b.src} alt={b.alt} />
       <AppScreen m={ORBIT_CLASS_FILM.media} fit="full" level={AV1_LEVEL.journey} still={<Still src={ORBIT_CLASS_FILM.still} />} />
@@ -33,10 +34,10 @@ function ClassRow() {
   );
 }
 
-function PathPhone() {
+function OnePhone({ of, className }: { of: typeof ORBIT_HELP | typeof ORBIT_PATH; className: string }) {
   return (
-    <div className="cv-path">
-      <AppScreen m={ORBIT_PATH.media} fit="full" level={AV1_LEVEL.journey} still={<Still src={ORBIT_PATH.still} />} />
+    <div className={`cv-one ${className}`}>
+      <AppScreen m={of.media} fit="full" level={AV1_LEVEL.journey} still={<Still src={of.still} />} />
     </div>
   );
 }
@@ -62,5 +63,5 @@ function Kept() {
 }
 
 export function OrbitChallengeVisual({ index }: { index: number }) {
-  return index === 0 ? <ClassRow /> : index === 1 ? <PathPhone /> : <Kept />;
+  return index === 0 ? <ClassRow /> : index === 1 ? <OnePhone of={ORBIT_HELP} className="cv-help" /> : index === 2 ? <OnePhone of={ORBIT_PATH} className="cv-path" /> : <Kept />;
 }

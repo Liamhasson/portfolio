@@ -4,7 +4,7 @@ import { Drift, HOME } from "./drift";
  *  "Don't invent metrics, users, quotes or results"): what works, and what comes first with real learners. Beside them,
  *  pieces of the app's home screen float among its drawings. */
 export const NEXT_STEPS = [
-  { t: "What works", b: "Five classes across two tests, from the first tap to practice, built for a phone." },
+  { t: "What works", b: "46 classes across three tests: Life in the UK, US citizenship and the SAT. All built for a phone." },
   { t: "What I'd measure first", b: "Whether learners get a reworded question right a few days later. That's the promise. Then, how many finish their first class and come back the next day." },
 ] as const;
 
