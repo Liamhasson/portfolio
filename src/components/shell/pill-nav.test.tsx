@@ -47,14 +47,17 @@ describe("PillNav", () => {
     for (const name of ["Projects", "About", "Contact"]) expect(screen.getByRole("link", { name })).not.toHaveAttribute("aria-current");
   });
 
-  test("on a case study a scrim in the page's own colour sits behind the nav, so text scrolling under it never collides with it; not over the story's sand (Liam, 2026-10-13)", () => {
+  test("on a case study the nav has glass and no band behind it; the story turns its own on, and one page's never outlives it (Liam, 2026-12-26)", () => {
+    const glass = () => document.documentElement.hasAttribute("data-nav-glass");
     pathname.mockReturnValue("/eventread");
     const { container, unmount } = render(<PillNav />);
-    expect(container.querySelector(".sh-scrim")).not.toBeNull();
+    expect(glass()).toBe(true);
+    expect(container.querySelector(".sh-scrim")).toBeNull();
     unmount();
+    expect(glass()).toBe(false);
     pathname.mockReturnValue("/");
-    const home = render(<PillNav />);
-    expect(home.container.querySelector(".sh-scrim")).toBeNull();
+    render(<PillNav />);
+    expect(glass()).toBe(false);
   });
 
   test("tracks the home sections and re-subscribes per page", () => {

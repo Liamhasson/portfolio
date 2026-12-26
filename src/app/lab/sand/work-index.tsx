@@ -224,7 +224,7 @@ export function WorkIndex({ bind, end }: { bind: (h: WorkIndexHandle) => void; e
       },
       interactive(which) {
         mode = which;
-        setNavGlass(which !== "none");   // (the cards are the page now: they scroll under the nav)
+        setNavGlass("projects", which !== "none");   // (the cards are the page now: they scroll under the nav)
         if (box.current) box.current.style.pointerEvents = which === "wide" ? "auto" : "none";
         if (listEl.current) listEl.current.style.pointerEvents = which === "list" ? "auto" : "none";
       },
@@ -242,7 +242,7 @@ export function WorkIndex({ bind, end }: { bind: (h: WorkIndexHandle) => void; e
         if (page) page.scrollTop = mode === "wide" ? px / restScale() : 0;
       },
     });
-    return () => { window.removeEventListener("resize", apply); setNavGlass(false); };
+    return () => { window.removeEventListener("resize", apply); setNavGlass("projects", false); };
   }, [bind]);
 
   return (
@@ -281,9 +281,9 @@ export function WorkList() {
   useEffect(() => {
     if (!ref.current || typeof IntersectionObserver === "undefined") return;
     // the nav's glass while the list is under it (a thin line near the top of the view)
-    const seen = new IntersectionObserver((e) => setNavGlass(e[e.length - 1].isIntersecting), { rootMargin: "-8% 0px -90% 0px" });
+    const seen = new IntersectionObserver((e) => setNavGlass("projects", e[e.length - 1].isIntersecting), { rootMargin: "-8% 0px -90% 0px" });
     seen.observe(ref.current);
-    return () => { seen.disconnect(); setNavGlass(false); };
+    return () => { seen.disconnect(); setNavGlass("projects", false); };
   }, []);
   return (
     <>

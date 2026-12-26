@@ -41,14 +41,12 @@ export function OrbitHeroFilm() {
     let seen: IntersectionObserver | undefined;
     if (typeof IntersectionObserver !== "undefined") {
       seen = new IntersectionObserver(([e]) => {
-        // the menu's backing is the page's brown: it waits until the film goes under the menu (orbit.css)
-        document.documentElement.toggleAttribute("data-over-film", e.intersectionRatio >= 0.99);
         if (e.intersectionRatio < 0.15) v.pause();
         else if (!hold.current && v.paused && v.getAttribute("src")) play();
-      }, { threshold: [0, 0.15, 0.99] });
+      }, { threshold: [0, 0.15] });
       seen.observe(box.current!);
     }
-    return () => { seen?.disconnect(); document.documentElement.removeAttribute("data-over-film"); v.pause(); };
+    return () => { seen?.disconnect(); v.pause(); };
   }, [play, refuse]);
 
   const again = () => { load(); film.current!.currentTime = 0; play(); };

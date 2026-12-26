@@ -77,8 +77,6 @@
 [data-world="orbit"] .hf-sound { padding: 0 18px 0 14px; }
 [data-world="orbit"] .hf-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 [data-world="orbit"] .hf-btn:focus-visible { outline: 2px solid var(--being); outline-offset: 3px; }
-.sh-scrim { transition: opacity .25s ease-out; }
-html[data-over-film] .sh-scrim { opacity: 0; }
 @media (hover: hover) { [data-world="orbit"] .hf-btn:hover { background: #3a1c0e; } }
 @container (min-width: 1100px) {
   [data-world="orbit"] .hero:has(.hf) { --top: 108px; --words: calc(var(--u) * 132); --film-w: min(calc(100cqw - var(--u) * 144), calc((clamp(620px, 100svh, 72cqw) - var(--top) - var(--words)) * 16 / 9)); --side: calc((100cqw - var(--film-w)) / 2); height: calc(var(--top) + var(--film-w) * 9 / 16 + var(--words)); }

@@ -113,6 +113,7 @@ html[data-nav-tone="light"] .sh-name:hover { opacity: .7; }
   .sh-burger {
     position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px;
     background: rgba(20, 16, 15, .72); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); cursor: pointer; z-index: 2;
+    transition: background-color 320ms var(--nav-settle), box-shadow 320ms var(--nav-settle);
     -webkit-tap-highlight-color: transparent;
   }
   html[data-nav-tone="light"] .sh-burger:not(.is-open) { background: rgba(255, 255, 255, .72); box-shadow: inset 0 0 0 1px rgba(26, 26, 46, .2); }
@@ -143,42 +144,34 @@ html[data-nav-tone="light"] .sh-name:hover { opacity: .7; }
 html[data-menu-open] { overflow: hidden; }
 .sh-menu { overscroll-behavior: contain; }
 
-/* a case study's scrim behind the nav (pill-nav.tsx): the page's own colour under the nav band, fading out below it, so
-   text scrolling under the name and the pills never collides with them. A flat colour, no glow. Solid, so what passes
-   under it never tints it, and at a new chapter it fades to that chapter's colour along with the pills (Liam,
-   2026-12-23: the nav looks the same all the way down). */
-.sh-scrim { position: fixed; left: 0; right: 0; top: 0; height: calc(clamp(12px, 3.6vw, 48px) + 64px); z-index: 40; pointer-events: none;
-  background-color: transparent; transition: background-color 320ms var(--nav-settle);
-  /* solid through the nav's own band (its top + the pills' height), fading out over the last 20px */
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent 100%); mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent 100%); }
-/* (no colour until the nav has read the page's: never a dark band over a light page while it loads) */
-html[data-nav-tone] .sh-scrim { background-color: rgb(var(--nav-ground)); }
-@media (prefers-reduced-motion: reduce) { .sh-scrim { transition: none; } }
-
-/* over the project cards (html[data-nav-glass], src/lib/nav-glass.ts): each resting pill, the burger and the name on dark
-   blurred glass, one look over every card (Liam, 2026-12-26). Dark enough by itself for 4.5:1 on a white card; the blur
-   only quiets what passes behind. */
+/* over the project cards and on the case studies (html[data-nav-glass], src/lib/nav-glass.ts): each resting pill, the
+   burger and the name on blurred glass, with nothing behind the bar itself (Liam, 2026-12-26). The glass is the page's
+   own ground, so it changes only with a study's chapters (nav-tone.ts), never for what passes under it. Opaque enough by
+   itself for 4.5:1 over anything, black or white; the blur only quiets what passes behind. */
 .sh-name::before {
   content: ""; position: absolute; z-index: -1; inset: 0 auto 0 -16px; border-radius: 999px; opacity: 0; pointer-events: none;
   /* around the letters it shows, LIAM HASSON, not the empty slots after them */
   width: calc(var(--nm) * (1ch + var(--ls)) - var(--ls) + 32px);
-  transition: opacity 320ms var(--nav-settle);
+  transition: opacity 320ms var(--nav-settle), background-color 320ms var(--nav-settle), box-shadow 320ms var(--nav-settle);
 }
-html[data-nav-glass] .sh-name { color: var(--nav-canvas); }
-html[data-nav-glass] .sh-name::before { opacity: 1; }
-html[data-nav-glass] :is(.sh-pill:not(.is-active), .sh-burger:not(.is-open)),
-html[data-nav-glass] .sh-name::before {
-  background-color: rgba(10, 10, 11, .66); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18);
+@media (max-width: 480px) { .sh-name::before { left: -10px; width: calc(var(--nm) * (1ch + var(--ls)) - var(--ls) + 20px); } }
+/* (nothing until the nav has read the page's colour: never dark glass on a light page while it loads) */
+html[data-nav-tone][data-nav-glass] { --glass: rgb(var(--nav-ground) / .72); --glass-rim: rgba(255, 255, 255, .18); --glass-text: var(--nav-canvas); }
+html[data-nav-tone="light"][data-nav-glass] { --glass-rim: rgba(26, 26, 46, .18); --glass-text: var(--nav-ink); }
+html[data-nav-tone][data-nav-glass] .sh-name { color: var(--glass-text); opacity: 1; }
+html[data-nav-tone][data-nav-glass] .sh-name::before { opacity: 1; }
+html[data-nav-tone][data-nav-glass] :is(.sh-pill:not(.is-active), .sh-burger:not(.is-open)),
+html[data-nav-tone][data-nav-glass] .sh-name::before {
+  background-color: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-rim);
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
 }
-/* (the filled pill's edge holds on a white card) */
-html[data-nav-glass] .sh-pill.is-active { box-shadow: 0 0 0 1px rgba(10, 10, 11, .22); }
-html[data-nav-glass] .sh-name:focus-visible::before { outline: 2px solid var(--nav-canvas); outline-offset: 3px; }
-@media (max-width: 480px) { .sh-name::before { left: -10px; width: calc(var(--nm) * (1ch + var(--ls)) - var(--ls) + 20px); } }
-/* (the phone menu has its own ground) */
-html[data-menu-open][data-nav-glass] .sh-name::before { opacity: 0; }
+/* (the filled pills' edges hold on a card of their own colour) */
+html[data-nav-tone][data-nav-glass] :is(.sh-pill.is-active, .sh-back) { box-shadow: 0 0 0 1px rgb(var(--nav-ground) / .3); }
+html[data-nav-tone][data-nav-glass] .sh-name:focus-visible::before { outline: 2px solid var(--glass-text); outline-offset: 3px; }
+/* (the phone menu has its own ground, always dark) */
+html[data-menu-open][data-nav-tone][data-nav-glass] .sh-name { color: #f4efe9; }
+html[data-menu-open][data-nav-tone][data-nav-glass] .sh-name::before { opacity: 0; }
 @media (prefers-reduced-transparency: reduce) {
-  html[data-nav-glass] :is(.sh-pill:not(.is-active), .sh-burger:not(.is-open)), html[data-nav-glass] .sh-name::before {
-    background-color: #0a0a0b; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html[data-nav-tone][data-nav-glass] { --glass: rgb(var(--nav-ground)); }
 }
 @media (prefers-reduced-motion: reduce) { .sh-name::before { transition: none; } }

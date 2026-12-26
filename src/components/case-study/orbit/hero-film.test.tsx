@@ -52,8 +52,8 @@ describe("OrbitHeroFilm", () => {
   test("off the screen it stops, and a reader's own pause survives the way back", async () => {
     const { container } = render(<OrbitHeroFilm />); await flush();
     Object.defineProperty(filmOf(container), "paused", { value: true, configurable: true });
-    act(() => seen(true)); expect(document.documentElement).toHaveAttribute("data-over-film");
-    pause.mockClear(); act(() => seen(false)); expect(pause).toHaveBeenCalled(); expect(document.documentElement).not.toHaveAttribute("data-over-film");
+    act(() => seen(true));
+    pause.mockClear(); act(() => seen(false)); expect(pause).toHaveBeenCalled();
     play.mockClear(); act(() => seen(true)); expect(play).toHaveBeenCalledTimes(1);
     fireEvent.click(button("Pause the film"));
     act(() => seen(false)); play.mockClear(); act(() => seen(true)); expect(play).not.toHaveBeenCalled();

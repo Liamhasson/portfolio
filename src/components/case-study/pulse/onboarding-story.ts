@@ -28,7 +28,7 @@ const WEIGHTS = [1, 1.6, 1.6, 1, 1, 1, 1.4, 1.4, 1, 1, 1, 1];
 const STARTS = WEIGHTS.map((_, i) => WEIGHTS.slice(0, i).reduce((a, b) => a + b, 0));
 const TOTAL = STARTS[SCREENS - 1] + WEIGHTS[SCREENS - 1];
 /** The site's fixed pill nav ends about here (src/components/shell/pill-nav.tsx); a pinned story starts below it. */
-const NAV_CLEAR = 116;   // (below the nav's scrim: nav.css .sh-scrim, 112px at most)
+const NAV_CLEAR = 116;   // (below the nav: its pills end 92px down at most)
 
 export const stageOf = (beat: number) => STAGES.findIndex((s) => beat >= s.from && beat <= s.to);
 

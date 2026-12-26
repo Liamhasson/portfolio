@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { holdScroll } from "@/lib/smooth-scroll";
 import { useActiveSection } from "@/hooks/use-active-section";
 import { PAGES, isBandSite } from "@/lib/site";
+import { setNavGlass } from "@/lib/nav-glass";
 import { STORY_HREF, STORY_PATH } from "@/lib/story";
 import { bindLight } from "./nav-light";
 import { useNavTone } from "./nav-tone";
@@ -35,6 +36,11 @@ export function PillNav() {
   const navRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   useNavTone(navRef, pathname);
+  // on a case study the pills and the name sit on glass, all the way down, with no band behind them (Liam, 2026-12-26)
+  useEffect(() => {
+    setNavGlass("study", isStudy);
+    return () => setNavGlass("study", false);
+  }, [isStudy]);
 
   // phones: the burger and its full-screen menu (Liam, 2026-10-12; nav.css shows one or the other by width)
   // (open on the page it was opened on: a new page is closed by itself)
@@ -101,10 +107,6 @@ export function PillNav() {
 
   if (isBandSite(pathname)) return null;
   return (
-    <>
-    {/* on a case study, a scrim in the page's own colour behind the nav: text scrolling under it never collides with
-        it (Liam, 2026-10-13); not over the story's sand. Nav chrome, so the tone sampler reads past it (nav-tone.ts) */}
-    {isStudy && <div aria-hidden data-nav-chrome="" className="sh-scrim" />}
     <nav
       ref={navRef}
       aria-label="Primary"
@@ -156,6 +158,5 @@ export function PillNav() {
         </div>
       )}
     </nav>
-    </>
   );
 }
