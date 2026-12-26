@@ -18,6 +18,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { matrix3d, type Pt } from "@/three/sand/homography";
 import { holdLoop, loopVideo } from "@/three/sand/card-loops";
 import { NextPagePull } from "@/components/shell/next-page-pull";
+import { setNavGlass } from "@/lib/nav-glass";
 
 /** The projects (copy and tags from the approved plan and the current portfolio). Each opens its case study and plays a
  *  loop of the product in use (Nordic Logic live since 2026-10-13: its hero film landing on the portal). */
@@ -223,6 +224,7 @@ export function WorkIndex({ bind, end }: { bind: (h: WorkIndexHandle) => void; e
       },
       interactive(which) {
         mode = which;
+        setNavGlass(which !== "none");   // (the cards are the page now: they scroll under the nav)
         if (box.current) box.current.style.pointerEvents = which === "wide" ? "auto" : "none";
         if (listEl.current) listEl.current.style.pointerEvents = which === "list" ? "auto" : "none";
       },
@@ -240,7 +242,7 @@ export function WorkIndex({ bind, end }: { bind: (h: WorkIndexHandle) => void; e
         if (page) page.scrollTop = mode === "wide" ? px / restScale() : 0;
       },
     });
-    return () => window.removeEventListener("resize", apply);
+    return () => { window.removeEventListener("resize", apply); setNavGlass(false); };
   }, [bind]);
 
   return (
@@ -275,10 +277,18 @@ export function WorkIndex({ bind, end }: { bind: (h: WorkIndexHandle) => void; e
 /** Without WebGL (or after a scene error) the story has no index to fly into: the same cards as a plain page, still with
  *  the pull on to About (pre-launch audit, 2026-10-12). The stills don't play. */
 export function WorkList() {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!ref.current || typeof IntersectionObserver === "undefined") return;
+    // the nav's glass while the list is under it (a thin line near the top of the view)
+    const seen = new IntersectionObserver((e) => setNavGlass(e[e.length - 1].isIntersecting), { rootMargin: "-8% 0px -90% 0px" });
+    seen.observe(ref.current);
+    return () => { seen.disconnect(); setNavGlass(false); };
+  }, []);
   return (
     <>
       <style>{CSS}</style>
-      <section className="wl wl-static" aria-label="Selected work">
+      <section ref={ref} className="wl wl-static" aria-label="Selected work">
         <h2 className="title">Selected work</h2>
         <Cards playing={false} />
         <NextPagePull href="/about" label="About" line="Keep scrolling" className="np-index np-index-list" />

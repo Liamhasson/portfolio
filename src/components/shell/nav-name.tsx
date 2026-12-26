@@ -44,7 +44,7 @@ export function NavName() {
     ref, "aria-label": "Liam Hasson, back to the start", "data-nav-chrome": "",
     // level with the pills (pill-nav.tsx), mirrored from the left edge
     className: "sh-name sh-enter fixed left-[4.9vw] top-[clamp(12px,3.6vw,48px)] z-50",
-    style: { "--i": 0 } as React.CSSProperties,
+    style: { "--i": 0, "--nm": NAME.to.length } as React.CSSProperties,
   };
   if (isBandSite(pathname)) return null;
   return isStory ? (
