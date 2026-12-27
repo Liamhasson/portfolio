@@ -1,15 +1,16 @@
 import type { Media } from "@/lib/case-studies/types";
 
 /** Solution (Liam, 22 Dec 2026, second round): the four solutions of the live page, each the answer to a problem other study
- *  apps have (never one we made ourselves), with the research it rests on. Told in the layout they liked: one phone in the
- *  middle, problem and solution on its left, why and its source on its right. Each is a film of the app (bee070b; those named -v2 of 25 Dec 2026), in
+ *  apps have (never one we made ourselves), with the research it rests on. The two stronger ones, the exercise and the help
+ *  after two wrong answers, took the places of the guess and of Finish the thought (Liam, 27 Dec 2026). Told in the layout they liked: one phone in the
+ *  middle, problem and solution on its left, why and its source on its right. Each is a film of the app (bee070b; -v2 of 25 Dec 2026; benches and another at c8bf6e6), in
  *  the app's own phone view at 402 x 874, 60 pictures a second on a stepped clock, with the learner's fingertip drawn in.
  *  `media.poster` is the film's first picture; `still` is the step's own point, for reduced motion. */
-export type JourneyId = "guess" | "ask" | "practice" | "teach";
+export type JourneyId = "ask" | "benches" | "another" | "teach";
 export type Research = { line: string; source: string; href: string };
 export type JourneyStep = { id: JourneyId; k: string; decision: string; problem: string; why: string; research: Research; media: Media; still: string; voice?: Voice; bars: Bars };
 /** The phone's clock and bars are in the film itself. While its screen slides they have to stay: `patch` covers the film's own,
- *  and `ink` is the same ones apart, in the film's colour (the app's own drawing of them, js/device.js). */
+ *  and `ink` is the same ones apart (the app's own drawing of them, js/device.js; light, as all four films are of dark screens). */
 export type Bars = { patch: string; ink: string };
 /** Orbit's own voice over a step's film: both begin together. */
 export type Voice = { src: string; line: string };
@@ -17,41 +18,41 @@ export type Voice = { src: string; line: string };
 const BASE = "/case-studies/orbit/journey";
 /** The phone's whole glass, status bar and home bar drawn by the app's own phone view. */
 export const JOURNEY_SCREEN = { width: 804, height: 1748 } as const;
-const bars = (id: string, ink: "light" | "dark"): Bars => ({ patch: `${BASE}/bars/${id}.webp`, ink: `${BASE}/bars/${ink}.webp` });
+const bars = (id: string): Bars => ({ patch: `${BASE}/bars/${id}.webp`, ink: `${BASE}/bars/light.webp` });
 const clip = (id: string, alt: string): Media => ({ src: `${BASE}/${id}.mp4`, poster: `${BASE}/${id}-first.webp`, alt, ...JOURNEY_SCREEN });
 
 export const ORBIT_JOURNEY: readonly JourneyStep[] = [
-  {
-    id: "guess", k: "Before the class",
-    decision: "A guess before the class.",
-    problem: "People learn the answers by heart.",
-    why: "They guess the reason first. Then the class answers a question they already have.",
-    // St. Hilaire, Chan & Ahn (2024), the prequestion effect: 97 effects
-    research: { line: "Guessing first helps them remember: about 3× more than only reading the question.", source: "St. Hilaire, Chan & Ahn 2024 · meta-analysis, 97 effects", href: "https://doi.org/10.3758/s13423-023-02353-8" },
-    media: clip("guess", "Before the class, Orbit asks why the Romans left. They pick Boudicca's revolt, Orbit says hold on to that, and the years start counting."),
-    still: `${BASE}/guess.webp`, bars: bars("guess", "light"),
-  },
   {
     id: "ask", k: "In the class",
     decision: "A question, one step later.",
     problem: "Test day brings questions they haven't seen.",
     why: "Orbit draws the next moment, then asks about the one before. They have to remember it, not repeat it.",
     // Pan & Rickard (2018): being tested carries over to new questions (d = 0.40), 192 effects
-    research: { line: "Practice helps on new questions too.", source: "Pan & Rickard 2018 · meta-analysis, 192 effects", href: "https://doi.org/10.1037/bul0000151" },
+    research: { line: "Practice helps on new questions too.", source: "Pan & Rickard 2018 · meta-analysis, 192\u00a0effects", href: "https://doi.org/10.1037/bul0000151" },
     media: clip("ask-v2", "The army leaves in AD 410: the drawing appears as one line is typed under it. Next brings a question about the moment before, how much of Britain Rome took, and the right answer turns green."),
-    still: `${BASE}/ask-v2.webp`, bars: bars("ask-v2", "light"),
+    still: `${BASE}/ask-v2.webp`, bars: bars("ask-v2"),
     // the recordings the app itself plays, put where the app said them while this film was made. Only this class has them.
     voice: { src: `${BASE}/ask-v2-voice.mp3`, line: "In the UK history class Orbit also says each moment out loud, as a full sentence, so it makes sense with your eyes closed." },
   },
   {
-    id: "practice", k: "Practice",
-    decision: "Finish the thought.",
-    problem: "Apps explain the answer, and people move on.",
-    why: "Orbit starts the sentence and they finish it with the reason. Choosing an ending keeps it to one thumb.",
-    // Bisra et al. (2018): explaining it yourself beats being given the explanation (g = .35), and beats no explanation (g = .55 over all 69)
-    research: { line: "Explaining it yourself helps more than having it explained.", source: "Bisra et al. 2018 · meta-analysis, 69 effects", href: "https://doi.org/10.1007/s10648-018-9434-x" },
-    media: clip("practice-v2", "Finish the thought: Rome needed its soldiers to defend the rest of the empire, so. A wrong ending gets a hint, and the right one is typed into the sentence in green, with Orbit's reason beside it."),
-    still: `${BASE}/practice-v2.webp`, bars: bars("practice-v2", "dark"),
+    id: "benches", k: "The exercise",
+    decision: "They work it out by hand.",
+    problem: "Most practice is tapping an answer.",
+    why: "They drag the parties onto their benches. That means using the rule, not spotting it in a list.",
+    // Freeman et al. (2014), 225 studies: exam scores rise by 0.47 SD with active learning. University courses, so "inspired by"
+    research: { line: "Inspired by research on active learning.", source: "Freeman et al. 2014 · meta-analysis, 225\u00a0studies", href: "https://doi.org/10.1073/pnas.1319030111" },
+    media: clip("benches", "Under a drawing of the House of Commons, Orbit asks them to put the parties on their benches. They drag Party A, with most seats, to Government and Party B, the next largest, to Opposition. Both turn green."),
+    still: `${BASE}/benches.webp`, bars: bars("benches"),
+  },
+  {
+    id: "another", k: "When they're stuck",
+    decision: "Wrong twice? Orbit tries another way.",
+    problem: "Get it wrong, and most apps show the answer.",
+    why: "Orbit has four ways to help: do it by hand, compare the two, try a smaller question, or see the picture. He picks one from what the question is about, and whether they're guessing.",
+    // Van der Kleij, Feskens & Eggen (2015), 40 studies: feedback that explains 0.49, only right or wrong 0.05
+    research: { line: "Explaining helps far more than only saying right or wrong.", source: "Van der Kleij et al. 2015 · meta-analysis, 40\u00a0studies", href: "https://doi.org/10.3102/0034654314564881" },
+    media: clip("another", "An SAT question: a plumber charges C = 50 + 30h, what is the $50? After two wrong answers Orbit's spheres solve themselves around him like a cube, and he offers another way. They add the hours one by one and see that the $50 was there before the first. Then a different question, about a bike, and they get it right."),
+    still: `${BASE}/another.webp`, bars: bars("another"),
   },
   {
     id: "teach", k: "After the class",
@@ -59,9 +60,9 @@ export const ORBIT_JOURNEY: readonly JourneyStep[] = [
     problem: "In most study apps, the app does all the explaining.",
     why: "Orbit tells the story back and gets some of it wrong. To correct him, they need to know why it happened.",
     // Kobayashi (2019), 28 studies: teaching after preparing to teach (g = 0.56). Orbit's version is smaller, so "inspired by"
-    research: { line: "Inspired by research on learning by teaching.", source: "Kobayashi 2019 · meta-analysis, 28 studies", href: "https://doi.org/10.1111/jpr.12221" },
+    research: { line: "Inspired by research on learning by teaching.", source: "Kobayashi 2019 · meta-analysis, 28\u00a0studies", href: "https://doi.org/10.1111/jpr.12221" },
     media: clip("teach", "Teach Orbit: he says Rome left because Boudicca beat its army. They answer no, Rome needed its army elsewhere, it turns green, and he thanks them."),
-    still: `${BASE}/teach.webp`, bars: bars("teach", "light"),
+    still: `${BASE}/teach.webp`, bars: bars("teach"),
   },
 ];
 export const RESEARCH_NOTE = "Research on learning, not a test of Orbit.";

@@ -48,7 +48,7 @@ describe("the journey", () => {
   test("four solutions, each with its problem, its decision, why, and the research it rests on", () => {
     const { container } = render(<OrbitJourney kind="signature" title="Solution" />);
     const steps = [...container.querySelectorAll(".jr-step")];
-    expect(steps.map((s) => s.getAttribute("data-step"))).toEqual(["guess", "ask", "practice", "teach"]);
+    expect(steps.map((s) => s.getAttribute("data-step"))).toEqual(["ask", "benches", "another", "teach"]);
     steps.forEach((s, i) => {
       expect(s.querySelector("h3")?.textContent).toBe(ORBIT_JOURNEY[i].decision);
       expect(s.querySelector(".jr-p")?.textContent).toContain(ORBIT_JOURNEY[i].problem);
@@ -111,10 +111,10 @@ describe("the journey", () => {
     expect(audio.preload).toBe("none");
     expect(audio.autoplay).toBe(false);
     show(container.querySelector(".jr-mid")!);
-    await scrollTo(container, 1.5);
+    await scrollTo(container, 0.5);
     expect(played).not.toContain(audio);
     fireEvent.click(buttons[0]);
-    const film = container.querySelectorAll<HTMLVideoElement>(".jr-mid video")[1];
+    const film = container.querySelectorAll<HTMLVideoElement>(".jr-mid video")[0];
     expect(played).toContain(audio);
     expect(played).toContain(film);
     expect(audio.currentTime).toBe(film.currentTime);
@@ -123,7 +123,7 @@ describe("the journey", () => {
     fireEvent(audio, new Event("playing"));
     expect(film.currentTime).toBe(audio.currentTime);
     vi.mocked(HTMLMediaElement.prototype.pause).mockClear();
-    await scrollTo(container, 2.5);
+    await scrollTo(container, 1.5);
     expect(vi.mocked(HTMLMediaElement.prototype.pause).mock.contexts).toContain(audio);
     fireEvent(audio, new Event("pause"));
     expect(buttons[0].textContent).toBe("Hear Orbit");
