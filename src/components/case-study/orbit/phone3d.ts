@@ -185,10 +185,10 @@ export function phoneMaterials(): PhoneMaterials {
   };
 }
 
-/** devices3d.js buildPhone(): the body, the glass plate (the screen's anchor), the side buttons, the camera plate and lenses. */
-export function buildPhone(M: PhoneMaterials = phoneMaterials()) {
-  const W = PHONE.width, H = PHONE.height, Tk = PHONE.depth, z = Tk / 2, g = new THREE.Group();
-  g.add(new THREE.Mesh(slab(W, H, Tk, PHONE.radius, PHONE.bevel), [M.body, M.rim]));
+/** devices3d.js buildPhone(), `H` tall (the Solution's is as tall as its film asks) with an edge `bevel` round: the body, the glass plate (the screen's anchor), the side buttons, the camera plate and lenses. */
+export function buildPhone(M: PhoneMaterials = phoneMaterials(), H: number = PHONE.height, bevel: number = PHONE.bevel) {
+  const W = PHONE.width, Tk = PHONE.depth, z = Tk / 2, g = new THREE.Group();
+  g.add(new THREE.Mesh(slab(W, H, Tk, PHONE.radius, bevel), [M.body, M.rim]));
   const glass = new THREE.Mesh(plate(GLASS.width, GLASS.height, GLASS.radius), M.off); glass.position.z = GLASS.z; g.add(glass);
   const btn = (len: number, x: number, y: number) => { const m = new THREE.Mesh(slab(3.4, len, 5, 1.6, 0.9), [M.rim, M.rim]); m.position.set(x, y, 0); g.add(m); };
   btn(14, -W / 2 - 0.4, 112); btn(30, -W / 2 - 0.4, 78); btn(30, -W / 2 - 0.4, 40); btn(50, W / 2 + 0.4, 62);
@@ -245,9 +245,11 @@ const SHADOW_GAP = 22;
  * One WebGLRenderer on `canvas` (one context): devices3d.js's light (RoomEnvironment at 0.75, a warm key, a cool fill, a
  * white rim from behind), ACES at 1.05, a transparent clear, so Orbit's night shows through. Draws only when asked (the
  * stage calls render() while in view). `reduceMotion`: kept for the interface; the stage shows the still instead and never
- * builds a phone under reduced motion.
+ * builds a phone under reduced motion. `height`, `bevel`, `materials`: another phone than the hero's; `distance`: the camera's;
+ * `front`: the phone turns about its middle, but at rest its face, not its middle, is on the page's plane (turn-stage.ts).
  */
-export function createPhone(canvas: HTMLCanvasElement, opts: { reduceMotion: boolean; shadow?: boolean }): PhoneHandle {
+export function createPhone(canvas: HTMLCanvasElement, opts: { reduceMotion: boolean; shadow?: boolean; height?: number; bevel?: number; distance?: number; materials?: PhoneMaterials; front?: boolean }): PhoneHandle {
+  const D = opts.distance ?? DIST;
   void opts.reduceMotion;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
@@ -268,10 +270,10 @@ export function createPhone(canvas: HTMLCanvasElement, opts: { reduceMotion: boo
   const fill = new THREE.DirectionalLight(0xe2e8ff, 0.6); fill.position.set(1, 0.05, 0.55);
   const rim = new THREE.DirectionalLight(0xffffff, 2.2); rim.position.set(0.6, 0.7, -1);
   scene.add(key, fill, rim);
-  const camera = new THREE.PerspectiveCamera(20, 1, DIST - 650, DIST + 650);
-  camera.position.set(0, 0, DIST);
+  const camera = new THREE.PerspectiveCamera(20, 1, D - 650, D + 650);
+  camera.position.set(0, 0, D);
 
-  const M = phoneMaterials(), dev = buildPhone(M);
+  const M = opts.materials ?? phoneMaterials(), dev = buildPhone(M, opts.height, opts.bevel);
   const outer = new THREE.Group(), inner = new THREE.Group(), roll = new THREE.Group();   // outer: place, pitch, scale; inner: yaw
   outer.add(inner); inner.add(roll); roll.add(dev.group); scene.add(outer);
 
@@ -289,17 +291,17 @@ export function createPhone(canvas: HTMLCanvasElement, opts: { reduceMotion: boo
   shadow.position.y = dev.bottom - SHADOW_GAP; shadow.renderOrder = -1; shadow.visible = opts.shadow !== false;
   outer.add(shadow);
 
-  let view: PhoneView = { width: 1, height: 1, distance: DIST };
+  let view: PhoneView = { width: 1, height: 1, distance: D };
   return {
     setSize(width, height) {
-      view = { width: Math.max(1, width), height: Math.max(1, height), distance: DIST };
+      view = { width: Math.max(1, width), height: Math.max(1, height), distance: D };
       renderer.setSize(view.width, view.height, false);
       camera.aspect = view.width / view.height;
-      camera.fov = 2 * Math.atan(view.height / 2 / DIST) / D2R;
+      camera.fov = 2 * Math.atan(view.height / 2 / D) / D2R;
       camera.updateProjectionMatrix();
     },
     setPose(p) {
-      outer.position.set(p.x, -p.y, 0);
+      outer.position.set(p.x, -p.y, opts.front ? (-dev.depth / 2) * p.scale : 0);
       outer.rotation.x = p.pitch * D2R;
       outer.scale.setScalar(p.scale);
       inner.rotation.y = p.yaw * D2R;

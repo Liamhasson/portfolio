@@ -36,6 +36,12 @@ afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 const pub = (p: string) => path.join(process.cwd(), "public", p);
 const near = () => act(() => { observers.filter((o) => o.margin === "120% 0px").forEach((o) => o.els.length && o.cb([{ isIntersecting: true }])); });
+/** Scrolls the page to `p` solutions through the section (no WebGL2 here, so the films change at once). */
+const scrollTo = async (root: Element, p: number) => {
+  const jr = root.querySelector(".jr")!;
+  jr.getBoundingClientRect = () => ({ top: -p * 1000, bottom: (4 - p) * 1000 + window.innerHeight, height: 4000 + window.innerHeight }) as DOMRect;
+  await act(async () => { window.dispatchEvent(new Event("scroll")); await new Promise((r) => setTimeout(r, 40)); });
+};
 const show = (el: Element) => act(() => { observers.filter((o) => o.els.includes(el)).forEach((o) => o.cb([{ isIntersecting: true, target: el, intersectionRatio: 1 }])); });
 
 describe("the journey", () => {
@@ -53,43 +59,47 @@ describe("the journey", () => {
     });
   });
 
-  test("the pinned phone plays the step at the middle of the screen, and only that one", () => {
+  test("the pinned phone plays the step the page is at, and only that one", async () => {
     const { container } = render(<OrbitJourney kind="signature" title="Solution" />);
-    expect(container.querySelectorAll(".jr-pin source")).toHaveLength(0);   // nothing loads far below the screen
+    expect(container.querySelectorAll(".jr-mid source")).toHaveLength(0);   // nothing loads far below the screen
     near();
-    const pin = container.querySelector(".jr-pin")!, vids = [...pin.querySelectorAll("video")];
+    const pin = container.querySelector(".jr-mid")!, vids = [...pin.querySelectorAll("video")];
     expect(vids[0].querySelector("source")?.getAttribute("type")).toBe(av1Type(AV1_LEVEL.journey));
     show(pin);
     expect(played).toEqual([vids[0]]);
-    show(container.querySelectorAll(".jr-step")[2]);
+    await scrollTo(container, 2.5);
     expect(vids.map((v) => v.dataset.on)).toEqual(["no", "no", "yes", "no"]);
+    expect([...container.querySelectorAll<HTMLElement>(".jr-step")].map((a) => a.dataset.at)).toEqual(["past", "past", "on", "next"]);
     show(pin);
     expect(played[played.length - 1]).toBe(vids[2]);
     expect(played).not.toContain(vids[3]);
   });
 
-  test("under reduced motion each step shows its picture and nothing plays", () => {
+  test("under reduced motion each step shows its picture and nothing plays or turns", async () => {
     reduce = true;
     const { container } = render(<OrbitJourney kind="signature" title="Solution" />);
     near();
-    const pin = container.querySelector(".jr-pin")!;
+    const pin = container.querySelector(".jr-mid")!;
     show(pin);
-    show(container.querySelectorAll(".jr-step")[1]);
+    await scrollTo(container, 1.5);
+    expect(pin.querySelector("canvas")).toBeNull();
+    expect(container.querySelector("[data-turned]")).toBeNull();
     expect(pin.querySelector("img.jr-still")?.getAttribute("src")).toBe(ORBIT_JOURNEY[1].still);
     expect(played.filter((v) => pin.contains(v))).toHaveLength(0);
   });
 
-  test("Orbit's voice: one button, silent until it's pressed, together with its film, and it stops when the step leaves", () => {
+  test("Orbit's voice: one button, silent until it's pressed, together with its film, and it stops when the step leaves", async () => {
     const { container } = render(<OrbitJourney kind="signature" title="Solution" />);
     near();
     const buttons = [...container.querySelectorAll<HTMLButtonElement>(".hear-b")], audio = container.querySelector("audio")!;
     expect(buttons).toHaveLength(1);
     expect(audio.preload).toBe("none");
     expect(audio.autoplay).toBe(false);
-    show(container.querySelector(".jr-pin")!);
+    show(container.querySelector(".jr-mid")!);
+    await scrollTo(container, 1.5);
     expect(played).not.toContain(audio);
     fireEvent.click(buttons[0]);
-    const film = container.querySelectorAll<HTMLVideoElement>(".jr-pin video")[1];
+    const film = container.querySelectorAll<HTMLVideoElement>(".jr-mid video")[1];
     expect(played).toContain(audio);
     expect(played).toContain(film);
     expect(audio.currentTime).toBe(film.currentTime);
@@ -98,7 +108,7 @@ describe("the journey", () => {
     fireEvent(audio, new Event("playing"));
     expect(film.currentTime).toBe(audio.currentTime);
     vi.mocked(HTMLMediaElement.prototype.pause).mockClear();
-    show(container.querySelectorAll(".jr-step")[2]);
+    await scrollTo(container, 2.5);
     expect(vi.mocked(HTMLMediaElement.prototype.pause).mock.contexts).toContain(audio);
     fireEvent(audio, new Event("pause"));
     expect(buttons[0].textContent).toBe("Hear Orbit");

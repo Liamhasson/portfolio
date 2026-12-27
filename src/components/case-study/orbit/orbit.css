@@ -716,14 +716,28 @@
 /* Solution: one phone in the middle, the four solutions pass on both sides of it */
 [data-world="orbit"] .journey { padding: calc(var(--u) * 110) 0 calc(var(--u) * 40); overflow: visible; }
 [data-world="orbit"] .jr { position: relative; }
-/* the rail is as tall as the solutions: the phone stops with the last one and leaves with it, never over the next section */
-[data-world="orbit"] .jr-rail { position: absolute; inset: 0; pointer-events: none; }
-[data-world="orbit"] .jr-pin { position: sticky; top: 0; height: 100svh; display: grid; place-items: center; }
-[data-world="orbit"] .jr-phone { --jr-h: min(84svh, calc(var(--u) * 860)); width: calc(var(--jr-h) * .478); margin-top: 5svh; }
+/* one screen that stays while the page goes through the solutions, 72% of a screen each: the phone in the middle, the words of
+   all four in the same two places, one at a time. The phone leaves with the last one, never over the next section */
+[data-world="orbit"] .jr { height: calc(100svh + var(--n, 4) * 72svh); }
+[data-world="orbit"] .jr-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+[data-world="orbit"] .jr-mid { position: absolute; inset: 0; display: grid; place-items: center; padding-top: 8svh; pointer-events: none; }
+[data-world="orbit"] .jr-mid > * { grid-area: 1 / 1; }
+[data-world="orbit"] .jr-phone { --jr-h: min(80svh, calc(var(--u) * 860)); width: calc(var(--jr-h) * .478); }
 [data-world="orbit"] .jr-phone video { position: absolute; inset: 0; opacity: 0; transition: opacity .35s ease-out; }
 [data-world="orbit"] .jr-phone video[data-on="yes"] { opacity: 1; }
-[data-world="orbit"] .jr-step { min-height: max(82svh, calc(var(--u) * 600)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(min(84svh, calc(var(--u) * 860)) * .478 + var(--u) * 150); align-items: center; padding: 0 calc(var(--u) * 72); }
-[data-world="orbit"] .jr-step:is(:first-of-type, :last-of-type) { min-height: 100svh; }
+/* in the round (turn-stage.ts): the canvas behind draws the edge, the keys and the back; the screen changes out of sight */
+[data-world="orbit"] .jr-round { display: block; }
+[data-world="orbit"] .jr-mid[data-round] .jr-phone { box-shadow: none; }
+[data-world="orbit"] .jr-mid[data-round] .pm-keys { display: none; }
+[data-world="orbit"] .jr-mid[data-round] video { transition: none; }
+/* the words: the old ones go as the phone turns away, the new ones come as it comes round */
+[data-world="orbit"] .jr-step { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(min(80svh, calc(var(--u) * 860)) * .478 + var(--u) * 150); align-items: center; padding: 8svh calc(var(--u) * 72) 0; pointer-events: none; }
+[data-world="orbit"] .jr-step > * { opacity: 0; transform: translateY(calc(var(--u) * 22)); transition: opacity .24s ease-in, transform .24s ease-in; }
+[data-world="orbit"] .jr-step[data-at="past"] > * { transform: translateY(calc(var(--u) * -22)); }
+[data-world="orbit"] .jr-step[data-at="on"] { pointer-events: auto; }
+[data-world="orbit"] .jr-step[data-at="on"] > * { opacity: 1; transform: none; transition: opacity .5s ease-out .42s, transform .7s cubic-bezier(.2, .7, .2, 1) .42s; }
+[data-world="orbit"] .jr-step[data-at="on"] > .jr-side { transition-delay: .5s; }
+@media (prefers-reduced-motion: reduce) { [data-world="orbit"] .jr-step > *, [data-world="orbit"] .jr-step[data-at] > * { transform: none; transition: none; } }
 [data-world="orbit"] .jr-own { display: none; }
 [data-world="orbit"] .jr-k { color: var(--being); }
 [data-world="orbit"] .jr-t { margin-top: calc(var(--u) * 18); font-size: calc(var(--u) * 44); line-height: 1.08; letter-spacing: -.02em; font-weight: 400; text-wrap: balance; }
@@ -856,8 +870,14 @@
   [data-world="orbit"] :is(.wy-in, .wy-app.official .wy-in) { grid-template-columns: 46% minmax(0, 1fr); column-gap: calc(var(--u) * 18); padding-top: calc(var(--u) * 20); }
   [data-world="orbit"] .wy-app .rev { padding: calc(var(--u) * 20) 0 0; }
   [data-world="orbit"] .wy-app .rev q { font-size: max(18px, calc(var(--u) * 20)); }
-  [data-world="orbit"] :is(.jr-rail, .jr-pin) { display: none; }
-  [data-world="orbit"] .jr-step, [data-world="orbit"] .jr-step:is(:first-of-type, :last-of-type) { display: block; min-height: 0; padding: calc(var(--u) * 56) calc(var(--u) * 16) 0; }
+  [data-world="orbit"] .jr-mid { display: none; }
+  [data-world="orbit"] :is(.jr, .jr-pin) { position: relative; height: auto; overflow: visible; }
+  [data-world="orbit"] .jr-step { position: relative; display: block; padding: calc(var(--u) * 56) calc(var(--u) * 16) 0; pointer-events: auto; }
+  [data-world="orbit"] .jr-step > *, [data-world="orbit"] .jr-step[data-at] > * { opacity: 1; transform: none; transition: none; }
+  /* each solution's own phone turns to face us as it arrives (journey.tsx) */
+  [data-world="orbit"] .jr-own .pm { transition: transform 1.1s cubic-bezier(.3, 0, .15, 1); }
+  [data-world="orbit"] .jr-own[data-turned="no"] .pm { transform: perspective(1100px) rotateY(-38deg) scale(.95); }
+  [data-world="orbit"] .jr-own[data-turned="yes"] .pm { transform: perspective(1100px) rotateY(0deg) scale(1); }
   [data-world="orbit"] .jr-t { margin-top: calc(var(--u) * 10); font-size: calc(var(--u) * 32); }
   [data-world="orbit"] :is(.jr-p, .jr-why, .jr-r, .hear p) { max-width: 44ch; }
   [data-world="orbit"] .jr-p { margin-top: calc(var(--u) * 16); }
