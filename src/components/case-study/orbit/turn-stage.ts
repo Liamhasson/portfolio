@@ -37,7 +37,7 @@ export function createTurnStage(canvas: HTMLCanvasElement, face: HTMLElement, as
       phone.setPose({ yaw, pitch, roll: 0, x: 0, y: 0, scale: k * scale });
       phone.render();
       const half = (PHONE.depth / 2) * k * scale;
-      face.style.transform = yaw % 360 === 0 && scale === 1 ? "none"
+      face.style.transform = yaw % 360 === 0 && pitch === 0 && scale === 1 ? "none"
         : `perspective(${distance}px) translateZ(${-half}px) rotateX(${-pitch}deg) rotateY(${yaw % 360}deg) translateZ(${half}px) scale(${scale})`;
     },
     prepare: () => phone.prepare(),

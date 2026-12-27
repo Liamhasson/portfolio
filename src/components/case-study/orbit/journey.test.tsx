@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { act, fireEvent, render } from "@testing-library/react";
+import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ORBIT_ANSWERS, ORBIT_BLOCKS, ORBIT_CLASS_FILM, ORBIT_CLASS_PICTURES, ORBIT_JOURNEY, ORBIT_PATH, ORBIT_GLIDE, ORBIT_HELP, ORBIT_ROWS, ORBIT_SIZES } from "@/content/case-studies/orbit-journey";
 import { orbit, ORBIT_TRY_URL } from "@/content/case-studies/orbit";
@@ -71,8 +71,16 @@ describe("the journey", () => {
     expect(vids.map((v) => v.dataset.on)).toEqual(["no", "no", "yes", "no"]);
     expect([...container.querySelectorAll<HTMLElement>(".jr-step")].map((a) => a.dataset.at)).toEqual(["past", "past", "on", "next"]);
     show(pin);
+    expect(played).not.toContain(vids[2]);                       // still rolling in: it waits at its first picture
+    await waitFor(() => expect((pin as HTMLElement).dataset.moving).toBe("no"), { timeout: 3000 });
+    await act(async () => { await new Promise((r) => setTimeout(r, 40)); });
+    show(pin);
     expect(played[played.length - 1]).toBe(vids[2]);
     expect(played).not.toContain(vids[3]);
+    const at = (sel: string) => [...pin.querySelectorAll<HTMLElement>(sel)].map((e) => e.style.transform);
+    expect(at(".jr-scr")).toEqual(["-200", "-100", "0", "100"].map((y) => `translate3d(0,${y}.000%,0)`));
+    expect(at(".jr-ink").map((t) => parseFloat(t.split(",")[1]))).toEqual([200, 100, 0, -100]);   // the clock doesn't move with them
+    expect([...pin.querySelectorAll<HTMLElement>(".jr-scr")].map((e) => e.style.visibility)).toEqual(["hidden", "hidden", "", "hidden"]);
   });
 
   test("the line at the edge: one part for each solution, full behind us and filling where we are", async () => {
@@ -127,6 +135,7 @@ describe("the journey", () => {
     for (const s of [...ORBIT_JOURNEY, ORBIT_CLASS_FILM, ORBIT_HELP, ORBIT_PATH]) for (const f of [s.media.src, s.media.src.replace(".mp4", ".webm"), s.media.poster!, s.still]) expect(fs.statSync(pub(f)).size, f).toBeGreaterThan(1000);
     for (const i of [...ORBIT_SIZES, ...ORBIT_ANSWERS, ...ORBIT_BLOCKS, ...ORBIT_CLASS_PICTURES, ...ORBIT_ROWS]) expect(fs.existsSync(pub(i.src)), i.src).toBe(true);
     for (const f of [ORBIT_GLIDE.src, ORBIT_GLIDE.src.replace(".mp4", ".webm"), ORBIT_GLIDE.poster]) expect(fs.existsSync(pub(f)), f).toBe(true);
+    for (const v of ORBIT_JOURNEY) for (const f of [v.bars.patch, v.bars.ink, v.bars.join]) if (f) expect(fs.existsSync(pub(f)), f).toBe(true);
     for (const v of ORBIT_JOURNEY) if (v.voice) expect(fs.statSync(pub(v.voice.src)).size).toBeGreaterThan(1000);
     for (const f of [WHY_KNOWUNITY.media.src, WHY_KNOWUNITY.media.src.replace(".mp4", ".webm"), WHY_KNOWUNITY.media.poster]) expect(fs.existsSync(pub(f)), f).toBe(true);
     for (const d of [...QUIET, ...HOME]) expect(fs.existsSync(pub(`/case-studies/orbit/float/${d.id}.webp`)), d.id).toBe(true);

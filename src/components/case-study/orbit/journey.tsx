@@ -5,23 +5,28 @@ import { JOURNEY_SCREEN, ORBIT_JOURNEY, RESEARCH_NOTE } from "@/content/case-stu
 import { AppScreen } from "./app-screen";
 import { HearOrbit } from "./hear-orbit";
 import { PhoneMock } from "./phone-mock";
-import { aim, isAway, isFacing, isStill, leanAt, move, pose, stepAt, turnAt } from "./phone-turn";
+import { arriveAt, isAway, isFacing, pose, stepAt } from "./phone-turn";
 import { springStep } from "./spring";
-import { onRim, rim, wheelAt } from "./words-wheel";
+import { onRim, rim, screenAt, wheelAt } from "./words-wheel";
 import { SourceLink } from "./problem";
 
 /** Solution (Liam, 22 Dec 2026): four problems other study apps have, and what Orbit does about each. From 1100 px one
  *  large phone stays in the middle of the screen: the problem and the solution on its left, why and the research it rests on
- *  on its right. From one solution to the next the phone goes once round (27 Dec 2026, phone-turn.ts) and its screen changes
- *  behind its back. The words are on a wheel that faces us and rolls with the page (words-wheel.ts): the solution we're at in
- *  front, the next one faded below it. The line at the edge fills through the four of them. Without WebGL2 the films cross-fade.
+ *  on its right. It arrives with its back to us and turns round once (27 Dec 2026, phone-turn.ts). From then on the page rolls
+ *  everything together (words-wheel.ts): the words on a wheel that faces us, the next solution faded below, and the phone's
+ *  screen, where the next film follows the last one up while the clock and the bars stay. Nothing fades into anything. The line
+ *  at the edge fills through the four of them. Without WebGL2 the phone simply faces us.
  *  Below 1100 px each has its own phone, under its title, that turns to face us as it arrives. Reduced motion: each one's own
- *  picture, nothing plays and nothing turns. */
+ *  picture, nothing plays, rolls or turns. */
 export const JOURNEY_LINE = "Learners do the thinking. Orbit draws and asks.";
 
 /** Reduced motion's picture over the film (CSS shows it only then, so it never loads otherwise). */
 // eslint-disable-next-line @next/next/no-img-element -- a static webp at its own size, lazy
 const Still = ({ src }: { src: string }) => <img className="jr-still" src={src} alt="" width={JOURNEY_SCREEN.width} height={JOURNEY_SCREEN.height} loading="lazy" decoding="async" />;
+
+/** The film's own clock and bars covered, or the same ones apart (orbit-journey.ts Bars): shown only while the screen rolls. */
+// eslint-disable-next-line @next/next/no-img-element -- a few kB with transparency, over a film of the same size
+const Bar = ({ cls, src }: { cls: string; src?: string }) => <img className={cls} src={src} alt="" width={JOURNEY_SCREEN.width} height={JOURNEY_SCREEN.height} decoding="async" />;
 
 const webm = (src: string) => src.replace(/\.mp4$/, ".webm");
 
@@ -29,28 +34,44 @@ const webm = (src: string) => src.replace(/\.mp4$/, ".webm");
 const ROOM = { width: 1.5, height: 1.16 } as const;
 /** The gap between two blocks on the wheel, its radius in heights of the window, and how softly it follows the page. */
 const GAP = 64, RADIUS = 0.78, ROLL_W = 13;
+/** How softly the arriving phone follows the page. */
+const YAW_W = 14;
 const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 export function OrbitJourney({ kind, title }: { kind: "signature"; title: string }) {
   const id = useId(), n = ORBIT_JOURNEY.length;
   const rootRef = useRef<HTMLDivElement>(null), midRef = useRef<HTMLDivElement>(null);
-  const [on, setOn] = useState(0);              // the solution the page is at: its words
-  const [shown, setShown] = useState(0);        // the one on the phone's screen: it changes while the phone's back is to us
-  const [facing, setFacing] = useState(true);   // round far enough to read: its film plays
+  const [on, setOn] = useState(0);              // the solution the page is at
+  const [seated, setSeated] = useState(true);   // its screen is (all but) in place and the phone faces us: its film plays
+  const [whole, setWhole] = useState(true);     // nothing is on its way: the other films go back to their start, unseen
   const [near, setNear] = useState(false);
 
   // where the page is, and the phone that follows it
   useEffect(() => {
     const root = rootRef.current!, mid = midRef.current!, face = mid.querySelector<HTMLElement>(".pm")!;
-    let turn = turnAt(0), stage: import("./turn-stage").TurnStage | null = null, ready = false, dead = false, asked = false, raf = 0, before = 0, p = 0, w = 0;
+    let at = 0, yaw = 0, yawV = 0, arrives = false, stage: import("./turn-stage").TurnStage | null = null, ready = false, dead = false, asked = false, raf = 0, before = 0, p = 0, w = 0;
     // the words: two columns, one block of each solution in both
     const columns = [".jr-what", ".jr-side"].map((c) => [...root.querySelectorAll<HTMLElement>(c)]), steps = [...root.querySelectorAll<HTMLElement>(".jr-step")], fills = [...root.querySelectorAll<HTMLElement>(".jr-way i")];
     let rims: number[][] = [], roll = 0, rollV = 0;
     const measure = () => { const u = face.offsetHeight / 860; rims = columns.map((c) => rim(c.map((b) => b.offsetHeight), Math.max(44, GAP * u))); };
+    // the phone's screen: the four films one under the other, and over each the clock and the bars, which don't move with it
+    const screens = [...mid.querySelectorAll<HTMLElement>(".jr-scr")], inks = screens.map((s) => s.querySelector<HTMLElement>(".jr-ink")!), joins = screens.map((s) => s.querySelector<HTMLElement>(".jr-join"));
+    const screen = (s: number) => {
+      const moving = s !== Math.round(s);
+      mid.dataset.moving = moving ? "yes" : "no";
+      screens.forEach((e, i) => {
+        const y = (i - s) * 100, there = Math.abs(i - s) < 1;
+        e.style.visibility = there ? "" : "hidden";
+        e.style.transform = `translate3d(0,${y.toFixed(3)}%,0)`; inks[i].style.transform = `translate3d(0,${(-y).toFixed(3)}%,0)`;
+        if (joins[i]) joins[i]!.style.opacity = Math.min(1, Math.max(0, i - s) * 8).toFixed(3);     // gone by the time it is in place
+      });
+      setWhole(!moving);
+      setSeated(Math.abs(s - at) < 0.2 && isFacing(yaw));
+    };
     /** Draws the wheel and the line; true while the wheel is still on its way. */
     const words = (dt: number): boolean => {
       fills.forEach((f, i) => { f.style.transform = `scaleY(${Math.min(1, Math.max(0, p - i))})`; });
-      const to = reduced() ? turn.on : wheelAt(p, n);
+      const to = reduced() ? at : wheelAt(p, n);
       if (reduced() || !dt) { roll = to; rollV = 0; } else [roll, rollV] = springStep(roll, rollV, to, Math.min(dt, 0.05), ROLL_W);
       const moving = Math.abs(to - roll) > 0.0005 || Math.abs(rollV) > 0.002;
       if (!moving) roll = to;
@@ -63,42 +84,35 @@ export function OrbitJourney({ kind, title }: { kind: "signature"; title: string
       return moving;
     };
     const plain = () => { rims = []; columns.flat().forEach((b) => { b.style.opacity = ""; b.style.transform = ""; }); };
-    const flat = () => !ready || reduced();
-    const tell = () => { setOn(turn.on); setShown(turn.shown); setFacing(isFacing(turn)); };
     const frame = (now: number) => {
       raf = 0;
       if (mid.offsetParent === null) {       // below 1100 px each has its own place on the page: which one is at the middle
         if (rims.length) plain();
-        const at = steps.findLastIndex((s) => s.getBoundingClientRect().top <= window.innerHeight / 2);
-        before = 0;
-        if (Math.max(0, at) !== turn.on) { turn = turnAt(Math.max(0, at)); tell(); }
+        before = 0; at = Math.max(0, steps.findLastIndex((s) => s.getBoundingClientRect().top <= window.innerHeight / 2)); setOn(at);
         return;
       }
-      const r = root.getBoundingClientRect(), span = r.height - window.innerHeight;
+      const r = root.getBoundingClientRect(), tall = window.innerHeight, span = r.height - tall;
       p = span > 0 ? (-r.top / span) * n : 0;
-      const next = stepAt(p, turn.on, n);
+      at = stepAt(p, at, n); setOn(at);
       if (!rims.length) measure();
       // a page that is far away has nobody watching: everything is simply where it should be
-      const seen = r.top < window.innerHeight * 1.5 && r.bottom > -window.innerHeight * 0.5, dt = !seen ? 0 : before ? (now - before) / 1000 : 1 / 60;
+      const seen = r.top < tall * 1.5 && r.bottom > -tall * 0.5, dt = !seen ? 0 : before ? Math.min((now - before) / 1000, 0.05) : 1 / 60;
       if (ready && reduced()) { end(); mid.querySelector("canvas")?.remove(); }   // asked for less motion meanwhile
-      if (flat()) {
-        if (next !== turn.on) { turn = turnAt(next); tell(); }
-        if (words(dt)) { before = now; ask(); } else before = 0;
-        return;
+      let moving = words(dt);
+      if (ready) {
+        if (r.top >= tall) arrives = true;     // made ready out of sight: it can come in with its back to us. Else it faces us already
+        const to = arrives ? arriveAt(r.top, tall) : 0;
+        if (dt) [yaw, yawV] = springStep(yaw, yawV, to, dt, YAW_W); else { yaw = to; yawV = 0; }
+        if (Math.abs(to - yaw) > 0.02 || Math.abs(yawV) > 0.05) moving = true; else yaw = to;
       }
-      if (next !== turn.on) turn = aim(turn, next);
-      const rolling = words(dt), lean = leanAt(p, turn.on, n);
-      if (!seen) { turn = turnAt(turn.on); } else { turn = move(turn, lean, dt); }
-      stage!.draw(pose(turn));
-      face.style.visibility = isAway(turn) ? "hidden" : "";
-      tell();
-      if (seen && (rolling || !isStill(turn, lean))) { before = now; ask(); return; }
-      before = 0;
-      if (lean === 0) { turn = turnAt(turn.on); stage!.draw(pose(turn)); }   // square on, to the pixel
+      const s = reduced() ? at : screenAt(roll);
+      screen(s);
+      if (ready) { stage!.draw(pose(yaw, s)); face.style.visibility = isAway(yaw) ? "hidden" : ""; }
+      if (seen && moving) { before = now; ask(); } else before = 0;
     };
     const ask = () => { if (!raf) raf = requestAnimationFrame(frame); };
 
-    const end = () => { ready = false; stage?.dispose(); stage = null; delete mid.dataset.round; face.style.visibility = ""; turn = turnAt(turn.on); if (!dead) tell(); };
+    const end = () => { ready = false; stage?.dispose(); stage = null; delete mid.dataset.round; face.style.visibility = ""; yaw = yawV = 0; if (!dead) ask(); };
     const size = () => {
       if (rims.length || !face.offsetWidth) { rims = []; ask(); }      // the words are measured again
       if (!face.offsetWidth) return;
@@ -124,9 +138,9 @@ export function OrbitJourney({ kind, title }: { kind: "signature"; title: string
         size();
         await stage.prepare();
         if (dead || !stage) return;
-        ready = true; mid.dataset.round = "yes"; turn = turnAt(turn.on);
+        ready = true; mid.dataset.round = "yes";
         ask();
-      } catch { end(); mid.querySelector("canvas")?.remove(); }     // the films cross-fade instead
+      } catch { end(); mid.querySelector("canvas")?.remove(); }     // the phone simply faces us
     };
 
     let close = false;
@@ -147,7 +161,8 @@ export function OrbitJourney({ kind, title }: { kind: "signature"; title: string
     };
   }, [n]);
 
-  // the pinned phone: the film on its screen plays while the phone faces us; the others stop, back at their start
+  // the pinned phone: a film plays once its screen is in place. One on its way out stops where it is, and goes back to its start
+  // when it can't be seen
   useEffect(() => {
     const mid = midRef.current!;
     if (!near || typeof IntersectionObserver === "undefined") return;
@@ -155,21 +170,20 @@ export function OrbitJourney({ kind, title }: { kind: "signature"; title: string
     const vids = [...mid.querySelectorAll("video")];
     let seen = false;
     const sync = () => vids.forEach((v, i) => {
-      if (i === shown && seen && !still?.matches) {
+      if (i === on && seen && !still?.matches) {      // (on its way in it waits, unless his voice has started it already)
         v.preload = "auto";
-        if (facing) void v.play()?.catch(() => {});
+        if (seated) void v.play()?.catch(() => {});
         return;
       }
-      if (i === on && seen) { v.preload = "auto"; return; }          // on its way: his voice may have started it already
       v.pause();
-      if (i !== shown) { try { v.currentTime = 0; } catch { /* not loaded: it starts at 0 anyway */ } }
+      if (i !== on && whole) { try { v.currentTime = 0; } catch { /* not loaded: it starts at 0 anyway */ } }
       if (Math.abs(i - on) === 1 && seen && !still?.matches) v.preload = "auto";   // its neighbours are ready before they're needed
     });
     const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting && mid.offsetParent !== null; sync(); }, { threshold: 0.1 });
     io.observe(mid);
     still?.addEventListener?.("change", sync);
     return () => { io.disconnect(); still?.removeEventListener?.("change", sync); };
-  }, [on, shown, facing, near]);
+  }, [on, seated, whole, near]);
 
   // below 1100 px: each step's own phone turns to face us once, as it arrives
   useEffect(() => {
@@ -206,12 +220,17 @@ export function OrbitJourney({ kind, title }: { kind: "signature"; title: string
           <div ref={midRef} className="jr-mid" aria-hidden="true">
             <PhoneMock fit="full" screen={JOURNEY_SCREEN} className="jr-phone">
               {ORBIT_JOURNEY.map((s, i) => (
-                <video key={s.id} data-on={i === shown ? "yes" : "no"} muted playsInline loop tabIndex={-1} preload="none" poster={near ? s.media.poster : undefined}>
-                  {near && <source src={webm(s.media.src)} type={av1Type(AV1_LEVEL.journey)} />}
-                  {near && <source src={s.media.src} type="video/mp4" />}
-                </video>
+                <div key={s.id} className="jr-scr" style={{ "--i": i } as CSSProperties}>
+                  <video data-on={i === on ? "yes" : "no"} muted playsInline loop tabIndex={-1} preload="none" poster={near ? s.media.poster : undefined}>
+                    {near && <source src={webm(s.media.src)} type={av1Type(AV1_LEVEL.journey)} />}
+                    {near && <source src={s.media.src} type="video/mp4" />}
+                  </video>
+                  <Bar cls="jr-patch" src={near ? s.bars.patch : undefined} />
+                  {s.bars.join && <Bar cls="jr-join" src={near ? s.bars.join : undefined} />}
+                  <Bar cls="jr-ink" src={near ? s.bars.ink : undefined} />
+                </div>
               ))}
-              <Still src={ORBIT_JOURNEY[shown].still} />
+              <Still src={ORBIT_JOURNEY[on].still} />
             </PhoneMock>
           </div>
           <ol className="jr-way" aria-label="The four solutions">

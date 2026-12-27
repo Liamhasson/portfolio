@@ -1,16 +1,24 @@
 /* The words beside the Solution's phone, as a wheel that faces us (Liam, 27 Dec 2026: "show the next solution faded below the
    presented one ... as if its a wheel facing us and we're closest to the shown solution"). The page's scroll rolls it: it
-   rests at each solution, creeping just enough to say that the page is moving, and rolls to the next where the phone turns.
-   Pure: no DOM. journey.tsx runs it. */
+   rests at each solution, creeping just enough to say that the page is moving, and rolls to the next; the phone's screen rolls
+   with it. Pure: no DOM. journey.tsx runs it. */
 const smooth = (x: number) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
 /** How far it creeps at rest, to each side; and how much of a solution's scroll it rests for. */
 const CREEP = 0.06, REST = 0.42;
-/** What faces us when the page is `p` solutions in (0 to n): 0 the first, 1 the second, 0.5 midway, where the phone turns. */
+/** What faces us when the page is `p` solutions in (0 to n): 0 the first, 1 the second, 0.5 midway. It is
+ *  fastest there, so that the page is hardly ever left between two. */
 export function wheelAt(p: number, n: number): number {
   const q = clamp(p, 0, n), i = Math.min(n - 1, Math.floor(q)), u = 2 * (q - i) - 1, a = Math.abs(u);
-  return clamp(i + Math.sign(u) * (CREEP * a + (0.5 - CREEP) * smooth((a - REST) / (1 - REST))), 0, n - 1);
+  return clamp(i + Math.sign(u) * (CREEP * a + (0.5 - CREEP) * Math.max(0, (a - REST) / (1 - REST)) ** 2), 0, n - 1);
+}
+
+/** Which screen is in the phone when `w` faces us: 1 the second, 1.5 half of it and half of the third. It moves with the words
+ *  but doesn't creep: at rest a screen fills the phone to the pixel. */
+export function screenAt(w: number): number {
+  const i = Math.round(w), d = w - i, a = Math.max(0, Math.abs(d) - CREEP * 1.15) / (0.5 - CREEP * 1.15);
+  return a ? i + Math.sign(d) * 0.5 * a : i;
 }
 
 /** Where the middle of each block sits down the wheel's rim, from its height and the gap between two. */
