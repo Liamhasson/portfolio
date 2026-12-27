@@ -723,12 +723,14 @@
 [data-world="orbit"] .jr-mid { position: absolute; inset: 0; display: grid; place-items: center; padding-top: 8svh; pointer-events: none; }
 [data-world="orbit"] .jr-mid > * { grid-area: 1 / 1; }
 [data-world="orbit"] .jr-phone { --jr-h: min(80svh, calc(var(--u) * 860)); width: calc(var(--jr-h) * .478); }
-/* its screen: the four films one under the other (journey.tsx rolls them with the words). The clock and the bars are in the films;
-   only while they roll, a patch covers those and the same ones stand still over each, cut off where its film ends */
-[data-world="orbit"] .jr-scr { position: absolute; inset: 0; overflow: hidden; transform: translate3d(0, calc(var(--i) * 100%), 0); box-shadow: 0 1px 0 #271003; }      /* (the shadow: no hairline between two) */
+/* its screen: the four films, a later one over an earlier (screen-push.ts slides them as an iPhone app does). The clock and the bars
+   are in the films; only while they slide, a patch covers those and the same ones stand still over each, cut off where its film ends */
+[data-world="orbit"] .jr-scr { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+[data-world="orbit"] .jr-scr:first-child { visibility: inherit; }
 [data-world="orbit"] .jr-scr > img { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
-[data-world="orbit"] .jr-scr > .jr-join { height: auto; opacity: 0; }
 [data-world="orbit"] .jr-mid[data-moving="yes"] .jr-scr > img { visibility: inherit; }
+[data-world="orbit"] .jr-mid[data-moving="yes"] .jr-scr { box-shadow: 0 0 calc(var(--u) * 22) rgb(0 0 0 / .45); }      /* the edge of the one on top */
+[data-world="orbit"] .jr-dim { position: absolute; inset: 0; background: #000; opacity: 0; }
 /* in the round (turn-stage.ts): the canvas behind draws the edge, the keys and the back */
 [data-world="orbit"] .jr-round { display: block; }
 [data-world="orbit"] .jr-mid[data-round] .jr-phone { box-shadow: none; }

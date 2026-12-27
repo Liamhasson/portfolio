@@ -8,18 +8,16 @@ import type { Media } from "@/lib/case-studies/types";
 export type JourneyId = "guess" | "ask" | "practice" | "teach";
 export type Research = { line: string; source: string; href: string };
 export type JourneyStep = { id: JourneyId; k: string; decision: string; problem: string; why: string; research: Research; media: Media; still: string; voice?: Voice; bars: Bars };
-/** The phone's clock and bars are in the film itself. While its screen rolls away they have to stay: `patch` covers the film's
- *  own, and `ink` is the same ones apart (the app's own drawing of them, js/device.js), on the film's own background, which thins
- *  out, so that nothing runs into the clock. `join`: where two dark films meet, the last one's background running on into this
- *  one's top, so that no line shows between them. */
-export type Bars = { patch: string; ink: string; join?: string };
+/** The phone's clock and bars are in the film itself. While its screen slides they have to stay: `patch` covers the film's own,
+ *  and `ink` is the same ones apart, in the film's colour (the app's own drawing of them, js/device.js). */
+export type Bars = { patch: string; ink: string };
 /** Orbit's own voice over a step's film: both begin together. */
 export type Voice = { src: string; line: string };
 
 const BASE = "/case-studies/orbit/journey";
 /** The phone's whole glass, status bar and home bar drawn by the app's own phone view. */
 export const JOURNEY_SCREEN = { width: 804, height: 1748 } as const;
-const bars = (id: string, join = false): Bars => ({ patch: `${BASE}/bars/${id}.webp`, ink: `${BASE}/bars/${id}-ink.webp`, join: join ? `${BASE}/bars/${id}-join.webp` : undefined });
+const bars = (id: string, ink: "light" | "dark"): Bars => ({ patch: `${BASE}/bars/${id}.webp`, ink: `${BASE}/bars/${ink}.webp` });
 const clip = (id: string, alt: string): Media => ({ src: `${BASE}/${id}.mp4`, poster: `${BASE}/${id}-first.webp`, alt, ...JOURNEY_SCREEN });
 
 export const ORBIT_JOURNEY: readonly JourneyStep[] = [
@@ -31,7 +29,7 @@ export const ORBIT_JOURNEY: readonly JourneyStep[] = [
     // St. Hilaire, Chan & Ahn (2024), the prequestion effect: 97 effects
     research: { line: "Guessing first helps them remember: about 3× more than only reading the question.", source: "St. Hilaire, Chan & Ahn 2024 · meta-analysis, 97 effects", href: "https://doi.org/10.3758/s13423-023-02353-8" },
     media: clip("guess", "Before the class, Orbit asks why the Romans left. They pick Boudicca's revolt, Orbit says hold on to that, and the years start counting."),
-    still: `${BASE}/guess.webp`, bars: bars("guess"),
+    still: `${BASE}/guess.webp`, bars: bars("guess", "light"),
   },
   {
     id: "ask", k: "In the class",
@@ -41,7 +39,7 @@ export const ORBIT_JOURNEY: readonly JourneyStep[] = [
     // Pan & Rickard (2018): being tested carries over to new questions (d = 0.40), 192 effects
     research: { line: "Practice helps on new questions too.", source: "Pan & Rickard 2018 · meta-analysis, 192 effects", href: "https://doi.org/10.1037/bul0000151" },
     media: clip("ask-v2", "The army leaves in AD 410: the drawing appears as one line is typed under it. Next brings a question about the moment before, how much of Britain Rome took, and the right answer turns green."),
-    still: `${BASE}/ask-v2.webp`, bars: bars("ask-v2", true),
+    still: `${BASE}/ask-v2.webp`, bars: bars("ask-v2", "light"),
     // the recordings the app itself plays, put where the app said them while this film was made. Only this class has them.
     voice: { src: `${BASE}/ask-v2-voice.mp3`, line: "In the UK history class Orbit also says each moment out loud, as a full sentence, so it makes sense with your eyes closed." },
   },
@@ -53,7 +51,7 @@ export const ORBIT_JOURNEY: readonly JourneyStep[] = [
     // Bisra et al. (2018): explaining it yourself beats being given the explanation (g = .35), and beats no explanation (g = .55 over all 69)
     research: { line: "Explaining it yourself helps more than having it explained.", source: "Bisra et al. 2018 · meta-analysis, 69 effects", href: "https://doi.org/10.1007/s10648-018-9434-x" },
     media: clip("practice-v2", "Finish the thought: Rome needed its soldiers to defend the rest of the empire, so. A wrong ending gets a hint, and the right one is typed into the sentence in green, with Orbit's reason beside it."),
-    still: `${BASE}/practice-v2.webp`, bars: bars("practice-v2"),
+    still: `${BASE}/practice-v2.webp`, bars: bars("practice-v2", "dark"),
   },
   {
     id: "teach", k: "After the class",
@@ -63,7 +61,7 @@ export const ORBIT_JOURNEY: readonly JourneyStep[] = [
     // Kobayashi (2019), 28 studies: teaching after preparing to teach (g = 0.56). Orbit's version is smaller, so "inspired by"
     research: { line: "Inspired by research on learning by teaching.", source: "Kobayashi 2019 · meta-analysis, 28 studies", href: "https://doi.org/10.1111/jpr.12221" },
     media: clip("teach", "Teach Orbit: he says Rome left because Boudicca beat its army. They answer no, Rome needed its army elsewhere, it turns green, and he thanks them."),
-    still: `${BASE}/teach.webp`, bars: bars("teach"),
+    still: `${BASE}/teach.webp`, bars: bars("teach", "light"),
   },
 ];
 export const RESEARCH_NOTE = "Research on learning, not a test of Orbit.";

@@ -6,25 +6,26 @@ import { AppScreen } from "./app-screen";
 import { HearOrbit } from "./hear-orbit";
 import { PhoneMock } from "./phone-mock";
 import { arriveAt, isAway, isFacing, pose, stepAt } from "./phone-turn";
+import { isResting, place, push, pushAt } from "./screen-push";
 import { springStep } from "./spring";
-import { onRim, rim, screenAt, wheelAt } from "./words-wheel";
+import { FADE, onRim, rim, wheelAt } from "./words-wheel";
 import { SourceLink } from "./problem";
 
 /** Solution (Liam, 22 Dec 2026): four problems other study apps have, and what Orbit does about each. From 1100 px one
  *  large phone stays in the middle of the screen: the problem and the solution on its left, why and the research it rests on
- *  on its right. It arrives with its back to us and turns round once (27 Dec 2026, phone-turn.ts). From then on the page rolls
- *  everything together (words-wheel.ts): the words on a wheel that faces us, the next solution faded below, and the phone's
- *  screen, where the next film follows the last one up while the clock and the bars stay. Nothing fades into anything. The line
- *  at the edge fills through the four of them. Without WebGL2 the phone simply faces us.
+ *  on its right. It arrives with its back to us and turns round once (27 Dec 2026, phone-turn.ts). From then on the words
+ *  roll with the page, on a wheel that faces us (words-wheel.ts), and the phone's screen changes as an iPhone app's does
+ *  (screen-push.ts): the next one slides in from the right while the clock and the bars stay. The line at the edge fills through
+ *  the four of them. Without WebGL2 the phone simply faces us.
  *  Below 1100 px each has its own phone, under its title, that turns to face us as it arrives. Reduced motion: each one's own
- *  picture, nothing plays, rolls or turns. */
+ *  picture, nothing plays, slides or turns. */
 export const JOURNEY_LINE = "Learners do the thinking. Orbit draws and asks.";
 
 /** Reduced motion's picture over the film (CSS shows it only then, so it never loads otherwise). */
 // eslint-disable-next-line @next/next/no-img-element -- a static webp at its own size, lazy
 const Still = ({ src }: { src: string }) => <img className="jr-still" src={src} alt="" width={JOURNEY_SCREEN.width} height={JOURNEY_SCREEN.height} loading="lazy" decoding="async" />;
 
-/** The film's own clock and bars covered, or the same ones apart (orbit-journey.ts Bars): shown only while the screen rolls. */
+/** The film's own clock and bars covered, or the same ones apart (orbit-journey.ts Bars): shown only while the screen slides. */
 // eslint-disable-next-line @next/next/no-img-element -- a few kB with transparency, over a film of the same size
 const Bar = ({ cls, src }: { cls: string; src?: string }) => <img className={cls} src={src} alt="" width={JOURNEY_SCREEN.width} height={JOURNEY_SCREEN.height} decoding="async" />;
 
@@ -49,24 +50,26 @@ export function OrbitJourney({ kind, title }: { kind: "signature"; title: string
   // where the page is, and the phone that follows it
   useEffect(() => {
     const root = rootRef.current!, mid = midRef.current!, face = mid.querySelector<HTMLElement>(".pm")!;
-    let at = 0, yaw = 0, yawV = 0, arrives = false, stage: import("./turn-stage").TurnStage | null = null, ready = false, dead = false, asked = false, raf = 0, before = 0, p = 0, w = 0;
+    let at = 0, shown = pushAt(0), yaw = 0, yawV = 0, arrives = false, stage: import("./turn-stage").TurnStage | null = null, ready = false, dead = false, asked = false, raf = 0, before = 0, p = 0, w = 0;
     // the words: two columns, one block of each solution in both
     const columns = [".jr-what", ".jr-side"].map((c) => [...root.querySelectorAll<HTMLElement>(c)]), steps = [...root.querySelectorAll<HTMLElement>(".jr-step")], fills = [...root.querySelectorAll<HTMLElement>(".jr-way i")];
     let rims: number[][] = [], roll = 0, rollV = 0;
     const measure = () => { const u = face.offsetHeight / 860; rims = columns.map((c) => rim(c.map((b) => b.offsetHeight), Math.max(44, GAP * u))); };
-    // the phone's screen: the four films one under the other, and over each the clock and the bars, which don't move with it
-    const screens = [...mid.querySelectorAll<HTMLElement>(".jr-scr")], inks = screens.map((s) => s.querySelector<HTMLElement>(".jr-ink")!), joins = screens.map((s) => s.querySelector<HTMLElement>(".jr-join"));
-    const screen = (s: number) => {
-      const moving = s !== Math.round(s);
-      mid.dataset.moving = moving ? "yes" : "no";
+    // the phone's screen: the four films, a later one over an earlier, and on each the clock and the bars, which don't move with it
+    const screens = [...mid.querySelectorAll<HTMLElement>(".jr-scr")], inks = screens.map((s) => s.querySelector<HTMLElement>(".jr-ink")!), dims = screens.map((s) => s.querySelector<HTMLElement>(".jr-dim")!);
+    const screen = () => {
+      const still = isResting(shown);
+      mid.dataset.moving = still ? "no" : "yes";
       screens.forEach((e, i) => {
-        const y = (i - s) * 100, there = Math.abs(i - s) < 1;
-        e.style.visibility = there ? "" : "hidden";
-        e.style.transform = `translate3d(0,${y.toFixed(3)}%,0)`; inks[i].style.transform = `translate3d(0,${(-y).toFixed(3)}%,0)`;
-        if (joins[i]) joins[i]!.style.opacity = Math.min(1, Math.max(0, i - s) * 8).toFixed(3);     // gone by the time it is in place
+        const it = place(shown, i);
+        e.style.visibility = it ? "inherit" : "hidden";
+        if (!it) return;
+        const x = `${(it.x * 100).toFixed(3)}%`, back = `${(-it.x * 100).toFixed(3)}%`;
+        e.style.transform = `translate3d(${x},0,0)`; inks[i].style.transform = `translate3d(${back},0,0)`;
+        dims[i].style.opacity = it.dim.toFixed(3);
       });
-      setWhole(!moving);
-      setSeated(Math.abs(s - at) < 0.2 && isFacing(yaw));
+      setWhole(still);
+      setSeated(Math.abs(place(shown, at)?.x ?? 1) < 0.06 && isFacing(yaw));
     };
     /** Draws the wheel and the line; true while the wheel is still on its way. */
     const words = (dt: number): boolean => {
@@ -77,13 +80,14 @@ export function OrbitJourney({ kind, title }: { kind: "signature"; title: string
       if (!moving) roll = to;
       const radius = window.innerHeight * RADIUS;
       columns.forEach((c, x) => c.forEach((b, k) => {
-        const { y, z, tilt, opacity } = onRim(k, roll, rims[x], radius);
+        const { y, z, tilt, opacity, end } = onRim(k, roll, rims[x], radius);
+        b.style.maskImage = end > 0.999 ? "" : `linear-gradient(to ${y > 0 ? "bottom" : "top"}, #000, rgb(0 0 0 / ${end.toFixed(3)}) ${Math.round(window.innerHeight * FADE)}px)`;
         b.style.opacity = opacity.toFixed(3);      // (never hidden: the keyboard and a screen reader reach all four)
         b.style.transform = Math.abs(y) < 0.05 ? "none" : reduced() ? `translateY(${y.toFixed(1)}px)` : `perspective(1400px) translate3d(0,${y.toFixed(2)}px,${z.toFixed(2)}px) rotateX(${tilt.toFixed(3)}deg)`;
       }));
       return moving;
     };
-    const plain = () => { rims = []; columns.flat().forEach((b) => { b.style.opacity = ""; b.style.transform = ""; }); };
+    const plain = () => { rims = []; columns.flat().forEach((b) => { b.style.opacity = ""; b.style.transform = ""; b.style.maskImage = ""; }); };
     const frame = (now: number) => {
       raf = 0;
       if (mid.offsetParent === null) {       // below 1100 px each has its own place on the page: which one is at the middle
@@ -105,9 +109,10 @@ export function OrbitJourney({ kind, title }: { kind: "signature"; title: string
         if (dt) [yaw, yawV] = springStep(yaw, yawV, to, dt, YAW_W); else { yaw = to; yawV = 0; }
         if (Math.abs(to - yaw) > 0.02 || Math.abs(yawV) > 0.05) moving = true; else yaw = to;
       }
-      const s = reduced() ? at : screenAt(roll);
-      screen(s);
-      if (ready) { stage!.draw(pose(yaw, s)); face.style.visibility = isAway(yaw) ? "hidden" : ""; }
+      shown = dt && !reduced() ? push(shown, at, dt) : pushAt(at);
+      if (!isResting(shown) || shown.over !== at) moving = true;
+      screen();
+      if (ready) { stage!.draw(pose(yaw)); face.style.visibility = isAway(yaw) ? "hidden" : ""; }
       if (seen && moving) { before = now; ask(); } else before = 0;
     };
     const ask = () => { if (!raf) raf = requestAnimationFrame(frame); };
@@ -220,13 +225,13 @@ export function OrbitJourney({ kind, title }: { kind: "signature"; title: string
           <div ref={midRef} className="jr-mid" aria-hidden="true">
             <PhoneMock fit="full" screen={JOURNEY_SCREEN} className="jr-phone">
               {ORBIT_JOURNEY.map((s, i) => (
-                <div key={s.id} className="jr-scr" style={{ "--i": i } as CSSProperties}>
+                <div key={s.id} className="jr-scr">
                   <video data-on={i === on ? "yes" : "no"} muted playsInline loop tabIndex={-1} preload="none" poster={near ? s.media.poster : undefined}>
                     {near && <source src={webm(s.media.src)} type={av1Type(AV1_LEVEL.journey)} />}
                     {near && <source src={s.media.src} type="video/mp4" />}
                   </video>
                   <Bar cls="jr-patch" src={near ? s.bars.patch : undefined} />
-                  {s.bars.join && <Bar cls="jr-join" src={near ? s.bars.join : undefined} />}
+                  <span className="jr-dim" />
                   <Bar cls="jr-ink" src={near ? s.bars.ink : undefined} />
                 </div>
               ))}

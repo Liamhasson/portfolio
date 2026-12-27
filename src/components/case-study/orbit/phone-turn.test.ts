@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { arriveAt, isAway, isFacing, pose, stepAt, TIP } from "./phone-turn";
+import { arriveAt, isAway, isFacing, pose, stepAt } from "./phone-turn";
 
 describe("the phone arrives", () => {
   test("its back to us, then it turns once, one way only, and faces us just after it stops", () => {
@@ -13,14 +13,7 @@ describe("the phone arrives", () => {
   });
 });
 
-describe("its pose", () => {
-  test("at rest on any solution it is exactly square on", () => { for (const s of [0, 1, 2, 3]) expect(pose(0, s)).toEqual({ yaw: 0, pitch: 0, scale: 1 }); });
-  test("it tips a few degrees while the screen passes, most halfway, the same from both sides", () => {
-    expect(pose(0, 1.5).pitch).toBe(TIP);
-    expect(pose(0, 1.2).pitch).toBeCloseTo(pose(0, 1.8).pitch, 9);
-    expect(pose(0, 1.05).pitch).toBeLessThan(0.3);
-  });
-});
+test("facing us it is exactly square on", () => { expect(pose(0)).toEqual({ yaw: 0, pitch: 0, scale: 1 }); });
 
 test("which solution: the first before the section, the last after it, and it holds on the line", () => {
   expect(stepAt(-2, 0, 4)).toBe(0);
