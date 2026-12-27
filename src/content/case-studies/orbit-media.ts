@@ -31,9 +31,9 @@ export const ORBIT_LOOPS: Record<LoopId, Media & { rects: string }> = {
   teach: loop("teach", "Teach Orbit: Orbit says Rome left because Boudicca beat its army, and they put him right."),
 };
 
-/** The hero's film (Liam, 23 Dec 2026): his 27-second ad with its music, made in Blender outside this repo (Orbit-ad). The
- *  full-quality export (24 Dec 2026), 1920 x 1080 at 60 a second. A new cut gets a new name, so no browser keeps the old one. */
-const HERO = `${BASE}/hero-film/ad-full`;
+/** The hero's film (Liam, 23 Dec 2026): his ad with its music, made in Blender outside this repo (Orbit-ad). The
+ *  calmer 40-second cut with its own disco piece (27 Dec 2026), 1920 x 1080 at 60 a second. A new cut gets a new name, so no browser keeps the old one. */
+const HERO = `${BASE}/hero-film/ad-disco`;
 export const ORBIT_HERO_FILM = {
   alt: "Orbit's film. Big test coming up? Stop memorizing answers. Do you know why the Romans left Britain? Orbit, a round orange character with small ears, pops out. On a phone they guess first, Orbit draws the reason, Rome called its army home, and then they teach it back to him. The same question returns and the right answer turns green. It ends on Orbit beside his name: your private tutor for the big test.",
   mp4: `${HERO}.mp4`, webm: `${HERO}.webm`, type: 'video/webm; codecs="av01.0.09M.08,opus"',
