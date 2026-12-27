@@ -6,12 +6,15 @@ import { AppScreen } from "./app-screen";
 import { HearOrbit } from "./hear-orbit";
 import { PhoneMock } from "./phone-mock";
 import { aim, isAway, isFacing, isStill, leanAt, move, pose, stepAt, turnAt } from "./phone-turn";
+import { springStep } from "./spring";
+import { onRim, rim, wheelAt } from "./words-wheel";
 import { SourceLink } from "./problem";
 
 /** Solution (Liam, 22 Dec 2026): four problems other study apps have, and what Orbit does about each. From 1100 px one
  *  large phone stays in the middle of the screen: the problem and the solution on its left, why and the research it rests on
  *  on its right. From one solution to the next the phone goes once round (27 Dec 2026, phone-turn.ts) and its screen changes
- *  behind its back; the old words go as it turns away, the new ones come as it comes round. Without WebGL2 the films cross-fade.
+ *  behind its back. The words are on a wheel that faces us and rolls with the page (words-wheel.ts): the solution we're at in
+ *  front, the next one faded below it. The line at the edge fills through the four of them. Without WebGL2 the films cross-fade.
  *  Below 1100 px each has its own phone, under its title, that turns to face us as it arrives. Reduced motion: each one's own
  *  picture, nothing plays and nothing turns. */
 export const JOURNEY_LINE = "Learners do the thinking. Orbit draws and asks.";
@@ -24,6 +27,8 @@ const webm = (src: string) => src.replace(/\.mp4$/, ".webm");
 
 /** How much of the phone's own size the canvas has round it: room for the near edge to swing out. */
 const ROOM = { width: 1.5, height: 1.16 } as const;
+/** The gap between two blocks on the wheel, its radius in heights of the window, and how softly it follows the page. */
+const GAP = 64, RADIUS = 0.78, ROLL_W = 13;
 const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 export function OrbitJourney({ kind, title }: { kind: "signature"; title: string }) {
@@ -38,24 +43,56 @@ export function OrbitJourney({ kind, title }: { kind: "signature"; title: string
   useEffect(() => {
     const root = rootRef.current!, mid = midRef.current!, face = mid.querySelector<HTMLElement>(".pm")!;
     let turn = turnAt(0), stage: import("./turn-stage").TurnStage | null = null, ready = false, dead = false, asked = false, raf = 0, before = 0, p = 0, w = 0;
+    // the words: two columns, one block of each solution in both
+    const columns = [".jr-what", ".jr-side"].map((c) => [...root.querySelectorAll<HTMLElement>(c)]), steps = [...root.querySelectorAll<HTMLElement>(".jr-step")], fills = [...root.querySelectorAll<HTMLElement>(".jr-way i")];
+    let rims: number[][] = [], roll = 0, rollV = 0;
+    const measure = () => { const u = face.offsetHeight / 860; rims = columns.map((c) => rim(c.map((b) => b.offsetHeight), Math.max(44, GAP * u))); };
+    /** Draws the wheel and the line; true while the wheel is still on its way. */
+    const words = (dt: number): boolean => {
+      fills.forEach((f, i) => { f.style.transform = `scaleY(${Math.min(1, Math.max(0, p - i))})`; });
+      const to = reduced() ? turn.on : wheelAt(p, n);
+      if (reduced() || !dt) { roll = to; rollV = 0; } else [roll, rollV] = springStep(roll, rollV, to, Math.min(dt, 0.05), ROLL_W);
+      const moving = Math.abs(to - roll) > 0.0005 || Math.abs(rollV) > 0.002;
+      if (!moving) roll = to;
+      const radius = window.innerHeight * RADIUS;
+      columns.forEach((c, x) => c.forEach((b, k) => {
+        const { y, z, tilt, opacity } = onRim(k, roll, rims[x], radius);
+        b.style.opacity = opacity.toFixed(3);      // (never hidden: the keyboard and a screen reader reach all four)
+        b.style.transform = Math.abs(y) < 0.05 ? "none" : reduced() ? `translateY(${y.toFixed(1)}px)` : `perspective(1400px) translate3d(0,${y.toFixed(2)}px,${z.toFixed(2)}px) rotateX(${tilt.toFixed(3)}deg)`;
+      }));
+      return moving;
+    };
+    const plain = () => { rims = []; columns.flat().forEach((b) => { b.style.opacity = ""; b.style.transform = ""; }); };
     const flat = () => !ready || reduced();
     const tell = () => { setOn(turn.on); setShown(turn.shown); setFacing(isFacing(turn)); };
     const frame = (now: number) => {
       raf = 0;
+      if (mid.offsetParent === null) {       // below 1100 px each has its own place on the page: which one is at the middle
+        if (rims.length) plain();
+        const at = steps.findLastIndex((s) => s.getBoundingClientRect().top <= window.innerHeight / 2);
+        before = 0;
+        if (Math.max(0, at) !== turn.on) { turn = turnAt(Math.max(0, at)); tell(); }
+        return;
+      }
       const r = root.getBoundingClientRect(), span = r.height - window.innerHeight;
       p = span > 0 ? (-r.top / span) * n : 0;
       const next = stepAt(p, turn.on, n);
+      if (!rims.length) measure();
+      // a page that is far away has nobody watching: everything is simply where it should be
+      const seen = r.top < window.innerHeight * 1.5 && r.bottom > -window.innerHeight * 0.5, dt = !seen ? 0 : before ? (now - before) / 1000 : 1 / 60;
       if (ready && reduced()) { end(); mid.querySelector("canvas")?.remove(); }   // asked for less motion meanwhile
-      if (flat()) { if (next !== turn.on) { turn = turnAt(next); tell(); } return; }
+      if (flat()) {
+        if (next !== turn.on) { turn = turnAt(next); tell(); }
+        if (words(dt)) { before = now; ask(); } else before = 0;
+        return;
+      }
       if (next !== turn.on) turn = aim(turn, next);
-      // a page that is far away has nobody watching: the phone is simply where it should be
-      const seen = r.top < window.innerHeight * 1.5 && r.bottom > -window.innerHeight * 0.5;
-      const lean = leanAt(p, turn.on, n);
-      if (!seen) { turn = turnAt(turn.on); } else { turn = move(turn, lean, before ? (now - before) / 1000 : 1 / 60); }
+      const rolling = words(dt), lean = leanAt(p, turn.on, n);
+      if (!seen) { turn = turnAt(turn.on); } else { turn = move(turn, lean, dt); }
       stage!.draw(pose(turn));
       face.style.visibility = isAway(turn) ? "hidden" : "";
       tell();
-      if (seen && !isStill(turn, lean)) { before = now; ask(); return; }
+      if (seen && (rolling || !isStill(turn, lean))) { before = now; ask(); return; }
       before = 0;
       if (lean === 0) { turn = turnAt(turn.on); stage!.draw(pose(turn)); }   // square on, to the pixel
     };
@@ -63,6 +100,7 @@ export function OrbitJourney({ kind, title }: { kind: "signature"; title: string
 
     const end = () => { ready = false; stage?.dispose(); stage = null; delete mid.dataset.round; face.style.visibility = ""; turn = turnAt(turn.on); if (!dead) tell(); };
     const size = () => {
+      if (rims.length || !face.offsetWidth) { rims = []; ask(); }      // the words are measured again
       if (!face.offsetWidth) return;
       if (!stage) { void build(); return; }
       const c = mid.querySelector("canvas")!, width = face.offsetWidth, height = face.offsetHeight;
@@ -98,14 +136,14 @@ export function OrbitJourney({ kind, title }: { kind: "signature"; title: string
     }, { rootMargin: "120% 0px" });
     nearby?.observe(root);
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(size);
-    ro?.observe(face);
+    ro?.observe(face); columns.flat().forEach((b) => ro?.observe(b));      // (the font arriving changes their height)
     window.addEventListener("scroll", ask, { passive: true });
     window.addEventListener("resize", ask);
     ask();
     return () => {
       dead = true; cancelAnimationFrame(raf); nearby?.disconnect(); ro?.disconnect();
       window.removeEventListener("scroll", ask); window.removeEventListener("resize", ask);
-      end(); mid.querySelector("canvas")?.remove();
+      end(); plain(); mid.querySelector("canvas")?.remove();
     };
   }, [n]);
 
@@ -150,11 +188,11 @@ export function OrbitJourney({ kind, title }: { kind: "signature"; title: string
     return rootRef.current?.querySelectorAll(".jr-step")[i]?.querySelector("video") ?? null;
   };
   /** Brings the page to solution `i` where the solutions share one screen: its link has the keyboard's focus. */
-  const goTo = useCallback((i: number) => {
+  const goTo = useCallback((i: number, behavior: ScrollBehavior = "instant") => {
     const root = rootRef.current!, mid = midRef.current!;
     if (mid.offsetParent === null) return;
     const r = root.getBoundingClientRect();
-    window.scrollTo({ top: window.scrollY + r.top + ((i + 0.5) / n) * (r.height - window.innerHeight), behavior: "instant" });
+    window.scrollTo({ top: window.scrollY + r.top + ((i + 0.5) / n) * (r.height - window.innerHeight), behavior });
   }, [n]);
 
   return (
@@ -176,6 +214,11 @@ export function OrbitJourney({ kind, title }: { kind: "signature"; title: string
               <Still src={ORBIT_JOURNEY[shown].still} />
             </PhoneMock>
           </div>
+          <ol className="jr-way" aria-label="The four solutions">
+            {ORBIT_JOURNEY.map((s, i) => (
+              <li key={s.id}><button type="button" aria-label={s.decision} aria-current={i === on ? "step" : undefined} onClick={() => goTo(i, reduced() ? "instant" : "smooth")}><i /></button></li>
+            ))}
+          </ol>
           {ORBIT_JOURNEY.map((s, i) => (
             <article key={s.id} className="jr-step" data-step={s.id} data-at={i === on ? "on" : i < on ? "past" : "next"} onFocus={i === on ? undefined : () => goTo(i)}>
               <div className="jr-what">

@@ -75,6 +75,15 @@ describe("the journey", () => {
     expect(played).not.toContain(vids[3]);
   });
 
+  test("the line at the edge: one part for each solution, full behind us and filling where we are", async () => {
+    const { container } = render(<OrbitJourney kind="signature" title="Solution" />);
+    await scrollTo(container, 2.5);
+    expect([...container.querySelectorAll<HTMLElement>(".jr-way i")].map((i) => i.style.transform)).toEqual(["scaleY(1)", "scaleY(1)", "scaleY(0.5)", "scaleY(0)"]);
+    expect([...container.querySelectorAll(".jr-way button")].map((b) => b.getAttribute("aria-current"))).toEqual([null, null, "step", null]);
+    expect([...container.querySelectorAll(".jr-way button")].map((b) => b.getAttribute("aria-label"))).toEqual(ORBIT_JOURNEY.map((s) => s.decision));
+    for (const a of container.querySelectorAll<HTMLElement>(".jr-side")) expect(a.style.visibility).toBe("");   // the keyboard reaches all four
+  });
+
   test("under reduced motion each step shows its picture and nothing plays or turns", async () => {
     reduce = true;
     const { container } = render(<OrbitJourney kind="signature" title="Solution" />);

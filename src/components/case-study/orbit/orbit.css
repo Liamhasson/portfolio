@@ -730,14 +730,21 @@
 [data-world="orbit"] .jr-mid[data-round] .jr-phone { box-shadow: none; }
 [data-world="orbit"] .jr-mid[data-round] .pm-keys { display: none; }
 [data-world="orbit"] .jr-mid[data-round] video { transition: none; }
-/* the words: the old ones go as the phone turns away, the new ones come as it comes round */
-[data-world="orbit"] .jr-step { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(min(80svh, calc(var(--u) * 860)) * .478 + var(--u) * 150); align-items: center; padding: 8svh calc(var(--u) * 72) 0; pointer-events: none; }
-[data-world="orbit"] .jr-step > * { opacity: 0; transform: translateY(calc(var(--u) * 22)); transition: opacity .24s ease-in, transform .24s ease-in; }
-[data-world="orbit"] .jr-step[data-at="past"] > * { transform: translateY(calc(var(--u) * -22)); }
+/* the words, on a wheel that faces us (words-wheel.ts places them): the solution we're at in front, the next one faded below,
+   the one before fainter above. They thin out before the nav and the bottom of the screen */
+[data-world="orbit"] .jr-step { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(min(80svh, calc(var(--u) * 860)) * .478 + var(--u) * 150); align-items: center; padding: 8svh calc(var(--u) * 72) 0; pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent 84px, #000 150px calc(100% - 90px), transparent); mask-image: linear-gradient(transparent 84px, #000 150px calc(100% - 90px), transparent); }
+[data-world="orbit"] .jr-step > * { transform-origin: 0 50%; }      /* their left edges stay in line as they roll away */
+[data-world="orbit"] .jr-step:not([data-at="on"]) > * { opacity: 0; }      /* until the script places them */
 [data-world="orbit"] .jr-step[data-at="on"] { pointer-events: auto; }
-[data-world="orbit"] .jr-step[data-at="on"] > * { opacity: 1; transform: none; transition: opacity .5s ease-out .42s, transform .7s cubic-bezier(.2, .7, .2, 1) .42s; }
-[data-world="orbit"] .jr-step[data-at="on"] > .jr-side { transition-delay: .5s; }
-@media (prefers-reduced-motion: reduce) { [data-world="orbit"] .jr-step > *, [data-world="orbit"] .jr-step[data-at] > * { transform: none; transition: none; } }
+/* how far through the four: one part each, filling as the page goes */
+[data-world="orbit"] .jr-way { position: absolute; z-index: 2; left: calc(var(--u) * 20); top: 54svh; transform: translateY(-50%); margin: 0; padding: 0; list-style: none; }
+[data-world="orbit"] .jr-way button { display: grid; place-items: stretch center; width: 28px; height: calc(var(--u) * 60); padding: 4px 0; border: 0; background: none; cursor: pointer; }
+[data-world="orbit"] .jr-way button::before, [data-world="orbit"] .jr-way i { content: ""; grid-area: 1 / 1; width: 4px; border-radius: 2px; }
+[data-world="orbit"] .jr-way button::before { background: var(--line-2); transition: background-color .2s ease-out; }
+[data-world="orbit"] .jr-way button:hover::before { background: var(--muted); }
+[data-world="orbit"] .jr-way i { z-index: 1; background: var(--being); transform: scaleY(0); transform-origin: top; }
+[data-world="orbit"] .jr-way button:focus-visible { outline: 2px solid var(--being); outline-offset: 2px; border-radius: 6px; }
 [data-world="orbit"] .jr-own { display: none; }
 [data-world="orbit"] .jr-k { color: var(--being); }
 [data-world="orbit"] .jr-t { margin-top: calc(var(--u) * 18); font-size: calc(var(--u) * 44); line-height: 1.08; letter-spacing: -.02em; font-weight: 400; text-wrap: balance; }
@@ -870,10 +877,10 @@
   [data-world="orbit"] :is(.wy-in, .wy-app.official .wy-in) { grid-template-columns: 46% minmax(0, 1fr); column-gap: calc(var(--u) * 18); padding-top: calc(var(--u) * 20); }
   [data-world="orbit"] .wy-app .rev { padding: calc(var(--u) * 20) 0 0; }
   [data-world="orbit"] .wy-app .rev q { font-size: max(18px, calc(var(--u) * 20)); }
-  [data-world="orbit"] .jr-mid { display: none; }
+  [data-world="orbit"] :is(.jr-mid, .jr-way) { display: none; }
   [data-world="orbit"] :is(.jr, .jr-pin) { position: relative; height: auto; overflow: visible; }
-  [data-world="orbit"] .jr-step { position: relative; display: block; padding: calc(var(--u) * 56) calc(var(--u) * 16) 0; pointer-events: auto; }
-  [data-world="orbit"] .jr-step > *, [data-world="orbit"] .jr-step[data-at] > * { opacity: 1; transform: none; transition: none; }
+  [data-world="orbit"] .jr-step { position: relative; display: block; padding: calc(var(--u) * 56) calc(var(--u) * 16) 0; pointer-events: auto; -webkit-mask-image: none; mask-image: none; }
+  [data-world="orbit"] .jr-step:not([data-at="on"]) > * { opacity: 1; }
   /* each solution's own phone turns to face us as it arrives (journey.tsx) */
   [data-world="orbit"] .jr-own .pm { transition: transform 1.1s cubic-bezier(.3, 0, .15, 1); }
   [data-world="orbit"] .jr-own[data-turned="no"] .pm { transform: perspective(1100px) rotateY(-38deg) scale(.95); }
