@@ -31,13 +31,14 @@ export const ORBIT_LOOPS: Record<LoopId, Media & { rects: string }> = {
   teach: loop("teach", "Teach Orbit: Orbit says Rome left because Boudicca beat its army, and they put him right."),
 };
 
-/** The hero's film (Liam, 23 Dec 2026): his 27-second ad with its music, made in Blender outside this repo (Orbit-ad). The
- *  full-quality export (24 Dec 2026), 1920 x 1080 at 60 a second. A new cut gets a new name, so no browser keeps the old one. */
-const HERO = `${BASE}/hero-film/ad-full`;
+/** The hero's film: Orbit's short concept film with its voice and music, made in Blender outside this repo (Orbit-ad).
+ *  A draft for Liam to judge in place (28 Dec 2026): 21 seconds, 1280 x 720, its 30 pictures a second doubled to 60 (a
+ *  film under 60 can hold Chrome at 30). The full-quality export takes its place under a new name, so no browser keeps this one. */
+const HERO = `${BASE}/hero-film/ad-concept-rough`;
 export const ORBIT_HERO_FILM = {
-  alt: "Orbit's film. Big test coming up? Stop memorizing answers. Do you know why the Romans left Britain? Orbit, a round orange character with small ears, pops out. On a phone they guess first, Orbit draws the reason, Rome called its army home, and then they teach it back to him. The same question returns and the right answer turns green. It ends on Orbit beside his name: your private tutor for the big test.",
-  mp4: `${HERO}.mp4`, webm: `${HERO}.webm`, type: 'video/webm; codecs="av01.0.09M.08,opus"',
-  start: `${HERO}-start.webp`, end: `${HERO}-end.webp`, width: 1920, height: 1080,
+  alt: "Orbit's film. Big test coming up? Meet Orbit, a round orange character with small ears and spheres circling him. You learn the test, Orbit learns you. Stuck? He bumps a page about the atom and it turns into a flight inside one. Orbit remembers what helped, and what slipped. Then you teach Orbit. Stop memorizing. It ends on Orbit beside his name: your private tutor for the big test.",
+  mp4: `${HERO}.mp4`, webm: `${HERO}.webm`, type: 'video/webm; codecs="av01.0.08M.08,opus"',
+  start: `${HERO}-start.webp`, end: `${HERO}-end.webp`, width: 1280, height: 720,
 } as const;
 
 /** The hero's composed final frame (the phone on Today, Orbit calm in front of its left edge; on phones on its top edge, by the upper-left corner): the reduced-motion and

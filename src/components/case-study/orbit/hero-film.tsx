@@ -9,7 +9,7 @@ const REDUCED = "(prefers-reduced-motion: reduce)";
 const sourceOf = (v: HTMLVideoElement) => (v.canPlayType(ORBIT_HERO_FILM.type) === "probably" ? ORBIT_HERO_FILM.webm : ORBIT_HERO_FILM.mp4);
 
 /**
- * The hero (Liam, 23 Dec 2026): his 27-second ad, in a frame of its own. It has cream scenes as well as black ones, so
+ * The hero (Liam, 23 Dec 2026): Orbit's film, in a frame of its own. It has cream scenes as well as black ones, so
  * nothing of the page lies over it but its own buttons. It starts by itself without sound, the only way browsers allow,
  * and "Play with sound" starts it over from its first beat. It plays once and rests on its last picture, Orbit and his
  * name. It stops while the hero is off the screen. Reduced motion, or a browser that refuses to play by itself: the last
