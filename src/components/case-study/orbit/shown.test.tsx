@@ -2,13 +2,13 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { OrbitQuiet, WELCOME_FILM } from "./drift";
-import { OrbitShown, SHOWN_ALT, SHOWN_FILMS, SHOWN_LINE, SHOWN_NOTE } from "./shown";
+import { OrbitShown, SHOWN_ALT, SHOWN_FILMS } from "./shown";
 
 describe("The Titanic, right after the hero (Liam, 29 Dec 2026)", () => {
-  test("one title, one line, and a film for each layout", () => {
+  test("a film for each layout, and no words beside the phone", () => {
     const { container } = render(<OrbitShown />);
-    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(SHOWN_LINE.join(" "));
-    expect(screen.getByText(SHOWN_NOTE)).toBeTruthy();
+    expect(container.textContent).toBe("");
+    expect(screen.getByRole("region", { name: /Titanic/ })).toBeTruthy();
     expect([...container.querySelectorAll("video")].map((v) => v.getAttribute("data-src"))).toEqual(SHOWN_FILMS.map((f) => f.src));
   });
   test("it never lists the tests or counts the classes: that says where the app ends", () => {
