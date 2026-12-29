@@ -1,51 +1,37 @@
-"use client";
-import { useEffect, useId, useRef, useState } from "react";
-import { AV1_LEVEL } from "@/content/case-studies/orbit-media";
-import { JOURNEY_SCREEN } from "@/content/case-studies/orbit-journey";
-import type { Media } from "@/lib/case-studies/types";
-import { AppScreen } from "./app-screen";
+import { useId } from "react";
+import { LazyVideo } from "@/components/case-study/lazy-video";
+import { AV1_LEVEL, av1Type } from "@/content/case-studies/orbit-media";
 
-/** The app itself, right after the hero (Liam, 23 Dec 2026: no finished screen showed before Solution, and "one video is
- *  stronger than 3 still screens"). Since 29 Dec 2026 (Liam: "i think this section can be better", then "B, three tests")
- *  it says what Orbit is: one phone draws a picture from a class of each test in turn, and that test's name is the one
- *  underlined. Filmed from the app of 27 Dec 2026 at 60 pictures a second, at the app's own pace; one class gives way to
- *  the next as an iPhone changes its screen, and the clock stays. The film opens on a finished drawing, so its first
- *  picture says something where a phone won't autoplay, and with reduced motion, and it closes on the same one. */
-export const SHOWN_LINE = ["Three big tests.", "One tutor", "who draws."] as const;
-export const SHOWN_NOTE = "46 classes, with drawings in every one.";
-export const SHOWN_TESTS = ["SAT", "US citizenship", "Life in the UK"] as const;
-/** From when each test is on the phone, in seconds of the film (it opens and closes on the SAT). */
-const CUES = [[0, 0], [1.84, 1], [8.89, 2], [14.98, 0]] as const;
-export const testAt = (t: number) => CUES.findLast(([from]) => t >= from)?.[1] ?? 0;
+/** Right after the hero, the page's one big picture (Liam, 29 Dec 2026: "focus on one class that isn't being shown in the
+ *  rest of the case study ... an eye catcher, a wow moment", and never a list of the tests, which says where the app ends).
+ *  The class "Places of interest" asks why the Titanic's museum is in Belfast. Orbit draws the shipyard, and the ship slides
+ *  out of the phone and across the page, in the app's own pencil. The phone is the app itself, filmed; the ship is drawn
+ *  complete here, and goes further than in the class (scripts/capture/orbit-ship). The film opens on the ship outside the
+ *  phone, so its first picture says it all where a phone won't autoplay, and with reduced motion. */
+export const SHOWN_LINE = ["Why is the Titanic", "museum in Belfast?"] as const;
+export const SHOWN_NOTE = "The ship was built there. In Orbit, you watch it leave.";
 const BASE = "/case-studies/orbit/shown";
-export const SHOWN_FILM: Media = {
-  src: `${BASE}/three-tests.mp4`, poster: `${BASE}/three-tests-first.webp`, ...JOURNEY_SCREEN,
-  alt: "Orbit draws a picture from a class of each test. SAT: a weathercock in the sun turns round as a storm comes in, for the word however. US citizenship: men tip chests of tea into the sea at the Boston Tea Party. Life in the UK: people of every kind gather under one umbrella, for human rights.",
-};
-
-type FrameVideo = HTMLVideoElement & { requestVideoFrameCallback?(cb: () => void): number; cancelVideoFrameCallback?(h: number): void };
+/** One film for the wide page, one for a phone's. Only the one that shows is ever fetched. The wide one (2560 x 1600, 60 a
+ *  second) is H.264 alone: every Mac plays that in hardware, and an AV1 of this size would be work for the processor. */
+export const SHOWN_FILMS = [
+  { id: "wide", src: `${BASE}/titanic.mp4`, poster: `${BASE}/titanic.webp`, webm: {} },
+  { id: "tall", src: `${BASE}/titanic-phone.mp4`, poster: `${BASE}/titanic-phone.webp`, webm: { webm: `${BASE}/titanic-phone.webm`, webmType: av1Type(AV1_LEVEL.shownPhone) } },
+] as const;
+export const SHOWN_ALT = "Orbit's class about the Titanic, on a phone. He draws the shipyard in Belfast, with people waving on the quay. The Titanic slides into the water, out through the side of the phone and across the page, with smoke from its funnels. The line under the drawing: A famous ship, built here, that sank. Now there is a museum.";
 
 export function OrbitShown() {
-  const id = useId(), box = useRef<HTMLElement>(null);
-  const [on, setOn] = useState(0);
-  // the name follows the film's own time, so the two can't drift apart
-  useEffect(() => {
-    const v = box.current?.querySelector("video") as FrameVideo | null | undefined; if (!v) return;
-    const read = () => setOn(testAt(v.currentTime));
-    if (!v.requestVideoFrameCallback) { v.addEventListener("timeupdate", read); return () => v.removeEventListener("timeupdate", read); }
-    let h = 0;
-    const frame = () => { read(); h = v.requestVideoFrameCallback!(frame); };
-    h = v.requestVideoFrameCallback(frame);
-    return () => v.cancelVideoFrameCallback?.(h);
-  }, []);
+  const id = useId();
   return (
-    <section ref={box} aria-labelledby={id} className="f shown">
+    <section aria-labelledby={id} className="f shown">
       <div className="sh-words">
-        <h2 id={id} className="sh-line"><span>{SHOWN_LINE[0]}</span> <span>{SHOWN_LINE[1]}</span> <span>{SHOWN_LINE[2]}</span></h2>
+        <h2 id={id} className="sh-line"><span>{SHOWN_LINE[0]}</span> <span>{SHOWN_LINE[1]}</span></h2>
         <p className="sh-note">{SHOWN_NOTE}</p>
-        <ul className="sh-tests">{SHOWN_TESTS.map((t, i) => <li key={t} data-on={i === on || undefined}>{t}</li>)}</ul>
       </div>
-      <AppScreen m={SHOWN_FILM} fit="full" level={AV1_LEVEL.journey} />
+      {SHOWN_FILMS.map((f) => (
+        <div key={f.id} className={`sh-film ${f.id}`}>
+          <LazyVideo deferPoster src={f.src} poster={f.poster} label={SHOWN_ALT} {...f.webm} />
+        </div>
+      ))}
     </section>
   );
 }

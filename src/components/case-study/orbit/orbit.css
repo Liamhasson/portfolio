@@ -680,7 +680,7 @@
 [data-world="orbit"] :is(.why, .journey) .display, [data-world="orbit"] .sy-words { grid-column: 7 / 13; }
 [data-world="orbit"] :is(.why, .journey, .system) .display { font-size: calc(var(--u) * 36); line-height: 1.2; letter-spacing: -.016em; text-wrap: balance; }
 /* the films carry the app's own island, status bar and home bar */
-[data-world="orbit"] .pm:has(video[data-on]) .pm-island, [data-world="orbit"] :is(.jr-own, .cv-class, .cv-one, .shown, .quiet-first) .pm-island { display: none; }
+[data-world="orbit"] .pm:has(video[data-on]) .pm-island, [data-world="orbit"] :is(.jr-own, .cv-class, .cv-one, .quiet-first) .pm-island { display: none; }
 /* the sources, on every new block */
 [data-world="orbit"] .jr-side .src { font: 400 max(12px, calc(var(--u) * 12))/1.45 var(--mono); letter-spacing: .02em; color: var(--muted); }
 [data-world="orbit"] .why .src { font-size: max(12px, calc(var(--u) * 12)); letter-spacing: .02em; color: var(--muted); }
@@ -688,18 +688,25 @@
 [data-world="orbit"] .jr-side .src a:is(:hover, :focus-visible) { color: var(--ink); text-decoration-color: currentColor; }
 [data-world="orbit"] .jr-side .src a:focus-visible { outline: 2px solid var(--being); outline-offset: 3px; border-radius: 2px; }
 
-/* The three tests, right after the hero: the words, and one phone drawing from each, on the app's bright ground */
-[data-world="orbit"] .shown { --sh-h: min(80svh, calc(var(--u) * 780)); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: calc(var(--u) * 96); padding: calc(var(--u) * 128) calc(var(--u) * 200) calc(var(--u) * 96) calc(var(--u) * 72); color: var(--night); background: radial-gradient(60% 70% at 78% 12%, #ffc98d, transparent), linear-gradient(#fbe7ce, #f7cf9e); }
+/* The Titanic, right after the hero: one film from edge to edge, on the app's own dark ground, and the words on its water */
+[data-world="orbit"] .shown { position: relative; overflow: hidden; aspect-ratio: 1440 / 900; background: #230e05; color: #fbe7ce; }
+[data-world="orbit"] .sh-film { position: absolute; inset: 0; }
+[data-world="orbit"] .sh-film video { display: block; width: 100%; height: 100%; object-fit: cover; }
+[data-world="orbit"] .sh-film.tall { display: none; }
+[data-world="orbit"] .sh-words { position: absolute; z-index: 1; left: calc(var(--u) * 72); top: calc(var(--u) * 540); }
 [data-world="orbit"] .sh-line { font-size: calc(var(--u) * 72); line-height: 1.08; letter-spacing: -.035em; font-weight: 400; }
-[data-world="orbit"] .sh-line span { display: block; text-wrap: balance; }
-[data-world="orbit"] .sh-note { margin-top: calc(var(--u) * 32); max-width: 30ch; font-size: max(17px, calc(var(--u) * 21)); line-height: 1.45; text-wrap: pretty; }
-/* the three tests: the one on the phone is underlined, the line leaving to the right as the next one's comes from the left */
-[data-world="orbit"] .sh-tests { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 12) calc(var(--u) * 32); margin: calc(var(--u) * 40) 0 0; padding: 0; list-style: none; font-size: max(17px, calc(var(--u) * 21)); line-height: 1.45; }
-[data-world="orbit"] .sh-tests li { position: relative; padding-bottom: .3em; white-space: nowrap; color: color-mix(in srgb, currentColor 68%, transparent); transition: color .35s ease-out; }
-[data-world="orbit"] .sh-tests li::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; border-radius: 1px; background: #c2410c; transform: scaleX(0); transform-origin: right; transition: transform .45s cubic-bezier(.32, .72, 0, 1); }
-[data-world="orbit"] .sh-tests li[data-on] { color: inherit; }
-[data-world="orbit"] .sh-tests li[data-on]::after { transform: none; transform-origin: left; }
-[data-world="orbit"] .shown .scr { width: calc(var(--sh-h) * .478); margin: 0; }
+[data-world="orbit"] .sh-line span { display: block; }
+[data-world="orbit"] .sh-note { margin-top: calc(var(--u) * 26); font-size: max(17px, calc(var(--u) * 21)); line-height: 1.45; text-wrap: pretty; }
+/* a tablet has the room for the wide film too, so it keeps the wide page's units; a phone has a film of its own */
+@container (min-width: 700px) and (max-width: 1099px) { [data-world="orbit"] .f.shown { --u: calc(100cqw / 1440); padding: 0; } }
+@container (max-width: 699px) {
+  [data-world="orbit"] .shown { aspect-ratio: auto; background: radial-gradient(90% 46% at 88% 26%, #55230a, transparent), #230e05; }
+  [data-world="orbit"] .sh-film.wide { display: none; }
+  [data-world="orbit"] .sh-film.tall { display: block; position: relative; aspect-ratio: 390 / 560; -webkit-mask: linear-gradient(transparent, #000 14%); mask: linear-gradient(transparent, #000 14%); }
+  [data-world="orbit"] .sh-words { position: relative; left: auto; top: auto; padding: calc(var(--u) * 64) calc(var(--u) * 16) 0; }
+  [data-world="orbit"] .sh-line { font-size: calc(var(--u) * 36); }
+  [data-world="orbit"] .sh-note { margin-top: calc(var(--u) * 16); }
+}
 
 /* Problem: the numbers, then the three kinds of app people use today */
 [data-world="orbit"] .why { padding: calc(var(--u) * 150) 0 calc(var(--u) * 60); }
@@ -873,12 +880,6 @@
 [data-world="orbit"] .nxt p { margin-top: calc(var(--u) * 12); max-width: 36ch; font-size: max(16px, calc(var(--u) * 18)); line-height: 1.5; color: var(--ink-2); }
 
 @container (max-width: 1099px) {
-  [data-world="orbit"] .shown { grid-template-columns: minmax(0, 1fr); justify-items: center; row-gap: calc(var(--u) * 36); padding: calc(var(--u) * 64) calc(var(--u) * 16) calc(var(--u) * 72); }
-  [data-world="orbit"] .sh-words { justify-self: start; }
-  [data-world="orbit"] .sh-line { font-size: calc(var(--u) * 36); }
-  [data-world="orbit"] .sh-note { margin-top: calc(var(--u) * 16); }
-  [data-world="orbit"] .sh-tests { gap: calc(var(--u) * 8) calc(var(--u) * 20); margin-top: calc(var(--u) * 20); font-size: 16px; }
-  [data-world="orbit"] .shown .scr { width: min(calc(var(--u) * 300), calc(82svh * .478)); }
   [data-world="orbit"] :is(.why, .system, .journey) { padding: calc(var(--u) * 72) 0 calc(var(--u) * 24); }
   [data-world="orbit"] :is(.why, .journey, .system) .title, [data-world="orbit"] :is(.why, .journey) .display, [data-world="orbit"] .sy-words { grid-column: 1 / -1; margin-left: 0; }
   [data-world="orbit"] :is(.why, .journey, .system) .display { margin-top: calc(var(--u) * 20); font-size: calc(var(--u) * 24); line-height: 1.25; }

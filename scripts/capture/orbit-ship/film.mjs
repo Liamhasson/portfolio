@@ -1,0 +1,7 @@
+import fs from "node:fs"; import { start } from "./serve.mjs"; import { createRequire } from "node:module"; const { chromium } = createRequire(import.meta.url)("@playwright/test");
+const [tag, w, every = 1] = process.argv.slice(2), K = +w, D = tag === "d", plan = JSON.parse(fs.readFileSync("plan.json")), out = `film-${tag}${every > 1 ? "-t" : ""}/`; fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out);
+const U = await start(), b = await chromium.launch({ headless: true }), t0 = Date.now(), idx = plan.map((_, i) => i).filter(i => i % every === 0);
+await Promise.all(Array.from({ length: K }, async (_, k) => { const p = await (await b.newContext({ viewport: D ? { width: 1440, height: 900 } : { width: 390, height: 560 }, deviceScaleFactor: D ? 16 / 9 : 3 })).newPage(); p.on("pageerror", e => console.log("ERR", e.message));
+  await p.goto(`${U}/_ship/stage.html?${D ? "dpr=1.7777777778" : "small=1&dpr=3"}`); await p.waitForFunction(() => window.ready, null, { timeout: 20000 });
+  for (const i of idx.slice(Math.floor(idx.length * k / K), Math.floor(idx.length * (k + 1) / K))) { const [t, lv] = plan[i]; await p.evaluate(([t, s, l]) => window.draw(t, s, l), [t, `/_ship/phone-${tag}/${String(i).padStart(4, "0")}.jpg`, lv]); await p.screenshot({ path: `${out}${String(i / every).padStart(4, "0")}.jpg`, type: "jpeg", quality: 97 }); } }));
+console.log(tag, idx.length, ((Date.now() - t0) / 1000).toFixed(0) + "s"); await b.close(); process.exit();
