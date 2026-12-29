@@ -31,12 +31,13 @@ export const ORBIT_LOOPS: Record<LoopId, Media & { rects: string }> = {
   teach: loop("teach", "Teach Orbit: Orbit says Rome left because Boudicca beat its army, and they put him right."),
 };
 
-/** The hero's film: Orbit's short concept film with its voice and music, made in Blender outside this repo (Orbit-ad).
- *  A draft for Liam to judge in place (28 Dec 2026): 21 seconds, 1280 x 720, its 30 pictures a second doubled to 60 (a
- *  film under 60 can hold Chrome at 30). The full-quality export takes its place under a new name, so no browser keeps this one. */
-const HERO = `${BASE}/hero-film/ad-concept-rough`;
+/** The hero's film (Liam, 29 Dec 2026): The interview, Orbit's job interview as their tutor, with its voices and music,
+ *  made in Blender outside this repo (Orbit-ad/night/interview). The rough cut stands in for now: 32 seconds, 1280 x 720,
+ *  its 30 pictures a second doubled to 60 (a film under 60 can hold Chrome at 30). The full-quality export takes its place
+ *  under a new name, so no browser keeps this one. */
+const HERO = `${BASE}/hero-film/ad-interview-rough`;
 export const ORBIT_HERO_FILM = {
-  alt: "Orbit's film. Big test coming up? Meet Orbit, a round orange character with small ears and spheres circling him. You learn the test, Orbit learns you. Stuck? He bumps a page about the atom and it turns into a flight inside one. Orbit remembers what helped, and what slipped. Then you teach Orbit. Stop memorizing. It ends on Orbit beside his name: your private tutor for the big test.",
+  alt: "Orbit's film, a job interview. Orbit, a round orange character with small ears and spheres circling him, sits across the desk and wants to be your tutor. What does he do? He draws, and a Viking ship sails across the wall. If you still don't get it, he draws it again, differently, and he brings back the things you get wrong. His weakness is long texts: he pushes a thick study guide off the desk. He asks when your test is, and he's hired. It ends on Orbit beside his name and the app: Stop memorizing answers. Orbit helps you understand.",
   mp4: `${HERO}.mp4`, webm: `${HERO}.webm`, type: 'video/webm; codecs="av01.0.08M.08,opus"',
   start: `${HERO}-start.webp`, end: `${HERO}-end.webp`, width: 1280, height: 720,
 } as const;
