@@ -1,6 +1,6 @@
 // The finished Titanic, in the class's pencil: one drawing, used inside the phone and outside it. Her long sides are drawn
 // flat and laid along the track; what is round or stands up (funnels, masts, portholes, boats) keeps its own shape and only grows.
-import { A, H0, seen, where, slid, setTime } from "/_ship/warp.js";
+import { A, H0, seen, where, slid, setTime, LOOP } from "/_ship/warp.js";
 const HULL = 'M 34 -111 C 35 -92 39 -68 44 -54 C 47.5 -44 49.5 -20 50 6 L 300 6 C 308 -30 318 -80 328 -124 C 300 -115 272 -110 244 -108 L 70 -104 C 56 -103.5 44 -106 34 -111 Z';
 const DECKS = [['M 82 -102 L 82 -117 L 250 -119 L 250 -105 Z', .8, 61], ['M 94 -115 L 94 -128.5 L 238 -130.5 L 238 -117 Z', .95, 62], ['M 222 -128 L 222 -139 L 236 -139.4 L 236 -128 Z', .85, 63], ['M 55 -103 L 55 -112 L 70 -112 L 70 -102 Z', .8, 64]];
 const TUN = [116, 147, 178, 209], MAST = [[73, -103, -178], [282, -110, -192]], INK = '#dfe2ee', DARK = '#1c0a03';
@@ -15,8 +15,8 @@ export function parts(K, D = d => d) {
 let OUTL = null; const outline = () => { if (OUTL) return OUTL; const e = document.createElementNS("http://www.w3.org/2000/svg", "path"); e.setAttribute("d", HULL); const n = e.getTotalLength(), P = []; for (let l = 0; l < n; l += 1.2) { const q = e.getPointAtLength(l); P.push([q.x, q.y]); } return OUTL = P; };
 const hash = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
 /** Smoke from the three funnels that made it: loose pencil loops, each left behind where it came out, widening and thinning. */
-const smoke = (g, t, xs, m) => { const k0 = slid(t); for (const [fi, h] of TUN.slice(1).entries()) for (let n = Math.floor(t / .42); n * .42 > 4.4; n--) { const born = n * .42 + fi * .14, age = t - born; if (age > 4.6) break; if (age < 0) continue;
-  const p = seen(where(h - 6, born + .25 * age)); p.x = where(h - 6, born + .25 * age); const r = (3.4 + age * 5.2) * p.s, sd = n * 7 + fi * 131, x = p.x + (age * 11 + age * age * 2.6) * p.s + (hash(sd) - .5) * 6 * p.s, y = p.y - (187 + age * 9 - age * age * .7 + (hash(sd + 1) - .5) * 5) * p.s, al = .5 * Math.min(1, age * 3) * Math.pow(1 - age / 4.6, 1.3) * (x > -8 ? Math.max(0, Math.min(1, (y - 14) / 50)) : 1); if (al < .015) continue;
+const smoke = (g, t, xs, m) => { const step = LOOP / 34; for (const [fi, h] of TUN.slice(1).entries()) for (let n = Math.floor(t / step); ; n--) { const born = n * step + fi * .14, age = t - born; if (age > 4.6) break; if (age < 0) continue;
+  const p = seen(where(h - 6, born + .25 * age)); p.x = where(h - 6, born + .25 * age); const r = (3.4 + age * 5.2) * p.s, sd = (n % 34) * 7 + fi * 131, x = p.x + (age * 11 + age * age * 2.6) * p.s + (hash(sd) - .5) * 6 * p.s, y = p.y - (187 + age * 9 - age * age * .7 + (hash(sd + 1) - .5) * 5) * p.s, al = .5 * Math.min(1, age * 3) * Math.pow(1 - age / 4.6, 1.3) * (x > -8 ? Math.max(0, Math.min(1, (y - 14) / 50)) : 1); if (al < .015) continue;
   g.beginPath(); const turns = 1.7 + hash(sd + 2), a0 = hash(sd + 3) * 6.28; for (let i = 0; i <= 46; i++) { const u = i / 46, a = a0 + u * turns * 6.28, q = r * (.55 + .45 * u) * (1 + .16 * Math.sin(3 * a + sd)); const X = x + Math.cos(a) * q * 1.35, Y = y + Math.sin(a) * q * .72; i ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.strokeStyle = INK; g.globalAlpha = al; g.lineWidth = .75 + .12 * p.s; g.stroke(); g.globalAlpha = 1; } };
 const rect = (h, y, w, t, D) => D(`M ${h - w} ${y - t} L ${h + w} ${y - t} L ${h + w} ${y + t} L ${h - w} ${y + t} Z`);
 /** All of her as she lies at rest, for the moment Orbit draws her. */
