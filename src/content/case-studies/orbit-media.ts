@@ -32,14 +32,13 @@ export const ORBIT_LOOPS: Record<LoopId, Media & { rects: string }> = {
 };
 
 /** The hero's film (Liam, 29 Dec 2026): The interview, Orbit's job interview as their tutor, with its voices and music,
- *  made in Blender outside this repo (Orbit-ad/night/interview). The rough cut stands in for now: 32 seconds, 1280 x 720,
- *  its 30 pictures a second doubled to 60 (a film under 60 can hold Chrome at 30). The full-quality export takes its place
- *  under a new name, so no browser keeps this one. */
-const HERO = `${BASE}/hero-film/ad-interview-rough`;
+ *  made in Blender outside this repo (Orbit-ad/night/interview-full). The full-quality export (30 Dec 2026): 32 seconds,
+ *  1920 x 1080, 60 a second. A new cut takes a new name, so no browser keeps the old one. */
+const HERO = `${BASE}/hero-film/ad-interview`;
 export const ORBIT_HERO_FILM = {
   alt: "Orbit's film, a job interview. Orbit, a round orange character with small ears and spheres circling him, sits across the desk and wants to be your tutor. What does he do? He draws, and a Viking ship sails across the wall. If you still don't get it, he draws it again, differently, and he brings back the things you get wrong. His weakness is long texts: he pushes a thick study guide off the desk. He asks when your test is, and he's hired. It ends on Orbit beside his name and the app: Stop memorizing answers. Orbit helps you understand.",
-  mp4: `${HERO}.mp4`, webm: `${HERO}.webm`, type: 'video/webm; codecs="av01.0.08M.08,opus"',
-  start: `${HERO}-start.webp`, end: `${HERO}-end.webp`, width: 1280, height: 720,
+  mp4: `${HERO}.mp4`, webm: `${HERO}.webm`, type: 'video/webm; codecs="av01.0.09M.08,opus"',
+  start: `${HERO}-start.webp`, end: `${HERO}-end.webp`, width: 1920, height: 1080,
 } as const;
 
 /** The hero's composed final frame (the phone on Today, Orbit calm in front of its left edge; on phones on its top edge, by the upper-left corner): the reduced-motion and
