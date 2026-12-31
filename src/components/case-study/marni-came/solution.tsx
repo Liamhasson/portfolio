@@ -22,16 +22,15 @@ export function MarniCameSolution({ kind, title }: { kind: "signature"; title: s
   const [moves, setMoves] = useState<MoveState>(OFF);
   return (
     <section aria-labelledby={id} data-block={kind} className={`f mc-sec solution ${marniFonts}`}>
-      <div className="mc-head"><h2 id={id} className="title">{title}</h2></div>
-      <p className="mc-headline mc-idea">Nothing polished. <em className="mc-red">Broken on purpose.</em></p>
-      <div className="mc-two mc-pillars">
-        <div><p className="label">The sound</p><p className="body">Not overproduced. We kept the mistakes, the inaccuracies and the vocals that aren&rsquo;t pitch perfect, so the record sounds like the room.</p></div>
-        <div><p className="label">The crowd</p><p className="body">The audience is part of the band, not its customer.</p></div>
+      <div className="g12 open">
+        <h2 id={id} className="title">{title}</h2>
+        <h3 className="big mc-idea"><b>Nothing polished.</b> <em className="mc-red">Broken on purpose.</em></h3>
+        <p className="q">Not overproduced. We kept the mistakes, the inaccuracies and the vocals that aren&rsquo;t pitch perfect, so the record sounds like the room.</p>
       </div>
-      <div className="mc-switch">
+      <div className="mc-in mc-switch">
         <MovesCanvas className="mc-switch-img" src={MC_ASSETS.switchPhoto} alt="Marni Came on stage at Lido, Liam with his arms up and the guitarist in front, with the chosen moves applied" burnSrcs={MC_ASSETS.burns} doubled={FACE} state={moves} />
         <div className="mc-switch-ctl" role="group" aria-label="The four moves">
-          <p className="mc-open">The brand is four moves. Try them.</p>
+          <h3 className="mc-sub">The brand is four moves. Try them.</h3>
           <div className="mc-move-grid">
             {RULES.map(([m, name, rule]) => (
               <button key={m} type="button" className="mc-move" aria-pressed={moves[m] === 1} onClick={() => setMoves((s) => ({ ...s, [m]: s[m] === 1 ? 0 : 1 }))}>

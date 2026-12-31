@@ -8,9 +8,10 @@ export function EventreadDesignSystem({ kind, title }: { kind: "supporting"; tit
   const id = useId();
   return (
     <section aria-labelledby={id} data-block={kind} className="f dsys">
-        <div className="g12" style={{ alignItems: "end" }}>
-          <h2 id={id} className="title" style={{ gridColumn: "1/7", marginLeft: "calc(var(--u) * -3)" }}>{title}</h2>
-          <p className="body" style={{ gridColumn: "8/13" }}><span className="lead">One product, one language.</span> The interface had grown by feature: pill-shaped navigation next to square buttons, colour used for decoration as much as for risk. I surveyed product design systems and built one from three references.</p>
+        <div className="g12 open">
+          <h2 id={id} className="title">{title}</h2>
+          <h3 className="big"><b>Colour only ever means risk.</b> Everything else is ink on paper.</h3>
+          <p className="q">The interface had grown one feature at a time, and colour was often decoration. I studied how three strong products do it, and built one system from what I learned.</p>
         </div>
         <div className="ds-refs">
           <div className="ds-ref">
@@ -33,12 +34,12 @@ export function EventreadDesignSystem({ kind, title }: { kind: "supporting"; tit
                 <div><i style={{ background: "#c8333a" }}></i><span>CRITICAL · C8333A</span></div>
               </div>
             </div>
-            <p className="ds-note">Risk is the only colour, shown as a dot and a word.</p>
+            <p className="ds-note">A dot on the calendar, a word beside every show.</p>
           </div>
           <div className="ds-ref">
             <div className="label">From Cal.com</div>
             <h3>Month view</h3>
-            <div className="ds-month"><Image src="/case-studies/eventread/calendar-berlin-2026-11.jpg" alt="Eventread's month view: each day tile carries its risk" width={2400} height={1500} sizes="(min-width: 1100px) 1100px, 700px" /></div>
+            <div className="ds-month"><Image src="/case-studies/eventread/calendar-berlin-2026-11.jpg" alt="Eventread’s month view: each day tile carries its risk" width={2400} height={1500} sizes="(min-width: 1100px) 1100px, 700px" /></div>
             <p className="ds-note">A month at a glance, each day carrying its risk.</p>
           </div>
         </div>
@@ -52,9 +53,6 @@ export function EventreadDesignSystem({ kind, title }: { kind: "supporting"; tit
             <div className="seg"><span className="on">Rock</span><span>Alternative</span><span>Pop</span></div>
             <div className="time"><b><Icon name="minus" /></b><span>20:00</span><b><Icon name="plus" /></b></div>
           </div>
-        </div>
-        <div className="g12 ds-foot">
-          <p className="display">One type family, one set of shapes, three colours that always mean risk, <em className="quiet">and a CI test that fails if an old style comes back.</em></p>
         </div>
       </section>
   );

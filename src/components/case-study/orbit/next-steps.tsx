@@ -5,7 +5,7 @@ import { Drift, HOME } from "./drift";
  *  pieces of the app's home screen float among its drawings. */
 export const NEXT_STEPS = [
   { t: "What works", b: "46 classes across three tests: Life in the UK, US citizenship and the SAT. All built for a phone." },
-  { t: "What I'd measure first", b: "Whether learners get a reworded question right a few days later. That's the promise. Then, how many finish their first class and come back the next day." },
+  { t: "What I’d measure first", b: "Whether learners get a reworded question right a few days later. That’s the promise. Then, how many finish their first class and come back the next day." },
 ] as const;
 
 export function OrbitNextSteps() {

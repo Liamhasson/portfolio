@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { EmergePass } from "./emerge-pass";
 import type { FilmGradePass } from "./film-grade-pass";
 
 /**
@@ -201,8 +202,13 @@ in vec2 vUv;
 uniform sampler2D uTex;
 uniform float uScale;
 uniform float uAmount;
+uniform vec2 uLight;   // how much, the frame's shape
 void main() {
   vec3 h = texture(uTex, vUv).rgb * uScale * uAmount;
+  // a lamp out of the frame, below its middle: its light falls off up the void behind the name (Liam, 2026-12-30)
+  vec2 d = (vUv - vec2(0.5, -0.22)) * vec2(min(uLight.y, 1.35), 1.0);
+  float fall = 1.0 / (1.0 + 2.6 * dot(d, d));
+  h += vec3(0.34, 0.175, 0.115) * uLight.x * fall * fall;
   float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
   gl_FragColor = vec4(max(h + n / 255.0 * step(1e-4, h.r + h.g + h.b), 0.0), 1.0);
 }
@@ -276,9 +282,13 @@ export class SandComposite {
   private occFrom: THREE.Object3D | null = null;
   private readonly depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
   hazeAmount = 0;
+  /** The light from below the lower left corner, behind the name (0..1). */
+  nameLight = 0;
   /** The film grade, drawn last onto the screen (film-grade-pass.ts); null: none. `gradeStill` holds its grain. */
   grade: FilmGradePass | null = null;
   gradeStill = false;
+  /** What comes out of the hero's vortex, over the finished frame but among the grains (emerge-pass.ts). */
+  emerge: EmergePass | null = null;
   private readonly hazeScene = new THREE.Scene();
   /** The desk in shadow without its blur (the lamp still off: the cloud keeps the hero's light). */
   private readonly dimScene = new THREE.Scene();
@@ -288,7 +298,7 @@ export class SandComposite {
     depthTest: false, depthWrite: false, toneMapped: false, transparent: true,
     // screen: dst + src (1 - dst), on display values
     blending: THREE.CustomBlending, blendSrc: THREE.OneMinusDstColorFactor, blendDst: THREE.OneFactor,
-    uniforms: { uTex: { value: null }, uScale: { value: 1 }, uAmount: { value: 0 } },
+    uniforms: { uTex: { value: null }, uScale: { value: 1 }, uAmount: { value: 0 }, uLight: { value: new THREE.Vector2() } },
   });
   /** The filter's width at the render's resolution (1600 px wide), in its pixels. Fitted against the renders. */
   sigma = 0.55;
@@ -483,10 +493,11 @@ export class SandComposite {
     renderer.render(this.scene, this.ortho);
     if (this.haze && this.hazeAmount > 0.002) {
       const hu = this.hazeMat.uniforms;
-      hu.uTex.value = this.haze.texture; hu.uScale.value = this.haze.scale; hu.uAmount.value = this.hazeAmount;
+      hu.uTex.value = this.haze.texture; hu.uScale.value = this.haze.scale; hu.uAmount.value = this.hazeAmount; (hu.uLight.value as THREE.Vector2).set(this.nameLight, size.x / size.y);
       renderer.render(this.hazeScene, this.ortho);
     }
     this.grade?.render(renderer, performance.now() / 1000, renderer.getPixelRatio(), this.gradeStill);
+    if (this.emerge && (camera as THREE.PerspectiveCamera).isPerspectiveCamera) this.emerge.render(renderer, camera as THREE.PerspectiveCamera, this.ortho, this.rt.depthTexture);
     renderer.autoClear = autoClear;
   }
 

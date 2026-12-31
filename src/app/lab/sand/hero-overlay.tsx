@@ -5,10 +5,17 @@
  * line-height 1.15, the scroll cue ~1.75vw bottom right on desktop and centred ~4vw on phones, 4.9% side margins).
  * Ours in Geist. Lines rise in from a mask, staggered (approved). Copy from the production plan §5.1.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { nameRoll } from "@/lib/name-roll";
+import { HeroCopy } from "./hero-copy";
+import { HeroDrawing } from "./hero-drawing";
+import { HeroWays } from "./hero-ways";
 
 const RISE = "hero-rise";
+const noWatch = () => () => {};
+/** (?hero=tunnel: the version before, to compare; it goes once this one is approved) */
+let before: boolean | undefined;
+const askedBefore = () => (before ??= new URLSearchParams(window.location.search).get("hero") === "tunnel");
 
 /**
  * The copy is on screen from the first frame and drifts up and out, line by line, as the cloud becomes the ball. No text
@@ -33,13 +40,9 @@ export function driftOut(e: number, i: number): { y: number; opacity: number } {
   return { y: t === 0 ? 0 : -t * 9, opacity: 1 - t };
 }
 
-/** A line of the hero copy: on screen from the first frame (no rise; Liam, 2026-10-11). */
-function Still({ children }: { children: React.ReactNode }) {
-  return <span className="block pb-[0.12em]">{children}</span>;
-}
-
-/** The scroll cue's place and type: bottom right on desktop, centred on phones (the hero's, and the desk's "Keep scrolling"). */
-const CUE = "absolute bottom-[clamp(20px,3vw,44px)] left-0 right-0 text-center text-[clamp(13px,4vw,16px)] uppercase md:left-auto md:right-[4.9vw] md:text-right md:text-[clamp(14px,1.75vw,25px)]";
+/** The scroll cue's place and type: in the middle on every screen (the hero's, and the desk's "Keep scrolling"; Liam, 2026-12-30: "everything is in the center").
+ *  Small (Liam's hero review, 2026-12-29): it was the size of the line above it, and brighter. */
+const CUE = "absolute bottom-[clamp(20px,3vw,44px)] left-0 right-0 text-center text-[13px] uppercase tracking-[0.04em] md:text-[14px]";
 
 /**
  * `exit`: 0 holding .. 1 gone (staggered per line). `scrolled`: 0 at the top .. (the scroll cue fades once it moves).
@@ -50,6 +53,7 @@ export function HeroOverlay({ exit, scrolled, keep }: { exit: () => number; scro
   const root = useRef<HTMLDivElement>(null);
   // how many times "Keep scrolling" has come in (each time its line rises again)
   const [keepShown, setKeepShown] = useState(0);
+  const tunnel = useSyncExternalStore(noWatch, askedBefore, () => false);
   useEffect(() => {
     let raf = 0, keepOn = false;
     const tick = () => {
@@ -62,6 +66,7 @@ export function HeroOverlay({ exit, scrolled, keep }: { exit: () => number; scro
           const { y, opacity } = driftOut(e, Number(line.dataset.exit));
           line.style.transform = y !== 0 ? `translate3d(0,${y}vh,0)` : "";
           line.style.opacity = String(opacity);
+          if (line.dataset.exit === "2") line.style.visibility = opacity > 0 ? "" : "hidden";   // (its links: gone, not only unseen)
         });
         const cue = el.querySelector<HTMLElement>("[data-cue]");
         if (cue) cue.style.opacity = String(1 - Math.min(scrolled() / 0.03, 1));   // its job is done once scrolling starts
@@ -86,29 +91,7 @@ export function HeroOverlay({ exit, scrolled, keep }: { exit: () => number; scro
         .${RISE} { animation: ${RISE} 1.1s cubic-bezier(0.22, 1, 0.36, 1) both; }
         @media (prefers-reduced-motion: reduce) { .${RISE} { animation: none; } }
       `}</style>
-      {/* the front name and the line, lower left over the void's edge */}
-      <div className="absolute bottom-[96px] left-[4.9vw] max-w-[min(92vw,44rem)] md:bottom-[clamp(96px,11vw,150px)]">
-        {/* legibility: the sand thins out behind the copy, a soft falloff, never a box; in the graded black (#0b0908),
-            never darker than the background (it sits above the grade) */}
-        <div
-          aria-hidden
-          data-exit="0"
-          className="absolute -bottom-[30%] -left-[12vw] -right-[18%] -top-[45%] -z-10"
-          style={{ background: "radial-gradient(ellipse 60% 55% at 35% 55%, rgba(11,9,8,0.72), rgba(11,9,8,0.45) 45%, transparent 75%)" }}
-        />
-        <h1 data-exit="0" className="text-[clamp(40px,7.2vw,104px)] font-normal leading-[1.02] tracking-[-0.02em]">
-          <Still>Hi, I&rsquo;m Liam.</Still>
-        </h1>
-        <p className="mt-[0.9em] text-[clamp(17px,1.75vw,25px)] font-normal leading-[1.3] text-white/80">
-          <span data-exit="1" className="block">
-            <Still>I build ambiguous ideas into products</Still>
-          </span>
-          <span data-exit="2" className="block">
-            <Still>where design and user needs meet.</Still>
-          </span>
-        </p>
-      </div>
-      {/* the scroll cue: bottom right on desktop, centred on phones */}
+      <HeroCopy>{tunnel ? <HeroDrawing exit={exit} /> : <HeroWays scrolled={scrolled} />}</HeroCopy>
       <div data-cue className={CUE}>
         <Line delay={800}>Scroll to explore</Line>
       </div>

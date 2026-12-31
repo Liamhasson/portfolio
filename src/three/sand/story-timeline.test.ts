@@ -1,6 +1,6 @@
 // src/three/sand/story-timeline.test.ts
 import { describe, expect, test } from "vitest";
-import { BEATS, DESK_WAIT, SCREEN_HOLD, SNAP_FROM, STORY_SCREENS, deskWait, ease, pAtFrame, reducedStory, shotFrame, snapIn, span, storyProgress, type ShotBeats } from "./story-timeline";
+import { BEATS, DESK_WAIT, PACE, READ, SAY, SCREEN_HOLD, SCROLL_SCREENS, SNAP_FROM, STORY_SCREENS, deskWait, ease, pAtFrame, reducedStory, scrollAt, shotFrame, snapIn, span, storyProgress, type ShotBeats } from "./story-timeline";
 
 const SHOT: ShotBeats = { ease: [0, 39], tilt: [39, 79], glide: [79, 149], tail: [149, 188] };   // public/lab/shot/camera.json
 
@@ -14,9 +14,8 @@ describe("story timeline", () => {
     expect(BEATS.indexIn[1]).toBe(STORY_SCREENS);
   });
 
-  test("the hero copy is gone by the time the ball locks in", () => {
-    expect(BEATS.copyOut[1]).toBeLessThanOrEqual(BEATS.compact[1]);
-    expect(BEATS.copyOut[0]).toBeGreaterThanOrEqual(BEATS.compact[0]);
+  test("the hero copy is gone before the words are in", () => {
+    expect(SAY.copyOut[1]).toBeLessThanOrEqual(SAY.words[0]);
   });
 
   test("the desk in full view: after the tilt, before the laptop", () => {
@@ -25,10 +24,11 @@ describe("story timeline", () => {
   });
 
   test("the way out of the screen is long (Liam, 2026-10-11): the last SCREEN_HOLD screens before the index hold in it", () => {
-    const vh = 800, end = (STORY_SCREENS + SCREEN_HOLD) * vh;   // the index's anchor
+    const vh = 800, end = SCROLL_SCREENS * vh;   // the index's anchor
     expect(SCREEN_HOLD).toBeGreaterThanOrEqual(0.6);
     expect(storyProgress(0, end)).toBe(0);
-    expect(storyProgress(vh, end)).toBeCloseTo(1, 6);                      // a screen of scroll is a screen of story
+    expect(storyProgress(0.4 * vh, end)).toBeCloseTo(0.4 * PACE.in, 6);
+    expect(SCROLL_SCREENS).toBeLessThan(6.2 / 2 + 0.1);                    // the projects in half the way (Liam, 2026-12-30)
     expect(storyProgress(end, end)).toBe(STORY_SCREENS);
     expect(storyProgress(end - SCREEN_HOLD * vh * 0.98, end)).toBe(STORY_SCREENS);   // scrolling back up: still in the screen
     expect(storyProgress(end - SCREEN_HOLD * vh * 1.2, end)).toBeLessThan(STORY_SCREENS);   // then out
@@ -87,7 +87,7 @@ describe("story timeline", () => {
 
 describe("the wait for the desk (pre-launch audit; Liam, 2026-10-12: hold before the tilt)", () => {
   const end = 5100;   // the index's anchor (px)
-  const wall = (DESK_WAIT / (STORY_SCREENS + SCREEN_HOLD)) * end;
+  const wall = scrollAt(DESK_WAIT, end);
   test("it waits on the formed ball, at the hold's end, just before the camera tilts", () => {
     expect(DESK_WAIT).toBe(BEATS.hold[1]);
     expect(DESK_WAIT).toBeLessThanOrEqual(BEATS.tilt[0]);
@@ -104,5 +104,21 @@ describe("the wait for the desk (pre-launch audit; Liam, 2026-10-12: hold before
     expect(deskWait({ ready: false, p: 2.4, prevP: 1.7, end, jumping: true })).toBeNull();
     expect(deskWait({ ready: false, p: 4.3, prevP: 0, end, jumping: false })).toBeNull();   // (more than a screen in a frame)
     expect(deskWait({ ready: false, p: 3.1, prevP: 3.0, end, jumping: false })).toBeNull();   // (already past it)
+  });
+});
+
+describe("the ball stands while its words are read (Liam, 2026-12-30)", () => {
+  const vh = 800, end = SCROLL_SCREENS * vh, at = (s: number) => storyProgress(s * vh, end);
+  test("the story waits on the formed ball and goes on from there, never jumping", () => {
+    expect(READ.at).toBeGreaterThanOrEqual(BEATS.hold[0]); expect(READ.at).toBeLessThanOrEqual(BEATS.hold[1]);
+    const from = READ.at / PACE.in; expect(at(from + 0.01)).toBe(READ.at); expect(at(from + READ.for)).toBeCloseTo(READ.at, 6);
+    let was = 0; for (let s = 0; s <= SCROLL_SCREENS; s += 0.01) { expect(at(s) - was).toBeLessThan(0.0101 * PACE.on); expect(at(s)).toBeGreaterThanOrEqual(was); was = at(s); }
+  });
+  test("scrollAt is the way back", () => { for (const p of [0, 0.3, 1, 1.79, 2.8, 4.16]) expect(storyProgress(scrollAt(p, end), end)).toBeCloseTo(p, 6); });
+  test("no stop on the way from the hero to the ball: the vortex closes as soon as the page moves", () => { expect(BEATS.compact[0]).toBeLessThan(0.2); });
+  test("the words are in once the ball is done, are read a while, and gone with the light back before the camera tilts", () => {
+    expect(SAY.words[0]).toBeGreaterThan(SAY.copyOut[1]); expect(at(SAY.words[1])).toBeGreaterThanOrEqual(BEATS.compact[1]);
+    expect(SAY.leave[0] - SAY.words[1]).toBeGreaterThan(0.4);
+    expect(at(SAY.back[1])).toBeLessThanOrEqual(BEATS.tilt[0] + 1e-9); expect(SAY.leave[1]).toBeLessThanOrEqual(SAY.back[1]);
   });
 });

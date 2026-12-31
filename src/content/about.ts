@@ -20,7 +20,7 @@ export const plain = (l: Line) => l.map((s) => s.t).join("");
 type Pictures = {
   bands: [Picture, Picture];
   studio: Picture;
-  strip: [Linked, Linked, Linked];
+  strip: [Linked, Linked, Linked, Linked];
 };
 const PICTURES: Pictures = {
   // word-sized loops, inline right after "two rock bands", part of the link to /playground; the title shows on hover.
@@ -35,9 +35,11 @@ const PICTURES: Pictures = {
   // right of the second paragraph, a still
   studio: { id: "studio", src: "/playground/studio-overhead.jpg", alt: "The studio desk from above, mid-session", caption: "Producing · Marni Came", loop: false },
   // under "End to end", each loop captioned and linking to its case study
+  // (Orbit first, in the home page's order: it was the first project there and nowhere here; 2026-12-31)
   strip: [
+    { id: "orbit", src: "/about/loops/orbit.mp4", poster: "/work/orbit-app.jpg", alt: "Orbit on three phones: the path, his first screen and a maths class", caption: "Orbit", href: "/orbit", loop: true },
     { id: "cyvore", src: "/about/loops/cyvore.mp4", poster: "/work/cyvore-new.jpg", alt: "The Cyvore website: a pixel-art cat at a desk", caption: "Cyvore", href: "/cyvore", loop: true },
-    { id: "eventread", src: "/about/loops/eventread.mp4", poster: "/work/eventread.jpg", alt: "Eventread, the night's risk read in the app", caption: "Eventread", href: "/eventread", loop: true },
+    { id: "eventread", src: "/about/loops/eventread.mp4", poster: "/work/eventread.jpg", alt: "Eventread, the night’s risk read in the app", caption: "Eventread", href: "/eventread", loop: true },
     { id: "nordic-logic", src: "/about/loops/nordic-logic-home.mp4", poster: "/work/nordic-logic-home.jpg", alt: "The Nordic Logic site, live", caption: "Nordic Logic", href: "/nordic-logic", loop: true },
   ],
   // (the desk film, "This desk · wire to final", right of "Build it.", left About on 2026-10-18: Liam, "Remove the desk. Let's
@@ -47,10 +49,11 @@ const PICTURES: Pictures = {
 export const ABOUT = {
   lines: [
     [{ t: "I’m Liam. I love crafting products", hi: true }, { t: " where design and user needs meet." }],
-    // (the bands link to the playground: their music, films and art; Liam, 2026-10-15)
+    // (the bands link to the playground: their music, films and art; Liam, 2026-10-15. What I did there, clearly past, not how long: the
+    // home page's manifesto says that, and its bands link leads here; 2026-12-30)
     [
-      { t: "Before design, I spent " }, { t: "eight years managing two rock bands", hi: true, href: "/playground" },
-      { t: " and creative projects across a few industries: small teams of specialists " },
+      { t: "When I managed and performed with " }, { t: "my two rock bands,", hi: true, href: "/playground" },
+      { t: " I looked after the brand, the design, the releases and the budgets too. Small teams, " },
       { t: "making something out of nothing", hi: true }, { t: "." },
     ],
     [
@@ -61,7 +64,7 @@ export const ABOUT = {
   // (Emil's, from Nordic Logic, added here when it comes; up to four)
   quotes: [
     {
-      text: [{ t: "We weren't looking for a designer. Liam reached us and thanks to his work, " }, { t: "we closed our funding round.", hi: true }],
+      text: [{ t: "We weren’t looking for a designer. Liam reached us and thanks to his work, " }, { t: "we closed our funding round.", hi: true }],
       name: "Yoav Rotem",
       role: "CTO, Cyvore",
     },
@@ -74,14 +77,15 @@ export const ABOUT = {
   ] as Quote[],
   // (plain text, not a link: it didn't read as clickable; Liam, 2026-10-12)
   opening: { text: [{ t: "End to end", hi: true }, { t: ", from the problem to the shipped product." }] as Line },
-  // (no link where the proof was told in the older Cyvore study, which left on 2026-12-19)
+  // (no link where no page tells the proof: the older Cyvore study left on 2026-12-19; its first site is back in Cyvore's, 2026-12-30)
+  // (31 Dec 2026: every proof is something its page shows, in the words the page uses; two had lost their page and one its text)
   verbs: [
     {
       title: "Find the problem.",
       skills: [
         { name: "User research", proof: "Pulse: what 5 of 6 testers expected reshaped the onboarding", href: "/pulse" },
-        { name: "Market & competitor research", proof: "Eventread: Prism.fm, TourSmart, ChatGPT each answer part; none checks the whole night", href: "/eventread" },
-        { name: "Information architecture", proof: "Cyvore: finding a section, 35s → 8s" },
+        { name: "Market & competitor research", proof: "Orbit: 20 of the official app’s latest 50 reviews say the real test didn’t match", href: "/orbit" },
+        { name: "Information architecture", proof: "Orbit: a month of classes on one path that opens on the next step", href: "/orbit" },
       ],
     },
     {
@@ -89,18 +93,18 @@ export const ABOUT = {
       skills: [
         { name: "Usability testing", proof: "Pulse round 2, returning and new testers: 6 of 6 completed every task", href: "/pulse" },
         { name: "Data-informed decisions", proof: "Eventread: risk bands checked on 3,172 real listings", href: "/eventread" },
-        { name: "Stakeholder communication", proof: "Cyvore: argued for a 7-second animation over the full video; it shipped" },
+        { name: "Stakeholder communication", proof: "Cyvore: two people pictured two different visitors; one meeting settled it", href: "/cyvore" },
       ],
     },
     {
       title: "Build it.",
       skills: [
-        { name: "Interaction & motion", proof: "Cyvore: the mission animation, the CTA’s states" },
-        { name: "Design systems", proof: "Eventread: one type family, three risk colours, a CI test", href: "/eventread" },
+        { name: "Interaction & motion", proof: "Cyvore: a cat that chases your cursor, then catches the fake caller", href: "/cyvore" },
+        { name: "Design systems", proof: "Orbit: from 5 classes to 46 on one system, with tests that fail when something slips", href: "/orbit" },
         { name: "Web design", proof: "Cyvore’s website, and this one", href: "/cyvore" },
         { name: "Branding", proof: "Nordic Logic: the mark, its logo suite and the system around it", href: "/nordic-logic" },
         { name: "Prototyping in code", proof: "Eventread: built and shipped in Next.js", href: "/eventread" },
-        { name: "3D modeling", proof: "This site: the desk and the laptop, modelled and lit in Blender" },
+        { name: "3D modelling", proof: "This site: the desk and the laptop, modelled and lit in Blender" },
       ],
     },
   ] as Verb[],
@@ -115,7 +119,7 @@ export const ABOUT = {
 
 export const CONTACT = {
   headline: "Got something on your mind?",
-  email: "Liamhasson@gmail.com",
+  email: "liamhasson@gmail.com",
   linkedin: "https://www.linkedin.com/in/liamhasson/",
   phone: "+49 160 771 0652",
 };

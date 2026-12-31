@@ -1,15 +1,12 @@
-import { CyvoreStatement } from "@/components/case-study/cyvore/statement";
-import { CyvoreBefore } from "@/components/case-study/cyvore/before";
-import { CyvoreResearch } from "@/components/case-study/cyvore/research";
+import { CyvoreProblem } from "@/components/case-study/cyvore/problem";
+import { CyvoreSolution } from "@/components/case-study/cyvore/solution";
 import { CyvoreProcess } from "@/components/case-study/cyvore/process";
 
-{/* The story runs forward in time only (Liam, 18 Dec 2026): the problem, the site Cyvore had, the research, then the cat he
-    was given and the versions in the order they were made. The Solution follows the Challenges (AfterChallenges). */}
+{/* Liam, 30 Dec 2026 (the storyboard): one block of context, then the finished site, then how it got there; never two text
+    screens in a row, and each thing told once. */}
 
-<CyvoreStatement kind="problem" title="Problem statement" />
+<CyvoreProblem kind="problem" title="Problem" />
 
-<CyvoreBefore kind="problem" title="The site Cyvore had" />
-
-<CyvoreResearch kind="supporting" title="Research" />
+<CyvoreSolution kind="signature" title="Solution" />
 
 <CyvoreProcess kind="supporting" title="Process" />

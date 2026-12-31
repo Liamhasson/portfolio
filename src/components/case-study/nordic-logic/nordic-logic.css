@@ -12,7 +12,6 @@
 [data-world="nordic-logic"] .label { font: 400 max(11px, calc(var(--u) * 12))/1.15 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
 [data-world="nordic-logic"] .title { font-size: calc(var(--u) * 72); line-height: .95; letter-spacing: -.025em; }
 [data-world="nordic-logic"] .display { font-size: calc(var(--u) * 48); line-height: 1.16; letter-spacing: -.018em; }
-[data-world="nordic-logic"] .display em { font-style: italic; }
 [data-world="nordic-logic"] .quiet { color: var(--ink-3); }
 [data-world="nordic-logic"] .body { font-size: max(15px, calc(var(--u) * 18)); line-height: 1.55; color: var(--ink-2); max-width: 44ch; }
 [data-world="nordic-logic"] .body .lead { color: var(--ink); }
@@ -22,13 +21,10 @@
 [data-world="nordic-logic"] .f .btn-ghost { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--hair-2); }
 [data-world="nordic-logic"] .f .btn-ink { background: var(--ink); color: #fff; }
 [data-world="nordic-logic"] .ic { width: calc(var(--u) * 16); height: calc(var(--u) * 16); fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-[data-world="nordic-logic"] .w-title { font-size: calc(var(--u) * 32); line-height: 1.15; letter-spacing: -.015em; }
 /* the dark chapter (the site's own): Onyx */
 [data-world="nordic-logic"] .f.onyx { background: var(--onyx); color: #fff; }
 [data-world="nordic-logic"] .onyx .title { color: #fff; }
 [data-world="nordic-logic"] .onyx .label { color: var(--onyx-text); }
-[data-world="nordic-logic"] .onyx .body { color: rgba(255,255,255,.66); }
-[data-world="nordic-logic"] .onyx .body .lead { color: #fff; }
 
 /* ------------------------------ 1 hero ------------------------------ */
 /* Taller than the other studies' heroes (Liam, 2026-10-26): the film needs the whole portal it lands on in frame. */
@@ -51,38 +47,26 @@
 [data-world="nordic-logic"] .tools li:not(:last-child)::after { content: ""; position: absolute; right: calc(var(--u) * -12); top: .74em; width: calc(var(--u) * 3); height: calc(var(--u) * 3); border-radius: 50%; background: var(--ink-3); }
 
 /* ------------------------------ 3 problem ------------------------------ */
-[data-world="nordic-logic"] .problem { padding: calc(var(--u) * 96) 0 calc(var(--u) * 80); }
-[data-world="nordic-logic"] .fig-num { font: 400 calc(var(--u) * 196)/.74 var(--sans); letter-spacing: -.05em; font-variant-numeric: tabular-nums; margin-left: calc(var(--u) * -6); margin-top: calc(var(--u) * 4); }
-[data-world="nordic-logic"] .fig-num small { font-size: .45em; letter-spacing: -.02em; margin-left: calc(var(--u) * 6); }
-[data-world="nordic-logic"] .fig-sub { font-size: max(15px, calc(var(--u) * 24)); line-height: 1.2; font-style: italic; color: var(--ink-2); margin-top: calc(var(--u) * 20); }
-[data-world="nordic-logic"] .fig-src { margin-top: calc(var(--u) * 16); }
 
 /* ------------------------------ 4 solution ------------------------------ */
 [data-world="nordic-logic"] .solution { padding: calc(var(--u) * 128) 0 calc(var(--u) * 120); }
-[data-world="nordic-logic"] .cmp-head { margin-top: calc(var(--u) * 96); align-items: end; }
-[data-world="nordic-logic"] .cmp-head .display { grid-column: 1 / 13; }
 /* The comparison: Liam's analysis, so his type. A ledger: the rows that are level sit quiet, the three that differ
    carry the weight and the one accent. */
-[data-world="nordic-logic"] .cmp { margin: calc(var(--u) * 40) calc(var(--u) * 72) 0; background: var(--surface); border-radius: calc(var(--u) * 20); box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--hair); padding: calc(var(--u) * 12) calc(var(--u) * 32) calc(var(--u) * 16); }
-[data-world="nordic-logic"] .cmp-row { display: grid; grid-template-columns: calc(var(--u) * 300) 1fr 1fr; column-gap: calc(var(--u) * 32); align-items: baseline; padding: calc(var(--u) * 18) 0; border-top: calc(var(--u) * 1) solid var(--hair); }
+[data-world="nordic-logic"] .cmp { margin: 0; background: var(--surface); border-radius: calc(var(--u) * 20); box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--hair); padding: calc(var(--u) * 12) calc(var(--u) * 32) calc(var(--u) * 16); }
+[data-world="nordic-logic"] .cmp-row { display: grid; grid-template-columns: calc(var(--u) * 210) 1fr 1fr; column-gap: calc(var(--u) * 32); align-items: baseline; padding: calc(var(--u) * 18) 0; border-top: calc(var(--u) * 1) solid var(--hair); }
 [data-world="nordic-logic"] .cmp-row.th { border-top: 0; padding: calc(var(--u) * 18) 0 calc(var(--u) * 14); }
 [data-world="nordic-logic"] .cmp-row.th span { font: 400 max(11px, calc(var(--u) * 12))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
 [data-world="nordic-logic"] .cmp-row.th span:last-child { color: var(--ink); }
-[data-world="nordic-logic"] .cmp-group { padding: calc(var(--u) * 26) 0 calc(var(--u) * 6); border-top: calc(var(--u) * 1) solid var(--hair-2); font: 400 max(11px, calc(var(--u) * 12))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
 [data-world="nordic-logic"] .cmp-row .k { font-size: max(15px, calc(var(--u) * 16)); color: var(--ink-3); }
 [data-world="nordic-logic"] .cmp-row .v { font-size: max(15px, calc(var(--u) * 16)); line-height: 1.45; color: var(--ink-3); }
-[data-world="nordic-logic"] .cmp-row .v .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 [data-world="nordic-logic"] .cmp-row.diff .k { color: var(--ink); font-size: max(15px, calc(var(--u) * 18)); }
 [data-world="nordic-logic"] .cmp-row.diff .v { color: var(--ink-2); font-size: max(15px, calc(var(--u) * 18)); }
 [data-world="nordic-logic"] .cmp-row.diff .v.us { color: var(--ink); position: relative; padding-left: calc(var(--u) * 18); }
 [data-world="nordic-logic"] .cmp-row.diff .v.us::before { content: ""; position: absolute; left: 0; top: .2em; bottom: .2em; width: calc(var(--u) * 2); border-radius: calc(var(--u) * 2); background: var(--signal); }
 [data-world="nordic-logic"] .cmp-who { display: none; }
-[data-world="nordic-logic"] .cmp-src { margin: calc(var(--u) * 18) calc(var(--u) * 72) 0; line-height: 1.5; }
+[data-world="nordic-logic"] .cmp-src { margin: calc(var(--u) * 16) 0 0; line-height: 1.5; }
 
 /* the first audit, working: a replica of the site's FirstAudit (product type inside) */
-[data-world="nordic-logic"] .fa-head { margin-top: calc(var(--u) * 112); align-items: end; }
-[data-world="nordic-logic"] .fa-head .w-title { grid-column: 1 / 7; }
-[data-world="nordic-logic"] .fa-head .body { grid-column: 8 / 13; }
 [data-world="nordic-logic"] .fa-tray { margin: calc(var(--u) * 40) calc(var(--u) * 72) 0; border-radius: calc(var(--u) * 24); background-color: var(--canvas); background-image: radial-gradient(circle, #cdc8c0 calc(var(--u) * 1.05), transparent calc(var(--u) * 1.3)); background-size: calc(var(--u) * 11) calc(var(--u) * 11); box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--hair); padding: calc(var(--u) * 64) 0 calc(var(--u) * 56); }
 [data-world="nordic-logic"] .fa-q { text-align: center; font: 500 calc(var(--u) * 40)/1.05 var(--nl-display); letter-spacing: -.022em; color: var(--ink); }
 [data-world="nordic-logic"] .fa-q span { display: block; color: #8b939b; }
@@ -112,59 +96,10 @@
 /* the nodes sit in one aria-hidden wrapper (the flow is read once, as text) that takes no part in the layout */
 [data-world="nordic-logic"] .fa-nodes { display: contents; }
 @keyframes nl-fade { from { opacity: 0; } }
-[data-world="nordic-logic"] .sol-foot { margin-top: calc(var(--u) * 96); align-items: end; }
-[data-world="nordic-logic"] .sol-foot .display { grid-column: 1 / 12; font-size: calc(var(--u) * 52); }
-[data-world="nordic-logic"] .sol-foot .display em { color: var(--ink-3); }
 
-/* ------------------------------ 5 how it works (the site's dark chapter) ------------------------------ */
-[data-world="nordic-logic"] .how { padding: calc(var(--u) * 128) 0 calc(var(--u) * 120); }
-[data-world="nordic-logic"] .how-left { grid-column: 1 / 5; display: flex; flex-direction: column; gap: calc(var(--u) * 36); }
-[data-world="nordic-logic"] .how-left .body { max-width: 34ch; }
-[data-world="nordic-logic"] .cards { grid-column: 5 / 13; display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 24); }
-/* Where the money hides: the site's light section, set in the dark chapter like the denial clip */
-[data-world="nordic-logic"] .how video.money { grid-column: 5 / 13; display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: calc(var(--u) * 20); background: var(--canvas); box-shadow: 0 0 0 calc(var(--u) * 1) var(--onyx-line); }
-[data-world="nordic-logic"] .cards-row { margin-top: calc(var(--u) * 120); }
-[data-world="nordic-logic"] .cards video, [data-world="nordic-logic"] .denied-row video { display: block; width: 100%; height: auto; background: var(--onyx-card); }
-[data-world="nordic-logic"] .cards video { aspect-ratio: 1; border-radius: calc(var(--u) * 20); }
-[data-world="nordic-logic"] .denied-row { margin-top: calc(var(--u) * 120); align-items: end; }
-[data-world="nordic-logic"] .denied-row video { grid-column: 1 / 9; aspect-ratio: 16 / 10; border-radius: calc(var(--u) * 20); box-shadow: 0 0 0 calc(var(--u) * 1) var(--onyx-line); }
-[data-world="nordic-logic"] .denied-row .side { grid-column: 9 / 13; display: flex; flex-direction: column; gap: calc(var(--u) * 18); padding-bottom: calc(var(--u) * 8); }
-/* What this costs: the denial row's layout, in the light Solution */
-[data-world="nordic-logic"] .cost-row { margin-top: calc(var(--u) * 112); align-items: end; }
-[data-world="nordic-logic"] .cost-row video { grid-column: 1 / 9; display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: calc(var(--u) * 20); background: var(--canvas); box-shadow: 0 0 0 calc(var(--u) * 1) var(--hair); }
-[data-world="nordic-logic"] .cost-row .side { grid-column: 9 / 13; display: flex; flex-direction: column; gap: calc(var(--u) * 18); padding-bottom: calc(var(--u) * 8); }
 
 /* ------------------------------ 6 challenges ------------------------------ */
 [data-world="nordic-logic"] .chal { padding: calc(var(--u) * 112) 0 calc(var(--u) * 104); }
-[data-world="nordic-logic"] .chs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); column-gap: calc(var(--u) * 48); margin: calc(var(--u) * 64) calc(var(--u) * 72) 0; }
-[data-world="nordic-logic"] .ch { display: grid; grid-row: span 5; grid-template-rows: subgrid; border-top: calc(var(--u) * 1) solid var(--ink); padding-top: calc(var(--u) * 20); }
-[data-world="nordic-logic"] .ch-head { display: flex; flex-direction: column; gap: calc(var(--u) * 18); }
-[data-world="nordic-logic"] .ch-num { font: 400 max(11px, calc(var(--u) * 12))/1 var(--mono); letter-spacing: .08em; color: var(--ink-3); }
-[data-world="nordic-logic"] .ch-title { font-size: calc(var(--u) * 26); line-height: 1.2; letter-spacing: -.012em; padding-right: calc(var(--u) * 24); }
-[data-world="nordic-logic"] .ch-chips { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 8); padding: calc(var(--u) * 22) 0 calc(var(--u) * 4); align-content: start; min-height: calc(var(--u) * 30); }
-[data-world="nordic-logic"] .chip { display: inline-flex; align-items: center; gap: calc(var(--u) * 7); height: max(24px, calc(var(--u) * 26)); padding: 0 calc(var(--u) * 10); border-radius: 999px; border: calc(var(--u) * 1) solid var(--hair-2); background: var(--surface); font: 500 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; color: var(--ink-2); }
-[data-world="nordic-logic"] .chip b { font-weight: 500; color: inherit; }
-[data-world="nordic-logic"] .chip.sig { color: var(--signal); border-color: #b9c8ff; }
-[data-world="nordic-logic"] .seq { display: inline-flex; align-items: center; gap: calc(var(--u) * 8); white-space: nowrap; }
-[data-world="nordic-logic"] .arrow { font: 400 max(11px, calc(var(--u) * 12))/1 var(--mono); color: var(--ink-3); }
-[data-world="nordic-logic"] .ch-shot { display: block; width: 100%; height: auto; border-radius: calc(var(--u) * 10); box-shadow: 0 0 0 calc(var(--u) * 1) var(--hair); }
-[data-world="nordic-logic"] .step { padding-top: calc(var(--u) * 18); }
-[data-world="nordic-logic"] .step .k { font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
-[data-world="nordic-logic"] .step p { font-size: max(15px, calc(var(--u) * 16)); line-height: 1.55; color: var(--ink-2); margin-top: calc(var(--u) * 10); }
-[data-world="nordic-logic"] .step.res { margin-top: calc(var(--u) * 22); padding-top: calc(var(--u) * 16); border-top: calc(var(--u) * 1) solid var(--hair-2); }
-[data-world="nordic-logic"] .step.res .k { color: var(--ink); }
-[data-world="nordic-logic"] .step.res p { font-size: max(15px, calc(var(--u) * 21)); line-height: 1.32; color: var(--ink); letter-spacing: -.008em; }
-/* With Claude Code: the two exchanges, under the three challenges */
-[data-world="nordic-logic"] .cc { margin: calc(var(--u) * 72) calc(var(--u) * 72) 0; display: grid; grid-template-columns: calc(var(--u) * 260) 1fr 1fr; gap: calc(var(--u) * 24); align-items: start; }
-[data-world="nordic-logic"] .cc-intro { display: flex; flex-direction: column; gap: calc(var(--u) * 14); padding-top: calc(var(--u) * 6); }
-[data-world="nordic-logic"] .cc-intro p:not(.label) { font-size: max(15px, calc(var(--u) * 15)); line-height: 1.5; color: var(--ink-2); }
-[data-world="nordic-logic"] .ex { background: var(--surface); border-radius: calc(var(--u) * 16); box-shadow: inset 0 0 0 calc(var(--u) * 1) var(--hair); padding: calc(var(--u) * 22) calc(var(--u) * 24) calc(var(--u) * 24); display: flex; flex-direction: column; gap: calc(var(--u) * 14); }
-[data-world="nordic-logic"] .ex dl { display: flex; flex-direction: column; gap: calc(var(--u) * 14); }
-[data-world="nordic-logic"] .ex-line { display: grid; grid-template-columns: calc(var(--u) * 64) 1fr; gap: calc(var(--u) * 12); align-items: baseline; }
-[data-world="nordic-logic"] .ex-line dt { font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
-[data-world="nordic-logic"] .ex-line dd { font-size: max(15px, calc(var(--u) * 17)); line-height: 1.45; color: var(--ink); }
-[data-world="nordic-logic"] .ex-line.ai dd { color: var(--ink-2); }
-[data-world="nordic-logic"] .ex-res { padding-top: calc(var(--u) * 12); border-top: calc(var(--u) * 1) solid var(--hair); font-size: max(14px, calc(var(--u) * 14)); line-height: 1.5; color: var(--ink-3); }
 
 /* ------------------------------ 7 impact ------------------------------ */
 [data-world="nordic-logic"] .outcome { padding: calc(var(--u) * 96) 0 calc(var(--u) * 72); }
@@ -172,36 +107,12 @@
 [data-world="nordic-logic"] .outcome .display a { background-image: linear-gradient(currentColor, currentColor); background-size: 100% calc(var(--u) * 1.5); background-repeat: no-repeat; background-position: 0 92%; }
 [data-world="nordic-logic"] .outcome .row-cta { margin-top: calc(var(--u) * 44); }
 /* the site on a phone, in the hero's tray */
-[data-world="nordic-logic"] .phones { width: calc(var(--u) * 1296); display: flex; justify-content: center; gap: calc(var(--u) * 48); margin-top: calc(var(--u) * 56); padding: calc(var(--u) * 56) 0; border-radius: calc(var(--u) * 24); background: var(--mist); }
-[data-world="nordic-logic"] .phones:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
-[data-world="nordic-logic"] .phones img { display: block; width: calc(var(--u) * 276); height: auto; border-radius: calc(var(--u) * 36); box-shadow: 0 0 0 calc(var(--u) * 1) var(--hair); }
 
-/* ------------------------------ 8 next: Eventread peeks in, on Mist so its light page reads ------------------------------ */
-[data-world="nordic-logic"] .er { position: absolute; inset: 0; background: #eae7e0; /* a step darker than its own page, so its edge shows on this one */ color: #1a1a2e; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
-[data-world="nordic-logic"] .er-text { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 72); width: calc(var(--u) * 520); }
-[data-world="nordic-logic"] .er-next { display: flex; align-items: center; gap: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #5c5c70; }
-[data-world="nordic-logic"] .er-next i { display: block; width: calc(var(--u) * 80); height: calc(var(--u) * 1); background: #d6d3cb; }
-[data-world="nordic-logic"] .er-title { font-size: calc(var(--u) * 72); line-height: .95; letter-spacing: -.025em; color: rgba(26,26,46,.55); margin-top: calc(var(--u) * 150); }
-[data-world="nordic-logic"] .f .er-line { font-size: max(15px, calc(var(--u) * 19)); line-height: 1.5; color: #4a4a5c; margin-top: calc(var(--u) * 40); max-width: 32ch; }
-[data-world="nordic-logic"] .er-frame { position: absolute; left: calc(var(--u) * 640); top: calc(var(--u) * 72); width: calc(var(--u) * 728); height: calc(var(--u) * 560); border-radius: calc(var(--u) * 20); overflow: hidden; background: #f2f1ec; box-shadow: 0 0 0 calc(var(--u) * 1) #e6e4de; }
-[data-world="nordic-logic"] .er-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; display: block; }
 
 [data-world="nordic-logic"] .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
 /* ------------------------------ 05b · Brand, option A "Show the working" (Liam, 2026-10-20; board frame 05b) ------------------------------ */
 [data-world="nordic-logic"] .brand { padding: calc(var(--u) * 104) 0 calc(var(--u) * 88); }
-[data-world="nordic-logic"] .b3-origin { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--u) * 48); margin: calc(var(--u) * 44) calc(var(--u) * 72) 0; }
-[data-world="nordic-logic"] .b3-origin > div { display: flex; flex-direction: column; gap: calc(var(--u) * 10); }
-[data-world="nordic-logic"] .b3-origin p, [data-world="nordic-logic"] .b3-origin dl, [data-world="nordic-logic"] .b3-origin dd { margin: 0; }
-[data-world="nordic-logic"] .b3-src { font: 500 max(11px, calc(var(--u) * 11))/1.5 var(--nl-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
-[data-world="nordic-logic"] .b3-src.no { text-decoration: line-through; text-decoration-color: rgba(90,102,114,.5); }
-[data-world="nordic-logic"] .b3-row { display: grid; grid-template-columns: calc(var(--u) * 150) 1fr; gap: calc(var(--u) * 16); align-items: baseline; padding: calc(var(--u) * 10) 0; border-top: 1px solid var(--hair); }
-[data-world="nordic-logic"] .b3-row dt { font: 500 max(14px, calc(var(--u) * 15))/1.3 var(--nl-display); color: var(--ink); }
-[data-world="nordic-logic"] .b3-row dd { font: 400 max(14px, calc(var(--u) * 15))/1.45 var(--nl-body); color: var(--ink-2); }
-[data-world="nordic-logic"] .b3-hero { position: relative; display: grid; grid-template-rows: 1fr calc(var(--u) * 128); height: calc(var(--u) * 500); margin: calc(var(--u) * 40) calc(var(--u) * 72) 0; border-radius: calc(var(--u) * 8); overflow: hidden;
-  background-color: #f9f9f8; background-image: radial-gradient(circle, rgba(12,17,22,.09) calc(var(--u) * 1.05), transparent calc(var(--u) * 1.4)); background-size: calc(var(--u) * 11) calc(var(--u) * 11);
-  box-shadow: inset 0 0 0 1px var(--hair); }
-[data-world="nordic-logic"] .b3-top { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; padding: 0 calc(var(--u) * 48); }
 [data-world="nordic-logic"] .b3-cons { position: relative; justify-self: center; width: calc(var(--u) * 400); aspect-ratio: 456 / 380; }
 [data-world="nordic-logic"] .b3-cons svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 [data-world="nordic-logic"] .b3-cons .cs { fill: none; stroke: var(--ink-3); stroke-width: .8; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
@@ -213,10 +124,6 @@
 [data-world="nordic-logic"] .b3-cons .an { position: absolute; transform: translateY(-50%); white-space: nowrap; font: 500 max(11px, calc(var(--u) * 11))/1 var(--nl-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
 [data-world="nordic-logic"] .b3-cons .an.sig { color: var(--signal); }
 [data-world="nordic-logic"] .b3-cons .an.c { transform: translateX(-50%); }
-[data-world="nordic-logic"] .b3-cap { display: flex; flex-direction: column; gap: calc(var(--u) * 14); max-width: calc(var(--u) * 430); }
-[data-world="nordic-logic"] .b3-cap p { margin: 0; }
-[data-world="nordic-logic"] .b3-cap .t { font: 500 max(22px, calc(var(--u) * 30))/1.12 var(--nl-display); letter-spacing: -.02em; color: var(--ink); }
-[data-world="nordic-logic"] .b3-cap .d { font: 400 max(15px, calc(var(--u) * 17))/1.5 var(--nl-body); color: var(--ink-2); }
 [data-world="nordic-logic"] .b3-suite { display: grid; grid-template-columns: 1.6fr 1.1fr .7fr 1.6fr .9fr; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--hair); background: rgba(249,249,248,.86); }
 [data-world="nordic-logic"] .b3-suite > li { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: calc(var(--u) * 12); padding: calc(var(--u) * 14); border-left: 1px solid var(--hair); }
 [data-world="nordic-logic"] .b3-suite > li:first-child { border-left: 0; }
@@ -226,71 +133,74 @@
 [data-world="nordic-logic"] .b3-suite .m img { max-width: 56%; }
 [data-world="nordic-logic"] .b3-suite .ko { border-radius: calc(var(--u) * 6); background: var(--onyx); }
 [data-world="nordic-logic"] .b3-suite .ko img { max-width: 74%; max-height: calc(var(--u) * 26); }
-[data-world="nordic-logic"] .b3-suite .lb { margin: 0; text-align: center; font: 500 max(11px, calc(var(--u) * 10))/1.3 var(--nl-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+[data-world="nordic-logic"] .b3-suite .lb { margin: 0; text-align: center; font: 500 max(12px, calc(var(--u) * 10))/1.3 var(--nl-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
 [data-world="nordic-logic"] .b3-fav { display: flex !important; align-items: flex-end; justify-content: center; gap: 14px; }
 [data-world="nordic-logic"] .b3-suite .b3-fav img { display: block; max-width: none; max-height: none; border-radius: 22%; }
 [data-world="nordic-logic"] .b3-suite .b3-fav img:first-child { width: 32px; height: 32px; }
 [data-world="nordic-logic"] .b3-suite .b3-fav img:last-child { width: 16px; height: 16px; }
-[data-world="nordic-logic"] .b3-bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: calc(var(--u) * 420) calc(var(--u) * 352); gap: calc(var(--u) * 16); margin: calc(var(--u) * 56) calc(var(--u) * 72) 0; }
 [data-world="nordic-logic"] .b3-card { position: relative; display: flex; flex-direction: column; gap: calc(var(--u) * 14); padding: calc(var(--u) * 26); border-radius: calc(var(--u) * 8); overflow: hidden; }
 [data-world="nordic-logic"] .b3-card p, [data-world="nordic-logic"] .b3-card blockquote { margin: 0; }
 [data-world="nordic-logic"] .b3-card.c-sys { background: var(--surface); box-shadow: inset 0 0 0 1px var(--hair); }
-[data-world="nordic-logic"] .b3-card.c-work { background: var(--mist); }
-[data-world="nordic-logic"] .b3-card.c-prod { background: var(--onyx); }
 [data-world="nordic-logic"] .b3-card .t { font: 500 max(18px, calc(var(--u) * 22))/1.18 var(--nl-display); letter-spacing: -.016em; color: var(--ink); }
-[data-world="nordic-logic"] .b3-card.lead .t { font-size: max(22px, calc(var(--u) * 28)); }
-[data-world="nordic-logic"] .b3-card.c-prod .t { color: #fff; }
-[data-world="nordic-logic"] .b3-card.c-prod .label { color: var(--onyx-text); }
-[data-world="nordic-logic"] .b3-card .foot { display: flex; flex-direction: column; gap: calc(var(--u) * 6); margin-top: auto; }
-[data-world="nordic-logic"] .b3-inv { grid-area: 1 / 1 / 2 / 8; flex-direction: row; gap: calc(var(--u) * 28); }
-[data-world="nordic-logic"] .b3-inv .doc { flex: none; height: 100%; aspect-ratio: 840 / 740; }
-[data-world="nordic-logic"] .b3-inv .doc img { display: block; width: 100%; height: 100%; object-fit: contain; }
-[data-world="nordic-logic"] .b3-inv .foot { margin-top: 0; justify-content: flex-end; }
-[data-world="nordic-logic"] .b3-colour { grid-area: 1 / 8 / 2 / 13; }
-[data-world="nordic-logic"] .b3-strip { display: flex; height: calc(var(--u) * 56); border-radius: calc(var(--u) * 5); overflow: hidden; outline: 1px solid rgba(12,17,22,.16); outline-offset: -1px; }
-[data-world="nordic-logic"] .b3-strip i { display: block; height: 100%; }
-[data-world="nordic-logic"] .b3-strip i + i { box-shadow: inset 1px 0 0 rgba(12,17,22,.16); }
-[data-world="nordic-logic"] .b3-legend { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 4) calc(var(--u) * 12); }
-[data-world="nordic-logic"] :is(.b3-legend span, .b3-inks li, .b3-shift span, .b3-track) { font: 500 max(11px, calc(var(--u) * 10))/1.4 var(--nl-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
-[data-world="nordic-logic"] .b3-legend .sig { color: var(--signal); }
-[data-world="nordic-logic"] .b3-inks { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 6) calc(var(--u) * 16); margin: 0; padding: 0; list-style: none; }
-[data-world="nordic-logic"] .b3-inks li { display: flex; align-items: center; gap: calc(var(--u) * 6); }
-[data-world="nordic-logic"] .b3-inks i { width: calc(var(--u) * 12); height: calc(var(--u) * 12); border-radius: calc(var(--u) * 2); }
-[data-world="nordic-logic"] .b3-shift { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 8); }
-[data-world="nordic-logic"] .b3-shift div { display: grid; grid-template-columns: 1fr 1fr; height: calc(var(--u) * 52); border-radius: calc(var(--u) * 5); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(12,17,22,.08); }
-[data-world="nordic-logic"] .b3-shift span { display: flex; align-items: flex-end; padding: calc(var(--u) * 6); }
-[data-world="nordic-logic"] .b3-type { grid-area: 2 / 1 / 3 / 4; }
 [data-world="nordic-logic"] .b3-names { display: flex; flex-direction: column; gap: calc(var(--u) * 14); }
 [data-world="nordic-logic"] .b3-names div { display: flex; flex-direction: column; gap: calc(var(--u) * 8); padding-bottom: calc(var(--u) * 9); border-bottom: 1px solid var(--hair); }
 [data-world="nordic-logic"] .b3-names .n1 { font: 500 calc(var(--u) * 28)/1 var(--nl-display); letter-spacing: -.025em; color: var(--ink); }
 [data-world="nordic-logic"] .b3-names .n2 { font: 400 calc(var(--u) * 24)/1 var(--nl-body); letter-spacing: .01em; color: var(--ink); }
 [data-world="nordic-logic"] .b3-names .n3 { font: 500 max(13px, calc(var(--u) * 14))/1 var(--nl-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
-[data-world="nordic-logic"] .b3-voice { grid-area: 2 / 4 / 3 / 7; }
-[data-world="nordic-logic"] .b3-q { font: 400 max(15px, calc(var(--u) * 16))/1.4 var(--nl-display); color: var(--ink-3); }
-[data-world="nordic-logic"] .b3-q .nw { white-space: nowrap; }
-[data-world="nordic-logic"] .b3-two { font: 500 max(19px, calc(var(--u) * 22))/1.18 var(--nl-display); letter-spacing: -.02em; color: var(--ink); }
-[data-world="nordic-logic"] .b3-two span { color: var(--ink-3); }
-[data-world="nordic-logic"] .b3-tex { grid-area: 2 / 7 / 3 / 10; padding: 0; background: #f9f9f8; box-shadow: inset 0 0 0 1px var(--hair); }
-[data-world="nordic-logic"] .b3-tex .b3-dots { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.5); transform-origin: 24% 22%; }
-[data-world="nordic-logic"] .b3-tex .foot { position: absolute; left: calc(var(--u) * 26); right: calc(var(--u) * 26); bottom: calc(var(--u) * 26); }
-[data-world="nordic-logic"] .b3-prod { grid-area: 2 / 10 / 3 / 13; }
-[data-world="nordic-logic"] .b3-prod img { display: block; width: 100%; height: auto; border-radius: calc(var(--u) * 5); }
 
-/* ------------------------------ Dashboard (after Brand): the portal film, and what it shares with the site ------------------------------ */
-[data-world="nordic-logic"] .dash { padding: calc(var(--u) * 104) 0 calc(var(--u) * 88); }
-[data-world="nordic-logic"] .dash-row { margin-top: calc(var(--u) * 56); align-items: end; }
-/* the portal's own corner (20px at 1152 wide) at this width (856u), so the frame's corner is the portal's */
-[data-world="nordic-logic"] .dash video.dash-film { grid-column: 1 / 9; display: block; width: 100%; height: auto; aspect-ratio: 2304 / 1566; border-radius: calc(var(--u) * 15); background: var(--canvas); box-shadow: 0 0 0 calc(var(--u) * 1) var(--hair); }
-[data-world="nordic-logic"] .dash-side { grid-column: 9 / 13; display: flex; flex-direction: column; gap: calc(var(--u) * 18); padding-bottom: calc(var(--u) * 4); }
-[data-world="nordic-logic"] .dash-item { display: flex; flex-direction: column; gap: calc(var(--u) * 12); padding-top: calc(var(--u) * 18); border-top: calc(var(--u) * 1) solid var(--hair-2); }
-[data-world="nordic-logic"] .dash-item p { margin: 0; font-size: max(15px, calc(var(--u) * 16)); line-height: 1.5; color: var(--ink-2); }
-[data-world="nordic-logic"] .dash-sw { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 8) calc(var(--u) * 12); margin: 0; padding: 0; list-style: none; }
-[data-world="nordic-logic"] .dash-sw li { display: flex; align-items: center; gap: calc(var(--u) * 8); font: 500 max(11px, calc(var(--u) * 11))/1.2 var(--nl-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
-[data-world="nordic-logic"] .dash-sw i { width: calc(var(--u) * 20); height: calc(var(--u) * 20); border-radius: calc(var(--u) * 4); box-shadow: inset 0 0 0 1px rgba(12,17,22,.14); flex: none; }
-[data-world="nordic-logic"] p.dash-type { display: flex; flex-direction: column; gap: calc(var(--u) * 8); color: var(--ink); }
-[data-world="nordic-logic"] .dash-type .n1 { font: 500 max(18px, calc(var(--u) * 22))/1 var(--nl-display); letter-spacing: -.02em; }
-[data-world="nordic-logic"] .dash-type .n2 { font: 400 max(16px, calc(var(--u) * 19))/1 var(--nl-body); letter-spacing: .01em; }
-[data-world="nordic-logic"] .dash-type .n3 { font: 500 max(12px, calc(var(--u) * 13))/1 var(--nl-mono); letter-spacing: .06em; text-transform: uppercase; }
+
+/* ------------------------------ the sections' shape (31 Dec 2026): a picture and a few words beside it ------------------------------ */
+/* two weights carry the hierarchy, as on Cyvore: the key words bold, the rest regular */
+[data-world="nordic-logic"] .onyx .q { color: rgba(255,255,255,.72); }
+
+/* problem: the same fee, twice */
+[data-world="nordic-logic"] .problem { padding: calc(var(--u) * 88) 0 calc(var(--u) * 96); }
+[data-world="nordic-logic"] .same { display: flex !important; flex-direction: column; justify-content: space-between; min-height: calc(var(--u) * 540); padding: calc(var(--u) * 40); background: var(--mist); }
+[data-world="nordic-logic"] .same-brief { font-size: max(17px, calc(var(--u) * 26)); line-height: 1.3; letter-spacing: -.012em; color: var(--ink-2); }
+[data-world="nordic-logic"] .same-brief .label { display: block; margin-bottom: calc(var(--u) * 12); }
+[data-world="nordic-logic"] .same-fees { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; margin: 0; }
+[data-world="nordic-logic"] .same-fees > div:last-child { justify-self: end; }
+[data-world="nordic-logic"] .same-fees dt { font-size: max(15px, calc(var(--u) * 20)); margin-bottom: calc(var(--u) * 22); }
+[data-world="nordic-logic"] .same-fees dd { margin: 0 0 0 calc(var(--u) * -10); font-size: calc(var(--u) * 208); line-height: .78; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+[data-world="nordic-logic"] .same-fees dd small { font-size: .5em; letter-spacing: -.02em; margin-left: calc(var(--u) * 4); }
+[data-world="nordic-logic"] .same-fees > span { font-size: calc(var(--u) * 96); line-height: .9; color: var(--signal); }
+
+/* solution: the opening line, the first audit, the fee */
+[data-world="nordic-logic"] .cost { margin-top: calc(var(--u) * 96); }
+
+/* dashboard: the portal's own corner (20px at 1152 wide), so the frame's corner is the portal's */
+[data-world="nordic-logic"] .dash { padding: calc(var(--u) * 24) 0 calc(var(--u) * 120); }
+[data-world="nordic-logic"] .pair .p.dash-film { aspect-ratio: 2304 / 1566; border-radius: calc(var(--u) * 15); }
+
+/* how it works */
+[data-world="nordic-logic"] .how { padding: calc(var(--u) * 112) 0 calc(var(--u) * 112); }
+[data-world="nordic-logic"] .pair .p.money { box-shadow: 0 0 0 calc(var(--u) * 1) var(--onyx-line); }
+[data-world="nordic-logic"] .monthly { padding: 0 calc(var(--u) * 72); margin-top: calc(var(--u) * 104); }
+[data-world="nordic-logic"] .monthly .big { font-size: calc(var(--u) * 32); }
+[data-world="nordic-logic"] .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 24); margin-top: calc(var(--u) * 36); }
+/* (the scene without the words drawn over it: they are set under it, at a size that reads) */
+[data-world="nordic-logic"] .cards video { display: block; width: 100%; height: auto; aspect-ratio: 480 / 376; object-fit: cover; object-position: 50% 100%; border-radius: calc(var(--u) * 16); background: var(--onyx-card); }
+[data-world="nordic-logic"] .cards h4 { margin-top: calc(var(--u) * 18); font-size: max(16px, calc(var(--u) * 20)); font-weight: 600; line-height: 1.25; }
+[data-world="nordic-logic"] .cards p { margin-top: calc(var(--u) * 4); font-size: max(15px, calc(var(--u) * 17)); line-height: 1.45; color: rgba(255,255,255,.72); }
+
+/* brand */
+[data-world="nordic-logic"] .pair .p.b3-hero { display: grid; grid-template-rows: 1fr calc(var(--u) * 124); height: calc(var(--u) * 540); border-radius: calc(var(--u) * 20); background-color: #f9f9f8; background-image: radial-gradient(circle, rgba(12,17,22,.09) calc(var(--u) * 1.05), transparent calc(var(--u) * 1.4)); background-size: calc(var(--u) * 11) calc(var(--u) * 11); box-shadow: inset 0 0 0 1px var(--hair); }
+[data-world="nordic-logic"] .b3-bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 24); margin: calc(var(--u) * 48) calc(var(--u) * 72) 0; }
+[data-world="nordic-logic"] .b3-card { min-height: calc(var(--u) * 320); justify-content: space-between; border-radius: calc(var(--u) * 20); overflow: hidden; }
+[data-world="nordic-logic"] .b3-colours { display: grid; grid-template-columns: 1.7fr 1.3fr 1fr 1.3fr .5fr; gap: calc(var(--u) * 8); margin: 0; padding: 0; list-style: none; }
+[data-world="nordic-logic"] .b3-colours li { font: 500 max(11px, calc(var(--u) * 11))/1.5 var(--nl-mono); color: var(--ink-3); }
+[data-world="nordic-logic"] .b3-colours li > span { display: block; }
+[data-world="nordic-logic"] .b3-colours i { display: block; height: calc(var(--u) * 132); margin-bottom: calc(var(--u) * 8); border-radius: calc(var(--u) * 5); box-shadow: inset 0 0 0 1px rgba(12,17,22,.12); }
+[data-world="nordic-logic"] .b3-tex { justify-content: flex-end; background: #f9f9f8; box-shadow: inset 0 0 0 1px var(--hair); }
+[data-world="nordic-logic"] .b3-tex .t { position: relative; }
+[data-world="nordic-logic"] .b3-tex .b3-dots { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* challenges: each story beside its evidence */
+[data-world="nordic-logic"] .ask { display: flex; flex-direction: column; justify-content: space-between; min-height: calc(var(--u) * 400); padding: calc(var(--u) * 40); border-radius: calc(var(--u) * 20); background: var(--mist); }
+[data-world="nordic-logic"] .ask dl { display: flex; flex-direction: column; gap: calc(var(--u) * 32); margin: 0; }
+[data-world="nordic-logic"] .ask dt { font-size: max(15px, calc(var(--u) * 17)); color: var(--ink-3); }
+[data-world="nordic-logic"] .ask dd { margin: calc(var(--u) * 6) 0 0; font-size: calc(var(--u) * 40); line-height: 1.12; letter-spacing: -.022em; text-wrap: balance; }
+[data-world="nordic-logic"] .ask .ai dd { color: var(--signal); }
 
 @media (prefers-reduced-motion: reduce) {
   [data-world="nordic-logic"] :is(.fa .w, .fa-node, .fa-out) { transition: none; }
@@ -299,19 +209,10 @@
 /* ------------------------------ phones and tablets (< 1100px): the board's phone frame ------------------------------ */
 @container (max-width: 1099px) {
   /* Dashboard: the film full width, what it shares under it */
-  [data-world="nordic-logic"] .dash { padding: calc(var(--u) * 64) 0 calc(var(--u) * 56); }
-  [data-world="nordic-logic"] .dash > .g12:first-child .body { margin-top: calc(var(--u) * 18); }
-  [data-world="nordic-logic"] .dash-row { margin-top: calc(var(--u) * 28); row-gap: calc(var(--u) * 24); }
-  [data-world="nordic-logic"] .dash video.dash-film { border-radius: calc(var(--u) * 10); }
   /* Brand: one column; the construction keeps its drawing with nothing named on it (the caption under it names the error); the suite in two columns; the bento stacked */
   [data-world="nordic-logic"] .brand { padding: calc(var(--u) * 64) 0 calc(var(--u) * 56); }
   [data-world="nordic-logic"] .brand > .g12:first-child .body { margin-top: calc(var(--u) * 18); }
-  [data-world="nordic-logic"] .b3-origin { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--u) * 28); margin: calc(var(--u) * 32) calc(var(--u) * 16) 0; }
-  [data-world="nordic-logic"] .b3-row { grid-template-columns: calc(var(--u) * 118) 1fr; gap: calc(var(--u) * 12); }
-  [data-world="nordic-logic"] .b3-hero { display: block; height: auto; margin: calc(var(--u) * 28) calc(var(--u) * 16) 0; }
-  [data-world="nordic-logic"] .b3-top { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--u) * 8); padding: calc(var(--u) * 18) calc(var(--u) * 18) calc(var(--u) * 22); }
   [data-world="nordic-logic"] .b3-cons { width: 100%; max-width: calc(var(--u) * 320); }
-  [data-world="nordic-logic"] .b3-cap { gap: calc(var(--u) * 10); max-width: none; }
   [data-world="nordic-logic"] .b3-suite { grid-template-columns: 1fr 1fr; }
   [data-world="nordic-logic"] .b3-suite > li { border-left: 0; border-top: 1px solid var(--hair); padding: calc(var(--u) * 16) calc(var(--u) * 12); }
   [data-world="nordic-logic"] .b3-suite > li:first-child { border-top: 0; }
@@ -319,11 +220,6 @@
   [data-world="nordic-logic"] .b3-suite .h { grid-column: 1 / -1; }
   [data-world="nordic-logic"] .b3-suite > li.h ~ li:nth-child(even) { border-left: 0; }
   [data-world="nordic-logic"] .b3-suite > li.h ~ li:nth-child(odd) { border-left: 1px solid var(--hair); }
-  [data-world="nordic-logic"] .b3-bento { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: calc(var(--u) * 10); margin: calc(var(--u) * 36) calc(var(--u) * 16) 0; }
-  [data-world="nordic-logic"] .b3-bento > .b3-card { grid-area: auto; padding: calc(var(--u) * 18); }
-  [data-world="nordic-logic"] .b3-inv { flex-direction: column; }
-  [data-world="nordic-logic"] .b3-inv .doc { height: auto; width: 100%; }
-  [data-world="nordic-logic"] .b3-tex { height: calc(var(--u) * 260); }
   [data-world="nordic-logic"] .b3-names .n1 { font-size: calc(var(--u) * 28); }
   [data-world="nordic-logic"] .b3-names .n2 { font-size: calc(var(--u) * 24); }
   [data-world="nordic-logic"] .g12 { grid-template-columns: minmax(0, 1fr); padding: 0 calc(var(--u) * 16); }
@@ -343,30 +239,19 @@
   [data-world="nordic-logic"] .strip > div:nth-child(-n + 2) { border-top: 0; }
   [data-world="nordic-logic"] .strip > div:last-child { grid-column: 1 / -1; }
   [data-world="nordic-logic"] .strip p, [data-world="nordic-logic"] .tools { font-size: max(15px, calc(var(--u) * 15)); }
-  [data-world="nordic-logic"] .problem { padding: calc(var(--u) * 64) 0 calc(var(--u) * 56); }
-  [data-world="nordic-logic"] .problem .display { font-size: calc(var(--u) * 28); margin-top: calc(var(--u) * 24) !important; }
-  [data-world="nordic-logic"] .problem-cols { margin-top: calc(var(--u) * 32) !important; row-gap: calc(var(--u) * 20); }
-  [data-world="nordic-logic"] .fig { padding-left: 0 !important; margin-top: calc(var(--u) * 12); }
-  [data-world="nordic-logic"] .fig-num { font-size: calc(var(--u) * 120); }
   /* Solution: the comparison as one card per row, LateShipment beside Nordic Logic */
   [data-world="nordic-logic"] .solution { padding: calc(var(--u) * 56) 0 calc(var(--u) * 64); }
   [data-world="nordic-logic"] .solution > .g12:first-child .body { margin-top: calc(var(--u) * 18); }
-  [data-world="nordic-logic"] .cmp-head { margin-top: calc(var(--u) * 44); }
-  [data-world="nordic-logic"] .cmp-head .display, [data-world="nordic-logic"] .sol-foot .display { font-size: calc(var(--u) * 28); }
-  [data-world="nordic-logic"] .cmp { margin: calc(var(--u) * 20) calc(var(--u) * 16) 0; border-radius: calc(var(--u) * 16); padding: calc(var(--u) * 6) calc(var(--u) * 16) calc(var(--u) * 12); }
+  [data-world="nordic-logic"] .cmp { margin: 0; border-radius: calc(var(--u) * 16); padding: calc(var(--u) * 6) calc(var(--u) * 16) calc(var(--u) * 12); }
   [data-world="nordic-logic"] .cmp-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--u) * 12); row-gap: calc(var(--u) * 6); padding: calc(var(--u) * 12) 0; }
   [data-world="nordic-logic"] .cmp-row .k { grid-column: 1 / -1; color: var(--ink); }
   [data-world="nordic-logic"] .cmp-row.th { display: none; }
-  [data-world="nordic-logic"] .cmp-who { display: block; font: 400 max(10px, calc(var(--u) * 9))/1.6 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  [data-world="nordic-logic"] .cmp-who { display: block; font: 400 max(12px, calc(var(--u) * 9))/1.6 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
   [data-world="nordic-logic"] .v.us .cmp-who { color: var(--ink); }
   [data-world="nordic-logic"] .cmp-row .v, [data-world="nordic-logic"] .cmp-row.diff .v, [data-world="nordic-logic"] .cmp-row .k, [data-world="nordic-logic"] .cmp-row.diff .k { font-size: max(14px, calc(var(--u) * 14)); }
   [data-world="nordic-logic"] .cmp-row.diff .v.us { padding-left: calc(var(--u) * 10); }
-  [data-world="nordic-logic"] .cmp-group { padding-top: calc(var(--u) * 16); }
   [data-world="nordic-logic"] .cmp-src { margin: calc(var(--u) * 12) calc(var(--u) * 16) 0; }
   /* the first audit, top to bottom; the fork as two equal buttons side by side */
-  [data-world="nordic-logic"] .fa-head { margin-top: calc(var(--u) * 56); }
-  [data-world="nordic-logic"] .fa-head .w-title { font-size: calc(var(--u) * 24); }
-  [data-world="nordic-logic"] .fa-head .body { margin-top: calc(var(--u) * 10); font-size: max(15px, calc(var(--u) * 16)); }
   [data-world="nordic-logic"] .fa-tray { margin: calc(var(--u) * 20) calc(var(--u) * 16) 0; border-radius: calc(var(--u) * 20); padding: calc(var(--u) * 24) calc(var(--u) * 14); }
   [data-world="nordic-logic"] .fa-q { font-size: calc(var(--u) * 24); }
   [data-world="nordic-logic"] .fa { width: auto; height: auto; margin-top: calc(var(--u) * 20); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--u) * 12) calc(var(--u) * 10); }
@@ -378,37 +263,29 @@
   [data-world="nordic-logic"] .fa-node[data-n="walk"] { grid-column: 2; }
   /* every step keeps its place while hidden, so the page doesn't jump as the loop runs */
   [data-world="nordic-logic"] .fa-out { grid-column: 1 / -1; min-height: calc(1.45em * 3); padding: calc(var(--u) * 4) calc(var(--u) * 2) 0; }
-  [data-world="nordic-logic"] .sol-foot { margin-top: calc(var(--u) * 48); }
   /* How it works: the four cards one per row, then the denial clip */
-  [data-world="nordic-logic"] .how { padding: calc(var(--u) * 64) 0 calc(var(--u) * 56); }
-  [data-world="nordic-logic"] .how-left { gap: calc(var(--u) * 18); }
-  [data-world="nordic-logic"] .how-left .body { font-size: max(15px, calc(var(--u) * 16)); max-width: none; }
-  [data-world="nordic-logic"] .cards { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 16); margin-top: calc(var(--u) * 28); }
-  [data-world="nordic-logic"] .how video.money { margin-top: calc(var(--u) * 28); border-radius: calc(var(--u) * 14); }
-  [data-world="nordic-logic"] .cards-row { margin-top: calc(var(--u) * 48); }
-  [data-world="nordic-logic"] .cost-row { margin-top: calc(var(--u) * 48); row-gap: calc(var(--u) * 20); }
-  [data-world="nordic-logic"] .cost-row video { border-radius: calc(var(--u) * 14); }
-  [data-world="nordic-logic"] .cost-row .w-title { font-size: calc(var(--u) * 24); }
-  [data-world="nordic-logic"] .cost-row .body { font-size: max(15px, calc(var(--u) * 16)); }
-  [data-world="nordic-logic"] .denied-row { margin-top: calc(var(--u) * 48); row-gap: calc(var(--u) * 20); }
-  [data-world="nordic-logic"] .denied-row .w-title { font-size: calc(var(--u) * 24); }
-  [data-world="nordic-logic"] .denied-row .body { font-size: max(15px, calc(var(--u) * 16)); }
-        /* challenges, then the exchanges stacked */
+          /* challenges, then the exchanges stacked */
   [data-world="nordic-logic"] .chal { padding: calc(var(--u) * 64) 0 calc(var(--u) * 56); }
-  [data-world="nordic-logic"] .chs { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: calc(var(--u) * 48); margin: calc(var(--u) * 32) calc(var(--u) * 16) 0; }
-  [data-world="nordic-logic"] .ch { grid-row: auto; grid-template-rows: none; }
-  [data-world="nordic-logic"] .ch-title { font-size: calc(var(--u) * 24); }
-  [data-world="nordic-logic"] .cc { margin: calc(var(--u) * 48) calc(var(--u) * 16) 0; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 16); }
-  [data-world="nordic-logic"] .ex dl { display: flex; flex-direction: column; gap: calc(var(--u) * 14); }
-[data-world="nordic-logic"] .ex-line { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 4); }
   [data-world="nordic-logic"] .outcome { padding: calc(var(--u) * 64) 0; }
   [data-world="nordic-logic"] .outcome .display { font-size: calc(var(--u) * 30); }
   /* the three phones as a swipeable row, the first whole and the next peeking */
-  [data-world="nordic-logic"] .phones { width: auto; justify-content: flex-start; gap: calc(var(--u) * 12); margin-top: calc(var(--u) * 32); padding: calc(var(--u) * 16); border-radius: calc(var(--u) * 20); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-  [data-world="nordic-logic"] .phones img { flex: none; width: calc(var(--u) * 220); border-radius: calc(var(--u) * 28); scroll-snap-align: start; }
-  [data-world="nordic-logic"] .er { position: relative; inset: auto; display: block; padding: calc(var(--u) * 40) calc(var(--u) * 16) calc(var(--u) * 24); margin-top: calc(var(--u) * 24); }
-  [data-world="nordic-logic"] .er-text { position: static; width: auto; }
-  [data-world="nordic-logic"] .er-title { font-size: calc(var(--u) * 48); margin-top: calc(var(--u) * 24); }
-  [data-world="nordic-logic"] .f .er-line { margin-top: calc(var(--u) * 16); }
-  [data-world="nordic-logic"] .er-frame { position: relative; left: auto; top: auto; width: 100%; height: calc(var(--u) * 240); margin-top: calc(var(--u) * 28); }
+  [data-world="nordic-logic"] .pair .p.dash-film { border-radius: calc(var(--u) * 10); }
+  [data-world="nordic-logic"] .problem { padding: calc(var(--u) * 56) 0 calc(var(--u) * 64); }
+  [data-world="nordic-logic"] .same { min-height: 0; gap: calc(var(--u) * 48); padding: calc(var(--u) * 22); }
+  [data-world="nordic-logic"] .same-fees dt { margin-bottom: calc(var(--u) * 14); }
+  [data-world="nordic-logic"] .same-fees dd { margin-left: calc(var(--u) * -4); font-size: calc(var(--u) * 86); }
+  [data-world="nordic-logic"] .same-fees > span { font-size: calc(var(--u) * 44); }
+  [data-world="nordic-logic"] .cost { margin-top: calc(var(--u) * 56); }
+  [data-world="nordic-logic"] .dash { padding: calc(var(--u) * 16) 0 calc(var(--u) * 64); }
+  [data-world="nordic-logic"] .how { padding: calc(var(--u) * 64) 0; }
+  [data-world="nordic-logic"] .monthly { padding: 0 calc(var(--u) * 16); margin-top: calc(var(--u) * 56); }
+  [data-world="nordic-logic"] .monthly .big { font-size: calc(var(--u) * 26); }
+  [data-world="nordic-logic"] .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 28) calc(var(--u) * 14); margin-top: calc(var(--u) * 24); }
+  [data-world="nordic-logic"] .cards video { border-radius: calc(var(--u) * 12); }
+  [data-world="nordic-logic"] .cards h4 { margin-top: calc(var(--u) * 12); }
+  [data-world="nordic-logic"] .pair .p.b3-hero { display: block; height: auto; }
+  [data-world="nordic-logic"] .b3-bento { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 12); margin: calc(var(--u) * 12) calc(var(--u) * 16) 0; }
+  [data-world="nordic-logic"] .b3-card { min-height: calc(var(--u) * 250); }
+  [data-world="nordic-logic"] .ask { min-height: 0; gap: calc(var(--u) * 36); padding: calc(var(--u) * 22); border-radius: calc(var(--u) * 14); }
+  [data-world="nordic-logic"] .ask dd { font-size: calc(var(--u) * 27); }
 }

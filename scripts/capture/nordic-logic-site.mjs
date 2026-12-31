@@ -52,7 +52,8 @@ if (clip === "phones") {
     await page.evaluate((id) => {
       const el = document.getElementById(id);
       const sec = el.closest("section") ?? el;
-      window.scrollTo(0, sec.getBoundingClientRect().top + window.scrollY - 24);
+      // (the breakdown sits lower, so the picture does not end on the dark section under it)
+      window.scrollTo(0, sec.getBoundingClientRect().top + window.scrollY - (id === "breakdown" ? 152 : 24));
     }, id);
     await page.waitForTimeout(2500);
     await page.screenshot({ path: `${OUT}/nl-phone-${name}.png` });

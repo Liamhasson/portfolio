@@ -1,56 +1,43 @@
 import type { CaseStudy } from "@/lib/case-studies/types";
 import { STANDARD_BUDGET } from "@/lib/case-studies/budget";
 
-/** Copy verbatim from the board (docs/prototypes/nordic-logic-mockups.html), facts re-checked on the live site and on
- *  LateShipment's own pages on 2026-10-13 (spec: docs/superpowers/specs/2026-10-13-nordic-logic-case-study-design.md). */
+/** Rebuilt from the storyboard (Liam, 31 Dec 2026). Facts checked on the live site and on LateShipment's own pages on
+ *  2026-10-13 (spec: docs/superpowers/specs/2026-10-13-nordic-logic-case-study-design.md). */
 export const nordicLogic: CaseStudy = {
   slug: "nordic-logic",
   title: "Nordic Logic",
   descriptor: "B2B website & client portal",
-  line: "A launch site for a startup with no clients to point to yet.",
+  line: "The launch of a startup that wins back what parcel carriers overcharge.",
   liveUrl: "https://nordic-logic.vercel.app",
   atAGlance: {
-    role: "Brand, product & web design",
-    timeline: "Aug 2026 – ongoing",
+    role: "Brand, product and web design, and build",
+    timeline: "Aug – Dec 2026, 30\u00a0days\u00a0of\u00a0work",
     team: "Solo, with the founder",
     tools: ["Figma", "Figma MCP", "Claude Code", "Next.js", "three.js", "Vercel", "PostHog"],
   },
+  // Told once each, here and not above as well (Liam, 30 Dec 2026). Every other challenge became a line where it belongs.
   challenges: [
     {
       kind: "stakeholder",
-      title: "The founder's read on the competition didn't hold",
-      happened:
-        "Emil saw LateShipment as no real competitor: they didn't file claims themselves, offered no real customer service, and were cheaper because of it.",
-      did: "I checked each point against their own pages and the nine G2 reviews I'd collected. All three were wrong. When he then wanted the site to compare only against firms that charge more, I pushed back: choosing who you compare against is itself a claim.",
-      changed: "The site names no rival and makes no comparison it can't defend. The fee is stated as plain fact.",
+      title: "A buyer could disprove the comparison in ten minutes.",
+      story:
+        "I showed the founder what the closest competitor’s own pages say, and we agreed the two fees are the same. The next idea was to compare only against firms that charge more. I pushed back, because a buyer could find the missing one in ten minutes, and then doubt everything else on the site.",
+      lesson: "So the price claim went, and we sold what’s really different.",
     },
     {
       kind: "design",
-      title: "No number without a source",
-      happened:
-        "The savings calculator needed a recovery rate, and Nordic Logic had no completed recovery to take one from. An early build showed 2.13%, a number the AI had made up.",
-      did: "I asked where every figure came from. Published rates run from 1% to 20% and rise with the vendor's cut, so I used the lowest range as a range, then narrowed it to Emil's own estimate.",
-      changed: "A conservative 1–3% range, stated as an estimate.",
-    },
-    {
-      kind: "design",
-      title: "Planned what happens after “Send”",
-      happened: "Companies upload their carrier invoices to a one-person company. Where do the files go, who sees them, and for how long?",
-      did: "I mapped every service that touches visitor data and chose analytics without cookies, so the site needs no consent banner. Each upload confirms to the sender and alerts Emil, and the form says the audit works without names, addresses or contents.",
-      changed: "No cookie banner, and every file is deleted 100 days after upload.",
+      title: "There was no real rate to show, so the site shows a range.",
+      story:
+        "The savings calculator needed a recovery rate, and a new company has no finished recovery to take one from. The AI gave me one. I asked where it came from, and it had made it up. Published rates run from 1% to 20%, and they come from companies selling the service.",
+      lesson: "The site uses a low range, 1–3%, and calls it an estimate.",
     },
   ],
   outcome: {
-    lines: ["Live at nordic-logic.vercel.app, about three weeks from brief to first live version.", "The rule for every claim on it: trace it to a source, or cut it."],
+    lines: ["Live about three weeks after the brief.", "A buyer can check everything it sells: a free first audit, a stated fee, and one person on every dispute."],
     link: { href: "https://nordic-logic.vercel.app", label: "Visit site" },
   },
   peek: { src: "/case-studies/nordic-logic/peek-home.jpg", alt: "Nordic Logic’s home page: Your carriers owe you, No setup fee, over the client portal’s overview", width: 1200, height: 922 },
-  // Measured on the built page at 1440×900: 10.3 screens on 2026-10-13; 11.9 on 2026-10-19 with the Brand section, image
-  // first and held to about two screens (Liam: no more than two): the lockup's construction on the dot grid, the strategy
-  // row, and one bento. The system strip it replaced left How it works. 14.9 on 2026-10-26 with more of the live site
-  // (Liam: the site wasn't shown enough): the hero's whole film in a taller tray (1.65), What this costs in the
-  // Solution, Where the money hides opening How it works, three phones in Impact. 15.96 on 2026-12-06 with the Dashboard
-  // after Brand (1.08: the portal film and what it shares with the site; Liam raised the cap to 16).
-  screenCap: 16,
-  budget: { ...STANDARD_BUDGET, hero: 1.65, signature: 3.45, supporting: 5.95, challenges: 1.5, outcome: 1.45 },
+  // SCREENS
+  screenCap: 12.6,
+  budget: { ...STANDARD_BUDGET, hero: 1.65, atAGlance: 0.3, problem: 0.9, signature: 2.2, supporting: 3.6, challenges: 1.7, outcome: 1.4 },
 };

@@ -15,7 +15,8 @@ export function loaderMode({ hash, reduced, replay = false }: { hash: string; re
   return reduced ? "reduced" : "play";
 }
 
-/** Runs inline before first paint (page.tsx): the nav and copy stay hidden, and scrolling locked, from the first frame.
+/** Runs inline before first paint (page.tsx): scrolling is locked from the first frame; the menu and the words are there
+ *  (Liam, 2026-12-30: visitors waited 4 s for a name and a role), only the scroll cue waits (globals.css).
  *  Its safety net: if the story never starts (its code failed to load), after 20 s the page is released and its plain
  *  version shown (story-fallback.tsx), its projects the nav's #projects. */
 export const LOADER_BOOT = `(function(){try{var deep=${JSON.stringify(DEEP)}.indexOf(location.hash)>=0;var replay=new URLSearchParams(location.search).has("loader");var r=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;var m=(!replay&&deep)?"fade":(r?"reduced":"play");window.__loaderMode=m;document.documentElement.dataset.loader=m;setTimeout(function(){if(window.__storyMounted)return;var d=document.documentElement;delete d.dataset.loader;d.dataset.storyFailed="";var p=document.querySelector("[data-story-fallback] [data-projects]");if(p){p.id="projects";if(location.hash==="#projects")p.scrollIntoView()}},20000)}catch(e){}})();`;
@@ -28,19 +29,21 @@ export const LOADER_BOOT = `(function(){try{var deep=${JSON.stringify(DEEP)}.ind
  */
 export function readLoaderMode(): LoaderMode | "none" {
   const w = window as unknown as { __loaderMode?: LoaderMode };
-  const mode = w.__loaderMode ?? (document.documentElement.dataset.loader as LoaderMode | undefined) ?? "none";
+  let mode: LoaderMode | "none" = w.__loaderMode ?? (document.documentElement.dataset.loader as LoaderMode | undefined) ?? "none";
   delete w.__loaderMode;
+  // (the menu's Projects pressed before the story was there: straight to them, as a link to them does)
+  if ((mode === "play" || mode === "reduced") && DEEP.includes(window.location.hash) && !new URLSearchParams(window.location.search).has("loader")) document.documentElement.dataset.loader = mode = "fade";
   if (mode === "play" || mode === "reduced") document.documentElement.dataset.loader = mode;
   return mode;
 }
 
-/** The loader is done (or failed): the nav and copy are shown, and scrolling is free. */
+/** The loader is done (or failed, or passed over): scrolling is free. */
 export function releaseHold(): void {
   delete document.documentElement.dataset.loader;
   holdScroll(false);
 }
 
-/** The copy and nav arrive (the loader's 2.8 s), scrolling still held until the release. */
+/** The scroll cue may come in (LOADER.copy), scrolling still held until the release. */
 export function showCopy(): void {
   if (document.documentElement.dataset.loader) document.documentElement.dataset.loader = "arriving";
 }

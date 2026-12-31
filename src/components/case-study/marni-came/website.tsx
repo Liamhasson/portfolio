@@ -35,22 +35,24 @@ export function MarniCameWebsite({ kind, title }: { kind: "supporting"; title: s
   }, [wide]);
   return (
     <section aria-labelledby={id} data-block={kind} className={`f mc-sec website ${marniFonts}`}>
-      <div className="mc-head"><h2 id={id} className="title">{title}</h2></div>
-      <p className="mc-headline">Release week. <em className="mc-red">The band&rsquo;s own site.</em></p>
+      <div className="g12 open">
+        <h2 id={id} className="title">{title}</h2>
+        <h3 className="big"><b>Release week.</b> The band&rsquo;s own site.</h3>
+      </div>
       {wide ? (
-        <div className="mc-site">
+        <div className="mc-in mc-site">
           <div className="bar" aria-hidden="true"><span /><span /><span /></div>
           <div className="win" ref={box}>
-            <iframe ref={frame} data-focus={inside ? "" : undefined} src="/marni-came/site/hero" title="The first screen of Marni Came's site in the week After Heartbreaks came out" loading="lazy" style={{ transform: `scale(${scale})` }} />
+            <iframe ref={frame} data-focus={inside ? "" : undefined} src="/marni-came/site/hero" title="The first screen of Marni Came’s site in the week After Heartbreaks came out" loading="lazy" style={{ transform: `scale(${scale})` }} />
           </div>
         </div>
       ) : (
-        <div className="mc-site-stills">
+        <div className="mc-in mc-site-stills">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="wide" src={MC_ASSETS.releasePoster} alt="The site's first screen: After Heartbreaks, new single, out now" loading="lazy" />
+          <img className="wide" src={MC_ASSETS.releasePoster} alt="The site’s first screen: After Heartbreaks, new single, out now" loading="lazy" />
         </div>
       )}
-      <a className="label mc-open-site" href="/marni-came/site" target="_blank" rel="noreferrer">Open the site ↗<span className="sr-only"> (opens in a new tab)</span></a>
+      <a className="mc-open-site" href="/marni-came/site" target="_blank" rel="noreferrer">Open the site ↗<span className="sr-only"> (opens in a new tab)</span></a>
     </section>
   );
 }

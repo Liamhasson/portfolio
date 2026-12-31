@@ -1,49 +1,30 @@
 import { useId } from "react";
+import { InUse } from "../in-use";
 import { LazyVideo } from "../lazy-video";
-import { nordicFonts } from "./fonts";
 
-/** The site's colour tokens the portal is built from (web-v2 globals.css; the portal's Portal.module.css uses them by name). */
-const TOKENS: [string, string][] = [["Onyx", "#0f151b"], ["Daylight", "#f9f9f8"], ["Paper", "#ffffff"], ["Signal", "#1b4dff"]];
-
-/** After Brand (Liam, 2026-12-06): the client portal Liam designed for Nordic Logic's audit app, which the site's hero now carries
- *  as a working copy. One film of the live hero's portal clicked through page by page (recorded 2026-12-06 at 2×,
- *  scripts/capture/nordic-logic-site.mjs portal; cropped to its window), and, kept short on purpose, what it shares with
- *  the website. Brand's card rule holds: the product sits on Onyx. */
+/** The client portal Liam designed for Nordic Logic's audit app, right after the Solution so the product is seen early
+ *  (storyboard, 31 Dec 2026). One film of the live hero's portal clicked through page by page (recorded 2026-12-06 at 2×,
+ *  scripts/capture/nordic-logic-site.mjs portal; cropped to its window, and cut to open on Disputes: the hero has just shown the
+ *  Overview). */
 export function NordicLogicDashboard({ kind, title }: { kind: "supporting"; title: string }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} data-block={kind} className={`f dash ${nordicFonts}`}>
-      <div className="g12" style={{ alignItems: "end" }}>
-        <h2 id={id} className="title" style={{ gridColumn: "1 / 7", marginLeft: "calc(var(--u) * -3)" }}>{title}</h2>
-        <p className="body" style={{ gridColumn: "8 / 13" }}>
-          <span className="lead">One design system, two products.</span> After the first audit, clients follow their recoveries in a portal I designed for Nordic Logic’s audit app: overview, disputes, savings, documents, claims and contact. It’s built from the website’s own system, so the home page can carry a working copy of it.
-        </p>
-      </div>
-
-      <div className="g12 dash-row">
+    <section aria-labelledby={id} data-block={kind} className="f dash">
+      <div className="g12 pair">
+        <div className="t">
+          <h2 id={id} className="title">{title}</h2>
+          <h3 className="big"><b>I redesigned the founder’s portal</b> to match the website.</h3>
+          <p className="q">The founder had already built the tool where clients will follow their claims. I redesigned its pages without changing how it works, then rebuilt them in code, so visitors can click through the portal on the home page.</p>
+        </div>
         <LazyVideo
-          className="dash-film"
+          className="p dash-film"
           src="/case-studies/nordic-logic/portal-film.mp4"
           poster="/case-studies/nordic-logic/portal-film.jpg"
-          label="The client portal on the live site: a cursor opens Disputes and scrolls its table, then Savings and its charts, Documents, Report a claim, and Contact, where it opens a question, then returns to the Overview"
+          label="The client portal on the live site: a cursor scrolls the Disputes table, then opens Savings and its charts, Documents, Report a claim, and Contact, where it opens a question, then the Overview"
         />
-        <div className="dash-side">
-          <p className="label">Shared with the website</p>
-          <div className="dash-item">
-            <ul className="dash-sw" aria-label="Colour tokens">
-              {TOKENS.map(([n, c]) => <li key={n}><i style={{ background: c }} />{n}</li>)}
-            </ul>
-            <p>The same colour tokens, Onyx and Signal included.</p>
-          </div>
-          <div className="dash-item">
-            <p className="dash-type"><span className="n1">Schibsted Grotesk</span><span className="n2">Instrument Sans</span><span className="n3">IBM Plex Mono</span></p>
-            <p>The same three typefaces.</p>
-          </div>
-          <div className="dash-item">
-            <p>The same cards, hairlines, buttons and fields.</p>
-          </div>
-        </div>
       </div>
+      <InUse className="across" src="/case-studies/nordic-logic/in-use-packing.jpg" shape="2 / 1" atPhone={66} shapePhone="1 / 1"
+        alt="A shop owner at a packing table with the portal’s Savings page on her laptop: $29,807.30 recovered, while a colleague tapes a box" />
     </section>
   );
 }

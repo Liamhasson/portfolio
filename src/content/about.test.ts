@@ -45,7 +45,7 @@ describe("About and Contact content (spec 2026-10-12-about-contact-design.md)", 
   test("two colours: the highlights are exactly the spec's table", () => {
     const his = (l: { t: string; hi?: boolean }[]) => l.filter((s) => s.hi).map((s) => s.t);
     expect(his(ABOUT.lines[0])).toEqual(["I’m Liam. I love crafting products"]);
-    expect(his(ABOUT.lines[1])).toEqual(["eight years managing two rock bands", "making something out of nothing"]);
+    expect(his(ABOUT.lines[1])).toEqual(["my two rock bands,", "making something out of nothing"]);
     expect(his(ABOUT.lines[2])).toEqual(["That’s still how I work.", "problems nobody pointed at"]);
     expect(his(ABOUT.quotes[0].text)).toEqual(["we closed our funding round."]);
     expect(his(ABOUT.closing)).toEqual(["I’d like to hear about it."]);
@@ -57,7 +57,7 @@ describe("About and Contact content (spec 2026-10-12-about-contact-design.md)", 
     expect(q).toMatchObject({ name: "Andrada Popan-Dorca", role: "UX Mentor, CareerFoundry" });
   });
   test("the quotes: Yoav's verbatim; room for up to four", () => {
-    expect(plain(ABOUT.quotes[0].text)).toBe("We weren't looking for a designer. Liam reached us and thanks to his work, we closed our funding round.");
+    expect(plain(ABOUT.quotes[0].text)).toBe("We weren’t looking for a designer. Liam reached us and thanks to his work, we closed our funding round.");
     expect(ABOUT.quotes[0]).toMatchObject({ name: "Yoav Rotem", role: "CTO, Cyvore" });
     expect(ABOUT.quotes.length).toBeGreaterThanOrEqual(1);
     expect(ABOUT.quotes.length).toBeLessThanOrEqual(4);
@@ -69,36 +69,36 @@ describe("About and Contact content (spec 2026-10-12-about-contact-design.md)", 
     expect(skills.map((s) => s.name)).toEqual([
       "User research", "Market & competitor research", "Information architecture",
       "Usability testing", "Data-informed decisions", "Stakeholder communication",
-      "Interaction & motion", "Design systems", "Web design", "Branding", "Prototyping in code", "3D modeling",
+      "Interaction & motion", "Design systems", "Web design", "Branding", "Prototyping in code", "3D modelling",
     ]);
     for (const s of skills) {
       expect(s.proof.length).toBeGreaterThan(10);
-      if (s.href) expect(["/eventread", "/cyvore", "/pulse", "/nordic-logic"]).toContain(s.href);
+      if (s.href) expect(["/orbit", "/eventread", "/cyvore", "/pulse", "/nordic-logic"]).toContain(s.href);
     }
-    expect(skills.find((s) => s.name === "3D modeling")!.href).toBeUndefined();
+    expect(skills.find((s) => s.name === "3D modelling")!.href).toBeUndefined();
     expect(ABOUT.opening).not.toHaveProperty("href");   // (plain text: Liam, 2026-10-12)
   });
   test("the resume and the contact details, verbatim", () => {
     // the new resume, hosted on the site (Liam, 2026-10-12)
     expect(ABOUT.resume.href).toBe("/Liam-Hasson-Resume.pdf");
     expect(existsSync(join(process.cwd(), "public/Liam-Hasson-Resume.pdf"))).toBe(true);
-    expect(CONTACT).toEqual({ headline: "Got something on your mind?", email: "Liamhasson@gmail.com", linkedin: "https://www.linkedin.com/in/liamhasson/", phone: "+49 160 771 0652" });
+    expect(CONTACT).toEqual({ headline: "Got something on your mind?", email: "liamhasson@gmail.com", linkedin: "https://www.linkedin.com/in/liamhasson/", phone: "+49 160 771 0652" });
   });
   // the pictures along the track (spec 2026-10-16-about-pictures-design.md §2)
   const pictures = () => [...ABOUT.pictures.bands, ABOUT.pictures.studio, ...ABOUT.pictures.strip];
   test("every picture's source is unique (the portrait included)", () => {
     const srcs = [ABOUT.portrait!.src, ...pictures().map((p) => p.src)];
-    expect(srcs).toHaveLength(7);
+    expect(srcs).toHaveLength(8);
     expect(new Set(srcs).size).toBe(srcs.length);
   });
-  test("the strip links to the three case studies, in order", () => {
-    expect(ABOUT.pictures.strip.map((p) => p.href)).toEqual(["/cyvore", "/eventread", "/nordic-logic"]);
-    expect(ABOUT.pictures.strip.map((p) => p.caption)).toEqual(["Cyvore", "Eventread", "Nordic Logic"]);
+  test("the strip links to the four case studies, in the home page's order", () => {
+    expect(ABOUT.pictures.strip.map((p) => p.href)).toEqual(["/orbit", "/cyvore", "/eventread", "/nordic-logic"]);
+    expect(ABOUT.pictures.strip.map((p) => p.caption)).toEqual(["Orbit", "Cyvore", "Eventread", "Nordic Logic"]);
   });
   test("the band and strip loops play About's own right-sized copies, not the shared full-size files (Liam, 2026-10-17)", () => {
     // (two 1280-wide /work or /playground files playing at once dropped the page to 30 fps; the posters stay the shared ones)
     for (const p of [...ABOUT.pictures.bands, ...ABOUT.pictures.strip]) expect(p.src).toMatch(/^\/about\/loops\/[a-z-]+\.mp4$/);
-    expect(ABOUT.pictures.strip.map((p) => p.poster)).toEqual(["/work/cyvore-new.jpg", "/work/eventread.jpg", "/work/nordic-logic-home.jpg"]);
+    expect(ABOUT.pictures.strip.map((p) => p.poster)).toEqual(["/work/orbit-app.jpg", "/work/cyvore-new.jpg", "/work/eventread.jpg", "/work/nordic-logic-home.jpg"]);
   });
   test("those loops run at 120 fps (each frame repeated), at their right size: two or more playing at 30 fps cap the whole page at 30 fps in Chrome", () => {
     // (Chrome's compositor holds the page to the fastest playing video's rate once two or more videos play and nothing is

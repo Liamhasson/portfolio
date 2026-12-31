@@ -56,7 +56,7 @@ export const STALL_NOTES = {
 /** The studio's Budget card for Orbit, captured from its dashboard on 6 Dec 2026. */
 export const STUDIO_CARD = {
   src: "/case-studies/orbit/built/studio-budget-card.webp", width: 870, height: 530,
-  alt: "The AI studio's Budget card for Orbit: 9.32 million fresh tokens, 7.74 million by its agents and 1.57 million by its lead, over 32 agent runs.",
+  alt: "The AI studio’s Budget card for Orbit: 9.32 million fresh tokens, 7.74 million by its agents and 1.57 million by its lead, over 32 agent runs.",
   label: "The studio on Orbit: 9.32M tokens, 32 agent runs",
 } as const;
 

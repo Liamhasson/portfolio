@@ -18,7 +18,7 @@ export const PROBLEM_STATEMENT = [
   { lead: "", key: "People with a test date", rest: ", like the Life in the UK test or the SAT, are trying to learn the material before that day, " },
   { lead: "but their study apps ", key: "drill a bank of practice questions", rest: ", " },
   { lead: "because a bank ", key: "only covers part of what the test can ask", rest: ". " },
-  { lead: "This leads to learners who know the answers by heart but ", key: "meet questions they've never seen on test day", rest: ", " },
+  { lead: "This leads to learners who know the answers by heart but ", key: "meet questions they’ve never seen on test day", rest: ", " },
   { lead: "which we can measure by ", key: "how many pass on their first try", rest: "." },
 ] as const;
 export const PROBLEM_TEXT = PROBLEM_STATEMENT.map((p) => p.lead + p.key + p.rest).join("");
@@ -54,14 +54,14 @@ export const PROBLEM_OFFICIAL = {
   why: "The one GOV.UK points to.",
   reviews: 50,
   mismatch: 20,
-  line: "of its latest 50 reviews say the real test didn't match.",
+  line: "of its latest 50 reviews say the real test didn’t match.",
   shot: { src: "/case-studies/orbit/problem/official-store.webp", width: 720, height: 1280,
-    alt: "The official app's own App Store image: +400 practice questions, over a phone showing a Life in the UK question." },
+    alt: "The official app’s own App Store image: +400 practice questions, over a phone showing a Life in the UK question." },
   review: { quote: "5 out of the +400 multiple choice questions are in the real test.",
     stars: 1, name: "MsolHK", date: "8 Sep 2026", app: "Official Life in the UK Test", store: "App Store", href: OFFICIAL_STORE } as Review,
   sources: [
     { text: "GOV.UK", href: GOV_UK, note: ": the Life in the UK Test page, opens in a new tab" },
-    { text: "50 App Store reviews, read 11 Dec 2026", href: OFFICIAL_STORE, note: ": the app's store page, opens in a new tab" },
+    { text: "50 App Store reviews, read 11 Dec 2026", href: OFFICIAL_STORE, note: ": the app’s store page, opens in a new tab" },
   ] as readonly Link[],
 } as const;
 
@@ -119,7 +119,7 @@ export function StoreReview({ r, className }: { r: Review; className?: string })
         <Stars n={r.stars} />
         <span className="src">
           {`${r.name ? `${r.name} · ` : ""}${r.date} · `}
-          <SourceLink href={r.href} note=": the app's store page, opens in a new tab">{`${r.app}, ${r.store}`}</SourceLink>
+          <SourceLink href={r.href} note=": the app’s store page, opens in a new tab">{`${r.app}, ${r.store}`}</SourceLink>
         </span>
       </figcaption>
     </figure>
@@ -183,7 +183,7 @@ export function OrbitProblem({ kind, title }: { kind: "problem"; title: string }
               <ProblemClip media={ORBIT_PROBLEM_CLIPS[a.id]} cues={ORBIT_PROBLEM_CUES[a.id]} lines={a.lines} />
               <StoreReview r={a.review} className="sm" />
             </div>
-            <p className="src"><SourceLink href={a.href} note=": the app's store page, opens in a new tab">{a.source}</SourceLink></p>
+            <p className="src"><SourceLink href={a.href} note=": the app’s store page, opens in a new tab">{a.source}</SourceLink></p>
           </div>
         ))}
       </div>

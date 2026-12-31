@@ -180,15 +180,15 @@ export const screensHTML = (id: string): string[] => [
     ${home()}`),
 
   // 09_YoureBooked
-  screen(9, "You're booked!", `${bg(1)}${status()}
-    <div class="pa-center" style="top:250px;gap:20px"><div class="pa-booked" aria-hidden="true">${img("booked.svg")}</div><h2 class="pa-display">You're booked!</h2><p class="pa-body" style="width:320px" data-bind="booked">HIIT at Burn Club · Mon, Dec 1 · 08:00</p></div>
+  screen(9, "You’re booked!", `${bg(1)}${status()}
+    <div class="pa-center" style="top:250px;gap:20px"><div class="pa-booked" aria-hidden="true">${img("booked.svg")}</div><h2 class="pa-display">You’re booked!</h2><p class="pa-body" style="width:320px" data-bind="booked">HIIT at Burn Club · Mon, Dec 1 · 08:00</p></div>
     <div class="pa-pill pa-glass" style="top:648px">Add to calendar</div>
     ${cta("Done", 10, { glow: true })}
     ${home()}`),
 
   // 10_Orientation
-  screen(10, "You're all set", `${bg(2)}${status(true)}${home("is-dim")}
-    ${head("You're all set", "Here’s what you can do with Pulse", 120)}
+  screen(10, "You’re all set", `${bg(2)}${status(true)}${home("is-dim")}
+    ${head("You’re all set", "Here’s what you can do with Pulse", 120)}
     <ul class="pa-feats">${[
       ["ic-heart.svg", "Book in seconds", "Browse, book and save favorite classes"],
       ["ic-routine.svg", "Visit your routine", "Your goal-focused activity discovery"],
@@ -576,13 +576,13 @@ interface Fig {
  * The scroll story's screens: each `.ob-screen` figure under `phone` gets its coded screen (display only: inert),
  * plus, while scrolling, one fixed Back / Skip / bar layer over them all. `still` renders each screen as it ends,
  * every pick made and nothing moving (the reduced-motion grid).
- * @param phone the .phone-screen holding the 12 figures
+ * @param phone the .phone-screen holding the figures, each naming its screen (data-screen, 1-based)
  */
 export function mountStoryScreens(phone: HTMLElement, { still }: { still: boolean }): StoryScreens {
   const html = screensHTML(`ob${++storyUid}`);
-  const figs: Fig[] = qa(phone, ".ob-screen").map((fig, i) => {
-    const n = i + 1, host = q(fig, ".ob-app");
-    host.innerHTML = `<div class="pa is-story" inert aria-hidden="true">${html[i]}${still ? CHROME_HTML : '<i class="pa-tap" aria-hidden="true"></i>'}</div>`;
+  const figs: Fig[] = qa(phone, ".ob-screen").map((fig) => {
+    const n = Number(fig.dataset.screen), host = q(fig, ".ob-app");
+    host.innerHTML = `<div class="pa is-story" inert aria-hidden="true">${html[n - 1]}${still ? CHROME_HTML : '<i class="pa-tap" aria-hidden="true"></i>'}</div>`;
     const root = host.firstElementChild as HTMLElement;
     qa(root, ".pa-cat").forEach((card) => catState(card, card.dataset.cat === "0"));
     const steps = SCRIPT[n];
@@ -622,12 +622,13 @@ export function mountStoryScreens(phone: HTMLElement, { still }: { still: boolea
   const remeasure = () => requestAnimationFrame(measure);
   document.fonts.addEventListener("loadingdone", remeasure);
 
-  const within: number[] = new Array(figs.length).fill(0);
+  const byN = new Map(figs.map((f) => [f.n, f]));
+  const within = new Map<number, number>();
   /** Poses screen n at w seconds into its play (Infinity: finished): its picks so far, the held control, the finger,
       08's knob. */
   const step = (n: number, w: number) => {
-    const f = figs[n - 1];
-    within[n - 1] = w;
+    const f = byN.get(n)!;
+    within.set(n, w);
     const k = f.steps.filter((st) => w >= stepEnd(st)).length;
     if (k !== f.k) { f.k = k; reflect(f.root, stateAt(n, k)); }
     let pose: ReturnType<typeof finger> = null, at = -1;
@@ -666,10 +667,10 @@ export function mountStoryScreens(phone: HTMLElement, { still }: { still: boolea
     /** Back, Skip and the bar for screen n; animate when the screens slide. */
     chrome: (n: number, animate: boolean) => setChrome(n, animate),
     /** How long screen n's play runs, in seconds: its last step and the finger lifting. */
-    length: (n: number) => Math.max(0, ...figs[n - 1].steps.map((st) => stepEnd(st) + LIFT)),
+    length: (n: number) => Math.max(0, ...byN.get(n)!.steps.map((st) => stepEnd(st) + LIFT)),
     /** The story's test hook for screen n. */
     info: (n: number) => {
-      const f = figs[n - 1], w = within[n - 1];
+      const f = byN.get(n)!, w = within.get(n) ?? 0;
       return {
         screen: n, t: w,
         done: f.steps.filter((st) => w >= stepEnd(st)).map((st) => st.name),

@@ -7,10 +7,20 @@ import { screensHTML } from "./onboarding-app";
 import { mountPulseProto } from "./onboarding-proto";
 import { mountPulseStatic, mountPulseStory } from "./onboarding-story";
 
-/** Screen 1 in the server HTML, so the phone isn't empty before (or without) JavaScript; the story engine replaces it. */
-const FIRST_SCREEN = { __html: `<div class="pa is-story" inert aria-hidden="true">${screensHTML("ssr")[0]}</div>` };
+/** The story's six of the app's twelve screens (onboarding-story.ts PLAYED), with their names and captions. */
+const STORY = [
+  [2, "What brings you here?", "Pick the goals that matter to you."],
+  [3, "What do you love?", "Choose the activities; the plan follows."],
+  [5, "Choose a workout", "The best matches for your activities."],
+  [7, "Pick a time", "A slot that fits, with what’s still free."],
+  [8, "Confirm booking", "Everything in one place before you book."],
+  [9, "You’re booked!", "Booked, and one tap to your calendar."],
+] as const;
 
-/** Board frame 04 · Solution: the onboarding story (scroll picks the screen, a scripted user taps through it) and
+/** The first screen in the server HTML, so the phone isn't empty before (or without) JavaScript; the story engine replaces it. */
+const FIRST_SCREEN = { __html: `<div class="pa is-story" inert aria-hidden="true">${screensHTML("ssr")[STORY[0][0] - 1]}</div>` };
+
+/** Board frame 04 · Solution: the onboarding story (six screens; scroll picks one, a scripted user taps through it) and
     "Tap through it yourself", the coded prototype in its overlay (pulse-mockups.html:401-443, 564-579). */
 export function PulseOnboarding({ kind, title }: { kind: "signature"; title: string }) {
   const id = useId();
@@ -42,37 +52,32 @@ export function PulseOnboarding({ kind, title }: { kind: "signature"; title: str
   }, []);
   return (
     <section aria-labelledby={id} data-block={kind} className={`f solution ${pulseAppFontVariables}`}>
-        <div className="glow sol-glow" aria-hidden="true"></div>
-        <div className="g12" style={{ alignItems: "end", position: "relative" }}>
-          <h2 id={id} className="title" style={{ gridColumn: "1/7", marginLeft: "calc(var(--u) * -3)" }}>{title}</h2>
-          <p className="body" style={{ gridColumn: "8/13" }}><span className="lead">Goal-based onboarding.</span> Twelve screens. Screens 1–3 frame the app and learn your goal; 4–9 walk you through your first booking; 10–12 give the tour, ask for permissions and close.</p>
+        <div className="g12 open">
+          <h2 id={id} className="title">{title}</h2>
+          <h3 className="big"><b>Set a goal,</b> and leave with your first workout booked.</h3>
+          <p className="q">Onboarding asks what you want and what you enjoy, then takes you straight to a class that fits.</p>
         </div>
         <div className="ob" data-story="desktop" ref={storyRef}>
           <div className="ob-track">
             <div className="ob-pin">
               <div className="ob-side">
-                <div className="ob-count" data-count="">01 / 12</div>
-                <ol className="ob-caps"><li className="ob-cap is-on">What Pulse is for, in three lines.</li><li className="ob-cap">Pick the goals that matter to you.</li><li className="ob-cap">Choose the activities; the plan follows.</li><li className="ob-cap">Your first booking, free to cancel.</li><li className="ob-cap">The best matches for your activities.</li><li className="ob-cap">Studios near you, with ratings.</li><li className="ob-cap">A slot that fits, with what&apos;s still free.</li><li className="ob-cap">Everything in one place before you book.</li><li className="ob-cap">Booked, and one tap to your calendar.</li><li className="ob-cap">What else Pulse does, in four lines.</li><li className="ob-cap">Notifications, asked for with a reason.</li><li className="ob-cap">In.</li></ol>
+                <div className="ob-count" data-count="">1 / {STORY.length}</div>
+                <ol className="ob-caps">{STORY.map(([n, , cap], i) => <li key={n} className={i ? "ob-cap" : "ob-cap is-on"}>{cap}</li>)}</ol>
                 <div className="ob-stages" aria-hidden="true">
-                  <div className="ob-stage is-on"><i></i><span>Frame &amp; goal</span></div>
+                  <div className="ob-stage is-on"><i></i><span>Your goal</span></div>
                   <div className="ob-stage"><i></i><span>First booking</span></div>
-                  <div className="ob-stage"><i></i><span>Tour &amp; close</span></div>
                 </div>
                 <button type="button" className="ob-try" data-proto-open="">Tap through it yourself<Icon name="arrow-right" /></button>
               </div>
               <div className="phone ob-phone"><div className="phone-screen">
-                <figure className="ob-screen"><div className="ob-app" role="img" aria-label="Onboarding screen 1: Welcome" dangerouslySetInnerHTML={FIRST_SCREEN} /><figcaption>01 · What Pulse is for, in three lines.</figcaption></figure>
-                <figure className="ob-screen"><div className="ob-app" role="img" aria-label="Onboarding screen 2: What brings you here?"></div><figcaption>02 · Pick the goals that matter to you.</figcaption></figure>
-                <figure className="ob-screen"><div className="ob-app" role="img" aria-label="Onboarding screen 3: What do you love?"></div><figcaption>03 · Choose the activities; the plan follows.</figcaption></figure>
-                <figure className="ob-screen"><div className="ob-app" role="img" aria-label="Onboarding screen 4: Book your first workout"></div><figcaption>04 · Your first booking, free to cancel.</figcaption></figure>
-                <figure className="ob-screen"><div className="ob-app" role="img" aria-label="Onboarding screen 5: Choose a workout"></div><figcaption>05 · The best matches for your activities.</figcaption></figure>
-                <figure className="ob-screen"><div className="ob-app" role="img" aria-label="Onboarding screen 6: Choose a studio"></div><figcaption>06 · Studios near you, with ratings.</figcaption></figure>
-                <figure className="ob-screen"><div className="ob-app" role="img" aria-label="Onboarding screen 7: Pick a time"></div><figcaption>07 · A slot that fits, with what&apos;s still free.</figcaption></figure>
-                <figure className="ob-screen"><div className="ob-app" role="img" aria-label="Onboarding screen 8: Confirm booking"></div><figcaption>08 · Everything in one place before you book.</figcaption></figure>
-                <figure className="ob-screen"><div className="ob-app" role="img" aria-label="Onboarding screen 9: You're booked!"></div><figcaption>09 · Booked, and one tap to your calendar.</figcaption></figure>
-                <figure className="ob-screen"><div className="ob-app" role="img" aria-label="Onboarding screen 10: You're all set"></div><figcaption>10 · What else Pulse does, in four lines.</figcaption></figure>
-                <figure className="ob-screen"><div className="ob-app" role="img" aria-label="Onboarding screen 11: Stay in the loop"></div><figcaption>11 · Notifications, asked for with a reason.</figcaption></figure>
-                <figure className="ob-screen"><div className="ob-app" role="img" aria-label="Onboarding screen 12: Welcome to Pulse"></div><figcaption>12 · In.</figcaption></figure>
+                {STORY.map(([n, name, cap], i) => (
+                  <figure key={n} className="ob-screen" data-screen={n}>
+                    {i === 0
+                      ? <div className="ob-app" role="img" aria-label={`Onboarding: ${name}`} dangerouslySetInnerHTML={FIRST_SCREEN} />
+                      : <div className="ob-app" role="img" aria-label={`Onboarding: ${name}`} />}
+                    <figcaption>{cap}</figcaption>
+                  </figure>
+                ))}
               </div></div>
             </div>
           </div>
@@ -83,7 +88,7 @@ export function PulseOnboarding({ kind, title }: { kind: "signature"; title: str
         <div className="proto-side">
           <p className="proto-eyebrow">Pulse · onboarding prototype</p>
           <p className="proto-count" data-proto-count="">01 / 12</p>
-          <ol className="proto-caps"><li className="proto-cap is-on">What Pulse is for, in three lines.</li><li className="proto-cap">Pick the goals that matter to you.</li><li className="proto-cap">Choose the activities; the plan follows.</li><li className="proto-cap">Your first booking, free to cancel.</li><li className="proto-cap">The best matches for your activities.</li><li className="proto-cap">Studios near you, with ratings.</li><li className="proto-cap">A slot that fits, with what&apos;s still free.</li><li className="proto-cap">Everything in one place before you book.</li><li className="proto-cap">Booked, and one tap to your calendar.</li><li className="proto-cap">What else Pulse does, in four lines.</li><li className="proto-cap">Notifications, asked for with a reason.</li><li className="proto-cap">In.</li></ol>
+          <ol className="proto-caps"><li className="proto-cap is-on">What Pulse is for, in three lines.</li><li className="proto-cap">Pick the goals that matter to you.</li><li className="proto-cap">Choose the activities; the plan follows.</li><li className="proto-cap">Your first booking, free to cancel.</li><li className="proto-cap">The best matches for your activities.</li><li className="proto-cap">Studios near you, with ratings.</li><li className="proto-cap">A slot that fits, with what&rsquo;s still free.</li><li className="proto-cap">Everything in one place before you book.</li><li className="proto-cap">Booked, and one tap to your calendar.</li><li className="proto-cap">What else Pulse does, in four lines.</li><li className="proto-cap">Notifications, asked for with a reason.</li><li className="proto-cap">In.</li></ol>
           <p className="proto-note">Tap the screen as you would in the app. Screens from the Figma file; only its real controls respond.</p>
           <div className="proto-actions"><button type="button" className="proto-btn" data-proto-restart="">Restart</button><button type="button" className="proto-btn" data-proto-close="">Close</button></div>
         </div>

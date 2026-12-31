@@ -111,7 +111,7 @@ test("pictures rise and are cut as About scrolls, with no console errors", async
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
 
   const ids = (await readPics(page)).map((s) => s.id);
-  expect(ids.sort()).toEqual(["cyvore", "eventread", "marni-came", "nordic-logic", "sanskrit", "studio"]);
+  expect(ids.sort()).toEqual(["cyvore", "eventread", "marni-came", "nordic-logic", "orbit", "sanskrit", "studio"]);
 
   const seen = new Set<string>(), total = { hidden: 0, risen: 0, rising: 0, cutting: 0 };
   for (let i = 0; i <= 60; i++) {
@@ -201,7 +201,7 @@ test("a link picture that is fully cut leaves no hairline", async ({ page }) => 
   // as it does with that picture not there at all (visibility:hidden keeps the layout). Compared pixel for pixel, in a band just left of and
   // across the margin line (the next picture, risen and playing, starts further right and is not in the band) over the picture's height, for each link picture, scrolled to where its right edge has just passed the margin by 0 to 3px.
   const links = (await readPics(page)).filter((s) => s.link).map((s) => s.id);
-  expect(links.sort()).toEqual(["cyvore", "eventread", "marni-came", "nordic-logic", "sanskrit"]);
+  expect(links.sort()).toEqual(["cyvore", "eventread", "marni-came", "nordic-logic", "orbit", "sanskrit"]);
   let compared = 0;
   // (the testimonials' light is already arriving at the strip's margin, animating at the screen's left edge: held off, so
   // the two shots compare the picture only)
@@ -235,7 +235,7 @@ test("a link picture that is fully cut leaves no hairline", async ({ page }) => 
       }
     }
   }
-  expect(compared).toBe(40);
+  expect(compared).toBe(48);
 });
 
 test("the loops play only while their picture is on screen", async ({ page }) => {

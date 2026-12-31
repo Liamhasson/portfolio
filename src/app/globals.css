@@ -80,13 +80,11 @@ html.lenis body {
   }
 }
 
-/* the loader's hold (src/app/lab/sand/loader-mode.ts): the nav and the hero's copy wait, scrolling is locked */
+/* the loader's hold (src/app/lab/sand/loader-mode.ts): scrolling is locked, and the cue to scroll waits. The menu and the
+   hero's words are there from the first frame (Liam, 2026-12-30) */
 html[data-loader="play"], html[data-loader="reduced"], html[data-loader="arriving"] { overflow: hidden; }
-html[data-loader="play"] .sh-nav, html[data-loader="reduced"] .sh-nav,
-html[data-loader="play"] .sh-name, html[data-loader="reduced"] .sh-name,
-html[data-loader="play"] .sh-burger, html[data-loader="reduced"] .sh-burger,
-html[data-loader="play"] [data-testid="hero-overlay"], html[data-loader="reduced"] [data-testid="hero-overlay"] { opacity: 0; pointer-events: none; visibility: hidden; }
-.sh-nav, .sh-name, [data-testid="hero-overlay"] { transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+html[data-loader="play"] [data-cue], html[data-loader="reduced"] [data-cue] { visibility: hidden; }
+html[data-loader="play"] [data-cue] .hero-rise, html[data-loader="reduced"] [data-cue] .hero-rise { animation: none; }
 
 /* the 404 and error pages (not-found.tsx, error.tsx): here, not their own file, which Next preloaded on every page */
 .st { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 18vh 4.9vw 12vh;

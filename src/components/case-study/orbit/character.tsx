@@ -43,7 +43,7 @@ export const CHARACTER_LINE = "Orbit is their older sibling.";
 /** The personalities on the table: his pick, then the ones crossed out, each with the line he'd have said or why it went. */
 export const DEBATE = {
   question: "Who is he?",
-  pick: "The older one who's still fun",
+  pick: "The older one who’s still fun",
   dropped: [
     { name: "The younger, goofy one", why: "Hard to trust before a test." },
     { name: "A cheerleader", say: "Amazing!!" },
@@ -69,7 +69,7 @@ export const SKETCHES: readonly Sketch[] = [
   { id: "start", date: "12 Nov", say: "It cannot be just a plain ball with eyes.", size: [708, 404], at: { x: 0, y: 0, w: 330, r: -2.5 },
     alt: "A pencil trace of the fourth pass: a plain ball with two dot eyes and a few spheres." },
   { id: "mouth", date: "12 Nov", note: "No mouth.", size: [617, 339], at: { x: 372, y: 6, w: 250, r: 3 }, mark: "loop",
-    alt: "Orbit in colour with a small smiling mouth, from the first lab's Mouth switch, the mouth circled in chalk." },
+    alt: "Orbit in colour with a small smiling mouth, from the first lab’s Mouth switch, the mouth circled in chalk." },
   { id: "chevron", date: "12 Nov", note: "> < → a squint", size: [620, 336], at: { x: 505, y: 214, w: 215, r: -3.5 }, mark: "loop",
     alt: "A pencil trace of Orbit squeezed, his eyes drawn as two chevrons, one circled in chalk." },
   { id: "spiral", date: "12 Nov", note: "Spirals → wide eyes", size: [620, 331], at: { x: 6, y: 254, w: 262, r: 2 }, mark: "loop",
@@ -97,10 +97,10 @@ export const FINAL_CLIP = { video: "/case-studies/orbit/character/final.mp4", we
 export const PERSONA = {
   traits: ["Confident", "Warm and honest", "Cheeky", "Patient", "On their side"],
   moments: [
-    { moment: "Wrong answer", line: "I'd have picked that one too. It's a trap." },
-    { moment: "Stuck", line: "This one's tricky. Let's try it another way." },
+    { moment: "Wrong answer", line: "I’d have picked that one too. It’s a trap." },
+    { moment: "Stuck", line: "This one’s tricky. Let’s try it another way." },
     { moment: "Low score", line: "Okay, those questions fought back. Round two?" },
-    { moment: "High score", line: "Fine, you don't need me anymore. I'll still come to the test." },
+    { moment: "High score", line: "Fine, you don’t need me anymore. I’ll still come to the test." },
   ],
   never: ["Interrupts a question", "Cheers a wrong answer", "Guilts them about a streak", "Jokes about them"],
 } as const satisfies {
@@ -133,7 +133,7 @@ function Arrow() {
 /** His lab (public/case-studies/orbit/lab): the app's own engine, from the snapshot beside it that is never edited. */
 export const LIVE_SRC = "/case-studies/orbit/lab/orbit.html";
 export const LIVE_LABEL = "Orbit, live";
-export const LIVE_LINE = "The app's own code, running here.";
+export const LIVE_LINE = "The app’s own code, running here.";
 /** The room he gets above the lab's buttons on a narrow frame, his line included. */
 export const LAB_ROOM = 356;
 
@@ -193,7 +193,7 @@ export function OrbitCharacter({ kind, title }: { kind: "supporting"; title: str
         <p className="display">{CHARACTER_LINE}</p>
       </div>
 
-      <div className="pboard" role="group" aria-label="How Orbit's character was decided: who he is, how he talks, what he never does, and how he got his look">
+      <div className="pboard" role="group" aria-label="How Orbit’s character was decided: who he is, how he talks, what he never does, and how he got his look">
         <div className="pb-row pb-debate">
           <p className="label">{DEBATE.question}</p>
           <ul className="pb-options">

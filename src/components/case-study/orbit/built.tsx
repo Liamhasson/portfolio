@@ -23,7 +23,7 @@ export const BUILT_LINE = "Orbit was my experiment in making a whole product wit
 /* Later that day (Liam: "its way too much text. shorten it to less than one paragraph and make it sound like me but
    professional"): two sentences, the learner's side left to the Solution and Character, which show it. */
 export const BUILT_STORY =
-  "I designed the whole system in code, with Claude writing it while I directed and reviewed every part, so it's ready to hand over to developers. I left Figma out because working in code gives me more creative freedom, and that's where my design has the most impact.";
+  "I designed the whole system in code, with Claude writing it while I directed and reviewed every part, so it’s ready to hand over to developers. I left Figma out because working in code gives me more creative freedom, and that’s where my design has the most impact.";
 /** The app repo at the snapshot's commit: `git rev-list --count 2cd7e37` and its test files (tests/, *.test.*). */
 export const BUILT_REPO = { commits: 218, testFiles: 68, at: "at the 5 Dec build" } as const;
 export const BUILT_LABELS = {
@@ -37,7 +37,7 @@ export const BUILT_LABELS = {
 export const BUILT_STUDIO_SHOT = {
   src: "/case-studies/orbit/built/studio-team.webp", width: 1600, height: 615,
   phone: { src: "/case-studies/orbit/built/studio-team-phone.webp", width: 1056, height: 916 },
-  alt: "The AI studio's team on Orbit at 8:01 on 17 November: the Team Lead, Researcher, Product Designer and Developer all working at once. The Researcher is verifying the citizenship-test countries and the handbook's terms, the Product Designer is writing the spec for the picker, home and the UK class, and the Developer is working out the saved state.",
+  alt: "The AI studio’s team on Orbit at 8:01 on 17 November: the Team Lead, Researcher, Product Designer and Developer all working at once. The Researcher is verifying the citizenship-test countries and the handbook’s terms, the Product Designer is writing the spec for the picker, home and the UK class, and the Developer is working out the saved state.",
 } as const;
 
 export function OrbitBuilt({ kind, title }: { kind: "supporting"; title: string }) {

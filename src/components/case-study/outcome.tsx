@@ -2,23 +2,7 @@ import { useId, type ComponentType } from "react";
 import type { Outcome as Data } from "@/lib/case-studies/types";
 import { Icon } from "./icons";
 
-/** The first line with the live site's address underlined as a link (Eventread's board: "Live at eventread.vercel.app"). */
-function LinkedLine({ line, href }: { line: string; href: string }) {
-  const host = new URL(href).host;
-  const at = line.indexOf(host);
-  if (at < 0) return <>{line}</>;
-  return (
-    <>
-      {line.slice(0, at)}
-      <a href={href} target="_blank" rel="noreferrer">
-        {host}<span className="sr-only"> (opens in a new tab)</span>
-      </a>
-      {line.slice(at + host.length)}
-    </>
-  );
-}
-
-/** Board frame 07 · Impact (or the study's own title, `outcome.title`): the lines large (the second quieter); Cyvore adds the quote, Eventread the way in, Nordic
+/** Board frame 07 · Outcome (or the study's own title, `outcome.title`): the lines large (the second quieter); Cyvore adds the quote, Eventread the way in, Nordic
  *  Logic its phone screens above the link. */
 export function Outcome({ outcome, Visual }: { outcome: Data; Visual?: ComponentType }) {
   const headingId = useId();
@@ -28,12 +12,12 @@ export function Outcome({ outcome, Visual }: { outcome: Data; Visual?: Component
       <div className="g12">
         <div style={{ gridColumn: "1 / 12" }}>
           <h2 id={headingId} className="title" style={{ marginLeft: "calc(var(--u) * -3)" }}>
-            {outcome.title ?? "Impact"}
+            {outcome.title ?? "Outcome"}
           </h2>
           {outcome.link ? (
             <>
               <p className="display">
-                <LinkedLine line={first} href={outcome.link.href} />
+                {first}
                 {rest.map((line) => (
                   <span key={line} className="quiet"><br />{line}</span>
                 ))}

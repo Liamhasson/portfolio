@@ -7,7 +7,7 @@
 .pg-back svg { width: 22px; height: 22px; padding: 3px; border: 1px solid rgba(244, 239, 233, 0.3); border-radius: 50%; }
 .pg-back:hover, .pg-back:focus-visible { color: #f4efe9; }
 .pg-title { margin: clamp(14px, 1.6vw, 24px) 0 0; font-weight: 400; font-size: clamp(44px, 4.45vw, 80px); line-height: 1; letter-spacing: -0.02em; }
-.pg-mono, .pg-kind, .pg-meta { font: 400 clamp(10px, 0.82vw, 12px)/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.pg-mono, .pg-kind, .pg-meta { font: 400 12px/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; }
 
 /* the grid: rows of pieces, each its share of the row (layout A) */
 .pg-grid { display: flex; flex-direction: column; gap: 1.1vw; }
@@ -98,3 +98,5 @@
   .pg-wave[data-live] i, .pg-viewer, .pg-stage { animation: none; }
   .pg-img { transition: none; }
 }
+/* on a phone the kind and the role sit closer, so a long title still fits beside them */
+@media (max-width: 767px) { .pg-kind, .pg-meta { letter-spacing: 0.02em; } }

@@ -22,9 +22,9 @@ test("the band loops sit inside the playground link, after \"two rock bands\"", 
   const chips = [...link.querySelectorAll<HTMLElement>(".ab-pic")];
   expect(chips.map((c) => c.getAttribute("title"))).toEqual(["Marni Came", "Sanskrit"]);
   // after the words in the DOM order, and the link's name stays the words
-  expect(link.firstChild!.textContent).toBe("eight years managing two rock bands");
+  expect(link.firstChild!.textContent).toBe("my two rock bands,");
   expect(link.querySelector(".ab-pic")!.compareDocumentPosition(link.firstChild!) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
-  expect(screen.getByRole("link", { name: "eight years managing two rock bands" })).toBe(link);
+  expect(screen.getByRole("link", { name: "my two rock bands," })).toBe(link);
   for (const c of chips) {
     const v = c.querySelector("video")!;
     expect(v).toHaveAttribute("loop");
@@ -39,20 +39,20 @@ test("the studio sits in paragraph 2's slide, with its caption", () => {
   const { container } = render(<AboutTrack />);
   const studio = pic(container, "studio");
   expect(studio).not.toBeNull();
-  expect(slideOf(studio).textContent).toContain("Before design, I spent");
+  expect(slideOf(studio).textContent).toContain("I looked after the brand");
   expect(studio.querySelector(".ab-pic-f img")).toHaveAttribute("alt", ABOUT.pictures.studio.alt);
   expect(within(studio).getByText("Producing · Marni Came").className).toContain("ab-pic-cap");
 });
 
-test("the strip sits under End to end, three linked pictures", () => {
+test("the strip sits under End to end, four linked pictures", () => {
   const { container } = render(<AboutTrack />);
   const strip = container.querySelector<HTMLElement>('[data-pendant="strip"]')!;
   expect(slideOf(strip).textContent).toContain("End to end");
   const links = [...strip.querySelectorAll("a")];
-  expect(links.map((a) => a.getAttribute("href"))).toEqual(["/cyvore", "/eventread", "/nordic-logic"]);
-  expect(links.map((a) => a.querySelector(".ab-pic")!.getAttribute("data-pic"))).toEqual(["cyvore", "eventread", "nordic-logic"]);
+  expect(links.map((a) => a.getAttribute("href"))).toEqual(["/orbit", "/cyvore", "/eventread", "/nordic-logic"]);
+  expect(links.map((a) => a.querySelector(".ab-pic")!.getAttribute("data-pic"))).toEqual(["orbit", "cyvore", "eventread", "nordic-logic"]);
   // named by their captions
-  for (const n of ["Cyvore", "Eventread", "Nordic Logic"]) expect(within(strip).getByRole("link", { name: n })).toBeInTheDocument();
+  for (const n of ["Orbit", "Cyvore", "Eventread", "Nordic Logic"]) expect(within(strip).getByRole("link", { name: n })).toBeInTheDocument();
 });
 
 test("the glass slot sits between the two quotes and is empty", () => {
@@ -87,7 +87,7 @@ test("nothing appears twice", () => {
     const m = p.querySelector("video, img")!;
     return m.getAttribute("src");
   });
-  expect(srcs).toHaveLength(6);
+  expect(srcs).toHaveLength(7);
   expect(new Set(srcs).size).toBe(srcs.length);
 });
 
@@ -157,7 +157,7 @@ test("stacked: the pictures' clip and visibility are cleared", () => {
 });
 
 test("every strip picture has an href, by type: a missing one does not compile", () => {
-  expectTypeOf(ABOUT.pictures.strip).toEqualTypeOf<[Linked, Linked, Linked]>();
+  expectTypeOf(ABOUT.pictures.strip).toEqualTypeOf<[Linked, Linked, Linked, Linked]>();
   expectTypeOf<Linked["href"]>().toEqualTypeOf<string>();
   // @ts-expect-error a strip picture without its href is a compile error
   const broken: Linked = { id: "x", src: "/x.mp4", alt: "x", loop: true };
@@ -193,8 +193,8 @@ test("a loop plays when it enters the screen and pauses when it leaves; off scre
   allShown();
   const m = mockLoops();
   const { container } = render(<AboutTrack />);
-  // all five loops are watched, none started (preload none: no play, no load, so nothing downloads)
-  expect(m.loopObserver().els.size).toBe(5);
+  // all six loops are watched, none started (preload none: no play, no load, so nothing downloads)
+  expect(m.loopObserver().els.size).toBe(6);
   expect(m.play).not.toHaveBeenCalled();
   const v = videoOf(container, "eventread");
   m.see(v, true);
@@ -211,7 +211,7 @@ test("under reduced motion loops never play; their posters show", () => {
   const v = videoOf(container, "eventread");
   m.see(v, true);
   expect(m.play).not.toHaveBeenCalled();
-  expect(v).toHaveAttribute("poster", ABOUT.pictures.strip[1].poster);
+  expect(v).toHaveAttribute("poster", ABOUT.pictures.strip[2].poster);
   expect(v).toHaveAttribute("preload", "none");
 });
 
@@ -242,7 +242,7 @@ test("a loop that fails to play keeps its poster and logs nothing", async () => 
   await flush(); await new Promise((r) => setTimeout(r, 0));
   process.off("unhandledRejection", unhandled);
   expect(m.play).toHaveBeenCalled();
-  expect(v).toHaveAttribute("poster", ABOUT.pictures.strip[1].poster);
+  expect(v).toHaveAttribute("poster", ABOUT.pictures.strip[2].poster);
   expect(err).not.toHaveBeenCalled();
   expect(warn).not.toHaveBeenCalled();
   expect(unhandled).not.toHaveBeenCalled();
@@ -259,7 +259,7 @@ test("a video error leaves the poster, logs nothing, and is not retried", () => 
   act(() => { v.dispatchEvent(new Event("error")); });
   m.see(v, true);
   expect(m.play).not.toHaveBeenCalled();
-  expect(v).toHaveAttribute("poster", ABOUT.pictures.strip[1].poster);
+  expect(v).toHaveAttribute("poster", ABOUT.pictures.strip[2].poster);
   expect(err).not.toHaveBeenCalled();
 });
 

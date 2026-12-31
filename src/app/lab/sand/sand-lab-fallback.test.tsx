@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }) }));
@@ -32,21 +32,21 @@ test("without WebGL, arriving at /#projects (Back from a case study) lands on th
   window.history.replaceState(null, "", "/");
 });
 
-test("the index leads with Cyvore, then Orbit second and the other four studies (Liam, 2026-12-05; one Cyvore since 2026-12-19)", async () => {
+test("the index leads with Orbit, then Cyvore and the other four studies (Liam, 2026-12-30)", async () => {
   window.history.replaceState(null, "", "/");
   render(<SandLab hero />);
   await waitFor(() => expect(screen.getByTestId("sand-fallback")).toBeInTheDocument());
   const names = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
-  expect(names).toEqual(["Cyvore", "Orbit", "Nordic Logic", "Eventread", "Marni Came", "Pulse"]);
-  const teaser = screen.getByRole("link", { name: /Cyvore/ });
+  expect(names).toEqual(["Orbit", "Cyvore", "Eventread", "Nordic Logic", "Pulse", "Marni Came"]);
+  const teaser = within(document.getElementById("projects")!).getByRole("link", { name: /Cyvore/ });
   expect(teaser).toHaveAttribute("href", "/cyvore");
   expect(teaser).not.toHaveTextContent("In progress");
-  expect(teaser).toHaveTextContent("01");
-  const orbit = screen.getByRole("link", { name: /Orbit/ });
+  expect(teaser).toHaveTextContent("02");
+  const orbit = within(document.getElementById("projects")!).getByRole("link", { name: /Orbit/ });   // (the hero links to it too)
   expect(orbit).toHaveAttribute("href", "/orbit");
-  expect(orbit).toHaveTextContent("02");
+  expect(orbit).toHaveTextContent("01");
   expect(orbit).not.toHaveTextContent("In progress");
-  expect(screen.getByRole("link", { name: /Pulse/ })).toHaveTextContent("06");
-  expect(screen.getByRole("link", { name: /Marni Came/ })).toHaveAttribute("href", "/marni-came");
+  expect(within(document.getElementById("projects")!).getByRole("link", { name: /Pulse/ })).toHaveTextContent("05");
+  expect(within(document.getElementById("projects")!).getByRole("link", { name: /Marni Came/ })).toHaveAttribute("href", "/marni-came");
   expect(screen.queryByText(/coming soon/i)).toBeNull();
 });

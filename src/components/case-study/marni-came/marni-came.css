@@ -5,22 +5,24 @@
 [data-world="marni-came"] { position: relative; }
 [data-world="marni-came"]::after { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .16; mix-blend-mode: overlay; z-index: 40;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
-/* ------------------------------ Liam's type (Geist 400) ------------------------------ */
-[data-world="marni-came"] .label { font: 400 max(11px, calc(var(--u) * 11))/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
-[data-world="marni-came"] .title { font-size: calc(var(--u) * 64); line-height: 1; letter-spacing: -.025em; color: var(--ink); }
-/* section names (Problem, Strategy, … Challenges, Impact) as labels, like the hero's "Brand identity" (Liam 10-22): the
-   section's serif headline carries the weight. The hero's own title (h1) stays large. */
-[data-world="marni-came"] h2.title { font: 400 max(11px, calc(var(--u) * 11))/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); margin-left: 0 !important; }
-[data-world="marni-came"] .body { font-size: max(15px, calc(var(--u) * 17)); line-height: 1.6; color: var(--ink-2); max-width: 52ch; }
-[data-world="marni-came"] .g12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: calc(var(--u) * 24); padding: 0 calc(var(--u) * 48); }
+/* ------------------------------ Liam's type: Geist, the same scale as every rebuilt study (31 Dec 2026) ------------------------------
+   The name of the section large, a headline with a bold start (.big), a few words (.q): ../shape.css. Here only what this
+   study adds: a smaller heading (.mc-sub), a caption (.mc-cap), and the red, once, on the idea itself. */
+[data-world="marni-came"] .label { font: 400 max(11px, calc(var(--u) * 12))/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
+[data-world="marni-came"] .title { font-size: calc(var(--u) * 72); line-height: .95; letter-spacing: -.025em; color: var(--ink); }
+[data-world="marni-came"] .g12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: calc(var(--u) * 24); padding: 0 calc(var(--u) * 72); }
+[data-world="marni-came"] .mc-in { margin-left: calc(var(--u) * 72); margin-right: calc(var(--u) * 72); }
+[data-world="marni-came"] .mc-sub { font-weight: 600; font-size: max(20px, calc(var(--u) * 28)); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+[data-world="marni-came"] .mc-cap { font-size: max(14px, calc(var(--u) * 16)); line-height: 1.4; color: var(--ink-2); }
+[data-world="marni-came"] .mc-red { font-style: normal; color: var(--red); display: block; }
+/* a photograph beside words, filling its frame */
+[data-world="marni-came"] .mc-photo { position: relative; min-height: calc(var(--u) * 560); border-radius: calc(var(--u) * 20); overflow: hidden; background: var(--panel); }
+/* (a hairline: these photographs are as black as the page, and their edges disappeared) */
+[data-world="marni-came"] .mc-photo::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--hair-2); pointer-events: none; }
+[data-world="marni-came"] .mc-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+[data-world="marni-came"] .mc-photo figcaption { position: absolute; left: calc(var(--u) * 20); bottom: calc(var(--u) * 20); padding: 5px 12px; border-radius: 999px; background: rgba(10,9,8,.72); color: var(--bone); font-size: 13px; }
 [data-world="marni-came"] .ic { width: calc(var(--u) * 16); height: calc(var(--u) * 16); fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 [data-world="marni-came"] .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-/* Impact's lesson (lesson.tsx): emphasis the site's way, the rest dimmed and the two strongest phrases in full white,
-   same weight (Liam, 2026-11-19) */
-[data-world="marni-came"] .mc-lesson { margin-top: calc(var(--u) * 48); max-width: 62ch; }
-[data-world="marni-came"] .mc-lesson .label { margin: 0 0 calc(var(--u) * 12); }
-[data-world="marni-came"] .mc-lesson .body { color: var(--ink-3); }
-[data-world="marni-came"] .mc-lesson .hi { color: var(--ink); }
 /* ------------------------------ the audio button (the study's shell) ------------------------------ */
 /* Liam 10-26, after lusion.co: a round button at the bottom centre. Off, a flat line and the word Audio in one dark pill
    (the word says what it is). On, just the circle: its fill follows the loudness in the burn colours and its line draws
@@ -43,94 +45,69 @@
 [data-world="marni-came"] .mc-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,9,8,.85), rgba(10,9,8,0) 50%); }
 [data-world="marni-came"] .mc-hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 [data-world="marni-came"] .mc-hero-mark { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: calc(var(--u) * 620); z-index: 1; }
-[data-world="marni-came"] .hero-head { position: absolute; left: calc(var(--u) * 48); right: calc(var(--u) * 48); bottom: calc(var(--u) * 56); z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; gap: calc(var(--u) * 48); }
-[data-world="marni-came"] .hero .title { font-size: calc(var(--u) * 56); }
-[data-world="marni-came"] .hero-line { font-size: max(15px, calc(var(--u) * 22)); line-height: 1.4; color: var(--ink-2); max-width: 34ch; text-align: right; }
+[data-world="marni-came"] .hero-head { position: absolute; left: calc(var(--u) * 72); right: calc(var(--u) * 72); bottom: calc(var(--u) * 56); z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; gap: calc(var(--u) * 48); }
+[data-world="marni-came"] .hero .title { font-size: calc(var(--u) * 72); }
+[data-world="marni-came"] .hero-line { font-size: max(15px, calc(var(--u) * 24)); line-height: 1.4; color: var(--ink-2); max-width: 34ch; text-align: right; }
 /* ------------------------------ 2 at a glance ------------------------------ */
 [data-world="marni-came"] .glance { padding: calc(var(--u) * 40) 0; }
-[data-world="marni-came"] .strip { margin: 0 calc(var(--u) * 48); display: grid; grid-template-columns: calc(var(--u) * 380) calc(var(--u) * 220) calc(var(--u) * 360) 1fr; border-top: 1px solid var(--hair-2); border-bottom: 1px solid var(--hair-2); }
-[data-world="marni-came"] .strip.has-impact { grid-template-columns: calc(var(--u) * 340) calc(var(--u) * 180) calc(var(--u) * 330) 1fr calc(var(--u) * 200); }
+[data-world="marni-came"] .strip { margin: 0 calc(var(--u) * 72); display: grid; grid-template-columns: calc(var(--u) * 380) calc(var(--u) * 220) calc(var(--u) * 360) 1fr; border-top: 1px solid var(--hair-2); border-bottom: 1px solid var(--hair-2); }
+[data-world="marni-came"] .strip.has-impact { grid-template-columns: calc(var(--u) * 310) calc(var(--u) * 170) calc(var(--u) * 310) 1fr calc(var(--u) * 180); }
 [data-world="marni-came"] .strip > div { padding: calc(var(--u) * 26) calc(var(--u) * 24) calc(var(--u) * 28); border-left: 1px solid var(--hair); }
 [data-world="marni-came"] .strip > div:first-child { padding-left: 0; border-left: 0; }
 [data-world="marni-came"] .strip .label { margin-bottom: calc(var(--u) * 12); }
-[data-world="marni-came"] .strip p { font-size: max(15px, calc(var(--u) * 15)); line-height: 1.5; max-width: 30ch; }
-[data-world="marni-came"] .tools { display: flex; flex-wrap: wrap; gap: 0 calc(var(--u) * 20); font-size: max(15px, calc(var(--u) * 15)); line-height: 1.55; }
+[data-world="marni-came"] .strip p { font-size: max(15px, calc(var(--u) * 17)); line-height: 1.5; max-width: 30ch; }
+[data-world="marni-came"] .tools { display: flex; flex-wrap: wrap; gap: 0 calc(var(--u) * 20); font-size: max(15px, calc(var(--u) * 17)); line-height: 1.55; }
 [data-world="marni-came"] .tools li { position: relative; }
 [data-world="marni-came"] .tools li:not(:last-child)::after { content: ""; position: absolute; right: calc(var(--u) * -12); top: .74em; width: 3px; height: 3px; border-radius: 50%; background: var(--ink-3); }
 /* ------------------------------ the middle's sections ------------------------------ */
-[data-world="marni-came"] .mc-sec { padding: calc(var(--u) * 110) calc(var(--u) * 48) calc(var(--u) * 100); }
-[data-world="marni-came"] .mc-head { display: grid; grid-template-columns: calc(var(--u) * 520) 1fr; align-items: baseline; gap: calc(var(--u) * 40); margin-bottom: calc(var(--u) * 20); }
-[data-world="marni-came"] .mc-open { font-size: max(19px, calc(var(--u) * 28)); line-height: 1.25; letter-spacing: -.01em; color: var(--ink); margin-bottom: calc(var(--u) * 18); }
-[data-world="marni-came"] .mc-head .mc-open { margin: 0; }
-/* the one title style (Liam 10-22, 10-25): each section's headline in Geist, sentence case, its key words in the title red
-   (large text: the red passes 3:1 on Blackout). Under it, statements share one size (.mc-open), and labels stay small. */
-[data-world="marni-came"] .mc-headline { font: 400 calc(var(--u) * 52)/1.02 var(--font-sans); letter-spacing: -.025em; color: var(--bone); margin: 0 0 calc(var(--u) * 56); max-width: 17em; }
-[data-world="marni-came"] .mc-headline .mc-red { font-style: normal; color: var(--red); display: block; }   /* (its own line: Liam 10-25) */
-[data-world="marni-came"] .mc-two { display: grid; grid-template-columns: 1fr 1.3fr; gap: calc(var(--u) * 56); align-items: end; }
-[data-world="marni-came"] .mc-ph img { display: block; width: 100%; height: auto; }
-[data-world="marni-came"] .mc-ph figcaption { margin-top: calc(var(--u) * 10); }
-/* Solution: the idea, then the switch */
-/* Strategy (board CS 03b, Liam 10-21): the mission in the brand's serif, then the audience, the USP, the references, the voice */
-[data-world="marni-came"] .mc-mission { max-width: none; }
-[data-world="marni-came"] .mc-st-row { display: grid; grid-template-columns: 1.15fr 1fr; gap: calc(var(--u) * 56); margin-top: calc(var(--u) * 96); align-items: start; }
-[data-world="marni-came"] .mc-st-card { border-top: 1px solid var(--hair-2); padding-top: calc(var(--u) * 18); }
-[data-world="marni-came"] .mc-st-head { margin: calc(var(--u) * 12) 0; }
-[data-world="marni-came"] .mc-st-rows { margin: 0; }
-[data-world="marni-came"] .mc-st-rows > div { display: grid; grid-template-columns: calc(var(--u) * 150) minmax(0, 1fr); gap: calc(var(--u) * 16); padding: calc(var(--u) * 14) 0; border-top: 1px solid var(--hair-2); align-items: baseline; }
-[data-world="marni-came"] .mc-st-rows dd { margin: 0; }
-[data-world="marni-came"] .mc-st-usp { margin-top: calc(var(--u) * 12); }
-[data-world="marni-came"] .mc-st-block { margin-top: calc(var(--u) * 96); }
-[data-world="marni-came"] .mc-st-refs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 24); margin: calc(var(--u) * 14) 0 0; padding: 0; list-style: none; }
-[data-world="marni-came"] .mc-st-refs figure { margin: 0; }
+[data-world="marni-came"] .mc-sec { padding: calc(var(--u) * 84) 0; }
+/* Strategy: who it's for, in one row; the references; the voice */
+[data-world="marni-came"] .mc-aud { margin-top: calc(var(--u) * 88); }
+[data-world="marni-came"] .mc-aud .mc-sub { grid-column: 1 / 5; padding-right: calc(var(--u) * 24); }
+[data-world="marni-came"] .mc-aud dl { grid-column: 5 / 13; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 24); }
+[data-world="marni-came"] .mc-aud dt { font-weight: 600; font-size: max(16px, calc(var(--u) * 18)); line-height: calc(var(--u) * 34); }
+[data-world="marni-came"] .mc-aud dd { font-size: max(16px, calc(var(--u) * 18)); line-height: 1.5; color: var(--ink-2); }
+[data-world="marni-came"] .mc-block { margin-top: calc(var(--u) * 104); }
+[data-world="marni-came"] .mc-st-refs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 24); margin-top: calc(var(--u) * 28); }
 [data-world="marni-came"] .mc-st-refs img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
-[data-world="marni-came"] .mc-st-refs figcaption { margin-top: calc(var(--u) * 8); }
-[data-world="marni-came"] .mc-st-refs figcaption a { color: inherit; text-decoration: none; }
-[data-world="marni-came"] .mc-st-refs figcaption a:hover { text-decoration: underline; }
-[data-world="marni-came"] .mc-st-name { margin: calc(var(--u) * 16) 0 calc(var(--u) * 6); }
-[data-world="marni-came"] .mc-st-rule { margin-top: calc(var(--u) * 12); }
-[data-world="marni-came"] .mc-st-voice-ph { margin: calc(var(--u) * 32) 0 0; }
+[data-world="marni-came"] .mc-st-refs h4 { margin: calc(var(--u) * 18) 0 calc(var(--u) * 4); font-weight: 600; font-size: max(17px, calc(var(--u) * 20)); line-height: 1.3; letter-spacing: -.01em; }
+[data-world="marni-came"] .mc-st-refs p { font-size: max(16px, calc(var(--u) * 18)); line-height: 1.45; color: var(--ink-2); }
+[data-world="marni-came"] .mc-credits { margin-top: calc(var(--u) * 24); font-size: max(12px, calc(var(--u) * 13)); line-height: 1.6; color: var(--ink-3); }
+[data-world="marni-came"] .mc-credits a:hover { text-decoration: underline; }
+[data-world="marni-came"] .mc-st-voice-ph { margin: calc(var(--u) * 28) 0 0; }
 [data-world="marni-came"] .mc-st-voice-ph img { display: block; width: 100%; aspect-ratio: 21 / 9; object-fit: cover; object-position: 50% 40%; }
-[data-world="marni-came"] .mc-st-voice-ph figcaption { margin-top: calc(var(--u) * 8); }
-/* Problem: the split (Liam 10-21, after the Ember page): the words centred on the left half, the crowd filling the right */
-[data-world="marni-came"] .mc-split { display: grid; grid-template-columns: 1fr 1fr; padding: 0; min-height: calc(var(--u) * 900); align-items: center; }
-[data-world="marni-came"] .mc-split-text { padding: calc(var(--u) * 110) calc(var(--u) * 96) calc(var(--u) * 110) calc(var(--u) * 48); }
-[data-world="marni-came"] .mc-split-text .title { margin-bottom: calc(var(--u) * 20); }
-[data-world="marni-came"] .mc-split-media { position: relative; margin: 0; align-self: stretch; overflow: hidden; }
-[data-world="marni-came"] .mc-split-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-[data-world="marni-came"] .mc-split-media figcaption { position: absolute; left: calc(var(--u) * 20); bottom: calc(var(--u) * 18); color: rgba(238,234,226,.7); }
-[data-world="marni-came"] .mc-pillars { grid-template-columns: 1fr 1fr; align-items: start; margin-top: calc(var(--u) * 56); }
-[data-world="marni-came"] .mc-pillars .label { margin-bottom: calc(var(--u) * 8); }
-[data-world="marni-came"] .mc-switch { display: grid; grid-template-columns: 1.7fr 1fr; gap: calc(var(--u) * 40); margin-top: calc(var(--u) * 120); align-items: center; }
+[data-world="marni-came"] .mc-st-voice-ph figcaption { margin-top: calc(var(--u) * 14); }
+[data-world="marni-came"] .mc-switch { display: grid; grid-template-columns: 1.7fr 1fr; gap: calc(var(--u) * 40); margin-top: calc(var(--u) * 56); align-items: center; }
 [data-world="marni-came"] .mc-switch-img { aspect-ratio: 16 / 9; overflow: hidden; }
 /* the four moves as buttons you can press (Liam 10-22): raised tiles, a switch in the corner, a lift on hover; on, they turn
    bone and the switch slides */
-[data-world="marni-came"] .mc-move-grid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 12); }
+[data-world="marni-came"] .mc-move-grid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 12); margin-top: calc(var(--u) * 24); }
 [data-world="marni-came"] .mc-move { display: flex; flex-direction: column; gap: calc(var(--u) * 12); width: 100%; min-height: calc(var(--u) * 150); text-align: left; padding: calc(var(--u) * 18);
   background: #1a1714; color: var(--bone); border: 1px solid rgba(238,234,226,.22); border-radius: 10px; cursor: pointer;
   box-shadow: 0 2px 0 rgba(0,0,0,.6); transition: transform .15s, border-color .15s, background .15s, box-shadow .15s; }
 [data-world="marni-came"] .mc-move:hover { transform: translateY(-2px); border-color: var(--bone); background: #24201b; box-shadow: 0 4px 0 rgba(0,0,0,.6); }
 [data-world="marni-came"] .mc-move:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(0,0,0,.6); }
 [data-world="marni-came"] .mc-move-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-[data-world="marni-came"] .mc-move b { font: 400 max(18px, calc(var(--u) * 24))/1.1 var(--font-sans); letter-spacing: -.015em; }
+[data-world="marni-came"] .mc-move b { font: 600 max(18px, calc(var(--u) * 24))/1.1 var(--font-sans); letter-spacing: -.015em; }
 /* the switch is the opposite of its tile (Liam 10-25): off, a bone switch on the dark tile; on, a dark switch on the bone tile */
 [data-world="marni-came"] .mc-move i { flex: none; width: 34px; height: 18px; border-radius: 9px; background: var(--bone); position: relative; }
 [data-world="marni-came"] .mc-move i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--black); transition: transform .15s; }
-[data-world="marni-came"] .mc-move-rule { font-size: max(14px, calc(var(--u) * 14)); line-height: 1.45; color: var(--ink-2); }
+[data-world="marni-came"] .mc-move-rule { font-size: max(14px, calc(var(--u) * 15)); line-height: 1.45; color: var(--ink-2); }
 [data-world="marni-came"] .mc-move[aria-pressed="true"] { background: var(--bone); color: var(--black); border-color: var(--bone); }
 [data-world="marni-came"] .mc-move[aria-pressed="true"] i { background: var(--black); }
 [data-world="marni-came"] .mc-move[aria-pressed="true"] i::after { transform: translateX(16px); background: var(--bone); }
 [data-world="marni-came"] .mc-move[aria-pressed="true"] .mc-move-rule { color: #3a3732; }
 [data-world="marni-came"] .mc-move:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
 /* Identity */
-[data-world="marni-came"] .mc-logos { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: calc(var(--u) * 14); }
+[data-world="marni-came"] .mc-logos { margin-top: calc(var(--u) * 56); display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: calc(var(--u) * 14); }
 [data-world="marni-came"] .mc-logos figure { position: relative; min-height: calc(var(--u) * 300); display: grid; place-items: center; background: var(--panel); overflow: hidden; }
 [data-world="marni-came"] .mc-logos img { width: 70%; height: auto; }
 [data-world="marni-came"] .mc-logos .lg-burned img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 [data-world="marni-came"] .mc-logos .lg-print { background: var(--bone); }
-[data-world="marni-came"] .mc-logos .lg-print .label { color: #4e4a44; }
 [data-world="marni-came"] .mc-logos img.lg-tiny { position: absolute; right: calc(var(--u) * 18); top: calc(var(--u) * 18); width: 64px; }
-[data-world="marni-came"] .mc-logos .lg-tiny-l { position: absolute; right: calc(var(--u) * 18 + 76px); top: calc(var(--u) * 24); }
-[data-world="marni-came"] .mc-logos figcaption { position: absolute; left: calc(var(--u) * 16); bottom: calc(var(--u) * 14); z-index: 1; }
+[data-world="marni-came"] .mc-logos figcaption { position: absolute; left: calc(var(--u) * 20); bottom: calc(var(--u) * 16); z-index: 1; }
+[data-world="marni-came"] .mc-logos .lg-burned figcaption { color: var(--bone); }
+[data-world="marni-came"] .mc-logos .lg-print figcaption { color: #4e4a44; }
 /* the colours in proportion; under each, its name and its code, set the same way for all four (Liam 10-21) */
 [data-world="marni-came"] .mc-colours { display: flex; gap: 2px; margin-top: calc(var(--u) * 14); }
 [data-world="marni-came"] .mc-colours li { display: flex; flex-direction: column; gap: 4px; min-width: max(72px, calc(var(--u) * 78)); }
@@ -146,9 +123,7 @@
 [data-world="marni-came"] .mc-spec-sans { font: 500 max(15px, calc(var(--u) * 24))/1.5 var(--mc-info); letter-spacing: .06em; color: var(--bone); margin-top: calc(var(--u) * 14); }
 [data-world="marni-came"] .mc-work { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 14); margin-top: calc(var(--u) * 40); }
 [data-world="marni-came"] .mc-work .wk { background: var(--panel); padding: calc(var(--u) * 28); min-height: calc(var(--u) * 240); }
-[data-world="marni-came"] .mc-work .wk > .label { margin-bottom: calc(var(--u) * 18); }
 [data-world="marni-came"] .mc-work .tk { background: var(--bone); color: var(--black); }
-[data-world="marni-came"] .mc-work .tk .label { color: #4e4a44; }
 [data-world="marni-came"] .mc-work .sm { font: 500 max(11px, calc(var(--u) * 12))/1.8 var(--mc-info); letter-spacing: .18em; text-transform: uppercase; color: var(--bone); }
 [data-world="marni-came"] .mc-work .sm i { font-style: normal; color: var(--ash); }
 [data-world="marni-came"] .mc-work .tk .sm { color: var(--black); }
@@ -156,41 +131,23 @@
 [data-world="marni-came"] .mc-work .r2 { display: flex; justify-content: space-between; gap: 12px; padding: calc(var(--u) * 10) 0; border-bottom: 1px solid var(--hair-2); }
 [data-world="marni-came"] .mc-work .tk .r2 { border-color: rgba(10,9,8,.16); }
 /* Imagery */
-[data-world="marni-came"] .mc-moves { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 12); }
-[data-world="marni-came"] .mc-moves img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; }
-[data-world="marni-came"] .mc-moves figcaption { padding-top: calc(var(--u) * 10); display: flex; flex-direction: column; gap: 6px; }
-[data-world="marni-came"] .mc-moves b { font: 600 max(18px, calc(var(--u) * 26))/1 var(--mc-serif); text-transform: uppercase; color: var(--bone); }
 /* Imagery: one bento of the twelve strongest pictures, each tagged with its move (Liam 10-25) */
-[data-world="marni-came"] .mc-grid { display: grid; grid-auto-flow: row dense; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: calc(var(--u) * 230); gap: calc(var(--u) * 10); }
+[data-world="marni-came"] .mc-grid { margin-top: calc(var(--u) * 56); display: grid; grid-auto-flow: row dense; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: calc(var(--u) * 230); gap: calc(var(--u) * 10); }
 [data-world="marni-came"] .mc-grid figure { position: relative; margin: 0; overflow: hidden; }
 [data-world="marni-came"] .mc-grid img { display: block; width: 100%; height: 100%; object-fit: cover; }
 [data-world="marni-came"] .mc-grid .w2 { grid-column: span 2; }
 [data-world="marni-came"] .mc-grid .h2 { grid-row: span 2; }
-[data-world="marni-came"] .mc-grid figcaption { position: absolute; left: 10px; bottom: 9px; padding: 4px 8px; border-radius: 999px; background: rgba(10,9,8,.72); color: var(--bone); }
-[data-world="marni-came"] .mc-st-usp-ph { margin: calc(var(--u) * 24) 0 0; }
-[data-world="marni-came"] .mc-st-usp-ph img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
-[data-world="marni-came"] .mc-burned { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 8); margin-top: calc(var(--u) * 48); }
-[data-world="marni-came"] .mc-burned img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-[data-world="marni-came"] .mc-mood { display: grid; grid-auto-flow: row dense; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: calc(var(--u) * 200); gap: calc(var(--u) * 8); margin-top: calc(var(--u) * 48); }
-[data-world="marni-came"] .mc-mood > div { overflow: hidden; }
-[data-world="marni-came"] .mc-mood img { width: 100%; height: 100%; object-fit: cover; display: block; }
-[data-world="marni-came"] .mc-mood .w2 { grid-column: span 2; }
-[data-world="marni-came"] .mc-mood .h2 { grid-row: span 2; }
-[data-world="marni-came"] .mc-rule { margin-top: calc(var(--u) * 24); max-width: 70ch; }
+[data-world="marni-came"] .mc-grid figcaption { position: absolute; left: 12px; bottom: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(10,9,8,.72); color: var(--bone); font-size: 13px; line-height: 1.3; }
 /* Applications */
 [data-world="marni-came"] .mc-cover { position: relative; aspect-ratio: 1; overflow: hidden; container-type: inline-size; }
 [data-world="marni-came"] .mc-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 [data-world="marni-came"] .mc-cover .by { position: absolute; left: 0; right: 0; top: 6.5%; text-align: center; font: 500 2.4cqw/1 var(--mc-info); letter-spacing: .34em; text-transform: uppercase; color: var(--bone); }
 [data-world="marni-came"] .mc-cover .t { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; white-space: nowrap; font: 600 7.4cqw/1 var(--mc-serif); letter-spacing: .04em; text-transform: uppercase; color: var(--bone); }
 [data-world="marni-came"] .mc-cover .cr { position: absolute; left: 0; right: 0; bottom: 5%; text-align: center; font: 500 1.6cqw/1 var(--mc-info); letter-spacing: .24em; text-transform: uppercase; color: var(--ash); }
-[data-world="marni-came"] .mc-app-posters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 10); align-content: start; }
-[data-world="marni-came"] .mc-collage { position: relative; height: calc(var(--u) * 420); margin: calc(var(--u) * 40) 0 36px; }
+[data-world="marni-came"] .mc-collage { position: relative; height: calc(var(--u) * 470); margin-top: calc(var(--u) * 56); }
 [data-world="marni-came"] .mc-collage figure { position: absolute; background: var(--panel); overflow: hidden; display: grid; place-items: center; }
 /* (absolute, so the picture takes the tile's size and not its own: a grid item's 100% height doesn't hold, and the flag overflowed) */
 [data-world="marni-came"] .mc-collage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* (the labels sit under the tiles: "Shirt · After Heartbreaks release" is wider than a pill over a shirt's tile on most screens; under it, it wraps if it must) */
-[data-world="marni-came"] .mc-collage :is(.a1, .a2, .a3) { overflow: visible; }
-[data-world="marni-came"] .mc-collage figcaption { position: absolute; left: 0; right: 0; top: calc(100% + 8px); color: var(--bone); }
 [data-world="marni-came"] .mc-collage .a0 { left: 0; top: 8%; width: 22.5%; height: auto; aspect-ratio: 1; transform: rotate(1deg); }
 [data-world="marni-came"] .mc-collage .a1 { left: 24%; top: 14%; width: 32%; height: 66%; transform: rotate(-1.5deg); }
 /* the flag is shown whole, on its own tile colour (merch/stage-flag.jpg is set on #141210) */
@@ -199,7 +156,7 @@
 [data-world="marni-came"] .mc-collage .a2 { left: 57.5%; top: 0; width: 20%; height: 80%; transform: rotate(1.2deg); }
 [data-world="marni-came"] .mc-collage .a3 { left: 79%; top: 16%; width: 20%; height: 80%; transform: rotate(-1deg); }
 /* Website */
-[data-world="marni-came"] .mc-site { border: 1px solid var(--hair-2); }
+[data-world="marni-came"] .mc-site { margin-top: calc(var(--u) * 56); border: 1px solid var(--hair-2); }
 [data-world="marni-came"] .mc-site .bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--hair-2); }
 [data-world="marni-came"] .mc-site .bar span { width: 10px; height: 10px; border-radius: 50%; background: #2a2723; }
 [data-world="marni-came"] .mc-site .win { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
@@ -209,7 +166,7 @@
 [data-world="marni-came"] .mc-site-stills { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 8); }
 [data-world="marni-came"] .mc-site-stills img { width: 100%; height: 100%; object-fit: cover; display: block; aspect-ratio: 4 / 5; }
 [data-world="marni-came"] .mc-site-stills .wide { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
-[data-world="marni-came"] .mc-open-site { display: inline-block; margin-top: calc(var(--u) * 16); color: var(--ink); }
+[data-world="marni-came"] .mc-open-site { display: inline-flex; align-items: center; min-height: 44px; margin: calc(var(--u) * 14) 0 0 calc(var(--u) * 72); font-weight: 500; font-size: max(16px, calc(var(--u) * 18)); }
 [data-world="marni-came"] .mc-open-site:hover { text-decoration: underline; }
 /* posters (shared with the band site) */
 [data-world="marni-came"] .mc-poster { position: relative; margin: 0; aspect-ratio: 1200 / 1700; overflow: hidden; container-type: inline-size; }
@@ -230,33 +187,20 @@
 [data-world="marni-came"] .mc-poster[data-layout="framed"] .mc-poster-info { left: auto; right: 5%; bottom: 6%; flex-direction: column; gap: 1cqw; text-align: right; font-size: 3.8cqw; }
 [data-world="marni-came"] .mc-poster[data-layout="stacked"] .mc-poster-mark { width: 32%; }
 [data-world="marni-came"] .mc-poster[data-layout="stacked"] .mc-poster-venue { bottom: 15%; display: flex; flex-direction: column; gap: 1.4cqw; line-height: .78; }
-/* ------------------------------ 6 challenges ------------------------------ */
-[data-world="marni-came"] .chal { padding: calc(var(--u) * 110) 0 calc(var(--u) * 100); display: grid; grid-template-columns: 1.3fr 1fr; column-gap: calc(var(--u) * 56); }
-[data-world="marni-came"] .chal > .g12 { grid-column: 1 / -1; }
-[data-world="marni-came"] .chs { grid-column: 1; margin: calc(var(--u) * 48) 0 0 calc(var(--u) * 48); }
-[data-world="marni-came"] .mc-crowd { grid-column: 2; grid-row: 2; margin: calc(var(--u) * 48) calc(var(--u) * 48) 0 0; }
-[data-world="marni-came"] .ch { border-top: 1px solid var(--hair-2); padding: calc(var(--u) * 22) 0 calc(var(--u) * 28); }
-[data-world="marni-came"] .ch-head { display: flex; flex-direction: column; gap: calc(var(--u) * 10); }
-[data-world="marni-came"] .ch-num { font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; color: var(--ink-3); }
-[data-world="marni-came"] .ch-title { font-size: calc(var(--u) * 26); line-height: 1.2; letter-spacing: -.01em; }
-[data-world="marni-came"] .step { padding-top: calc(var(--u) * 14); }
-[data-world="marni-came"] .step .k { font: 400 max(11px, calc(var(--u) * 11))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
-[data-world="marni-came"] .step p { font-size: max(15px, calc(var(--u) * 17)); line-height: 1.55; color: var(--ink-2); margin-top: calc(var(--u) * 8); max-width: 56ch; }
-[data-world="marni-came"] .step.res p { color: var(--ink); }
-/* ------------------------------ 7 impact ------------------------------ */
-[data-world="marni-came"] .outcome { padding: calc(var(--u) * 100) 0; }
-[data-world="marni-came"] .f .out-lines { margin-top: calc(var(--u) * 40); display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 18) calc(var(--u) * 56); font-size: calc(var(--u) * 24); line-height: 1.35; }
-[data-world="marni-came"] .out-lines span { display: block; padding-top: calc(var(--u) * 16); border-top: 1px solid var(--hair-2); color: var(--ink); }
+/* ------------------------------ 6 challenges (../shape.css) ------------------------------ */
+[data-world="marni-came"] .chal { padding: calc(var(--u) * 84) 0; }
+/* ------------------------------ 7 impact: the reach leads, the rest in a row, then what it taught (Liam's words; the two
+   strongest phrases in full white, 2026-11-19) ------------------------------ */
+[data-world="marni-came"] .outcome { padding: calc(var(--u) * 96) 0; }
+[data-world="marni-came"] .outcome .g12 > div { grid-column: 1 / -1 !important; }
+[data-world="marni-came"] .f .out-lines { margin-top: calc(var(--u) * 44); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 44) calc(var(--u) * 24); }
+[data-world="marni-came"] .out-lines span { padding-top: calc(var(--u) * 18); border-top: 1px solid var(--hair-2); font-size: max(17px, calc(var(--u) * 22)); line-height: 1.4; text-wrap: balance; }
+[data-world="marni-came"] .out-lines span:first-child { grid-column: 1 / -1; padding: 0; border: 0; max-width: 17em; font-weight: 600; font-size: calc(var(--u) * 44); line-height: 1.12; letter-spacing: -.028em; }
+[data-world="marni-came"] .mc-lesson { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: calc(var(--u) * 24); margin-top: calc(var(--u) * 96); }
+[data-world="marni-came"] .mc-lesson .mc-sub { grid-column: 1 / 5; padding-right: calc(var(--u) * 24); }
+[data-world="marni-came"] .mc-lesson p { grid-column: 5 / 12; font-size: max(16px, calc(var(--u) * 20)); line-height: 1.6; color: var(--ink-3); }
+[data-world="marni-came"] .mc-lesson .hi { color: var(--ink); }
 /* ------------------------------ 8 next: Pulse peeks in (as on Cyvore's page) ------------------------------ */
-[data-world="marni-came"] .pu { position: absolute; inset: 0; background: #06122a; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
-[data-world="marni-came"] .pu::before { content: ""; position: absolute; right: calc(var(--u) * -120); top: calc(var(--u) * -240); width: calc(var(--u) * 900); height: calc(var(--u) * 900); border-radius: 50%; background: radial-gradient(closest-side, rgba(37,140,235,.32), rgba(37,140,235,0)); }
-[data-world="marni-came"] .pu-text { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 72); width: calc(var(--u) * 560); }
-[data-world="marni-came"] .pu-next { display: flex; align-items: center; gap: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.62); }
-[data-world="marni-came"] .pu-next i { display: block; width: calc(var(--u) * 80); height: 1px; background: rgba(255,255,255,.35); }
-[data-world="marni-came"] .pu-title { font-size: calc(var(--u) * 72); line-height: .95; letter-spacing: -.025em; color: rgba(255,255,255,.55); margin-top: calc(var(--u) * 150); }
-[data-world="marni-came"] .f .pu-line { font-size: max(15px, calc(var(--u) * 19)); line-height: 1.5; color: rgba(255,255,255,.62); margin-top: calc(var(--u) * 40); max-width: 34ch; }
-[data-world="marni-came"] .pu-phone { position: absolute; left: calc(var(--u) * 860); top: calc(var(--u) * 64); width: calc(var(--u) * 290); border-radius: calc(var(--u) * 40); overflow: hidden; box-shadow: 0 0 0 calc(var(--u) * 8) #0b1222, 0 0 0 calc(var(--u) * 9) rgba(255,255,255,.12); }
-[data-world="marni-came"] .pu-phone img { display: block; width: 100%; height: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   [data-world="marni-came"] .mc-move, [data-world="marni-came"] .mc-move i::after, [data-world="marni-came"] .mc-audio, [data-world="marni-came"] .mc-audio * { transition: none; }
@@ -275,7 +219,7 @@
   [data-world="marni-came"] .hero { height: calc(var(--u) * 780); }
   [data-world="marni-came"] .mc-hero-mark { width: calc(var(--u) * 300); }
   [data-world="marni-came"] .hero-head { left: calc(var(--u) * 16); right: calc(var(--u) * 16); bottom: calc(var(--u) * 32); display: block; }
-  [data-world="marni-came"] .hero .title { font-size: calc(var(--u) * 34); }
+  [data-world="marni-came"] .hero .title { font-size: calc(var(--u) * 40); }
   [data-world="marni-came"] .hero-line { font-size: max(15px, calc(var(--u) * 17)); text-align: left; margin-top: calc(var(--u) * 12); }
   [data-world="marni-came"] .glance { padding: calc(var(--u) * 24) calc(var(--u) * 16); }
   /* (.has-impact too: its desktop columns are the more specific rule, so phones kept all five, Liam 10-27) */
@@ -286,57 +230,50 @@
   /* (with the impact: role | timeline, team | impact, then the tools across) */
   [data-world="marni-came"] .strip.has-impact > div:nth-child(4) { order: 5; grid-column: 1 / -1; }
   [data-world="marni-came"] .strip.has-impact > div:last-child { grid-column: auto; }
-  [data-world="marni-came"] .mc-sec { padding: calc(var(--u) * 56) calc(var(--u) * 16); }
-  [data-world="marni-came"] .mc-head { display: block; margin-bottom: calc(var(--u) * 24); }
-  [data-world="marni-came"] .mc-head .mc-open { margin-top: calc(var(--u) * 14); }
-  [data-world="marni-came"] .mc-split { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 0; }  /* (the text keeps its own gutter; the video runs edge to edge) */
-  [data-world="marni-came"] .mc-split-text { padding: calc(var(--u) * 56) calc(var(--u) * 16) calc(var(--u) * 28); }
-  [data-world="marni-came"] .mc-split-media { aspect-ratio: 4 / 5; }
-  [data-world="marni-came"] .mc-headline { font-size: calc(var(--u) * 28); margin-bottom: calc(var(--u) * 24); }
-  [data-world="marni-came"] .mc-st-row, [data-world="marni-came"] .mc-st-refs { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 24); margin-top: calc(var(--u) * 40); }
-  [data-world="marni-came"] .mc-st-refs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--u) * 16); margin-top: calc(var(--u) * 12); }
-  [data-world="marni-came"] .mc-st-block { margin-top: calc(var(--u) * 40); }
-  [data-world="marni-came"] .mc-st-rows > div { grid-template-columns: calc(var(--u) * 100) minmax(0, 1fr); }
-  [data-world="marni-came"] .mc-two, [data-world="marni-came"] .mc-pillars, [data-world="marni-came"] .mc-switch { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 24); }
-  [data-world="marni-came"] .mc-switch { margin-top: calc(var(--u) * 56); }
+  [data-world="marni-came"] .mc-sec { padding: calc(var(--u) * 56) 0; }
+  [data-world="marni-came"] .mc-in { margin-left: calc(var(--u) * 16); margin-right: calc(var(--u) * 16); }
+  [data-world="marni-came"] .mc-sub { font-size: max(20px, calc(var(--u) * 22)); }
+  [data-world="marni-came"] .mc-cap { font-size: max(14px, calc(var(--u) * 13)); }
+  [data-world="marni-came"] .mc-photo { min-height: 0; aspect-ratio: 3 / 2; border-radius: calc(var(--u) * 14); }
+  [data-world="marni-came"] .mc-photo figcaption { left: calc(var(--u) * 12); bottom: calc(var(--u) * 12); }
+  [data-world="marni-came"] .strategy .pair .t { grid-row: 1 !important; }
+  [data-world="marni-came"] .strategy .pair .p { margin-top: calc(var(--u) * 28); }
+  [data-world="marni-came"] .mc-aud { margin-top: calc(var(--u) * 48); }
+  [data-world="marni-came"] .mc-aud dl { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 16); margin-top: calc(var(--u) * 18); }
+  [data-world="marni-came"] .mc-aud dt { line-height: 1.5; }
+  [data-world="marni-came"] .mc-block { margin-top: calc(var(--u) * 56); }
+  [data-world="marni-came"] .mc-st-refs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--u) * 24) calc(var(--u) * 14); margin-top: calc(var(--u) * 18); }
+  [data-world="marni-came"] .mc-open-site { margin-left: calc(var(--u) * 16); }
+  [data-world="marni-came"] :is(.mc-logos, .mc-grid, .mc-site-stills, .mc-switch) { margin-top: calc(var(--u) * 28); }
+  [data-world="marni-came"] .mc-switch { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 24); }
   [data-world="marni-came"] .mc-move { min-height: 0; padding: 14px; }
   [data-world="marni-came"] .mc-move b { font-size: 17px; }
-  [data-world="marni-came"] .mc-move-rule { font-size: 13px; }
+  [data-world="marni-came"] .mc-move-rule { font-size: 14px; }
   [data-world="marni-came"] .mc-logos, [data-world="marni-came"] .mc-type, [data-world="marni-came"] .mc-work { grid-template-columns: minmax(0, 1fr); }
-  [data-world="marni-came"] .mc-logos figure { min-height: calc(var(--u) * 200); }
+  [data-world="marni-came"] .mc-logos figure { min-height: calc(var(--u) * 220); }
+  [data-world="marni-came"] .mc-logos :is(.lg-master, .lg-print) img:not(.lg-tiny) { width: 50%; }
+  [data-world="marni-came"] .mc-work .wk { min-height: 0; }
   [data-world="marni-came"] .mc-colours li > i { height: calc(var(--u) * 90); }
   [data-world="marni-came"] .mc-colours b { font-size: max(13px, calc(var(--u) * 15)); }
   [data-world="marni-came"] .mc-spec-serif { font-size: calc(var(--u) * 34); }
   [data-world="marni-came"] .mc-spec-sans { font-size: max(12px, calc(var(--u) * 15)); overflow-wrap: anywhere; }
-  [data-world="marni-came"] .mc-moves { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  [data-world="marni-came"] .mc-burned { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   [data-world="marni-came"] .mc-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: calc(var(--u) * 140); }
-  [data-world="marni-came"] .mc-mood { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: calc(var(--u) * 130); }
-  [data-world="marni-came"] .mc-app-posters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  [data-world="marni-came"] .mc-collage { height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 8); }
+  [data-world="marni-came"] .mc-collage { height: auto; margin-top: calc(var(--u) * 28); display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 8); }
   [data-world="marni-came"] .mc-collage :is(.a0, .a1, .a2, .a3) { position: relative; left: auto; top: auto; width: auto; height: auto; aspect-ratio: 4 / 5; transform: none; }
   [data-world="marni-came"] .mc-collage .a0.a0 { grid-column: 1 / -1; aspect-ratio: 1; }
   [data-world="marni-came"] .mc-collage .a1.a1 { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
   [data-world="marni-came"] .mc-collage :is(.a2, .a3) { aspect-ratio: 1; }
-  [data-world="marni-came"] .mc-collage { margin-bottom: 0; }
-  [data-world="marni-came"] .mc-collage :is(.a1, .a2, .a3) { margin-bottom: 44px; }
-  [data-world="marni-came"] .chal { grid-template-columns: minmax(0, 1fr); padding: calc(var(--u) * 56) 0; }
-  [data-world="marni-came"] .chs { margin: calc(var(--u) * 24) calc(var(--u) * 16) 0; }
-  [data-world="marni-came"] .mc-crowd { grid-column: 1; grid-row: auto; margin: calc(var(--u) * 24) calc(var(--u) * 16) 0; }
-  [data-world="marni-came"] .ch-title { font-size: calc(var(--u) * 22); }
-  [data-world="marni-came"] .outcome { padding: calc(var(--u) * 56) 0; }
-  [data-world="marni-came"] .f .out-lines { grid-template-columns: minmax(0, 1fr); font-size: calc(var(--u) * 20); }
-  [data-world="marni-came"] .pu { position: relative; inset: auto; display: block; padding: calc(var(--u) * 40) calc(var(--u) * 16) calc(var(--u) * 24); margin-top: calc(var(--u) * 24); }
-  [data-world="marni-came"] .pu-text { position: static; width: auto; }
-  [data-world="marni-came"] .pu-title { font-size: calc(var(--u) * 48); margin-top: calc(var(--u) * 24); }
-  [data-world="marni-came"] .pu-line { margin-top: calc(var(--u) * 16); }
-  [data-world="marni-came"] .pu-phone { position: relative; left: auto; top: auto; width: calc(var(--u) * 200); margin: calc(var(--u) * 28) auto 0; }
+  [data-world="marni-came"] :is(.chal, .outcome) { padding: calc(var(--u) * 56) 0; }
+  [data-world="marni-came"] .f .out-lines { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 18); margin-top: calc(var(--u) * 20); }
+  [data-world="marni-came"] .out-lines span:first-child { font-size: calc(var(--u) * 29); }
+  [data-world="marni-came"] .mc-lesson { display: block; margin-top: calc(var(--u) * 48); }
+  [data-world="marni-came"] .mc-lesson p { margin-top: calc(var(--u) * 14); }
 }
 
-/* rounded corners on every picture and video (Liam 10-25: sharp corners are hard on the eye). The hero and the Problem's
-   video run to the screen's edges, so they stay square. */
+/* rounded corners on every picture and video (Liam 10-25: sharp corners are hard on the eye). The hero runs to the
+   screen's edges, so it stays square. */
 [data-world="marni-came"] :is(img, video, canvas) { border-radius: 10px; }
 [data-world="marni-came"] :is(.mc-switch-img, .mc-grid figure, .mc-logos > figure, .mc-cover, .mc-poster, .mc-collage figure, .mc-site, .mc-work .wk) { border-radius: 10px; }
 [data-world="marni-came"] :is(.mc-switch-img, .mc-grid figure, .mc-logos > figure, .mc-cover, .mc-poster, .mc-site) { overflow: hidden; }
-[data-world="marni-came"] :is(.mc-hero, .mc-split-media) :is(img, video) { border-radius: 0; }
-[data-world="marni-came"] :is(.mc-poster, .mc-cover, .mc-logos > figure, .mc-grid figure) img { border-radius: 0; }
+[data-world="marni-came"] .mc-hero :is(img, video) { border-radius: 0; }
+[data-world="marni-came"] :is(.mc-poster, .mc-cover, .mc-logos > figure, .mc-grid figure, .mc-photo) img { border-radius: 0; }

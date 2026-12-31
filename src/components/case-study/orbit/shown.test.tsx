@@ -1,26 +1,16 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { OrbitQuiet, WELCOME_FILM } from "./drift";
-import { OrbitShown, SHOWN_ALT, SHOWN_FILMS } from "./shown";
+import { OrbitShown } from "./shown";
 
-describe("The Titanic, right after the hero (Liam, 29 Dec 2026)", () => {
-  test("a film for each layout, and no words beside the phone", () => {
+describe("A class at home, right after the hero (Liam, 31 Dec 2026)", () => {
+  test("one picture, and no words beside it", () => {
     const { container } = render(<OrbitShown />);
     expect(container.textContent).toBe("");
-    expect(screen.getByRole("region", { name: /Titanic/ })).toBeTruthy();
-    expect([...container.querySelectorAll("video")].map((v) => v.getAttribute("data-src"))).toEqual(SHOWN_FILMS.map((f) => f.src));
-  });
-  test("it never lists the tests or counts the classes: that says where the app ends", () => {
-    const { container } = render(<OrbitShown />);
-    expect(container.textContent).not.toMatch(/SAT|citizenship|Life in the UK|\d/);
-  });
-  test("the films' files are there, and never both on screen", () => {
-    for (const f of SHOWN_FILMS) for (const p of [f.src, f.poster, ...("webm" in f.webm ? [f.webm.webm] : [])]) expect(existsSync(`public${p}`), p).toBe(true);
-    const css = readFileSync("src/components/case-study/orbit/orbit.css", "utf8");
-    expect(css).toContain(".sh-film.tall { display: none; }");
-    expect(css).toContain(".sh-film.wide { display: none; }");
-    expect(SHOWN_ALT).toMatch(/Titanic/);
+    expect(screen.getByRole("region", { name: "A class in Orbit, at home" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: /Magna Carta/ })).toBeTruthy();
+    expect(container.querySelector("video")).toBeNull();
   });
   test("it comes before the Problem", () => {
     const mdx = readFileSync("src/content/case-studies/orbit.mdx", "utf8");

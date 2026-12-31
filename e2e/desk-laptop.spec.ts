@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { scrollAt } from "../src/three/sand/story-timeline";
 import { mkdirSync } from "node:fs";
 
 // The laptop goes to the work (desk-laptop.ts; Liam, 2026-10-18): on the desk, a hand over the laptop, and a click runs
@@ -18,10 +19,10 @@ async function onDesk(page: Page) {
     return !document.documentElement.dataset.loader && !!w.__desk3d && !!w.__laptop;
   }, null, { timeout: 180_000 });
   await page.waitForTimeout(800);
-  await page.evaluate(() => {
+  await page.evaluate((share) => {
     const end = document.getElementById("projects")!.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo(0, (2.8 / 5.1) * end);   // (STORY_SCREENS + SCREEN_HOLD screens to the index's anchor)
-  });
+    window.scrollTo(0, share * end);
+  }, scrollAt(2.8, 1));
   await page.waitForFunction(() => (window as unknown as { __laptop: Laptop }).__laptop.live(), null, { timeout: 10_000 });
   await page.waitForTimeout(1200);   // (the damped progress settles over the desk)
 }

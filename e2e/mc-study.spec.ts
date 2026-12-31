@@ -29,18 +29,30 @@ test("the switch: four moves, off at load, each one toggles and changes the pict
   expect(after.equals(before)).toBe(false);
 });
 
-test("every headline puts its red words on their own line, below the white (Liam, 2026-10-25)", async ({ page }) => {
+test("the type follows the other studies: large section names, headlines with a bold start, few small labels (Liam, 2026-12-31)", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const read = () => page.evaluate(() => {
+    const px = (el: Element) => Math.round(parseFloat(getComputedStyle(el).fontSize));
+    const h2 = [...document.querySelectorAll("article.cs section h2.title")], q = [...document.querySelectorAll("article.cs section .q")];
+    return { h2: [...new Set(h2.map(px))], q: [...new Set(q.map(px))], font: getComputedStyle(h2[0]).fontFamily };
+  });
+  await page.goto("/eventread");
+  const other = await read();
   await page.goto(URL);
-  for (const h of await page.locator(".mc-headline").all()) {
-    const r = await h.evaluate((el) => {
-      const red = el.querySelector(".mc-red")!.getBoundingClientRect();
-      const range = document.createRange(); range.setStart(el.firstChild!, 0); range.setEnd(el.firstChild!, 1);
-      const w = range.getBoundingClientRect();
-      return { redTop: red.top, whiteTop: w.top, lineH: w.height, redLeft: red.left, left: el.getBoundingClientRect().left };
-    });
-    expect(r.redTop - r.whiteTop).toBeGreaterThan(r.lineH * 0.6);   // (a line below, not beside)
-    expect(Math.abs(r.redLeft - r.left)).toBeLessThanOrEqual(2);
-  }
+  expect(await read()).toEqual(other);
+  const heads = page.locator("section .big");
+  expect(await heads.count()).toBe(7);
+  for (const h of await heads.all()) expect(await h.locator("b").first().evaluate((el) => getComputedStyle(el).fontWeight)).toBe("600");
+  expect(await page.locator("article.cs .label").count()).toBeLessThanOrEqual(8);
+});
+
+test("the red is said once, on the idea, on its own line (Liam, 2026-12-31)", async ({ page }) => {
+  await page.goto(URL);
+  const red = page.locator(".mc-red");
+  await expect(red).toHaveCount(1);
+  const [r, w] = await Promise.all([red.boundingBox(), page.locator(".mc-idea b").boundingBox()]);
+  expect(r!.y).toBeGreaterThan(w!.y + w!.height * 0.6);
+  expect(Math.abs(r!.x - w!.x)).toBeLessThanOrEqual(2);
 });
 
 test("the idea is one still line: no typing, no swapping (Liam, 2026-10-22)", async ({ page }) => {

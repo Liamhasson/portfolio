@@ -22,16 +22,17 @@ import { setNavGlass } from "@/lib/nav-glass";
 
 /** The projects (copy and tags from the approved plan and the current portfolio). Each opens its case study and plays a
  *  loop of the product in use (Nordic Logic live since 2026-10-13: its hero film landing on the portal). */
+// Each line says whose it is, then the thinking in it (Liam, 2026-12-30, all six approved); every one is told in its study. The laptop's screen
+// is a picture of these cards: change docs/prototypes/work-index.html with them and retake it (blender/lookdev/capture_index.mjs).
 const CARDS: { n: string; name: string; tags: string[]; line?: string; href?: string; video?: string; poster?: string }[] = [
-  // the newest first (Liam, 2026-11-25): Cyvore's website, a full case study since 2026-12-18
-  { n: "01", name: "Cyvore", tags: ["Web design", "Brand"], line: "A cybersecurity website made to be remembered.", href: "/cyvore", video: "/work/cyvore-new", poster: "/work/cyvore-new.jpg" },
-  // Orbit second, the first finished study (Liam, 2026-12-05): its card plays Today, the app's first screen and the SAT
-  // maths class, each whole in the case study's phone (Liam, 2026-12-23; scripts/capture/orbit-card.mjs); its line is the case study's own
-  { n: "02", name: "Orbit", tags: ["Mobile app", "Product design"], line: "Every class in Orbit is built on how people really learn.", href: "/orbit", video: "/work/orbit-app", poster: "/work/orbit-app.jpg" },
-  { n: "03", name: "Nordic Logic", tags: ["B2B website", "Design system"], line: "A launch site for a startup with no clients to point to yet.", href: "/nordic-logic", video: "/work/nordic-logic-home", poster: "/work/nordic-logic-home.jpg" },
-  { n: "04", name: "Eventread", tags: ["SaaS web app", "Designer-builder"], line: "The check every booker skips.", href: "/eventread", video: "/work/eventread", poster: "/work/eventread.jpg" },
-  { n: "05", name: "Marni Came", tags: ["Brand identity", "Art direction"], line: "A Berlin grunge rock band that kept its mistakes, in sound and in brand.", href: "/marni-came", video: "/work/marni-came-lido", poster: "/work/marni-came-lido.jpg" },
-  { n: "06", name: "Pulse", tags: ["Fitness app", "User research"], line: "A goal-focused fitness app designed around four retention milestones.", href: "/pulse", video: "/work/pulse", poster: "/work/pulse.jpg" },
+  // his own live app first, then the client with the hardest call; the course project and the band last (Liam, 2026-12-30).
+  // Orbit's card plays Today, the app's first screen and the SAT maths class (Liam, 2026-12-23; scripts/capture/orbit-card.mjs)
+  { n: "01", name: "Orbit", tags: ["Mobile app", "Product design"], line: "My own education app, live. It asks questions back and tries different ways until you understand, not just memorize.", href: "/orbit", video: "/work/orbit-app", poster: "/work/orbit-app.jpg" },
+  { n: "02", name: "Cyvore", tags: ["Web design", "Brand"], line: "A cybersecurity startup. Two stakeholders wanted different sites. I found the middle ground, then designed and built it.", href: "/cyvore", video: "/work/cyvore-new", poster: "/work/cyvore-new.jpg" },
+  { n: "03", name: "Eventread", tags: ["SaaS web app", "Designer-builder"], line: "My own tool for concert bookers, live. See what else is on that night before you book the date.", href: "/eventread", video: "/work/eventread", poster: "/work/eventread.jpg" },
+  { n: "04", name: "Nordic Logic", tags: ["B2B website", "Design system"], line: "A carrier audit startup. The main claim in the brief didn’t hold up, so the site only says what it can prove.", href: "/nordic-logic", video: "/work/nordic-logic-home", poster: "/work/nordic-logic-home.jpg" },
+  { n: "05", name: "Pulse", tags: ["Fitness app", "User research"], line: "Course project. Testing changed the design. In round two, all six finished every task.", href: "/pulse", video: "/work/pulse", poster: "/work/pulse.jpg" },
+  { n: "06", name: "Marni Came", tags: ["Brand identity", "Art direction"], line: "My band. Reach up 74.5% in three months.", href: "/marni-came", video: "/work/marni-came-lido", poster: "/work/marni-came-lido.jpg" },
   // (six studies close the grid on a full row by themselves: the Coming soon card, there for that, left on 2026-12-19)
 ];
 
@@ -60,7 +61,7 @@ export interface WorkIndexHandle {
 }
 
 const CSS = `
-.wi { --bg:#0a0a0b; --ink:#f4f1ee; --dim:rgba(244,241,238,.42); --rule:rgba(244,241,238,.14);
+.wi { --bg:#0a0a0b; --ink:#f4f1ee; --dim:rgba(244,241,238,.54); --rule:rgba(244,241,238,.14);
   position:fixed; left:0; top:0; transform-origin:0 0; background:var(--bg); color:var(--ink); font-family:var(--font-sans);
   overflow:hidden; container-type:inline-size; will-change:transform,opacity; line-height:normal; }
 .wi .page { position:absolute; inset:0; overflow:hidden; }
@@ -79,17 +80,18 @@ const CSS = `
 .wi .meta { display:flex; gap:.9cqw; margin-top:1.3cqw; font:400 .85cqw/1.2 var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--dim); }
 .wi .meta .n, .wl .meta .n { color:var(--ink); }
 .wi .name { font-size:2.15cqw; font-weight:400; letter-spacing:-.01em; margin:.7cqw 0 0; }
-.wi .line { font-size:1.3cqw; line-height:1.35; color:var(--dim); margin:.5cqw 0 0; max-width:36cqw; }
+/* the proof: between the name (full) and the tags (.42), so it reads without calling (Liam, 2026-12-30) */
+.wi .line { font-size:1.3cqw; line-height:1.35; color:rgba(244,241,238,.62); margin:.5cqw 0 0; max-width:36cqw; }
 .wi-panel { position:fixed; left:0; top:0; background:#0a0a0b; pointer-events:none; transform-origin:0 0; }
-.wl { --ink:#f4f1ee; --dim:rgba(244,241,238,.42); --rule:rgba(244,241,238,.14);
+.wl { --ink:#f4f1ee; --dim:rgba(244,241,238,.54); --rule:rgba(244,241,238,.14);
   position:fixed; inset:0; color:var(--ink); font-family:var(--font-sans); line-height:normal;
   padding:clamp(88px,22vw,120px) 4.9vw 32px; overflow:hidden; }
 .wl .title { font-size:clamp(34px,10vw,44px); font-weight:400; line-height:1; letter-spacing:-.02em; margin:0 0 24px; }
 .wl .grid { display:grid; gap:32px; margin:0; padding:0; list-style:none; }
-.wl .tag { left:10px; top:10px; font-size:10px; padding:6px 9px; }
-.wl .meta { display:flex; gap:8px; margin-top:12px; font:400 10px/1.2 var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--dim); }
+.wl .tag { left:10px; top:10px; font-size:12px; padding:6px 9px; }
+.wl .meta { display:flex; gap:8px; margin-top:12px; font:400 12px/1.2 var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--dim); }
 .wl .name { font-size:22px; font-weight:400; margin:6px 0 0; }
-.wl .line { font-size:15px; line-height:1.35; color:var(--dim); margin:4px 0 0; }
+.wl .line { font-size:15px; line-height:1.35; color:rgba(244,241,238,.62); margin:4px 0 0; text-wrap:balance; }
 .np-index { font-size: 1.15cqw; margin: 0 4cqw; }
 .np-index-list { font-size: 15px; margin: 0 20px; }
 .wl.wl-static { position:relative; inset:auto; overflow:visible; min-height:100vh; }

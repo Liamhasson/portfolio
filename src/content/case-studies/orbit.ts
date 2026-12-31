@@ -15,41 +15,35 @@ export const orbit: CaseStudy = {
   slug: "orbit",
   title: "Orbit",
   descriptor: "Mobile app · Product design",
-  line: "Every class in Orbit is built on how people really learn.",
+  line: "A study app that helps you understand the answers, not memorize them.",
   liveUrl: ORBIT_TRY_URL,
   liveLabel: "Try Orbit",
   atAGlance: {
-    role: "Product design, character & motion",
-    timeline: "12 Nov to 25 Dec 2026",
+    role: "Product design, character, motion and build",
+    timeline: "Nov – Dec 2026, 20\u00a0days\u00a0of\u00a0work",
     team: "Solo, with Claude Code",
     tools: ORBIT_TOOLS,
     type: "Personal project",
   },
-  // 22 Dec 2026, second round (Liam: "present challenges that a recruiter could identify with ... not just things that were
-  // solved that we created in our work"): three that any team teaching on a phone, planning weeks of study or building
-  // with AI has too. Each has its visual (challenge-visuals.tsx). 25 Dec 2026 (Liam: "build the case study changes"): a fourth,
-  // the help that stops before the answer, and the long plan's story shorter.
-  challengeCap: 4,
+  // Three that any team teaching on a phone has too (Liam, 22 Dec 2026). The storyboard of 31 Dec 2026: what was "the hardest
+  // decision" is told here, once, beside its screens, and keeping AI on the design system moved to Design system.
+  // "could": the app has no AI of its own (Liam's words, 30 Dec 2026).
   challenges: [
     {
       kind: "design",
-      title: "Fitting a real lesson on a phone screen.",
-      story: "Too much text and nobody reads it. Too little and nobody learns. So each picture carries one idea, one line and one Next. When there's more to say, I draw another picture. The longer explanation waits in Notes. It works the same way for all three tests.",
+      title: "A real lesson had to fit on a phone.",
+      story: "Too much text and nobody reads it. Too little and nobody learns. So each picture carries one idea, one line and one Next. When there’s more to say, I draw another picture.",
     },
     {
       kind: "design",
-      title: "Helping without giving the answer.",
-      story: "Give someone the answer and they learn very little. So the help in Orbit stops one step before it. The formula comes without the numbers. The calculator only does the sum they choose. The last step is always theirs.",
+      title: "Help had to stop before the answer.",
+      story: "Seeing the answer isn’t the same as understanding it. So the hint stops one step before it. If that isn’t enough, every question in a class has a different one behind it. I stopped at one each, because three or four would have been too much work.",
+      lesson: "With its own AI, Orbit could keep finding new ways until you understand.",
     },
     {
       kind: "design",
-      title: "Showing a long plan without overwhelming people.",
-      story: "A month of classes is a long list, and a long list makes people feel behind. So the path turns like a wheel. The next step is always the closest and the biggest, within reach of the thumb.",
-    },
-    {
-      kind: "engineering",
-      title: "Keeping AI on the design system.",
-      story: "Claude wrote the code while I directed and reviewed it. It's fast, and it drifts. It drew the same kind of choice six different ways, and one fix took the life out of how Orbit moves. I kept reminding it, and that wasn't enough. So the rules went into the code: one set of components, one lab where Orbit's movement is decided, and tests that fail when either one slips. The app then grew from 5 classes to 46 on the same design system.",
+      title: "A long plan makes people feel behind.",
+      story: "A month of classes is a long list. So the path turns like a wheel. It opens on the next step, the closest and the biggest, and one tap brings you back to it.",
     },
   ],
   outcome: {
@@ -64,6 +58,6 @@ export const orbit: CaseStudy = {
   // the hero film's last picture (22 Dec 2026), so the way in from other pages shows the app as it looks now
   peek: { src: "/case-studies/orbit/peek-ad.jpg", alt: "Orbit smiling among a dragon, a seal and a crown, under the words Ohh, now it makes sense", width: 1456, height: 1120 },
   screenCap: 16,
-  // Measured at 1440 x 900 on the second round (22 Dec 2026); challenges again on 25 Dec 2026, with the fourth.
-  budget: { hero: 1.0, atAGlance: 0.3, problem: 2.1, signature: 3.95, supporting: 2.9, challenges: 3.65, outcome: 1.0, next: 0.7 },
+  // Measured at 1440 x 900 on 31 Dec 2026 (the opening counts with the hero and At a glance).
+  budget: { hero: 1.0, atAGlance: 1.05, problem: 1.9, signature: 4.1, supporting: 2.5, challenges: 3.2, outcome: 1.2, next: 0.7 },
 };

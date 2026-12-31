@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { liveProjects } from "@/lib/projects";
 import { validateCaseStudy } from "@/lib/case-studies/validate";
-import { PROBLEM_STATEMENT, cyvore } from "./cyvore";
+import { VERSIONS, cyvore } from "./cyvore";
 import { eventread } from "./eventread";
 import { marniCame } from "./marni-came";
 import { nordicLogic } from "./nordic-logic";
@@ -9,7 +9,7 @@ import { ORBIT_TOOLS, orbit } from "./orbit";
 import { pulse } from "./pulse";
 import { challengeTexts } from "@/lib/case-studies/types";
 
-const studies = [cyvore, orbit, nordicLogic, eventread, marniCame, pulse];
+const studies = [orbit, cyvore, eventread, nordicLogic, pulse, marniCame];
 
 describe("case-study content", () => {
   test.each(studies)("$slug fits the frame", (study) => {
@@ -34,10 +34,10 @@ describe("case-study content", () => {
     expect(study.peek.height).toBeGreaterThan(0);
   });
 
-  test("Eventread runs longer by Liam's call (2026-10-11: keep it as it is, ~9.3 screens): its own cap, real numbers", () => {
+  test("Eventread: rebuilt from the storyboard, its own cap, and its budget inside it", () => {
     const total = Object.values(eventread.budget).reduce((a, n) => a + n, 0);
-    expect(eventread.screenCap).toBe(9.5);
-    expect(total).toBeGreaterThan(9);
+    expect(eventread.screenCap).toBe(11);
+    expect(total).toBeLessThanOrEqual(eventread.screenCap!);
     expect(pulse.screenCap).toBeUndefined();
   });
 
@@ -45,9 +45,8 @@ describe("case-study content", () => {
     const total = Object.values(orbit.budget).reduce((a, n) => a + n, 0);
     expect(orbit.screenCap).toBe(16);
     expect(total).toBeLessThanOrEqual(orbit.screenCap!);
-    // each one other teams have too; the fourth by Liam's call (25 Dec 2026)
-    expect(orbit.challenges.map((c) => c.kind)).toEqual(["design", "design", "design", "engineering"]);
-    expect(orbit.challengeCap).toBe(4);
+    expect(orbit.challenges.map((c) => c.kind)).toEqual(["design", "design", "design"]);
+    expect(orbit.challengeCap).toBeUndefined();
     const text = JSON.stringify(orbit);
     expect(text).toContain("No real users yet.");
     expect(text).not.toMatch(/\d+%/);
@@ -58,11 +57,13 @@ describe("case-study content", () => {
   test("Cyvore: one challenge, its title led by its key words, and only what Cyvore said", () => {
     expect(cyvore.challenges.map((c) => c.kind)).toEqual(["stakeholder"]);
     for (const c of cyvore.challenges) expect(c.title.startsWith(c.key!)).toBe(true);
-    expect(cyvore.outcome.quote).toEqual({ text: "Looks good, everyone's happy … it's fire.", name: "Business development manager", title: "Cyvore" });
-    // the brand felt serious and scary; "generic" cut (Liam, 18 Dec 2026)
-    const statement = PROBLEM_STATEMENT.map((p) => p.lead + p.key + p.rest).join("");
-    expect(statement).toContain("because the brand felt serious and scary.");
-    expect(JSON.stringify(cyvore) + statement).not.toMatch(/\d+%|generic/i);
+    expect(cyvore.outcome.quote).toEqual({ text: "Looks good, everyone’s happy … it’s fire.", name: "Business development manager", title: "Cyvore" });
+    expect(JSON.stringify([cyvore, VERSIONS])).not.toMatch(/\d+%|generic/i);   // ("generic" cut: Liam, 18 Dec 2026)
+  });
+
+  test("Nordic Logic: each story told once, no invented rate on the page, and the company, not a first name", () => {
+    expect(nordicLogic.challenges.map((c) => c.kind)).toEqual(["stakeholder", "design"]);
+    expect(JSON.stringify(nordicLogic)).not.toMatch(/2\.1[23]%|Emil/);
   });
 
   test("Pulse reports counts, not percentages", () => {

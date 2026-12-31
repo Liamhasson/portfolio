@@ -77,7 +77,7 @@ test("the Back button stays put while the page scrolls", async ({ page }) => {
     colour, never for a button, a card or a film passing under it (Liam, 2026-12-23). */
 const CHAPTERS: Record<string, string[]> = {
   orbit: ["dark"], "marni-came": ["dark"], pulse: ["dark"],
-  eventread: ["light", "dark", "light"], "nordic-logic": ["light", "dark", "light"], cyvore: ["light", "dark", "light", "dark", "light"],
+  eventread: ["light", "dark", "light"], "nordic-logic": ["light", "dark", "light"], cyvore: ["light", "dark", "light"],
 };
 for (const [slug, chapters] of Object.entries(CHAPTERS)) {
   test(`${slug}: the nav changes only with the page's own chapters`, async ({ page }) => {
@@ -103,3 +103,15 @@ for (const [slug, chapters] of Object.entries(CHAPTERS)) {
     expect(tones).toEqual(chapters);
   });
 }
+
+test("Back stays on a study entered from the home page: the home's own styles never reach it (Liam, 2026-12-31)", async ({ page }) => {
+  await page.goto("/");
+  const link = page.locator('a[href="/eventread"]').first();
+  await link.waitFor({ state: "attached" });
+  await link.evaluate((a: HTMLAnchorElement) => a.click());   // (the site's own way in, so the home's styles stay loaded)
+  await page.waitForURL("**/eventread");
+  const back = page.getByRole("link", { name: "Back to projects" });
+  await expect(back).toBeVisible();
+  await page.waitForTimeout(1200);   // past its entrance
+  expect(await back.evaluate((el) => [getComputedStyle(el).opacity, getComputedStyle(el).position])).toEqual(["1", "fixed"]);
+});

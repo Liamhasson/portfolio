@@ -4,10 +4,9 @@
  * the laptop and the push into the screen); the index.
  */
 export const BEATS = {
-  hero: [0, 0.4],
-  compact: [0.4, 1.6],
-  copyOut: [0.45, 1.45],
-  hold: [1.6, 1.8],
+  hero: [0, 0.15],
+  compact: [0.15, 1.3],
+  hold: [1.3, 1.8],
   tilt: [1.8, 2.4],
   glide: [2.4, 3.2],
   deskView: [2.65, 2.95],   // the desk in full view (held there under reduced motion)
@@ -21,13 +20,32 @@ export const STORY_SCREENS = 4.3;
 
 /** The way back out of the screen is long (Liam, 2026-10-11): after the story, this many screens of scroll stay in the
  *  screen before the index's anchor, so scrolling up from the projects holds there a while before the camera pulls out. */
-export const SCREEN_HOLD = 0.8;
+export const SCREEN_HOLD = 0.6;
 
-/** Scrolled px -> the story's progress (screens), `end` the index's anchor (px): a screen of scroll is a screen of story,
- *  held in the screen for the last SCREEN_HOLD screens. */
+/** The finished ball stands still (it only turns) while its words are read (manifesto.tsx; Liam, 2026-12-30): `for`
+ *  screens of scroll, from story progress `at`. */
+export const READ = { at: 1.7, for: 0.7 } as const;
+/** How much story a screen of scroll tells (Liam, 2026-12-30: the projects in half the way): on the way to the ball, and
+ *  from it over the desk into the screen. Only the words keep a pace of their own, to be read. */
+export const PACE = { in: 2, on: 2.6 } as const;
+/** Where the ball is done and where it is let go (screens scrolled). */
+const HOLD_FROM = READ.at / PACE.in, HOLD_TO = HOLD_FROM + READ.for;
+/** What happens over it, in screens scrolled: the hero's copy leaves; the sand's light goes down for the words; the words
+ *  come in line by line as the ball is done; they leave, and its light is back before the camera tilts. */
+export const SAY = { copyOut: [0.02, 0.32], dim: [0.36, 0.66], words: [0.52, 0.94], leave: [1.4, 1.54], back: [1.43, 1.585] } as const satisfies Record<string, readonly [number, number]>;
+/** The whole way down to the index's anchor (screens of scroll). */
+export const SCROLL_SCREENS = HOLD_TO + (STORY_SCREENS - READ.at) / PACE.on + SCREEN_HOLD;
+
+/** Scrolled px -> screens scrolled, `end` the index's anchor (px). */
+export const screensAt = (scrollY: number, end: number) => SCROLL_SCREENS * Math.min(Math.max(scrollY / end, 0), 1);
+/** Scrolled px -> the story's progress (its own screens, BEATS): at PACE, held on the ball while its words are read, and in
+ *  the screen for the last SCREEN_HOLD screens. */
 export function storyProgress(scrollY: number, end: number): number {
-  return Math.min((STORY_SCREENS + SCREEN_HOLD) * Math.min(Math.max(scrollY / end, 0), 1), STORY_SCREENS);
+  const s = screensAt(scrollY, end);
+  return Math.min(s <= HOLD_FROM ? s * PACE.in : READ.at + Math.max(s - HOLD_TO, 0) * PACE.on, STORY_SCREENS);
 }
+/** The way back: where the page is scrolled (px) at story progress p. */
+export const scrollAt = (p: number, end: number) => ((p <= READ.at ? p / PACE.in : HOLD_TO + (p - READ.at) / PACE.on) / SCROLL_SCREENS) * end;
 
 /** The desk not in yet (pre-launch audit; Liam, 2026-10-12: hold before the tilt): scrolling down, the story waits on the
  *  formed ball at the hold's end, the brief and its loading line showing, until the desk is in. Returns the wall (px) to
@@ -36,7 +54,7 @@ export function storyProgress(scrollY: number, end: number): number {
 export const DESK_WAIT = BEATS.hold[1];
 export function deskWait({ ready, p, prevP, end, jumping }: { ready: boolean; p: number; prevP: number; end: number; jumping: boolean }): number | null {
   if (ready || jumping || p <= DESK_WAIT || prevP > DESK_WAIT + 0.02 || p - prevP > 1) return null;
-  return (DESK_WAIT / (STORY_SCREENS + SCREEN_HOLD)) * end;
+  return scrollAt(DESK_WAIT, end);
 }
 
 /** Very close to the screen, scrolling down, the page carries the user in (Liam, 2026-10-11: snap into the screen, so

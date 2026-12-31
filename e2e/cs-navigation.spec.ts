@@ -4,8 +4,8 @@ import { expect, test } from "@playwright/test";
 test("leaving Pulse by the next-project link leaves nothing of it running, and the page can scroll", async ({ page }) => {
   await page.goto("/pulse");
   await page.waitForFunction(() => window.__csScrollTriggers && window.__csScrollTriggers().includes("pulse"));
-  await page.getByRole("link", { name: "Next project: Cyvore" }).click(); // Pulse → Cyvore since 2026-12-18
-  await expect(page).toHaveURL(/\/cyvore$/);
+  await page.getByRole("link", { name: "Next project: Marni Came" }).click(); // Pulse → Marni Came since 2026-12-30
+  await expect(page).toHaveURL(/\/marni-came$/);
   await expect.poll(() => page.evaluate(() => window.__csScrollTriggers!().filter((w) => w === "pulse").length)).toBe(0);
   expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
   await page.goBack();

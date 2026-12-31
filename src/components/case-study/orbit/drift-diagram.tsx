@@ -33,7 +33,7 @@ export const CORRECTED = "Corrected";
 /** The facts drift's proof: the earlier claim and the checked one, from the Researcher's fact check of 26 Nov 2026
  *  (products/orbit/work/researcher/competitors-2026-11-26.md, "Two earlier claims were wrong"). */
 export const FACTS_PROOF = {
-  before: { label: "Earlier claim", claim: "Knowunity doesn't know your test date.", lines: ["Knowunity doesn't know", "your test date."] },
+  before: { label: "Earlier claim", claim: "Knowunity doesn’t know your test date.", lines: ["Knowunity doesn’t know", "your test date."] },
   after: {
     label: "Checked on 26 Nov",
     claim: "It does. Its study plan asks for an exam date.",
@@ -48,7 +48,7 @@ export const SLOWED_NOTE = "Slowed down to show the spheres.";
 export const REDLINES = {
   bounce: {
     id: "bounce",
-    alt: "The AI's step: Orbit has landed under the class board with his spheres in the same ring as before the dive. Over it, an orange pencil loop circles the glued ring and sketches his spheres trailing behind him, with squash lines where they land.",
+    alt: "The AI’s step: Orbit has landed under the class board with his spheres in the same ring as before the dive. Over it, an orange pencil loop circles the glued ring and sketches his spheres trailing behind him, with squash lines where they land.",
     marks: [
       { id: "loop", way: "round", at: [49.5, 70.3], from: -45, w: [0.38, 0.5] },
       { id: "trail", way: "down", span: [55, 66], w: [0.5, 0.62] },
@@ -59,7 +59,7 @@ export const REDLINES = {
   },
   answer: {
     id: "answer",
-    alt: "The AI's step: the right answer is outlined for a moment and there's no Next button. Over it, an orange pencil loop circles the answer and sketches a Next button beside it.",
+    alt: "The AI’s step: the right answer is outlined for a moment and there’s no Next button. Over it, an orange pencil loop circles the answer and sketches a Next button beside it.",
     marks: [
       { id: "loop", way: "round", at: [50, 96.1], from: -31, w: [0.38, 0.5] },
       { id: "next", way: "right", span: [56, 99], w: [0.5, 0.64] },
@@ -75,7 +75,7 @@ export const REDLINES = {
       { id: "loop", way: "round", at: [52.6, 30.2], from: -24, w: [0.5, 0.62] },
     ],
     notes: [],
-    comment: { text: "Where's the source for this?", pin: [67, 22], card: 44, show: 0.5 },
+    comment: { text: "Where’s the source for this?", pin: [67, 22], card: 44, show: 0.5 },
   },
 } as const satisfies Record<DriftId, Redline>;
 /** The frames the bounce and answer redlines draw over. */
@@ -261,7 +261,7 @@ function Stop({ e, i, n }: { e: ChallengeExample; i: number; n: number }) {
       </div>
       <div ref={ai} className="fl-step fl-ai">
         <div className="fl-head">
-          <span className="st-stage fl-who">AI&apos;s step</span>
+          <span className="st-stage fl-who">AI&rsquo;s step</span>
           <span className="fl-stamp">
             <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 2.5 L9.5 9.5 M9.5 2.5 L2.5 9.5" /></svg>
             {CORRECTED}
@@ -284,7 +284,7 @@ function Stop({ e, i, n }: { e: ChallengeExample; i: number; n: number }) {
 export function DriftDiagram({ examples }: { examples: readonly ChallengeExample[] }) {
   return (
     <div className={`sketch drift flow ${orbitHand.variable}`} style={{ "--p": 1 } as CSSProperties} role="group"
-      aria-label="The plan as steps down the page: three times the AI's step went off to the side, what was wrong with it, and the corrected step it was brought back to">
+      aria-label="The plan as steps down the page: three times the AI’s step went off to the side, what was wrong with it, and the corrected step it was brought back to">
       <p className="st-key" aria-hidden="true"><span className="ai">AI</span><span className="me">Me</span></p>
       {examples.map((e, i) => <Stop key={e.id} e={e} i={i} n={examples.length} />)}
     </div>

@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { aimUniforms } from "./aim";
+import { waysUniforms } from "./ways";
 import { cascadeEnd } from "./cascade";
 import { PARALLAX } from "./parallax";
 import type { SandData } from "./data";
@@ -170,6 +172,7 @@ export class SandField {
         uCascade: { value: new THREE.Vector3(0, 0, 0) },
         uAnchors: { value: Array.from({ length: 9 }, () => new THREE.Vector3()) },
         uLightK: { value: 1 },
+        uFrame: { value: new THREE.Vector4(0, 0, 9, 9) }, uFrameK: { value: new THREE.Vector4() }, ...aimUniforms(), ...waysUniforms(),
         uParallaxC: { value: new THREE.Vector4(0, 0, 0, 1) },
         uChaosRot: { value: this.chaosRot },
         uTime: { value: 0 },
@@ -430,6 +433,13 @@ export class SandField {
     const u = this.material.uniforms;
     (u.uParallax.value as THREE.Vector3).set(x, y, PARALLAX.back);
     (u.uParallaxC.value as THREE.Vector4).set(centre.x, centre.y, centre.z, radius);
+  }
+
+  /** The hero's composition (frame.ts): the clearing's middle and reach (NDC), how much of it, its shift. */
+  setFrame(at: readonly [number, number, number, number], amount: number, shift: readonly [number, number]): void {
+    const u = this.material.uniforms;
+    (u.uFrame.value as THREE.Vector4).set(...at);
+    (u.uFrameK.value as THREE.Vector4).set(amount, shift[0], shift[1], 0);
   }
 
   /** Depth of field, 0..1 of the look's (it belongs to the hero's camera; 0 = sharp throughout). */

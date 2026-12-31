@@ -2,7 +2,7 @@
 
 I’m Liam. I love crafting products where design and user needs meet.
 
-Before design, I spent eight years managing two rock bands and creative projects across a few industries: small teams of specialists making something out of nothing.
+When I managed and performed with my two rock bands, I looked after the brand, the design, the releases and the budgets too. Small teams, making something out of nothing.
 
 That’s still how I work. I go looking for problems nobody pointed at, check whether I’m actually right, and build it.
 

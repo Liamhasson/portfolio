@@ -18,7 +18,7 @@ export const PERSONAL_STEPS: readonly { id: PersonalId; title: string; text: str
   { id: "twice", title: "Wrong answers get a new way in.",
     text: "Wrong once, and he goes back to the sketch that taught it. Wrong twice, and he explains it another way." },
   { id: "practice", title: "Practice follows them.",
-    text: "Five questions from their trickiest skills, picked again after every answer. Missed ones come back the next day. Say they've got a subject, and he asks them to prove it." },
+    text: "Five questions from their trickiest skills, picked again after every answer. Missed ones come back the next day. Say they’ve got a subject, and he asks them to prove it." },
 ];
 
 export function OrbitPersonal({ kind, title }: { kind: "supporting"; title: string }) {

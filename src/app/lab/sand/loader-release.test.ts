@@ -23,9 +23,20 @@ test("the copy arrives before the release: shown, scrolling still held", async (
   expect(document.documentElement.dataset.loader).toBeUndefined();
 });
 
-test("while held, the hidden nav and copy are out of reach: not focusable, not read (final review I7)", async () => {
+test("while held, the menu, the name and the hero's words are there: only the scroll cue waits (Liam, 2026-12-30)", async () => {
   const { readFileSync } = await import("node:fs");
   const css = readFileSync("src/app/globals.css", "utf8");
-  const rule = css.slice(css.indexOf('html[data-loader="play"] .sh-nav'));
-  expect(rule.slice(0, rule.indexOf("}"))).toMatch(/visibility:\s*hidden/);
+  const held = css.split("}").filter((r) => r.includes("data-loader=") && /(visibility:\s*hidden|opacity:\s*0|display:\s*none)/.test(r));
+  expect(held.length).toBe(1);
+  expect(held[0]).toContain("[data-cue]");
+  expect(held[0]).not.toMatch(/sh-nav|sh-name|sh-burger|hero-overlay|hero-first/);
+});
+
+test("the menu's Projects pressed before the story is there: read as a link to them, not as the loader", async () => {
+  const { readLoaderMode } = await import("./loader-mode");
+  (window as unknown as { __loaderMode?: string }).__loaderMode = "play";
+  window.history.replaceState(null, "", "/#projects");
+  expect(readLoaderMode()).toBe("fade");
+  window.history.replaceState(null, "", "/");
+  delete document.documentElement.dataset.loader;
 });

@@ -11,8 +11,9 @@ export { BRIEF, BriefGrowth, briefReturn, briefShapes } from "./brief-geometry";
 const END_ANCHOR = [1, 1, 2, 2, 3, 3, 4, 4];
 
 export type BriefHandle = {
-  /** `round`: the corner radius, 0 (the square) .. 1 (the circle) */
-  update(o: { cx: number; cy: number; r: number; alpha: number; dash: number; squares: number[]; round?: number }): void;
+  /** `clear`: where the page's words begin (px): the two middle lines stop there.
+   *  `round`: the corner radius, 0 (the square) .. 1 (the circle). `lines`: how much of the two middle lines shows */
+  update(o: { cx: number; cy: number; r: number; alpha: number; dash: number; squares: number[]; round?: number; lines?: number; clear?: { left: number; below: number } }): void;
   announce(p: number | "ready"): void;
   /** The wait for the desk (story-timeline.ts deskWait): a thin line under the brief filling with its loading, 0..1;
    *  null: gone. `ball`: where the ball is (else the brief's last place). Drawn on its own layer: it shows even when the
@@ -41,7 +42,7 @@ export const Brief = forwardRef<BriefHandle>(function Brief(_, ref) {
     }
   };
   useImperativeHandle(ref, () => ({
-    update({ cx, cy, r, alpha, dash, squares, round = 1 }) {
+    update({ cx, cy, r, alpha, dash, squares, round = 1, lines = 1, clear }) {
       const el = svg.current;
       if (!el) return;
       el.style.opacity = String(alpha);
@@ -51,8 +52,8 @@ export const Brief = forwardRef<BriefHandle>(function Brief(_, ref) {
       const set = (q: string, a: Record<string, string | number>) => el.querySelectorAll(q).forEach((n) => { for (const k in a) n.setAttribute(k, String(a[k])); });
       set("[data-brief='shape']", { d: s.path, "stroke-dasharray": dash > 0 ? `${Math.max(14 * (1 - dash), 0.01)} ${4 + 26 * dash}` : "none" });
       set("[data-brief='box']", { x: s.box.x, y: s.box.y, width: s.box.s, height: s.box.s, opacity: 0.5 * (1 - dash) });
-      set("[data-brief='gh']", { x1: 0, x2: "100%", y1: cy, y2: cy, opacity: BRIEF.guide * (1 - dash) });
-      set("[data-brief='gv']", { y1: 0, y2: "100%", x1: cx, x2: cx, opacity: BRIEF.guide * (1 - dash) });
+      set("[data-brief='gh']", { x1: clear?.left ?? 0, x2: "100%", y1: cy, y2: cy, opacity: BRIEF.guide * (1 - dash) * lines });
+      set("[data-brief='gv']", { y1: 0, y2: clear && Number.isFinite(clear.below) ? clear.below : "100%", x1: cx, x2: cx, opacity: BRIEF.guide * (1 - dash) * lines });
       el.querySelectorAll("[data-brief='handle']").forEach((n, i) => { const [x1, y1, x2, y2] = s.handles[i]; n.setAttribute("x1", String(x1)); n.setAttribute("y1", String(y1)); n.setAttribute("x2", String(x2)); n.setAttribute("y2", String(y2)); n.setAttribute("opacity", String(0.6 * (1 - dash))); });
       el.querySelectorAll("[data-brief='end']").forEach((n, i) => { const [, , x2, y2] = s.handles[i]; n.setAttribute("cx", String(x2)); n.setAttribute("cy", String(y2)); n.setAttribute("opacity", String(0.8 * (1 - dash))); });
       // the anchors: the centre, the 8 corner ends (each the curve anchor it becomes at the circle), the box's 4 corners

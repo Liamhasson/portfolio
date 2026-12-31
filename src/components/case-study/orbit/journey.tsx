@@ -19,8 +19,6 @@ import { SourceLink } from "./problem";
  *  the four of them. Without WebGL2 the phone simply faces us.
  *  Below 1100 px each has its own phone, under its title, that turns to face us as it arrives. Reduced motion: each one's own
  *  picture, nothing plays, slides or turns. */
-export const JOURNEY_LINE = "Learners do the thinking. Orbit draws and asks.";
-
 /** Reduced motion's picture over the film (CSS shows it only then, so it never loads otherwise). */
 // eslint-disable-next-line @next/next/no-img-element -- a static webp at its own size, lazy
 const Still = ({ src }: { src: string }) => <img className="jr-still" src={src} alt="" width={JOURNEY_SCREEN.width} height={JOURNEY_SCREEN.height} loading="lazy" decoding="async" />;
@@ -216,9 +214,9 @@ export function OrbitJourney({ kind, title }: { kind: "signature"; title: string
 
   return (
     <section aria-labelledby={id} data-block={kind} className="f journey">
-      <div className="g12 jr-head">
+      <div className="g12 open jr-head">
         <h2 id={id} className="title">{title}</h2>
-        <p className="display">{JOURNEY_LINE}</p>
+        <h3 className="big"><b>Learners do the thinking.</b> Orbit draws and asks.</h3>
       </div>
       <div ref={rootRef} className="jr" style={{ "--n": n } as CSSProperties}>
         <div className="jr-pin">

@@ -11,15 +11,15 @@ test("the frame in order: hero, at a glance, middle, challenges, impact, next", 
   const landmarks = screen
     .getAllByRole("region")
     .map((r) => r.getAttribute("aria-label") ?? r.querySelector("h2")?.textContent);
-  expect(landmarks).toEqual(["Middle", "Challenges", "Impact"]);
+  expect(landmarks).toEqual(["Middle", "Challenges", "Outcome"]);
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Pulse");
   expect(screen.getByRole("link", { name: "Back to projects" })).toHaveAttribute("href", "/#projects"); // Back goes to the projects index, in the story (Liam, 2026-10-11)
-  expect(screen.getByRole("link", { name: /Next project: Cyvore/ })).toBeInTheDocument(); // Pulse → Cyvore since 2026-12-18
+  expect(screen.getByRole("link", { name: /Next project: Marni Came/ })).toBeInTheDocument(); // Pulse → Marni Came since 2026-12-30
   expect(document.querySelector("article")).toHaveAttribute("data-world", "pulse");
   expect(screen.getByText("visual")).toBeInTheDocument();
   expect(screen.getByText("extras 2")).toBeInTheDocument();
-  expect(screen.getAllByText("What happened")).toHaveLength(pulse.challenges.length);
-  expect(screen.getByRole("img", { name: /approved Cyvore homepage/ })).toBeInTheDocument(); // the next study peeks in
+  expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(pulse.challenges.length);
+  expect(document.querySelector(".mc-frame img")).toBeInTheDocument(); // the next study peeks in
 });
 
 test("an entry's Shell renders inside the article, after Back", () => {

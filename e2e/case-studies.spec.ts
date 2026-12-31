@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
 
 const loop = [
-  ["cyvore", "Orbit", "orbit", "and a world of its own."],
-  ["orbit", "Nordic Logic", "nordic-logic", "Teach Orbit. They put him right."],
-  ["eventread", "Marni Came", "marni-came", "The Danger Score."],
-  ["marni-came", "Pulse", "pulse", "on purpose."],
-  ["pulse", "Cyvore", "cyvore", "Goal-based onboarding."],
-  ["nordic-logic", "Eventread", "eventread", "Built for the sceptic."],
+  ["cyvore", "Eventread", "eventread", "still works like a normal website."],
+  ["orbit", "Cyvore", "cyvore", "They teach Orbit, and put him right."],
+  ["eventread", "Nordic Logic", "nordic-logic", "The Danger Score marks every competing show Safe, Threat or Critical."],
+  ["marni-came", "Orbit", "orbit", "on purpose."],
+  ["pulse", "Marni Came", "marni-came", "Set a goal, and leave with your first workout booked."],
+  ["nordic-logic", "Pulse", "pulse", "It sells what a buyer can check."],
 ] as const;
 
 for (const [slug, next, nextSlug, signature] of loop) {
@@ -16,7 +16,7 @@ for (const [slug, next, nextSlug, signature] of loop) {
     await expect(page.getByRole("definition").first()).toBeVisible();
     await expect(page.getByRole("region", { name: "Solution" })).toContainText(signature);
     await expect(page.getByRole("region", { name: slug === "cyvore" ? "Challenge" : "Challenges" })).toBeVisible();
-    await expect(page.getByRole("region", { name: ["orbit", "cyvore"].includes(slug) ? "Outcome" : "Impact" })).toBeVisible();   // the two newest name it Outcome
+    await expect(page.getByRole("region", { name: slug === "marni-came" ? "Impact" : "Outcome" })).toBeVisible();   // one name everywhere (31 Dec 2026); the band has numbers to report
     await page.getByRole("link", { name: `Next project: ${next}` }).click();
     await expect(page).toHaveURL(new RegExp(`/${nextSlug}$`));
   });

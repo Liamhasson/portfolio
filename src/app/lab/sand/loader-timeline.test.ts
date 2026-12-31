@@ -19,8 +19,8 @@ describe("the loader at 100% (spec §2.3), timed from the circle's closing (afte
   test("the light comes up 0.9 to 2.4 s, never below its floor; the copy at 2.8 to 3.6 s; scrolling unlocks at 3.6 s", () => {
     expect(loaderAt(R + 0).lightK).toBeCloseTo(LOADER.lightFloor, 6);
     expect(loaderAt(R + 2.4).lightK).toBeCloseTo(1, 6);
-    expect(loaderAt(R + 2.7).copy).toBe(0);
-    expect(loaderAt(R + 3.6).copy).toBe(1);
+    expect(loaderAt(R + 2.2).copy).toBe(0);
+    expect(loaderAt(R + 3.1).copy).toBe(1);
     expect(loaderAt(R + 3.59).unlocked).toBe(false);
     expect(loaderAt(R + 3.6).unlocked).toBe(true);
   });

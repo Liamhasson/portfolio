@@ -1,0 +1,15 @@
+/* Someone using the product (in-use.tsx): the scene whole on a wide page, close on the device on a phone */
+.cs .in-use { overflow: hidden; aspect-ratio: var(--shape); border-radius: calc(var(--u) * 20); }
+.cs .in-use img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--at) 50%; }
+.cs .in-use.across { margin: calc(var(--u) * 24) calc(var(--u) * 72) 0; }
+.cs .open + .in-use.across { margin-top: calc(var(--u) * 48); }
+.cs .in-use.last { width: calc(var(--u) * 1296); margin-top: calc(var(--u) * 56); }
+@container (max-width: 1099px) {
+  .cs .in-use { border-radius: calc(var(--u) * 14); }
+  .cs .in-use.across, .cs .open + .in-use.across { margin: calc(var(--u) * 28) calc(var(--u) * 16) 0; }
+  .cs .in-use.last { width: auto; margin-top: calc(var(--u) * 28); }
+}
+@container (max-width: 699px) {
+  .cs .in-use { aspect-ratio: var(--shape-m); }
+  .cs .in-use img { object-position: var(--at-m) 50%; }
+}

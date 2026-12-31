@@ -193,7 +193,7 @@ export function AboutTrack() {
                 /* the second paragraph: the two band loops inside its link, and the studio beside it, bottom-aligned (Liam, 2026-10-16) */
                 ? (
                   <div key={i} className="ab-slide ab-row" data-pendant="band">
-                    <p className="ab-big"><Words line={l} inLink={ABOUT.pictures.bands.map((b) => <Pic key={b.id} p={b} className="ab-chip" decor />)} /></p>
+                    <p className="ab-big"><Words line={l} inLink={<span className="ab-chips">{ABOUT.pictures.bands.map((b) => <Pic key={b.id} p={b} className="ab-chip" decor />)}</span>} /></p>
                     <Pic p={ABOUT.pictures.studio} className="ab-studio" width={1200} height={1600} sizes="(max-width: 1023px) 40vw, 12vw" />
                   </div>
                 )

@@ -45,7 +45,7 @@ describe("the persona board (round 4)", () => {
     const debate = container.querySelector(".pb-debate")!;
     expect(debate.querySelector(".label")?.textContent).toBe("Who is he?");
     const pick = debate.querySelector(".pb-card.pick")!;
-    expect(pick.querySelector(".pb-t")?.textContent).toBe("The older one who's still fun");
+    expect(pick.querySelector(".pb-t")?.textContent).toBe("The older one who’s still fun");
     expect(pick.querySelector("svg.pb-loop")).not.toBeNull();
     const others = [...debate.querySelectorAll(".pb-card.other")];
     expect(others.map((o) => [o.querySelector(".pb-t s")?.textContent, o.querySelector("q, .pb-why")?.textContent])).toEqual([
@@ -94,10 +94,10 @@ describe("the persona board (round 4)", () => {
     expect([...container.querySelectorAll(".pb-traits li")].map((l) => l.textContent)).toEqual(["Confident", "Warm and honest", "Cheeky", "Patient", "On their side"]);
     const moments = [...container.querySelectorAll(".pb-moments li")];
     expect(moments.map((m) => [m.querySelector(".k")?.textContent, m.querySelector("q")?.textContent])).toEqual([
-      ["Wrong answer", "I'd have picked that one too. It's a trap."],
-      ["Stuck", "This one's tricky. Let's try it another way."],
+      ["Wrong answer", "I’d have picked that one too. It’s a trap."],
+      ["Stuck", "This one’s tricky. Let’s try it another way."],
       ["Low score", "Okay, those questions fought back. Round two?"],
-      ["High score", "Fine, you don't need me anymore. I'll still come to the test."],
+      ["High score", "Fine, you don’t need me anymore. I’ll still come to the test."],
     ]);
     // round 9: only his words here; how he looks comes next, in His look
     moments.forEach((m) => expect(m.querySelector("img")).toBeNull());

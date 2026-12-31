@@ -3,7 +3,7 @@ import { LOADER } from "@/app/lab/sand/loader-timeline";
 
 /** Contact's beats after the brief is full (spec 2026-10-12-about-contact-design.md §4): the loader's own rounding and
  *  cascade, then the words; and when a load is given up for stalled. */
-export const CONTACT_T = { round: LOADER.round, words: LOADER.copy, stall: 15, wordsBy: 0.2 } as const;
+export const CONTACT_T = { round: LOADER.round, words: [2.8, 3.6], stall: 15, wordsBy: 0.2 } as const;
 
 const ease = (x: number) => { const t = Math.min(Math.max(x, 0), 1); return t * t * (3 - 2 * t); };
 

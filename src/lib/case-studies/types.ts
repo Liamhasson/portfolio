@@ -88,8 +88,8 @@ export interface Quote {
 }
 
 export interface Outcome {
-  /** The section's title where the study names it (Orbit: "Outcome", Liam, 8 Dec 2026: there was no impact to report);
-   *  "Impact" otherwise. */
+  /** "Outcome" on every study (Orbit first, Liam, 8 Dec 2026: there was no impact to report); a study with numbers names it
+   *  "Impact" (Marni Came). */
   title?: string;
   lines: readonly string[];
   quote?: Quote;
@@ -136,7 +136,7 @@ export interface CaseStudyEntry {
   AfterChallenges?: ComponentType;
   /** After the Outcome, what came of the project next (Cyvore: Scan My SMS). */
   AfterOutcome?: ComponentType;
-  /** In Impact, between the lines and the link (Nordic Logic: the site on a phone). */
+  /** In the Outcome, between the lines and the link (Nordic Logic: the site on a phone). */
   OutcomeVisual?: ComponentType;
   /** Page-wide controls a study adds to the shell, after Back (Marni Came: its sound toggle). */
   Shell?: ComponentType;

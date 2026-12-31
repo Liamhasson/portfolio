@@ -29,8 +29,7 @@ for (const [name, viewport] of Object.entries({ desktop: { width: 1440, height: 
     await page.setViewportSize(viewport);
     await page.goto("/#projects");
     await expect.poll(() => glass(page), { timeout: 20_000 }).toBe(true);
-    await page.waitForTimeout(400);   // (its 320ms fade)
-    expectReadable(await worst(page));
+    await expect(async () => expectReadable(await worst(page))).toPass({ timeout: 5_000 });   // (its 320ms fade, once the landing has settled)
     // the name's pill ends just past the letters it shows, evenly on both sides
     const pad = await page.evaluate(() => {
       const n = document.querySelector<HTMLElement>(".sh-name")!, b = getComputedStyle(n, "::before"), box = n.getBoundingClientRect();

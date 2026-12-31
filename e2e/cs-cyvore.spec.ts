@@ -17,9 +17,9 @@ for (const [name, width, height] of [["desktop", 1440, 900], ["phone", 390, 844]
     await scrollThrough(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await expect.poll(() => page.locator("article img").evaluateAll((els) => els.filter((e) => !(e as HTMLImageElement).naturalWidth).length)).toBe(0);
-    await expect(page.locator("article video")).toHaveCount(12);
-    // every film and picture whole, in its own proportions (Liam, 19 Dec 2026)
-    const cropped = () => page.locator("article :is(.v, .or-frame) > :is(video, img)").evaluateAll((els) => els.flatMap((e) => {
+    await expect(page.locator("article video")).toHaveCount(8);
+    // every film and picture of the product whole, in its own proportions (Liam, 19 Dec 2026); the photo of someone using it is framed per screen
+    const cropped = () => page.locator("article .v:not(.in-use) > :is(video, img)").evaluateAll((els) => els.flatMap((e) => {
       const [w, h] = e instanceof HTMLVideoElement ? [e.videoWidth, e.videoHeight] : [(e as HTMLImageElement).naturalWidth, (e as HTMLImageElement).naturalHeight];
       const r = e.getBoundingClientRect(), f = e.parentElement!.getBoundingClientRect();
       const whole = w > 0 && Math.abs(w / h / (r.width / r.height) - 1) < 0.01 && r.right <= f.right + 1 && r.bottom <= f.bottom + 1;
@@ -36,38 +36,26 @@ for (const [name, width, height] of [["desktop", 1440, 900], ["phone", 390, 844]
   });
 }
 
-test("the story runs forward: problem, the old site, research, process, challenges, solution, outcome, Scan My SMS", async ({ page }) => {
+test("the finished site comes right after the problem; Scan My SMS closes the page", async ({ page }) => {
   await page.goto(URL);
   const tops = [];
-  for (const el of [
-    page.getByRole("region", { name: "Problem statement" }), page.getByRole("region", { name: "The site Cyvore had" }),
-    page.getByRole("region", { name: "Research" }), page.getByRole("region", { name: "Process" }), page.getByRole("region", { name: "Challenge" }),
-    page.getByRole("region", { name: "What the call settled" }), page.getByRole("region", { name: "Solution" }),
-    page.getByRole("region", { name: "Outcome" }), page.getByRole("region", { name: "Scan My SMS" }),
-  ]) tops.push((await el.boundingBox())!.y);
+  for (const name of ["Problem", "Solution", "Process", "Challenge", "Outcome", "Scan My SMS"]) {
+    tops.push((await page.getByRole("region", { name, exact: true }).boundingBox())!.y);
+  }
   expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  expect(tops[1]).toBeLessThan(3 * 900);   // (it was screen 18)
+  await expect(page.getByRole("region", { name: "The hardest decision" })).toHaveCount(0);
 });
 
-test("the statement's key words light in turn, and are all lit under reduced motion", async ({ page }) => {
+test("the three earlier versions scroll together, at once", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(URL);
-  const last = page.locator(".pst b").last();
-  const colour = () => last.evaluate((el) => getComputedStyle(el).color);
-  const dim = await colour();
-  await page.locator(".pst").evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY));
-  await expect.poll(colour).not.toBe(dim);
-  const lit = await colour();
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(URL);
-  expect(await colour()).toBe(lit);
-});
-
-test("each version says why it made way for the next, and the Solution says what it kept", async ({ page }) => {
-  await page.goto(URL);
-  await expect(page.locator(".why b")).toHaveText(["The cat I was given wasn't memorable enough.", "Then I simplified him.", "A strong site, but the mascot needed more personality.", "Memorable, but too much.", "The structure held. The look didn't."]);
-  await expect(page.getByRole("region", { name: "Solution" })).toContainText("Something from every version.");
-  const solution = page.getByRole("region", { name: "Solution" });
-  await expect(solution.locator("h4")).toHaveText(["Back to pixel design.", "The assets, as they arrived.", "Pixel art, and a world of its own.", "Pixels for the world, not the interface.", "One office."]);
-  await expect(solution.locator("video")).toHaveCount(3);
+  const films = page.locator(".trio video");
+  await page.locator(".trio").evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await expect.poll(() => films.evaluateAll((els) => els.map((v) => !(v as HTMLVideoElement).paused && (v as HTMLVideoElement).currentTime > 0.2))).toEqual([true, true, true]);
+  // one length, so they stay together
+  const lengths = await films.evaluateAll((els) => els.map((v) => (v as HTMLVideoElement).duration));
+  expect(Math.max(...lengths) - Math.min(...lengths)).toBeLessThan(0.05);
 });
 
 test("reduced motion: stills, no film plays", async ({ page }) => {

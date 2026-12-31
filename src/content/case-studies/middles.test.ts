@@ -8,10 +8,11 @@ const MIDDLES: Record<string, [string, string][]> = {
   eventread: [["problem", "Problem"], ["signature", "Solution"], ["supporting", "How it works"], ["supporting", "Design system"]],
   // 22 Dec 2026: told as one learner's journey on a phone (Liam: "the best designed parts ... and also my reasonings")
   orbit: [["problem", "Problem"], ["signature", "Solution"], ["supporting", "Design system"]],
-  // 18 Dec 2026: the problem, the site Cyvore had, the research, the versions; the Solution follows the Challenges (its entry)
-  cyvore: [["problem", "Problem statement"], ["problem", "The site Cyvore had"], ["supporting", "Research"], ["supporting", "Process"]],
-  pulse: [["problem", "Problem"], ["signature", "Solution"], ["supporting", "How it works"]],
-  "nordic-logic": [["problem", "Problem"], ["signature", "Solution"], ["supporting", "How it works"], ["supporting", "Brand"], ["supporting", "Dashboard"]],
+  // 30 Dec 2026: the context, then the finished site, then how it got there (Liam: the work comes early)
+  cyvore: [["problem", "Problem"], ["signature", "Solution"], ["supporting", "Process"]],
+  pulse: [["problem", "Problem"], ["signature", "Solution"]],   // (How it works follows the Challenges: pulse.entry.ts)
+  // 31 Dec 2026: the product right after the Solution
+  "nordic-logic": [["problem", "Problem"], ["signature", "Solution"], ["supporting", "Dashboard"], ["supporting", "How it works"], ["supporting", "Brand"]],
   // the brand book as its middle (spec 2026-10-20 §3)
   "marni-came": [["problem", "Problem"], ["supporting", "Strategy"], ["signature", "Solution"], ["supporting", "Identity"], ["supporting", "Imagery"], ["supporting", "Applications"], ["supporting", "Website"]],
 };

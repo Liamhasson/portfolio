@@ -1,0 +1,31 @@
+/* The words in front of the ball: three large lines on the page's middle, a small thought over and under them, in rows of one
+   height, so the large ones stay on the middle whatever the small ones take. */
+.manifesto { position: fixed; inset: 0; z-index: 10; visibility: hidden; pointer-events: none; color: rgba(244, 239, 233, .66); font-size: clamp(17px, 1.75vw, 36px); line-height: 1.45; letter-spacing: -.01em; text-align: center; }
+.manifesto p { position: absolute; margin: 0; top: 50%; left: 4.9vw; right: 4.9vw; transform: translateY(-50%); display: grid; grid-template-rows: 1fr auto 1fr; row-gap: 1.5em; justify-items: center; }
+.mf-over, .mf-under { display: block; max-width: 30em; text-wrap: balance; }
+.mf-over { align-self: end; }
+.mf-hi { color: #f4efe9; white-space: nowrap; }
+.mf-big { display: block; font-size: clamp(44px, 5.4vw, 108px); line-height: 1.24; letter-spacing: -.03em; }
+.mf-big > span { display: block; white-space: nowrap; }
+.manifesto i { display: inline-block; font-style: normal; opacity: 0; will-change: transform, opacity; }
+.manifesto a { position: relative; pointer-events: auto; color: #f4efe9; text-decoration: none; }
+.manifesto a:focus-visible { outline: 1px solid #f4efe9; outline-offset: 6px; border-radius: 2px; }
+/* what can be clicked in the small lines, as on the About page: a fine line under it */
+.mf-over a, .mf-under a { white-space: nowrap; }
+.mf-over a, .mf-under a, .mf-over a i, .mf-under a i { text-decoration: underline; text-decoration-color: rgba(230, 191, 174, .5); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.mf-over a:hover, .mf-under a:hover, .mf-over a:hover i, .mf-under a:hover i { text-decoration-color: rgb(230 191 174); }
+/* the loader's frame with its hollow points, on the word that carries the line; it opens there and stays. Always inside
+   .manifesto: these styles stay loaded after the home page, and the case studies' Back button carries data-from too */
+.mf-big a { display: block; padding: 0 .13em; margin: 0 .05em; line-height: 1.12; }
+.manifesto b { font-weight: 400; }
+.manifesto [data-from] { position: absolute; border: 1px solid rgb(230 191 174 / .75); opacity: 0; transition: border-color .3s; }
+.manifesto [data-from] > b { position: absolute; width: 7px; height: 7px; margin: -4px; background: #0b0908; border: 1px solid rgb(230 191 174); transition: background-color .3s; }
+.manifesto [data-from] > b:nth-child(1) { left: 0; top: 0; } .manifesto [data-from] > b:nth-child(2) { left: 100%; top: 0; } .manifesto [data-from] > b:nth-child(3) { left: 0; top: 100%; } .manifesto [data-from] > b:nth-child(4) { left: 100%; top: 100%; }
+.mf-big a:hover [data-from] { border-color: rgb(230 191 174); }
+.mf-big a:hover [data-from] > b { background: rgb(230 191 174); }
+/* the project's name on the frame, as a layer's name in a design tool: under the cursor or the keyboard */
+.manifesto [data-from] em { position: absolute; left: 12px; bottom: 100%; margin-bottom: -.75em; padding: 0 .5em; background: #0b0908; font: 400 clamp(12px, .85vw, 15px)/1.5 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; color: rgb(230 191 174); opacity: 0; transition: opacity .25s; }
+.mf-big a:hover em, .mf-big a:focus-visible em { opacity: 1; }
+@media (max-aspect-ratio: 23/20) { .manifesto { font-size: clamp(17px, 4.5vw, 34px); } .manifesto p { row-gap: 1.7em; } .mf-big { font-size: clamp(23px, 7.4vw, 72px); line-height: 1.36; } .manifesto [data-from] > b { width: 5px; height: 5px; margin: -3px; } }
+@media (max-height: 540px) and (min-aspect-ratio: 23/20) { .manifesto { font-size: 15px; line-height: 1.35; } .manifesto p { top: 58%; row-gap: .8em; } .mf-big { font-size: 38px; } }
+@media (prefers-reduced-motion: reduce) { .manifesto [data-from], .manifesto [data-from] > b, .manifesto [data-from] em { transition: none; } }

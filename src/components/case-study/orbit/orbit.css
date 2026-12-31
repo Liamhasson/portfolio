@@ -3,7 +3,7 @@
    studies. Every word Liam writes is Geist; Bricolage Grotesque, Inter and Caveat only inside the product pieces the
    later blocks add. No glow, no gradients. The middle blocks bring their own rules as they are built. */
 /* ------------------------------ Liam's type (Geist 400) ------------------------------ */
-[data-world="orbit"] .label { font: 400 max(11px, calc(var(--u) * 12))/1.15 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+[data-world="orbit"] .label { font: 400 max(12px, calc(var(--u) * 12))/1.15 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 [data-world="orbit"] .title { font-size: calc(var(--u) * 72); line-height: .95; letter-spacing: -.025em; }
 [data-world="orbit"] .display { font-size: calc(var(--u) * 44); line-height: 1.14; letter-spacing: -.018em; }
 [data-world="orbit"] .quiet { color: var(--muted); }
@@ -154,7 +154,7 @@
 
 /* ------------------------------ 3b competitor analysis: the Life in the UK test in numbers, then the apps people use for it, real voices (reframed 11 Dec 2026) ------------------------------ */
 [data-world="orbit"] .problem { padding: calc(var(--u) * 88) 0 calc(var(--u) * 84); }
-[data-world="orbit"] .problem .title { grid-column: 1 / 8; margin: calc(var(--u) * 120) 0 0 calc(var(--u) * -3); }
+[data-world="orbit"] .problem:not(.why) .title { grid-column: 1 / 8; margin: calc(var(--u) * 120) 0 0 calc(var(--u) * -3); }
 /* the test in numbers, right after the statement and before the title (Liam, 8 Dec 2026): why look at these apps */
 [data-world="orbit"] .pr-stats { grid-column: 1 / 13; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 48); margin: 0; padding: 0; }
 [data-world="orbit"] .pr-n { font-size: calc(var(--u) * 96); line-height: 1; letter-spacing: -.035em; color: var(--being); }
@@ -218,11 +218,6 @@
 /* ------------------------------ 8 challenges (the screens arrive with each challenge's extras) ------------------------------ */
 [data-world="orbit"] .chal { padding: calc(var(--u) * 112) 0 calc(var(--u) * 96); }
 [data-world="orbit"] .chal .intro { grid-column: 1 / 8; margin-top: calc(var(--u) * 22); font-size: max(15px, calc(var(--u) * 20)); color: var(--muted); }
-[data-world="orbit"] .chs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, auto); column-gap: calc(var(--u) * 48); margin: calc(var(--u) * 56) calc(var(--u) * 72) 0; }
-[data-world="orbit"] .ch { display: grid; grid-row: span 2; grid-template-rows: subgrid; border-top: calc(var(--u) * 1) solid var(--ink); padding-top: calc(var(--u) * 20); }
-[data-world="orbit"] .ch-head { display: flex; flex-direction: column; gap: calc(var(--u) * 16); }
-[data-world="orbit"] .ch-num { font: 400 max(11px, calc(var(--u) * 12))/1 var(--mono); letter-spacing: .08em; color: var(--muted); }
-[data-world="orbit"] .ch-title { font-size: calc(var(--u) * 26); line-height: 1.2; letter-spacing: -.012em; padding-right: calc(var(--u) * 24); }
 /* round 4: each challenge is a before and an after, side by side on the panel, a tag and one line under each phone */
 [data-world="orbit"] .ch-shot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 16); margin-top: calc(var(--u) * 22); padding: calc(var(--u) * 20) calc(var(--u) * 16) calc(var(--u) * 22); border-radius: calc(var(--u) * 16); background: var(--panel); }
 [data-world="orbit"] .ch-side { display: flex; flex-direction: column; align-items: center; min-width: 0; }
@@ -235,10 +230,6 @@
 [data-world="orbit"] .ch-side.after p { color: var(--ink); }
 /* Challenges round 5: two challenges, each a full row (its title on the left, its short story on the right); the second's
    three examples run across under it, each a visual on the panel ground over its title, what went wrong, and the fix */
-[data-world="orbit"] .chs.two { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: calc(var(--u) * 80); }
-[data-world="orbit"] .chs.two .ch { grid-row: auto; grid-template-rows: none; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: calc(var(--u) * 48); align-items: start; }
-[data-world="orbit"] .chs.two .ch-title { font-size: calc(var(--u) * 34); max-width: 16ch; }
-[data-world="orbit"] .ch-story { margin-top: calc(var(--u) * 30); max-width: 46ch; font-size: max(17px, calc(var(--u) * 21)); line-height: 1.45; color: var(--ink-2); }
 /* Challenge 01's diagram (stall-diagram.tsx): drawn as the page scrolls; --p is how far, each piece draws over its
    window --a to --b. In the pencil of his look's sketchbook (pencil.ts): loose passes in the sketches' grey-white,
    paper grain over all of it, notes in the app's hand. White is the studio's agents, orange is me. */
@@ -378,17 +369,9 @@
 [data-world="orbit"] .step.res p { font-size: max(15px, calc(var(--u) * 20)); line-height: 1.32; color: var(--ink); }
 /* ------------------------------ 9 impact ------------------------------ */
 [data-world="orbit"] .outcome { padding: calc(var(--u) * 96) 0; }
-[data-world="orbit"] .outcome .display { margin-top: calc(var(--u) * 32); }
+[data-world="orbit"] .outcome .display { margin-top: calc(var(--u) * 32); font-size: calc(var(--u) * 52); }
 [data-world="orbit"] .outcome .row-cta { margin-top: calc(var(--u) * 40); }
 /* ------------------------------ 10 next: Nordic Logic peeks in, in its Daylight (as at the foot of Pulse) ------------------------------ */
-[data-world="orbit"] .nl { position: absolute; inset: 0; background: #f9f9f8; color: #0c1116; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
-[data-world="orbit"] .nl-text { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 72); width: calc(var(--u) * 520); }
-[data-world="orbit"] .nl-next { display: flex; align-items: center; gap: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #5a6672; }
-[data-world="orbit"] .nl-next i { display: block; width: calc(var(--u) * 80); height: calc(var(--u) * 1); background: #d4d0c9; }
-[data-world="orbit"] .nl-title { font-size: calc(var(--u) * 72); line-height: .95; letter-spacing: -.025em; color: rgba(12,17,22,.55); margin-top: calc(var(--u) * 150); }
-[data-world="orbit"] .nl-line { font-size: max(15px, calc(var(--u) * 20)); line-height: 1.4; color: #363b40; margin-top: calc(var(--u) * 18); max-width: 30ch; }
-[data-world="orbit"] .nl-frame { position: absolute; left: calc(var(--u) * 640); top: calc(var(--u) * 72); width: calc(var(--u) * 728); height: calc(var(--u) * 560); border-radius: calc(var(--u) * 20); overflow: hidden; background: #efedeb; box-shadow: 0 0 0 calc(var(--u) * 1) #e4e1dc; }
-[data-world="orbit"] .nl-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
 
 /* ------------------------------ 4 solution: one floating phone, one reel (solution.tsx) ------------------------------ */
 /* From 1100 px: the opening and the four steps scroll in the left column; the phone stays in the right one (sticky, centred
@@ -592,7 +575,7 @@
   [data-world="orbit"] .pst { padding: calc(var(--u) * 72) calc(var(--u) * 20); }
   [data-world="orbit"] .pst-text { font-size: max(25px, calc(var(--u) * 28)); line-height: 1.24; letter-spacing: -.018em; }
   [data-world="orbit"] .problem { padding: calc(var(--u) * 64) 0; }
-  [data-world="orbit"] .problem .title { margin: calc(var(--u) * 64) 0 0; }
+  [data-world="orbit"] .problem:not(.why) .title { margin: calc(var(--u) * 64) 0 0; }
   [data-world="orbit"] .pr-stats { grid-column: 1 / -1; column-gap: calc(var(--u) * 16); }
   [data-world="orbit"] .pr-n { font-size: calc(var(--u) * 48); }
   [data-world="orbit"] .pr-l { font-size: 17px; }
@@ -624,20 +607,9 @@
   [data-world="orbit"] .chipr .chip-line { font-size: max(15px, calc(var(--u) * 16)); }
   [data-world="orbit"] .chal { padding: calc(var(--u) * 64) 0 calc(var(--u) * 56); }
   [data-world="orbit"] .chal .intro { margin-top: calc(var(--u) * 14); }
-  [data-world="orbit"] .chs { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: calc(var(--u) * 48); margin: calc(var(--u) * 32) calc(var(--u) * 16) 0; }
-  [data-world="orbit"] .ch { grid-row: auto; grid-template-rows: none; }
-  [data-world="orbit"] .ch-title { font-size: calc(var(--u) * 24); }
-  [data-world="orbit"] .chs.two { row-gap: calc(var(--u) * 56); }
-  [data-world="orbit"] .chs.two .ch { grid-template-columns: minmax(0, 1fr); }
-  [data-world="orbit"] .chs.two .ch-title { font-size: calc(var(--u) * 26); }
-  [data-world="orbit"] .ch-story { margin-top: calc(var(--u) * 14); }
   [data-world="orbit"] .sketch { margin-top: calc(var(--u) * 28); }
   [data-world="orbit"] .outcome { padding: calc(var(--u) * 64) 0; }
-  [data-world="orbit"] .nl { position: relative; inset: auto; display: block; padding: calc(var(--u) * 40) calc(var(--u) * 16) calc(var(--u) * 24); margin-top: calc(var(--u) * 24); }
-  [data-world="orbit"] .nl-text { position: static; width: auto; }
-  [data-world="orbit"] .nl-title { font-size: calc(var(--u) * 48); margin-top: calc(var(--u) * 24); }
-  [data-world="orbit"] .nl-line { margin-top: calc(var(--u) * 16); }
-  [data-world="orbit"] .nl-frame { position: relative; left: auto; top: auto; width: 100%; height: calc(var(--u) * 240); margin-top: calc(var(--u) * 28); }
+  [data-world="orbit"] .outcome .display { font-size: calc(var(--u) * 30); }
   /* Business, How it was built and Impact below 1100: the words, then the screens; the flow runs down */
   [data-world="orbit"] .personal, [data-world="orbit"] .built { padding: calc(var(--u) * 64) 0; }
   [data-world="orbit"] .pz, [data-world="orbit"] .bt { display: block; margin: 0 calc(var(--u) * 16); }
@@ -655,7 +627,7 @@
   /* Impact's three classes: the same small row under the lines, three across, each screen whole with its name under it */
   [data-world="orbit"] .outcome .g12 > div { display: block; }
   [data-world="orbit"] .ov { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: calc(var(--u) * 12); margin-top: calc(var(--u) * 32); }
-  [data-world="orbit"] .ov .scr figcaption { margin-top: calc(var(--u) * 10); font-size: 11px; letter-spacing: .02em; }
+  [data-world="orbit"] .ov .scr figcaption { margin-top: calc(var(--u) * 10); font-size: 12px; letter-spacing: .02em; }
   [data-world="orbit"] .ch-side .pm { width: min(100%, calc(var(--u) * 160)); }
   /* Character: the board's stations stack, each arrow pointing down; the moods turn 3 × 4 */
   [data-world="orbit"] .character { padding: calc(var(--u) * 64) 0; }
@@ -676,9 +648,6 @@
 }
 
 /* ============================== Problem, Solution, Design system, Challenges, Outcome (Liam, 22 Dec 2026, second round) ============================== */
-[data-world="orbit"] :is(.why, .journey, .system) .title { grid-column: 1 / 7; margin: 0 0 0 calc(var(--u) * -3); }
-[data-world="orbit"] :is(.why, .journey) .display, [data-world="orbit"] .sy-words { grid-column: 7 / 13; }
-[data-world="orbit"] :is(.why, .journey, .system) .display { font-size: calc(var(--u) * 36); line-height: 1.2; letter-spacing: -.016em; text-wrap: balance; }
 /* the films carry the app's own island, status bar and home bar */
 [data-world="orbit"] .pm:has(video[data-on]) .pm-island, [data-world="orbit"] :is(.jr-own, .cv-class, .cv-one, .quiet-first) .pm-island { display: none; }
 /* the sources, on every new block */
@@ -688,25 +657,14 @@
 [data-world="orbit"] .jr-side .src a:is(:hover, :focus-visible) { color: var(--ink); text-decoration-color: currentColor; }
 [data-world="orbit"] .jr-side .src a:focus-visible { outline: 2px solid var(--being); outline-offset: 3px; border-radius: 2px; }
 
-/* The Titanic, right after the hero: one film from edge to edge, on the app's own dark ground, with no words beside the phone */
-[data-world="orbit"] .shown { position: relative; overflow: hidden; aspect-ratio: 1440 / 900; background: #230e05; }
-[data-world="orbit"] .sh-film { position: absolute; inset: 0; }
-[data-world="orbit"] .sh-film video { display: block; width: 100%; height: 100%; object-fit: cover; }
-[data-world="orbit"] .sh-film.tall { display: none; }
-/* a tablet has the room for the wide film too, so it keeps the wide page's units; a phone has a film of its own */
-@container (min-width: 700px) and (max-width: 1099px) { [data-world="orbit"] .f.shown { --u: calc(100cqw / 1440); padding: 0; } }
-@container (max-width: 699px) {
-  [data-world="orbit"] .shown { aspect-ratio: auto; }
-  [data-world="orbit"] .sh-film.wide { display: none; }
-  [data-world="orbit"] .sh-film.tall { display: block; position: relative; aspect-ratio: 390 / 560; }
-}
+/* A class at home, right after the hero: one picture from edge to edge */
+[data-world="orbit"] .f.shown { padding: 0; }
+[data-world="orbit"] .shown .in-use { border-radius: 0; }
 
 /* Problem: the numbers, then the three kinds of app people use today */
 [data-world="orbit"] .why { padding: calc(var(--u) * 150) 0 calc(var(--u) * 60); }
-[data-world="orbit"] .why .pr-stats { grid-column: 1 / 13; margin-top: calc(var(--u) * 96); }
-[data-world="orbit"] .why .pr-n { font-size: calc(var(--u) * 88); }
 [data-world="orbit"] .wy-apps { display: grid; grid-template-columns: 1.15fr .8fr 1.05fr; gap: calc(var(--u) * 24); margin: calc(var(--u) * 80) calc(var(--u) * 72) 0; }
-[data-world="orbit"] .wy-app { display: flex; flex-direction: column; min-width: 0; padding: calc(var(--u) * 32); border-radius: calc(var(--u) * 28); background: var(--panel); }
+[data-world="orbit"] .wy-app { display: flex; flex-direction: column; min-width: 0; padding: calc(var(--u) * 32); border-radius: calc(var(--u) * 20); background: var(--panel); }
 [data-world="orbit"] .wy-app h3 { font-size: max(20px, calc(var(--u) * 26)); line-height: 1.2; letter-spacing: -.012em; font-weight: 400; }
 [data-world="orbit"] .wy-w { margin-top: calc(var(--u) * 6); font-size: max(15px, calc(var(--u) * 17)); line-height: 1.4; color: var(--ink-3); }
 [data-world="orbit"] .wy-in { display: grid; grid-template-columns: calc(var(--u) * 196) minmax(0, 1fr); column-gap: calc(var(--u) * 28); align-items: end; margin-top: auto; padding-top: calc(var(--u) * 28); }
@@ -782,11 +740,10 @@
 
 /* Design system: the tokens and the components, then an answer's states and one screen on three phones, then Orbit */
 [data-world="orbit"] .system { padding: calc(var(--u) * 120) 0 calc(var(--u) * 60); }
-[data-world="orbit"] .sy-words .body { margin-top: calc(var(--u) * 22); }
 [data-world="orbit"] .sy { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: calc(var(--u) * 24); align-items: stretch; margin: calc(var(--u) * 72) calc(var(--u) * 72) 0; }
-[data-world="orbit"] .sy-blocks { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; border-radius: calc(var(--u) * 28); }
+[data-world="orbit"] .sy-blocks { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; border-radius: calc(var(--u) * 20); }
 [data-world="orbit"] .sy-tokens { display: grid; gap: calc(var(--u) * 24); }
-[data-world="orbit"] .sy-c { padding: calc(var(--u) * 30); border-radius: calc(var(--u) * 28); background: var(--panel); }
+[data-world="orbit"] .sy-c { padding: calc(var(--u) * 30); border-radius: calc(var(--u) * 20); background: var(--panel); }
 [data-world="orbit"] .sy-cols { margin-top: calc(var(--u) * 20); }
 [data-world="orbit"] .sy-cols li { display: grid; grid-template-columns: 1fr 1fr 1.3fr; align-items: center; }
 [data-world="orbit"] .sy-cols i { display: grid; place-items: center; height: max(44px, calc(var(--u) * 58)); background: var(--on-light); }
@@ -805,30 +762,13 @@
 [data-world="orbit"] .sy-line { margin: calc(var(--u) * 80) calc(var(--u) * 72) 0; max-width: 24ch; font-size: calc(var(--u) * 36); line-height: 1.2; letter-spacing: -.016em; }
 [data-world="orbit"] .system .live { margin-top: calc(var(--u) * 36); }
 /* his lab (public/case-studies/orbit/lab): the app's own light ground; --lab-h is what its buttons and he need (character.tsx) */
-[data-world="orbit"] .system .live-frame { background: linear-gradient(#fbe7ce, #f7cf9e); height: max(calc(var(--u) * 700), var(--lab-h, 0px)); border-radius: calc(var(--u) * 40); }
+[data-world="orbit"] .system .live-frame { background: linear-gradient(#fbe7ce, #f7cf9e); height: max(calc(var(--u) * 700), var(--lab-h, 0px)); border-radius: calc(var(--u) * 20); }
 [data-world="orbit"] .system .live-frame iframe { background: none; }
 [data-world="orbit"] .live-frame iframe { opacity: 0; transition: opacity .3s ease-out; }
 [data-world="orbit"] .live-frame iframe[data-ready="yes"] { opacity: 1; }
 [data-world="orbit"] .system .live-frame::after { display: none; }
-[data-world="orbit"] .mb { display: grid; grid-template-columns: 1fr 1.18fr; gap: calc(var(--u) * 24); margin: calc(var(--u) * 24) calc(var(--u) * 72) 0; }
-[data-world="orbit"] .mb-c { display: flex; flex-direction: column; padding: calc(var(--u) * 36); border-radius: calc(var(--u) * 28); background: var(--panel); }
-[data-world="orbit"] .mb-c h3 { font-size: max(20px, calc(var(--u) * 26)); line-height: 1.2; letter-spacing: -.012em; font-weight: 400; }
-[data-world="orbit"] .mb-b { margin-top: calc(var(--u) * 10); max-width: 48ch; font-size: max(16px, calc(var(--u) * 18)); line-height: 1.5; color: var(--ink-2); }
-[data-world="orbit"] .mb-c ul { margin-bottom: auto; padding-bottom: calc(var(--u) * 36); }
-[data-world="orbit"] .mb-sizes ul { display: flex; align-items: flex-end; gap: calc(var(--u) * 22); }
-[data-world="orbit"] .mb-sizes li { min-width: 0; flex-shrink: 1; flex-basis: 0; }
-[data-world="orbit"] .mb-sizes img { display: block; width: 100%; height: auto; border-radius: 9% / 5%; }
-[data-world="orbit"] .mb-sizes .label { margin-top: calc(var(--u) * 14); text-align: center; }
-[data-world="orbit"] .mb-states ul { display: grid; gap: calc(var(--u) * 20); }
-[data-world="orbit"] .mb-states img { display: block; width: 100%; height: auto; margin-top: calc(var(--u) * 8); border-radius: calc(var(--u) * 14); }
 
 /* Challenges: each its title and story, then its visual */
-[data-world="orbit"] .chs.story { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; column-gap: calc(var(--u) * 24); row-gap: calc(var(--u) * 120); }
-[data-world="orbit"] .chs.story .ch { grid-column: 1 / -1; grid-row: auto; grid-template-rows: none; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: calc(var(--u) * 24); align-items: start; padding-top: 0; border-top: 0; }
-[data-world="orbit"] .chs.story .ch-head { grid-column: 1 / 7; }
-[data-world="orbit"] .chs.story .ch-title { max-width: 16ch; font-size: calc(var(--u) * 40); line-height: 1.12; letter-spacing: -.018em; text-wrap: balance; }
-[data-world="orbit"] .chs.story .ch-story { grid-column: 7 / 13; margin-top: calc(var(--u) * 28); }
-[data-world="orbit"] .chs.story .ch > :last-child { grid-column: 1 / -1; margin-top: calc(var(--u) * 64); }
 /* 01: the class, the picture in the middle nearest, the ones beside it further back */
 [data-world="orbit"] .cv-class { display: flex; justify-content: center; align-items: center; isolation: isolate; }
 [data-world="orbit"] .cv-class > * { position: relative; z-index: 1; flex: none; width: calc(var(--u) * 236); }
@@ -842,18 +782,20 @@
 [data-world="orbit"] .cv-class:focus-visible { outline: 2px solid var(--being); outline-offset: 8px; border-radius: calc(var(--u) * 20); }
 /* 02 and 03 share a row (25 Dec 2026, so a fourth challenge keeps the page as long as it was): the words over the phone, the
    two phones level at the foot whatever the words take */
-[data-world="orbit"] .chs.story .ch:is(:nth-child(2), :nth-child(3)) { grid-column: span 1; display: flex; flex-direction: column; align-items: stretch; height: 100%; }
-[data-world="orbit"] .chs.story .ch:is(:nth-child(2), :nth-child(3)) .ch-title { max-width: 22ch; }
-[data-world="orbit"] .chs.story .ch:is(:nth-child(2), :nth-child(3)) .ch-story { max-width: 44ch; margin-bottom: calc(var(--u) * 56); }
-[data-world="orbit"] .chs.story .ch:is(:nth-child(2), :nth-child(3)) > :last-child { margin-top: auto; }
-[data-world="orbit"] .cv-one { display: grid; place-items: center; }
-[data-world="orbit"] .cv-one .scr { width: calc(var(--u) * 304); }
+[data-world="orbit"] .why .q .src { margin-top: calc(var(--u) * 14); }
+[data-world="orbit"] .ch:first-child .ch-head { grid-column: 1 / 7; }
+[data-world="orbit"] .ch:first-child .ch-title { max-width: 16ch; }
+[data-world="orbit"] .ch:first-child .ch-story { grid-column: 7 / 13; grid-row: 1; margin-top: 0; }
+[data-world="orbit"] .ch:first-child .ev { grid-column: 1 / 13; grid-row: 2; margin-top: calc(var(--u) * 56); }
+/* 02 and 03: the words beside a panel holding the app (31 Dec 2026) */
+[data-world="orbit"] .cv-one { display: grid; place-items: center; padding: calc(var(--u) * 40); border-radius: calc(var(--u) * 20); background: var(--panel); }
+[data-world="orbit"] .cv-one .scr { width: calc(var(--u) * 280); }
+[data-world="orbit"] .cv-help { grid-template-columns: calc(var(--u) * 280) minmax(0, 1fr); column-gap: calc(var(--u) * 56); align-items: stretch; }
+[data-world="orbit"] .cv-help figure { display: flex; flex-direction: column; justify-content: space-between; width: 100%; height: 100%; margin: 0; }
+[data-world="orbit"] .cv-help ul { display: grid; gap: calc(var(--u) * 24); margin: auto 0; }
+[data-world="orbit"] .cv-help li img { display: block; width: 100%; height: auto; margin-top: calc(var(--u) * 8); border-radius: calc(var(--u) * 14); }
+[data-world="orbit"] .cv-help figcaption { margin-top: calc(var(--u) * 24); font-size: max(16px, calc(var(--u) * 17)); line-height: 1.4; color: var(--ink-2); }
 /* 04: one row on two screens, and Orbit as his lab has him move */
-[data-world="orbit"] .cv-kept { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 24); }
-[data-world="orbit"] .cv-lists { grid-column: span 2; }
-[data-world="orbit"] .cv-lists > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 24); }
-[data-world="orbit"] .cv-kept :is(img, video) { display: block; width: 100%; height: auto; aspect-ratio: 960 / 1056; object-fit: cover; border-radius: calc(var(--u) * 28); background: var(--panel); }
-[data-world="orbit"] .cv-kept figcaption { margin-top: calc(var(--u) * 18); font-size: max(16px, calc(var(--u) * 18)); line-height: 1.45; color: var(--ink-2); text-wrap: balance; }
 
 /* pieces of the app and its drawings, floating at their own depths (drift.tsx: --p is where the box is on the screen) */
 [data-world="orbit"] .drift { position: relative; pointer-events: none; }
@@ -874,10 +816,6 @@
 
 @container (max-width: 1099px) {
   [data-world="orbit"] :is(.why, .system, .journey) { padding: calc(var(--u) * 72) 0 calc(var(--u) * 24); }
-  [data-world="orbit"] :is(.why, .journey, .system) .title, [data-world="orbit"] :is(.why, .journey) .display, [data-world="orbit"] .sy-words { grid-column: 1 / -1; margin-left: 0; }
-  [data-world="orbit"] :is(.why, .journey, .system) .display { margin-top: calc(var(--u) * 20); font-size: calc(var(--u) * 24); line-height: 1.25; }
-  [data-world="orbit"] .why .pr-stats { margin-top: calc(var(--u) * 44); }
-  [data-world="orbit"] .why .pr-n { font-size: calc(var(--u) * 52); }
   [data-world="orbit"] .wy-apps { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 14); margin: calc(var(--u) * 44) calc(var(--u) * 16) 0; }
   [data-world="orbit"] .wy-app { padding: calc(var(--u) * 20); border-radius: calc(var(--u) * 22); }
   [data-world="orbit"] :is(.wy-in, .wy-app.official .wy-in) { grid-template-columns: 46% minmax(0, 1fr); column-gap: calc(var(--u) * 18); padding-top: calc(var(--u) * 20); }
@@ -907,27 +845,12 @@
   [data-world="orbit"] .sy-line { margin: calc(var(--u) * 56) calc(var(--u) * 16) 0; font-size: calc(var(--u) * 24); }
   [data-world="orbit"] .system .live { margin-top: calc(var(--u) * 24); }
   [data-world="orbit"] .system .live-frame { height: var(--lab-h, 720px); border-radius: calc(var(--u) * 28); }
-  [data-world="orbit"] .mb { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 14); margin: calc(var(--u) * 14) calc(var(--u) * 16) 0; }
-  [data-world="orbit"] .mb-c { padding: calc(var(--u) * 20); border-radius: calc(var(--u) * 22); }
-  [data-world="orbit"] .mb-c ul { padding-bottom: calc(var(--u) * 22); }
-  [data-world="orbit"] .mb-sizes ul { gap: calc(var(--u) * 10); }
-  [data-world="orbit"] .mb-sizes .label { letter-spacing: 0; margin-top: calc(var(--u) * 8); }
-  [data-world="orbit"] .chs.story { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--u) * 72); }
-  [data-world="orbit"] .chs.story .ch, [data-world="orbit"] .chs.story .ch:is(:nth-child(2), :nth-child(3)) { display: block; height: auto; }
-  [data-world="orbit"] .chs.story .ch-title, [data-world="orbit"] .chs.story .ch:is(:nth-child(2), :nth-child(3)) .ch-title { max-width: none; font-size: calc(var(--u) * 28); }
-  [data-world="orbit"] .chs.story .ch-story, [data-world="orbit"] .chs.story .ch:is(:nth-child(2), :nth-child(3)) .ch-story { max-width: none; margin-top: calc(var(--u) * 14); margin-bottom: 0; }
-  [data-world="orbit"] .chs.story .ch > :last-child, [data-world="orbit"] .chs.story .ch:is(:nth-child(2), :nth-child(3)) > :last-child { margin-top: calc(var(--u) * 32); }
   /* swiped: one screen at a time, the next one showing at the edge */
   [data-world="orbit"] .cv-class { justify-content: flex-start; align-items: stretch; gap: calc(var(--u) * 14); margin-inline: calc(var(--u) * -16); padding-inline: calc(var(--u) * 16); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: calc(var(--u) * 16); scrollbar-width: none; }
   [data-world="orbit"] .cv-class::-webkit-scrollbar { display: none; }
   [data-world="orbit"] .cv-class > :nth-child(n) { width: calc(var(--u) * 268); margin: 0; scroll-snap-align: start; }
   [data-world="orbit"] .cv-class > .pm .pm-glass::before { display: none; }
   [data-world="orbit"] .cv-one .scr { width: min(calc(var(--u) * 300), calc(82svh * .478)); }
-  [data-world="orbit"] .cv-kept { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 28); }
-  [data-world="orbit"] .cv-lists { grid-column: auto; }
-  [data-world="orbit"] .cv-lists > div { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 14); }
-  [data-world="orbit"] .cv-kept :is(img, video) { border-radius: calc(var(--u) * 22); }
-  [data-world="orbit"] .cv-kept figcaption { margin-top: calc(var(--u) * 12); }
   [data-world="orbit"] .drift { --k: .62; }
   [data-world="orbit"] .quiet-first { padding: calc(var(--u) * 72) 0 calc(var(--u) * 32); }
   [data-world="orbit"] .quiet-first .scr { width: min(calc(var(--u) * 270), calc(78svh * .478)); }
@@ -943,15 +866,13 @@
   [data-world="orbit"] :is(.sy, .sy-tokens, .mb, .nxt) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-world="orbit"] .sy-tokens { grid-column: 1 / -1; }
   [data-world="orbit"] .sy-blocks { height: 100%; }
-  [data-world="orbit"] .cv-lists > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-world="orbit"] .cv-glide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: calc(var(--u) * 14); }
   [data-world="orbit"] .sy-say { font-size: calc(var(--fs) * 1px); }
-  [data-world="orbit"] :is(.mb-c, .wy-app) h3 { font-size: 22px; }
-  [data-world="orbit"] :is(.mb-b, .wy-w, .hear p) { font-size: 17px; }
-  [data-world="orbit"] :is(.wy-tally .pr-dl, .jr-p, .jr-why, .jr-r, .ch-story, .nxt p) { font-size: 19px; }
+  [data-world="orbit"] .wy-app h3 { font-size: 22px; }
+  [data-world="orbit"] :is(.wy-w, .hear p) { font-size: 17px; }
+  [data-world="orbit"] :is(.wy-tally .pr-dl, .jr-p, .jr-why, .jr-r, .nxt p) { font-size: 19px; }
   [data-world="orbit"] .wy-app .rev q { font-size: 23px; }
   [data-world="orbit"] .why .pr-l { font-size: 18px; }
-  [data-world="orbit"] .cv-kept figcaption { font-size: 17px; }
   [data-world="orbit"] .nxt h3 { font-size: 22px; }
   [data-world="orbit"] :is(.why, .jr-side) .src { font-size: 13px; }
   [data-world="orbit"] .sy-cols span { font-size: 15px; }
@@ -959,4 +880,29 @@
   [data-world="orbit"] .wy-apps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-world="orbit"] .wy-app.official { grid-column: 1 / -1; }
   [data-world="orbit"] .wy-app.official .wy-in { grid-template-columns: 220px minmax(0, 1fr); column-gap: 32px; }
+}
+
+/* his line beside him, live (31 Dec 2026) */
+@container (min-width: 1100px) {
+  [data-world="orbit"] .sy-orbit { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: calc(var(--u) * 24); margin: calc(var(--u) * 80) calc(var(--u) * 72) 0; }
+  [data-world="orbit"] .sy-line { grid-column: 1 / 5; margin: 0; font-size: calc(var(--u) * 32); }
+  [data-world="orbit"] .system .live { grid-column: 5 / 13; margin: 0; }
+}
+/* the challenges on a phone (31 Dec 2026) */
+@container (max-width: 1099px) {
+  [data-world="orbit"] .ch:first-child .ch-title { max-width: none; }
+  [data-world="orbit"] .ch:first-child .ch-story { margin-top: calc(var(--u) * 16); }
+  [data-world="orbit"] .ch:first-child .ev { margin: calc(var(--u) * 32) calc(var(--u) * -16) 0; }
+  [data-world="orbit"] .cv-one { padding: calc(var(--u) * 24) calc(var(--u) * 20); border-radius: calc(var(--u) * 14); }
+  [data-world="orbit"] .cv-one .scr { width: calc(var(--u) * 230); }
+  [data-world="orbit"] .cv-help { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--u) * 36); }
+  [data-world="orbit"] .cv-help figure:first-child { align-items: center; }
+  /* the way in before the floating pieces, and sources a thumb can hit */
+  [data-world="orbit"] .outcome .g12 > div { display: flex; flex-direction: column; }
+  [data-world="orbit"] .outcome .drift-home { order: 9; }
+  [data-world="orbit"] .src a { display: inline-block; padding-block: 14px; margin-block: -14px; }
+}
+/* a phone shows one ground of the components, without the type sizes (31 Dec 2026) */
+@container (max-width: 639px) {
+  [data-world="orbit"] :is(.sy-light, .sy-typec) { display: none; }
 }

@@ -1,0 +1,70 @@
+/* The next study peeking in at the foot of each study, in its own world. All six here, whichever study they follow, so the order
+   of the projects (lib/projects.ts) can change without one losing its design (2026-12-30). */
+/* Orbit, in its night */
+.cs nav.next .or { position: absolute; inset: 0; background: #1e0d06; color: #f3ece8; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
+.cs nav.next .or-text { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 72); width: calc(var(--u) * 520); }
+.cs nav.next .or-next { display: flex; align-items: center; gap: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #cdbfb8; }
+.cs nav.next .or-next i { display: block; width: calc(var(--u) * 80); height: calc(var(--u) * 1); background: #5a3b28; }
+.cs nav.next .or-title { margin-top: calc(var(--u) * 150); font-size: calc(var(--u) * 72); line-height: .95; letter-spacing: -.025em; }
+.cs nav.next .or-line { margin-top: calc(var(--u) * 18); max-width: 30ch; font-size: max(15px, calc(var(--u) * 20)); line-height: 1.4; color: #cdbfb8; }
+.cs nav.next .or-frame { position: absolute; left: calc(var(--u) * 640); top: calc(var(--u) * 72); width: calc(var(--u) * 728); height: calc(var(--u) * 560); border-radius: calc(var(--u) * 20); overflow: hidden; background: #2c180d; }
+.cs nav.next .or-frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+/* Cyvore */
+.cs nav.next .cy { position: absolute; inset: 0; background: #eef2f8; color: #0d1838; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
+.cs nav.next .cy-text { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 72); width: calc(var(--u) * 520); }
+.cs nav.next .cy-next { display: flex; align-items: center; gap: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #46506f; }
+.cs nav.next .cy-next i { display: block; width: calc(var(--u) * 80); height: calc(var(--u) * 1); background: #b4c0d6; }
+.cs nav.next .cy-title { font-size: calc(var(--u) * 72); line-height: .95; letter-spacing: -.025em; color: #0d1838; margin-top: calc(var(--u) * 150); }
+.cs nav.next .cy-line { font-size: max(15px, calc(var(--u) * 20)); line-height: 1.4; color: #46506f; margin-top: calc(var(--u) * 18); max-width: 30ch; }
+.cs nav.next .cy-frame { position: absolute; left: calc(var(--u) * 640); top: calc(var(--u) * 72); width: calc(var(--u) * 728); height: calc(var(--u) * 560); border-radius: calc(var(--u) * 20); overflow: hidden; background: #dfe5ef; }
+.cs nav.next .cy-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
+/* Eventread */
+.cs nav.next .er { position: absolute; inset: 0; background: #eae7e0; /* a step darker than its own page, so its edge shows on this one */ color: #1a1a2e; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
+.cs nav.next .er-text { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 72); width: calc(var(--u) * 520); }
+.cs nav.next .er-next { display: flex; align-items: center; gap: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #5c5c70; }
+.cs nav.next .er-next i { display: block; width: calc(var(--u) * 80); height: calc(var(--u) * 1); background: #d6d3cb; }
+.cs nav.next .er-title { font-size: calc(var(--u) * 72); line-height: .95; letter-spacing: -.025em; color: rgba(26,26,46,.55); margin-top: calc(var(--u) * 150); }
+.cs nav.next .er-line { font-size: max(15px, calc(var(--u) * 19)); line-height: 1.5; color: #4a4a5c; margin-top: calc(var(--u) * 40); max-width: 32ch; }
+.cs nav.next .er-frame { position: absolute; left: calc(var(--u) * 640); top: calc(var(--u) * 72); width: calc(var(--u) * 728); height: calc(var(--u) * 560); border-radius: calc(var(--u) * 20); overflow: hidden; background: #f2f1ec; box-shadow: 0 0 0 calc(var(--u) * 1) #e6e4de; }
+.cs nav.next .er-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; display: block; }
+/* Nordic Logic */
+.cs nav.next .nl { position: absolute; inset: 0; background: #f9f9f8; color: #0c1116; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
+.cs nav.next .nl-text { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 72); width: calc(var(--u) * 520); }
+.cs nav.next .nl-next { display: flex; align-items: center; gap: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #5a6672; }
+.cs nav.next .nl-next i { display: block; width: calc(var(--u) * 80); height: calc(var(--u) * 1); background: #d4d0c9; }
+.cs nav.next .nl-title { font-size: calc(var(--u) * 72); line-height: .95; letter-spacing: -.025em; color: rgba(12,17,22,.55); margin-top: calc(var(--u) * 150); }
+.cs nav.next .nl-line { font-size: max(15px, calc(var(--u) * 20)); line-height: 1.4; color: #363b40; margin-top: calc(var(--u) * 18); max-width: 30ch; }
+.cs nav.next .nl-frame { position: absolute; left: calc(var(--u) * 640); top: calc(var(--u) * 72); width: calc(var(--u) * 728); height: calc(var(--u) * 560); border-radius: calc(var(--u) * 20); overflow: hidden; background: #efedeb; box-shadow: 0 0 0 calc(var(--u) * 1) #e4e1dc; }
+.cs nav.next .nl-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
+/* Pulse */
+.cs nav.next .pu { position: absolute; inset: 0; background: #06122a; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; }
+.cs nav.next .pu::before { content: ""; position: absolute; right: calc(var(--u) * -120); top: calc(var(--u) * -240); width: calc(var(--u) * 900); height: calc(var(--u) * 900); border-radius: 50%; background: radial-gradient(closest-side, rgba(37,140,235,.32), rgba(37,140,235,0)); }
+.cs nav.next .pu-text { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 72); width: calc(var(--u) * 560); }
+.cs nav.next .pu-next { display: flex; align-items: center; gap: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.62); }
+.cs nav.next .pu-next i { display: block; width: calc(var(--u) * 80); height: 1px; background: rgba(255,255,255,.35); }
+.cs nav.next .pu-title { font-size: calc(var(--u) * 72); line-height: .95; letter-spacing: -.025em; color: rgba(255,255,255,.55); margin-top: calc(var(--u) * 150); }
+.cs nav.next .pu-line { font-size: max(15px, calc(var(--u) * 19)); line-height: 1.5; color: rgba(255,255,255,.62); margin-top: calc(var(--u) * 40); max-width: 34ch; }
+.cs nav.next .pu-phone { position: absolute; left: calc(var(--u) * 860); top: calc(var(--u) * 64); width: calc(var(--u) * 290); border-radius: calc(var(--u) * 40); overflow: hidden; box-shadow: 0 0 0 calc(var(--u) * 8) #0b1222, 0 0 0 calc(var(--u) * 9) rgba(255,255,255,.12); }
+.cs nav.next .pu-phone img { display: block; width: 100%; height: auto; }
+/* Marni Came */
+.cs nav.next .mc { position: absolute; inset: 0; background: #0a0908; border-radius: calc(var(--u) * 32) calc(var(--u) * 32) 0 0; overflow: hidden; box-shadow: inset 0 0 0 calc(var(--u) * 1) rgba(238,234,226,.12); }
+.cs nav.next .mc-text { position: absolute; left: calc(var(--u) * 72); top: calc(var(--u) * 72); width: calc(var(--u) * 520); }
+.cs nav.next .mc-next { display: flex; align-items: center; gap: calc(var(--u) * 14); font: 400 max(11px, calc(var(--u) * 13))/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(238,234,226,.62); }
+.cs nav.next .mc-next i { display: block; width: calc(var(--u) * 80); height: calc(var(--u) * 1); background: rgba(238,234,226,.35); }
+.cs nav.next .mc-title { font-size: calc(var(--u) * 72); line-height: .95; letter-spacing: -.025em; color: rgba(238,234,226,.6); margin-top: calc(var(--u) * 150); }
+.cs nav.next .mc-line { font-size: max(15px, calc(var(--u) * 19)); line-height: 1.5; color: rgba(238,234,226,.66); margin-top: calc(var(--u) * 40); max-width: 32ch; }
+.cs nav.next .mc-frame { position: absolute; left: calc(var(--u) * 640); top: calc(var(--u) * 72); width: calc(var(--u) * 728); height: calc(var(--u) * 560); border-radius: calc(var(--u) * 20); overflow: hidden; background: #0a0908; }
+.cs nav.next .mc-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* a step darker than its own page, so its edge shows on Eventread's, which is as light */
+[data-world="eventread"] nav.next .nl { background: #e9e8e4; }
+
+@container (max-width: 1099px) {
+  .cs nav.next :is(.or, .cy, .er, .nl, .pu, .mc) { position: relative; inset: auto; display: block; padding: calc(var(--u) * 40) calc(var(--u) * 16) calc(var(--u) * 24); margin-top: calc(var(--u) * 24); }
+  .cs nav.next :is(.or-text, .cy-text, .er-text, .nl-text, .pu-text, .mc-text) { position: static; width: auto; }
+  .cs nav.next :is(.or-title, .cy-title, .er-title, .nl-title, .pu-title, .mc-title) { font-size: calc(var(--u) * 48); margin-top: calc(var(--u) * 24); }
+  .cs nav.next :is(.or-line, .cy-line, .er-line, .nl-line, .pu-line, .mc-line) { margin-top: calc(var(--u) * 16); }
+  .cs nav.next :is(.or-frame, .cy-frame, .er-frame, .nl-frame, .mc-frame) { position: relative; left: auto; top: auto; width: 100%; height: calc(var(--u) * 240); margin-top: calc(var(--u) * 28); }
+  .cs nav.next :is(.or-frame, .cy-frame) { height: auto; aspect-ratio: 728 / 560; } /* whole */
+  .cs nav.next .pu-phone { position: relative; left: auto; top: auto; width: calc(var(--u) * 200); margin: calc(var(--u) * 28) auto 0; }
+}

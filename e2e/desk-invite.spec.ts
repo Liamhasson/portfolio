@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { PACE, scrollAt } from "../src/three/sand/story-timeline";
 
 // The desk invites you on (desk-invite.ts; Liam, 2026-10-18): stopped on the desk, the lid lifts and the camera leans
 // after 1.5 s, "Keep scrolling" shows after 3 s, and a scroll lets both go with no jump in the camera.
@@ -18,11 +19,11 @@ test("stopped on the desk: the tease after 1.5 s, the text after 3 s; a scroll l
   await page.waitForTimeout(1000);
 
   // onto the desk, the middle of its window
-  await page.evaluate(() => {
-    const [a, b] = (window as unknown as { __deskInvite: Invite }).__deskInvite.window;
+  const [a, b] = await page.evaluate(() => (window as unknown as { __deskInvite: Invite }).__deskInvite.window);
+  await page.evaluate((share) => {
     const end = document.getElementById("projects")!.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo(0, (((a + b) / 2) / 5.1) * end);   // (STORY_SCREENS + SCREEN_HOLD screens to the index's anchor)
-  });
+    window.scrollTo(0, share * end);
+  }, scrollAt((a + b) / 2, 1));
   const stopped = Date.now();
   const cue = page.locator("[data-keep-cue]");
 
@@ -46,7 +47,8 @@ test("stopped on the desk: the tease after 1.5 s, the text after 3 s; a scroll l
   expect(before.lid).toBeGreaterThan(0);
   expect(before.lean).toBeGreaterThan(0);
 
-  // a small scroll on (60 px, less than the lean): every frame recorded
+  // a small scroll on (less than the lean): every frame recorded. (The distances are the story's, not the page's: how far a
+  // pixel goes follows its pace, and too long a scroll would take the camera on into the screen it is measured to.)
   type Frame = { tease: number; lid: number; lean: number; camera: number[]; toScreen: number; y: number };
   const record = (n: number) => page.evaluate((n) => {
     const w = window as unknown as { __deskInvite: Invite; __frames: Frame[] };
@@ -69,7 +71,7 @@ test("stopped on the desk: the tease after 1.5 s, the text after 3 s; a scroll l
   // (the pointer on bare wood, bottom left: over a note or the drive, the hover would ease the lean back by design)
   await page.mouse.move(60, 860);
   await record(70);   // (~1.2 s: under the 1.5 s after which the tease would return)
-  await page.mouse.wheel(0, 60);
+  await page.mouse.wheel(0, 60 / PACE.on);
   await expect(cue).toHaveCSS("opacity", "0", { timeout: 2000 });
   const small = await recorded(70);
   expect(small.at(-1)!.y).toBeGreaterThan(small[0].y);              // it did scroll
@@ -84,7 +86,7 @@ test("stopped on the desk: the tease after 1.5 s, the text after 3 s; a scroll l
 
   // a longer scroll on: the lean is used up, the lid shut, both back to 0, never a step back
   await record(120);
-  await page.mouse.wheel(0, 300);
+  await page.mouse.wheel(0, 300 / PACE.on);
   const long = await recorded(120);
   neverBack(long);
   const after = await invite(page);

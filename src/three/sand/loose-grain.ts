@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { PARALLAX_GLSL } from "./parallax";
+import { AIM_GLSL } from "./aim";
+import { FRAME_GLSL } from "./frame";
 
 /**
  * Loose grains (the floating grains, the rising sand) drawn and lit as the sand's own: one vertex shader (light through
@@ -65,6 +67,7 @@ out float vPx;
 out float vEdgePx;
 out float vBlur;
 out float vBig;
+out vec4 vWay;
 `;
 const LOOSE_FUNCS = /* glsl */ `
 vec3 ramp(float h) {
@@ -115,7 +118,7 @@ const LOOSE_BODY = /* glsl */ `
   // where no light reaches it, it isn't there
   float lit = smoothstep(0.015, 0.12, dot((E[0] + E[1] + E[2] + Ec) * uExposure, vec3(0.2126, 0.7152, 0.0722)));
   float size = iSizeHue.x * lit;
-  vec4 mv = viewMatrix * vec4(iPos, 1.0);
+  vec4 mv = viewMatrix * vec4(iPos + aimMove(iPos, uChaosC + uChaosShift, fract(iSeed * 9.17)) * (1.0 - t), 1.0);
   gl_Position = projectionMatrix * mv;
   // the cursor's drift, as it moves the sand's front grains (one system: the same field, the same strength)
   vec2 suv = gl_Position.xy / gl_Position.w * 0.5 + 0.5;
@@ -123,6 +126,8 @@ const LOOSE_BODY = /* glsl */ `
   gl_Position.xy += pvel * uPaintScale / (uViewport * 0.5) * gl_Position.w;
   // the lean toward the cursor by depth, as the sand's (parallax.ts), fading as the sand compacts
   gl_Position.xy += uParallax.xy * mix(uParallax.z, 1.0, parallaxFront(iPos)) * (1.0 - smoothstep(0.0, 1.0, uCompact)) * gl_Position.w;
+  gl_Position.xy += uFrameK.yz * (1.0 - t) * gl_Position.w;
+  size *= mix(1.0, frameKeep(gl_Position.xy / gl_Position.w, fract(iSeed * 5.31)), uFrameK.x * (1.0 - t));
   // the cursor only moves them, never stretches them (Liam, 2026-10-10, the sand's own fix 01138e3: its streak smudged)
   vec2 blur = vec2(0.0);
   // the grain: a randomly squashed, randomly turned pebble, as the sand's
@@ -155,6 +160,7 @@ const LOOSE_BODY = /* glsl */ `
   vEdgePx = uEdge.x;
   vBlur = 0.0;
   vBig = 0.0;
+  vWay = vec4(0.0);
   vAlbedo = ramp(iSizeHue.y);
   vL0 = normalize((viewMatrix * vec4(uLightPos[0], 1.0)).xyz - mv.xyz); vE0 = E[0];
   vL1 = normalize((viewMatrix * vec4(uLightPos[1], 1.0)).xyz - mv.xyz); vE1 = E[1];
@@ -168,7 +174,8 @@ const LOOSE_BODY = /* glsl */ `
 `;
 
 export function looseGrainVertex(decl: string, locals: string): string {
-  return `precision highp float;\n${decl}\n${LOOSE_UNIFORMS}\n${PARALLAX_GLSL}\n${LOOSE_FUNCS}\nvoid main() {\n${locals}\n${LOOSE_BODY}\n}\n`;
+  return `precision highp float;\n${decl}\n${LOOSE_UNIFORMS}\n${PARALLAX_GLSL}\n${FRAME_GLSL}
+${AIM_GLSL}\n${LOOSE_FUNCS}\nvoid main() {\n${locals}\n${LOOSE_BODY}\n}\n`;
 }
 
 /** The sand's own uniforms, shared (its palette, lights, material, cursor, drift field, grain look, shadows). */
@@ -185,7 +192,7 @@ export function looseGrainUniforms(sand: THREE.ShaderMaterial): Record<string, T
     uGround: su.uGround, uPaint: su.uPaint, uPaintScale: su.uPaintScale, uViewport: su.uViewport, uBufH: su.uBufH,
     // the sand's shadows: its own uniforms, shared (its volumes swap as it compacts)
     uLo: su.uLo, uSize: su.uSize, uVolA: su.uVolA, uVolB: su.uVolB, uVolMix: su.uVolMix, uSigmaMax: su.uSigmaMax,
-    uShadowK: su.uShadowK, uCompact: su.uCompact, uChaosC: su.uChaosC, uChaosShift: su.uChaosShift, uParallax: su.uParallax, uParallaxC: su.uParallaxC, uChaosRot: su.uChaosRot, uBallC: su.uBallC,
+    uShadowK: su.uShadowK, uCompact: su.uCompact, uChaosC: su.uChaosC, uChaosShift: su.uChaosShift, uParallax: su.uParallax, uParallaxC: su.uParallaxC, uFrame: su.uFrame, uFrameK: su.uFrameK, uAimA: su.uAimA, uAimB: su.uAimB, uAimAxis: su.uAimAxis, uAimR: su.uAimR, uChaosRot: su.uChaosRot, uBallC: su.uBallC,
     uBallVolC: su.uBallVolC, uBallVolS: su.uBallVolS, uBallRot: su.uBallRot, uGrainShadow: { value: 1 },
     uShadeBall: { value: new THREE.Vector4() }, uShadeLamp: { value: new THREE.Vector4() }, uShadeK: { value: 0 },
   };

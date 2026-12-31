@@ -1431,7 +1431,7 @@ test.describe("Safari (WebKit) @webkit", () => {
       }
       for (const g of mid) expect(g.bent, `"${g.ch}" mid-screen`).toBe(false);
       // the original stays, its text whole and readable; the copy is hidden from assistive tech and takes no pointer
-      await expect(page.locator("[data-pendant='quote1'] blockquote")).toContainText("We weren't looking for a designer.");
+      await expect(page.locator("[data-pendant='quote1'] blockquote")).toContainText("We weren’t looking for a designer.");
       await expect(page.locator("[data-pendant='quote1'] blockquote .ab-bend")).toHaveAttribute("aria-hidden", "true");
       expect(await page.locator("[data-pendant='quote1'] blockquote .ab-bend").evaluate((c) => getComputedStyle(c).pointerEvents)).toBe("none");
       // back up, out of the testimonials: everything put back

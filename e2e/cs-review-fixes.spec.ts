@@ -14,9 +14,9 @@ test("Pulse's coded screens keep the app's own type (30px/700 titles, 15px body)
 });
 
 for (const [slug, fonts] of [["eventread", 2], ["cyvore", 2], ["pulse", 4]] as const) {
-  test(`/${slug} preloads only its own fonts (${fonts})`, async ({ page }) => {
-    await page.goto(`/${slug}`);
-    expect(await page.locator('link[rel="preload"][as="font"]').count()).toBe(fonts);
+  test(`/${slug} preloads only its own fonts (${fonts})`, async ({ request }) => {
+    const html = await (await request.get(`/${slug}`)).text();   // (what the page itself asks for: the home link's prefetch adds the home's fonts seconds later)
+    expect(html.match(/<link rel="preload"[^>]*as="font"/g)).toHaveLength(fonts);
   });
 }
 
@@ -67,7 +67,7 @@ test("the focus trap works where checkVisibility doesn't exist (Safari < 17.4)",
 });
 
 /* Liam, 2026-10-11: "two videos have changed into still images". The board's recordings play when on screen. */
-for (const [slug, sel] of [["eventread", ".w-step"], ["pulse", ".f.how"]] as const) {
+for (const [slug, sel] of [["eventread", '.flow-panel[data-state="on"]'], ["pulse", ".f.how"]] as const) {
   test(`/${slug}: videos play once on screen, even after a jump straight to them`, async ({ page }) => {
     await page.goto(`/${slug}`, { waitUntil: "networkidle" });
     await page.evaluate((s) => document.querySelector(s)!.scrollIntoView(), sel);
@@ -75,9 +75,20 @@ for (const [slug, sel] of [["eventread", ".w-step"], ["pulse", ".f.how"]] as con
   });
 }
 
-test("the heroes' videos play at load", async ({ page }) => {
-  for (const slug of ["cyvore", "pulse"]) {
-    await page.goto(`/${slug}`, { waitUntil: "networkidle" });
-    await expect.poll(() => page.evaluate(() => { const v = document.querySelector("header video") as HTMLVideoElement; return !v.paused && v.currentTime > 0; }), { timeout: 8000 }).toBe(true);
-  }
+test("Pulse's hero video plays at load; Cyvore's hero is its picture, there at once", async ({ page }) => {
+  await page.goto("/pulse", { waitUntil: "networkidle" });
+  await expect.poll(() => page.evaluate(() => { const v = document.querySelector("header video") as HTMLVideoElement; return !v.paused && v.currentTime > 0; }), { timeout: 8000 }).toBe(true);
+  await page.goto("/cyvore", { waitUntil: "load" });
+  expect(await page.locator("header .in-use img").evaluate((i) => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+});
+
+test("Pulse's ending opens the prototype too, and closing it gives the focus back", async ({ page }) => {
+  await page.goto("/pulse", { waitUntil: "load" });
+  await page.waitForFunction(() => (window as unknown as { __pulseProto?: unknown }).__pulseProto);
+  const again = page.getByRole("region", { name: "Outcome" }).getByRole("button", { name: "Tap through it yourself" });
+  await again.click();
+  await expect(page.getByRole("dialog", { name: "Pulse onboarding prototype" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Pulse onboarding prototype" })).toBeHidden();
+  await expect(again).toBeFocused();
 });

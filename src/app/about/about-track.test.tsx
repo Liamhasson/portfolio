@@ -26,7 +26,7 @@ test("the whole approved text, in reading order, under an About heading", () => 
 
 test("the bands lead to the playground", () => {
   render(<AboutTrack />);
-  expect(screen.getByRole("link", { name: "eight years managing two rock bands" })).toHaveAttribute("href", "/playground");
+  expect(screen.getByRole("link", { name: "my two rock bands," })).toHaveAttribute("href", "/playground");
 });
 
 test("two colours: the highlights are the near-white spans", () => {
@@ -47,7 +47,7 @@ test("What I do: three verbs, twelve skills, each proof linking to its case stud
   expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Find the problem.", "Check I’m right.", "Build it."]);
   expect(screen.getAllByRole("listitem")).toHaveLength(12);
   expect(screen.getByRole("link", { name: /Cyvore’s website, and this one/ })).toHaveAttribute("href", "/cyvore");
-  expect(screen.getByText(/finding a section, 35s → 8s/).closest("a")).toBeNull(); // (told in the older study, gone)
+  expect(screen.queryByRole("link", { name: /finding a section, 35s → 8s/ })).toBeNull(); // (no study tells its first site any more)
   expect(screen.queryByRole("link", { name: /modelled and lit in Blender/ })).toBeNull();
 });
 
@@ -92,22 +92,22 @@ test("stacked (phones, reduced motion): each slide rises in as it comes into vie
   expect(slides[0]).toHaveAttribute("data-in");
 });
 
-test("the track's first line slides in on arrival, and the ground carries the site's film grain (spec §2, §3.3; final review I6)", async () => {
+test("the track’s first line slides in on arrival, and the ground carries the site’s film grain (spec §2, §3.3; final review I6)", async () => {
   const css = (await import("node:fs")).readFileSync(`${process.cwd()}/src/app/about/about.css`, "utf8");
   expect(css).toMatch(/\.ab\[data-mode="track"\] \.ab-slide:first-child \{[^}]*animation: ab-in/);
   expect(css).toMatch(/@keyframes ab-in/);
   expect(css).toMatch(/url\("?\/lab\/grain\.png"?\)/);
 });
 
-test("End to end follows \"That's still how I work…\", before the quotes (Liam, 2026-10-12)", () => {
+test("End to end follows \"That’s still how I work…\", before the quotes (Liam, 2026-10-12)", () => {
   render(<AboutTrack />);
   const text = document.body.textContent!;
-  const how = text.indexOf("That’s still how I work."), end = text.indexOf("End to end"), quote = text.indexOf("We weren't looking");
+  const how = text.indexOf("That’s still how I work."), end = text.indexOf("End to end"), quote = text.indexOf("We weren’t looking");
   expect(how).toBeLessThan(end);
   expect(end).toBeLessThan(quote);
 });
 
-test("End to end is plain text, not a link: it didn't read as clickable, so a click by accident took people away (Liam, 2026-10-12)", () => {
+test("End to end is plain text, not a link: it didn’t read as clickable, so a click by accident took people away (Liam, 2026-10-12)", () => {
   render(<AboutTrack />);
   expect(screen.getByText("End to end").closest("a")).toBeNull();
 });
@@ -121,7 +121,7 @@ test("View resume holds still in the middle for the whole of About, outside the 
   expect(cv[0].className).toContain("ab-resume");
 });
 
-test("a line's two colours stay one run of text: its spans are wrapped together, so a stacked (flex) slide can't split them (Liam's phone, 2026-10-12)", () => {
+test("a line’s two colours stay one run of text: its spans are wrapped together, so a stacked (flex) slide can’t split them (Liam’s phone, 2026-10-12)", () => {
   const { container } = render(<AboutTrack />);
   for (const slide of container.querySelectorAll(".ab-slide.ab-big")) expect(slide.children).toHaveLength(1);
 });

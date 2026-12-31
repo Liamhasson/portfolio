@@ -1,16 +1,18 @@
 import { MC_ASSETS } from "@/lib/marni-came/assets";
 
-/** Board CS 09: the crowd's proof sits beside the challenges, with the Lido fan photo. */
-export function MarniCameChallengeExtras() {
-  return null;
-}
+const PICTURES = [
+  { src: MC_ASSETS.fanPhoto, alt: "A fan headbanging at the Lido show", credit: "Photo: BIMM Institute Berlin" },
+  { src: MC_ASSETS.dopamineCameras, alt: "Nine camera angles from the Dopamine live video: on the microphone, the drums, the guitar and the bass, behind the stage, and in the crowd’s hands" },
+];
 
-export function MarniCameCrowd() {
+/** Each challenge beside the people it was handed to: a fan at Lido, then the show through nine of its thirteen cameras. */
+export function MarniCameChallengeExtras({ index }: { index: number }) {
+  const p = PICTURES[index];
   return (
-    <figure className="mc-ph mc-crowd">
+    <figure className="ev mc-photo">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={MC_ASSETS.fanPhoto} alt="A fan headbanging at the Lido show" loading="lazy" />
-      <figcaption className="label">Lido · photo BIMM Institute Berlin</figcaption>
+      <img src={p.src} alt={p.alt} loading="lazy" />
+      {p.credit && <figcaption className="mc-cap">{p.credit}</figcaption>}
     </figure>
   );
 }

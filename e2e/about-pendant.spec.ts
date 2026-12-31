@@ -633,7 +633,7 @@ test.describe("the motion pass: brightness and layers", () => {
     await page.goto("/about?pendant-debug");
     await ready(page, 30_000);
     await page.mouse.move(1430, 890);
-    // the tumble: behind "eight years managing two rock bands", its box well over the words
+    // the tumble: behind "my two rock bands", its box well over the words
     const y = await page.evaluate(() => window.__pendant!.keys.find((k) => k.id === "tumble")!.y);
     await page.evaluate((y) => window.scrollTo(0, y), y);
     await page.waitForTimeout(2500);

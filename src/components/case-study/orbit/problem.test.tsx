@@ -6,9 +6,9 @@ import { AV1_LEVEL, ORBIT_PROBLEM_CLIPS, ORBIT_PROBLEM_CUES } from "@/content/ca
 import { OrbitProblem, PROBLEM_APPS } from "./problem";
 
 /* Competitor analysis, reframed 11 Dec 2026 (Liam: compare Orbit with the apps people actually use for these tests).
-   The research is products/orbit/work/researcher/competitors-reframe-2026-12-11.md. Knowunity is Liam's own recording of
+   The research is products/orbit/work/researcher/competitors-reframe-2026-12-11.md. Knowunity is Liam’s own recording of
    5 Dec 2026, each line exactly what its moment shows (checked frame by frame: "You get 1 free whiteboard question every
-   5 days"; the board drawn with no question for the learner; "Test about this" typed, then "You've used your free
+   5 days"; the board drawn with no question for the learner; "Test about this" typed, then "You’ve used your free
    whiteboard questions"). Every review is word for word. */
 const APPS = [
   { name: "Knowunity", why: "An AI study app with SAT mocks.",
@@ -19,7 +19,7 @@ const APPS = [
 ] as const;
 const OFFICIAL = {
   why: "The one GOV.UK points to.",
-  line: "20 of its latest 50 reviews say the real test didn't match.",
+  line: "20 of its latest 50 reviews say the real test didn’t match.",
   quote: "5 out of the +400 multiple choice questions are in the real test.",
   who: "MsolHK · 8 Sep 2026 · Official Life in the UK Test, App Store",
   shot: "/case-studies/orbit/problem/official-store.webp",
@@ -65,13 +65,13 @@ describe("Orbit Problem", () => {
     expect(title.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  test("three columns in order: the official app, question-bank apps, Knowunity; each says in one line why it's here", () => {
+  test("three columns in order: the official app, question-bank apps, Knowunity; each says in one line why it’s here", () => {
     const cols = [...renderBlock().querySelectorAll(".pr-row > .pr-col")];
     expect(cols.map((c) => c.querySelector("h3")?.textContent)).toEqual(["The official app", "Question-bank apps", "Knowunity"]);
     expect(cols.map((c) => c.querySelector("h3 + .pr-why")?.textContent)).toEqual([OFFICIAL.why, BANK.why, APPS[0].why]);
   });
 
-  test("the official app: its own store image (no recording, Liam won't buy it), whole, with alt text; the file exists", () => {
+  test("the official app: its own store image (no recording, Liam won’t buy it), whole, with alt text; the file exists", () => {
     const col = renderBlock().querySelector(".pr-row > .pr-col.official") as HTMLElement;
     const img = col.querySelector(".pr-app > img.pr-shot") as HTMLImageElement;
     expect(img.getAttribute("src")).toBe(OFFICIAL.shot);
@@ -109,7 +109,7 @@ describe("Orbit Problem", () => {
       expect(link.getAttribute("href")).toBe(a.href);
       expect(link.getAttribute("target")).toBe("_blank");
       expect(link.getAttribute("rel")).toBe("noopener noreferrer");
-      expect(link.textContent).toBe(`${a.source}: the app's store page, opens in a new tab`);
+      expect(link.textContent).toBe(`${a.source}: the app’s store page, opens in a new tab`);
     });
   });
 
@@ -153,7 +153,7 @@ describe("Orbit Problem", () => {
     expect(col.querySelector("video")).toBeNull();
   });
 
-  test("each app's recording is in the page's phone mockup, whole (the phone's full screen), with its store review", () => {
+  test("each app’s recording is in the page’s phone mockup, whole (the phone’s full screen), with its store review", () => {
     const cols = [...renderBlock().querySelectorAll(".pr-row > .pr-col.app")];
     cols.forEach((col, i) => {
       const pm = col.querySelector(".pr-app > .pm") as HTMLElement;

@@ -40,9 +40,7 @@ for (const slug of STUDIES) {
   test(`/${slug} shared blocks follow the board`, async ({ page }) => {
     await page.goto(`/${slug}`);
     const challenges = page.getByRole("region", { name: slug === "cyvore" ? "Challenge" : "Challenges" });
-    // (Orbit and Cyvore tell each challenge as one short story, without the three labels)
-    if (slug === "orbit" || slug === "cyvore") await expect(challenges.locator(".ch-story").first()).toBeVisible();
-    else for (const label of ["What happened", "What I did", "What it changed"]) await expect(challenges.getByText(label).first()).toBeVisible();
+    await expect(challenges.locator(".ch-story").first()).toBeVisible();   // each challenge is one short story, without labels
     const next = page.getByRole("navigation", { name: "Next case study" });
     await expect(next.locator("img")).toHaveCount(1); // the next study peeks in
     await expectNoSeriousA11y(page);
@@ -89,6 +87,6 @@ for (const slug of STUDIES) {
 test("Cyvore's quote carries its outcome, in quotation marks", async ({ page }) => {
   await page.goto("/cyvore");
   const outcome = page.getByRole("region", { name: "Outcome" });
-  await expect(outcome.locator("blockquote")).toContainText("“Looks good, everyone's happy");
+  await expect(outcome.locator("blockquote")).toContainText("“Looks good, everyone’s happy");
   await expect(outcome.getByText("Business development manager", { exact: true })).toBeVisible();
 });

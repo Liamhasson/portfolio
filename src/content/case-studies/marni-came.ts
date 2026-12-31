@@ -22,20 +22,19 @@ export const marniCame: CaseStudy = {
   challenges: [
     {
       kind: "user",
-      title: "Choosing the first single",
-      happened: "Three finished songs, money for one music video.",
-      did: "Posted a snippet of each and let our followers choose.",
-      changed: "The debut single was theirs: 176 likes and 37 comments, the band's most-engaged post at the time.",
+      title: "We had three finished songs, and money for one music video.",
+      story: "So I posted a snippet of each and let our followers choose. It drew 176 likes and 37 comments, the band’s most-engaged post at the time.",
+      lesson: "The debut single was theirs.",
     },
     {
       kind: "design",
-      title: "Filming a show with no crew",
-      happened: "We wanted a live video and had no camera team.",
-      did: "Brought thirteen cameras to the show and handed a couple to friends in the crowd, then edited it.",
-      changed: "The Dopamine live video, filmed partly by the audience.",
+      title: "We wanted a live video, and had no camera team.",
+      story: "So we brought thirteen cameras to the show and handed a couple to friends in the crowd. Then I edited it.",
+      lesson: "The Dopamine live video is filmed partly by its audience.",
     },
   ],
   outcome: {
+    title: "Impact",   // the one study with numbers to report
     lines: [
       "Account reach up 74.5% to 4,913 in the three months after the vote post.",
       "386 accounts engaged; 1,043 followers.",
@@ -45,8 +44,8 @@ export const marniCame: CaseStudy = {
   },
   // the Lido solo at its peak: the next-project peek and the share image (Liam, 2026-10-22)
   peek: { src: `${R}/peek-lido.jpg`, alt: "Liam with his arm up in the spotlight during the guitar solo at Lido, in black and white, film burn from the top left", width: 1440, height: 810 },
-  // Brand-book middle (spec §3): about 13.7 screens at 1440×900, plus the Strategy section (~1.7); Liam let the page grow
-  // past the old 14.5 cap (2026-10-21).
+  // Brand-book middle (spec §3): 14.8 screens at 1440×900 since its type follows the other studies (31 Dec 2026); Liam let
+  // the page grow past the old 14.5 cap (2026-10-21).
   screenCap: 16.5,
-  budget: { ...STANDARD_BUDGET, signature: 2, supporting: 8.8, challenges: 1.2, outcome: 0.5 },
+  budget: { ...STANDARD_BUDGET, signature: 1, supporting: 8.4, challenges: 1.7, outcome: 1.1 },
 };

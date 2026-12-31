@@ -13,7 +13,18 @@ import { BakedDesk, releaseDesk, type DeskDownload } from "@/three/sand/baked-de
 import { revealAt } from "@/three/sand/screen-reveal";
 import { DriftGrains } from "@/three/sand/drift-grains";
 import { vortexOnBall } from "@/three/sand/hero-layout";
-import { stepParallax } from "@/three/sand/parallax";
+import { parallaxWeight, stepParallax } from "@/three/sand/parallax";
+import { DrawingLines } from "@/three/sand/drawing-lines";
+import { TunnelSand } from "@/three/sand/tunnel-sand";
+import { construction, tunnelEnds, tunnelLines, tunnelWalls } from "@/three/sand/construction";
+import { drawing } from "@/lib/hero-drawing";
+import { formed as thingsK, ways } from "@/lib/hero-ways";
+import { DIM, Manifesto, dimAt, type ManifestoHandle } from "./manifesto";
+import { WaysDriver } from "@/three/sand/ways";
+import { FRAME } from "@/three/sand/frame";
+import { Balance } from "@/three/sand/balance";
+import { AIM, Aim } from "@/three/sand/aim";
+import { EmergePass } from "@/three/sand/emerge-pass";
 import { Brief, type BriefHandle, BriefGrowth, briefReturn } from "./brief";
 import { LOADER, loaderAt, loaderRunning } from "./loader-timeline";
 import { readLoaderMode, releaseHold, showCopy, storyStarted } from "./loader-mode";
@@ -31,7 +42,7 @@ import { STORIES, storyFor } from "@/three/sand/note-story/stories";
 import { ballKeyPos } from "@/three/sand/ball-light";
 import { SAND_ENCODE, SAND_LAYER, SandComposite } from "@/three/sand/sand-composite";
 import { Pullback } from "@/three/sand/pullback";
-import { BEATS, DESK_WAIT, SCREEN_HOLD, STORY_SCREENS, deskWait, ease, pAtFrame, reducedStory, shotFrame, snapIn, span, storyProgress, type ShotMeta } from "@/three/sand/story-timeline";
+import { BEATS, DESK_WAIT, SAY, SCROLL_SCREENS, STORY_SCREENS, deskWait, ease, pAtFrame, reducedStory, screensAt, scrollAt, shotFrame, snapIn, span, storyProgress, type ShotMeta } from "@/three/sand/story-timeline";
 import { glideTo } from "@/lib/smooth-scroll";
 import { RisingSand } from "@/three/sand/rising-sand";
 import { vortexStreams } from "@/three/sand/vortex-streams";
@@ -50,7 +61,7 @@ function compactFor(progress: number): number {
 
 /** The story's length (spec 2026-10-11 §3): the index settles at STORY_SCREENS, holds for SCREEN_HOLD screens (the long
  *  way back out), then the page runs on through it. */
-const PAGE_VH = (STORY_SCREENS + SCREEN_HOLD) * 100 + 100;
+const PAGE_VH = SCROLL_SCREENS * 100 + 100;
 /** The frame the screen wakes on (0-based; the shot's camera.json). */
 let WAKE_FRAME = 136;
 const SHOT_BASE = "/lab/shot";
@@ -128,10 +139,11 @@ export function SandLab({ hero }: { hero: boolean }) {
   // the final grade over the scene (film-grade.tsx); ?grade=0: the raw frame
   const [gradeOn] = useState(() => new URLSearchParams(window.location.search).get("grade") !== "0");
   const compactRef = useRef(0);
+  const screensRef = useRef(0);   // screens scrolled, damped (with motion reduced: the held state it is in)
   const progressRef = useRef(0);   // damped scroll progress 0..1
   // the hero copy: in the lab's compaction mode it leaves as the ball forms; on the hero page, as the pull-back begins
   const readExit = useCallback(
-    () => (hero ? span(progressRef.current, BEATS.copyOut) : Math.min(Math.max((compactRef.current - 0.6) / 0.3, 0), 1)),
+    () => (hero ? span(screensRef.current, SAY.copyOut) : Math.min(Math.max((compactRef.current - 0.6) / 0.3, 0), 1)),
     [hero],
   );
   const readScrolled = useCallback(() => progressRef.current, []);
@@ -144,6 +156,7 @@ export function SandLab({ hero }: { hero: boolean }) {
   const projectsRef = useRef<HTMLDivElement>(null);
   const spacerRef = useRef<HTMLDivElement>(null);
   const briefRef = useRef<BriefHandle>(null);
+  const manifestoRef = useRef<ManifestoHandle>(null);
   // the loader's mode, read once per instance (a StrictMode remount keeps it; the boot script's value is used up)
   const [loaderMode] = useState(() => (hero ? readLoaderMode() : "none"));
   const bindIndex = useCallback((h: WorkIndexHandle) => { indexRef.current = h; }, []);
@@ -167,6 +180,7 @@ export function SandLab({ hero }: { hero: boolean }) {
     let disposed = false;
     let stage: Stage | null = null;
     let disposeNotes: (() => void) | null = null;
+    let disposeLines: (() => void) | null = null;   // (the hero's drawing, if it was made)
     let disposeSharp: (() => void) | null = null;   // (the sketches' sharp canvas's renderer, once made)   // (the notes' story, if it was made: its overlay and any hold it has)
     let field: SandField | null = null;
     let paint: PaintField | null = null;
@@ -187,6 +201,11 @@ export function SandLab({ hero }: { hero: boolean }) {
     let size = 0, sinceMount = 0, briefLast = performance.now(), briefOn = playing, briefRaf = 0;
     let onFullSize: (() => void) | null = null;
     let ballScreen = { cx: window.innerWidth / 2, cy: window.innerHeight / 2, r: 0 };
+    // where the loader draws: where the first thing will stand, clear of the words (Liam, 2026-12-30: they are there from the
+    // first second, and the ball's own place, in the middle of the page, runs into them)
+    const loaderPlace = () => (ways.on && drawing.radius > 1
+      ? { cx: ((drawing.frame[0] + 1) / 2) * window.innerWidth, cy: ((1 - drawing.frame[1]) / 2) * window.innerHeight, r: drawing.radius, clear: ways.words }
+      : ballScreen);
     const briefLoop = (now: number) => {
       const dt = Math.min((now - briefLast) / 1000, 0.1);
       briefLast = now; sinceMount += dt;
@@ -194,7 +213,7 @@ export function SandLab({ hero }: { hero: boolean }) {
       if (progress.value !== lastProgress) { lastProgress = progress.value; stalledFor = 0; } else stalledFor += dt;
       if (stalledFor > 15 && progress.value < 1) { giveUp(); return; }
       size = growth.step(progress.value, sinceMount, dt);
-      briefRef.current?.update({ ...ballScreen, r: ballScreen.r * size, alpha: 1, dash: 0, squares: Array(9).fill(1), round: 0 });   // (the square grows)
+      briefRef.current?.update({ ...loaderPlace(), r: loaderPlace().r * size, alpha: 1, dash: 0, squares: Array(9).fill(1), round: 0 });   // (the square grows)
       briefRef.current?.announce(progress.value);
       if (size >= 0.999 && onFullSize) { const f = onFullSize; onFullSize = null; f(); }
       if (briefOn) briefRaf = requestAnimationFrame(briefLoop);
@@ -202,7 +221,7 @@ export function SandLab({ hero }: { hero: boolean }) {
     if (briefOn) briefRaf = requestAnimationFrame(briefLoop);
     // done or failed: the brief stops, the nav and copy show, scrolling is free (never left locked)
     const stopBrief = () => { briefOn = false; cancelAnimationFrame(briefRaf); };
-    const fail = () => { stopBrief(); briefRef.current?.update({ ...ballScreen, alpha: 0, dash: 0, squares: Array(9).fill(1) }); releaseHold(); };
+    const fail = () => { stopBrief(); briefRef.current?.update({ ...loaderPlace(), alpha: 0, dash: 0, squares: Array(9).fill(1) }); releaseHold(); };
     let loaderClock: number | null = null, waitingForBrief = false, cascadeOn = false, released = false, loaderLight = 1, fadeClock: number | null = null;
     let lastProgress = -1, stalledFor = 0, cascadeFinished = false;
     // the loader gives up (a load stalled, not failed): the page is freed now, and when the hero does arrive it simply shows
@@ -211,6 +230,10 @@ export function SandLab({ hero }: { hero: boolean }) {
       fail();
       field?.setCascade(null); field?.setLightK(1); canvas.style.opacity = "1";
     };
+    // the menu's Projects pressed while the loader plays: the visitor is there at once, and the loader is passed over
+    let passed = false, afterLoader: (() => void) | null = null;
+    const pass = () => { if (!playing || released || !window.location.hash) return; passed = true; giveUp(); afterLoader?.(); };
+    window.addEventListener("hashchange", pass); listeners.push(["hashchange", pass as EventListener]);
 
     (async () => {
       // the tier first: it decides how much sand to download
@@ -323,6 +346,20 @@ export function SandLab({ hero }: { hero: boolean }) {
       if (new URLSearchParams(window.location.search).get("grainshadow") === "0") drift.material.uniforms.uGrainShadow.value = 0;   // compare: unshadowed
       drift.mesh.layers.set(SAND_LAYER);
       stage.scene.add(drift.mesh);
+      // what stands round the vortex and in it (construction.ts, drawing-lines.ts; Liam, 2026-12-29); ?drawing=0: none
+      const lines = hero && !compare && composite && new URLSearchParams(window.location.search).get("drawing") !== "0" ? new DrawingLines() : null;
+      const pouring = lines ? new TunnelSand(field.material, tier === "low" ? 900 : 2600) : null;
+      if (pouring) { pouring.mesh.layers.set(SAND_LAYER); stage.scene.add(pouring.mesh); }
+      let lineGrow = 0;
+      const waysDriver = lines ? new WaysDriver() : null;   // (the sand as the things I build: lib/hero-ways.ts)
+      const heart = new THREE.Vector3();   // where the vortex's middle falls on the screen by itself (NDC), at the top of the page
+      const lensHeart = new THREE.Vector3();
+      let balance: Balance | null = null;
+      const held = [0, 0];
+      // the vortex facing the skill, and what comes out of it (aim.ts, emerge-pass.ts; Liam, 2026-12-29)
+      const aim = new Aim(), emerging = lines && composite ? new EmergePass() : null;
+      if (composite && emerging) (composite as SandComposite).emerge = emerging;
+      if (lines) { lines.mesh.layers.set(SAND_LAYER); stage.scene.add(lines.mesh); drawing.drawn = true; disposeLines = () => { lines.dispose(); waysDriver?.dispose(); pouring?.dispose(); emerging?.dispose(); drawing.drawn = false; drawing.lean = [0, 0]; drawing.core = null; drawing.drew = 0; }; }
       const lean = new THREE.Vector2();     // the eased lean, -1..1 each way
       let spacerTick = 0;
       let riseClock = 0;
@@ -643,6 +680,8 @@ export function SandLab({ hero }: { hero: boolean }) {
         if (spacerRef.current.style.height !== need) spacerRef.current.style.height = need;
         if (projectsRef.current && projectsRef.current.style.height !== reach) projectsRef.current.style.height = reach;
       };
+      let dim = 0;   // (how far the sand's light is down for the ball's words)
+      let readS = 0;   // screens scrolled, eased as the story is (the ball's words: manifesto.tsx)
       let briefReturnA = 0;   // the brief's return on scroll, last frame (only redrawn while it shows)
       let cursorLean: [number, number] = [0, 0];   // the vortex's lean toward the cursor (NDC, parallax.ts)
       let spinVel = 0;
@@ -736,7 +775,7 @@ export function SandLab({ hero }: { hero: boolean }) {
           // into the screen at the drive's pace and on onto the projects (the snap's own landing); the snap is held off
           // meanwhile so it doesn't cut in with its quicker glide. Without the story's end measured yet: the nav's anchor.
           if (!lastStoryEnd) { goToWork(); return; }
-          const from = window.scrollY, screenY = ((BEATS.takeover[0] + 0.04) / (STORY_SCREENS + SCREEN_HOLD)) * lastStoryEnd;
+          const from = window.scrollY, screenY = scrollAt(BEATS.takeover[0] + 0.04, lastStoryEnd);
           const further = Math.max(lastStoryEnd - from, 1) / Math.max(screenY - from, 1);
           const seconds = Math.min(Math.max(DRIVE_FLOW.glide * Math.sqrt(further), LAPTOP_FLOW.min), LAPTOP_FLOW.max);
           snapping = true;
@@ -750,7 +789,7 @@ export function SandLab({ hero }: { hero: boolean }) {
         driveMounted = true; driveOver = false;
         document.documentElement.style.cursor = "";
         // on into the laptop: the story glides to where the screen takes over the view
-        const target = ((BEATS.takeover[0] + 0.04) / (STORY_SCREENS + SCREEN_HOLD)) * lastStoryEnd;
+        const target = scrollAt(BEATS.takeover[0] + 0.04, lastStoryEnd);
         glideTo(target, DRIVE_FLOW.glide, () => { driveArrived ||= performance.now(); }, reduced);
       };
       const putBack = () => { if (storyOpen) player?.close(); };
@@ -797,7 +836,7 @@ export function SandLab({ hero }: { hero: boolean }) {
           loaderClock += dt;
           const L = loaderAt(loaderClock);
           if (cascadeOn) {
-            briefRef.current?.update({ ...ballScreen, alpha: L.briefAlpha, dash: L.dash, squares: L.squares, round: L.round });   // (its corners round, then its points become sand)
+            briefRef.current?.update({ ...loaderPlace(), alpha: L.briefAlpha, dash: L.dash, squares: L.squares, round: L.round });   // (its corners round, then its points become sand)
             field!.setLightK(L.lightK);
             loaderLight = L.light;
             if (L.copy > 0) showCopy();
@@ -805,7 +844,7 @@ export function SandLab({ hero }: { hero: boolean }) {
           } else {
             // reduced motion: a crossfade, no cascade
             const k = Math.min(loaderClock / LOADER.reducedFade, 1);
-            briefRef.current?.update({ ...ballScreen, alpha: 1 - k, dash: 0, squares: Array(9).fill(1) });
+            briefRef.current?.update({ ...loaderPlace(), alpha: 1 - k, dash: 0, squares: Array(9).fill(1) });
             canvas.style.opacity = String(k);
             field!.setLightK(1); loaderLight = 1;
             if (k >= 1 && !released) { released = true; releaseHold(); briefRef.current?.announce("ready"); loaderClock = null; loadDesk().catch(() => { deskGaveUp = true; }); }
@@ -826,6 +865,8 @@ export function SandLab({ hero }: { hero: boolean }) {
         // viewport while innerHeight shrinks under the URL bar, so a jump to the anchor must still land on the end
         const storyEnd = hero && projectsRef.current ? Math.max(1, projectsRef.current.getBoundingClientRect().top + window.scrollY) : max;
         lastStoryEnd = storyEnd;
+        const rawS = hero ? screensAt(window.scrollY, storyEnd) : 0;
+        readS = reduced ? rawS : damp(readS, rawS, 6, dt);
         let rawP = hero ? storyProgress(window.scrollY, storyEnd) : progress;
         // the desk not in yet: scrolling down, the story waits on the formed ball, the brief and its loading line showing
         // (story-timeline.ts deskWait; Liam, 2026-10-12: hold before the tilt)
@@ -866,6 +907,7 @@ export function SandLab({ hero }: { hero: boolean }) {
         } else progressRef.current = damp(progressRef.current, rawP, 6, dt);
         if (Number.isFinite(holdFrame) && shotMeta) progressRef.current = pAtFrame(holdFrame - 1, shotMeta.beats);
         const p = progressRef.current;
+        screensRef.current = reduced ? p : readS;
         // the desk's invitation: idle on the desk (settled over it, the lid still shut), nothing else going on
         if (Math.abs(window.scrollY - inviteY) > 0.5) invite.poke();
         inviteY = window.scrollY;
@@ -1104,7 +1146,7 @@ export function SandLab({ hero }: { hero: boolean }) {
         lastScroll = window.scrollY;
         spinVel = damp(spinVel, scrolled * 0.004 / Math.max(dt, 1e-3), 4, dt);
         if (!reduced && !still) {
-          state.time += dt;
+          state.time += dt * (1 + (FRAME.speed * aim.mouth) / AIM.mouth);   // (the vortex, open, turns faster)
           state.ballSpin += dt * 0.12 + spinVel * dt;
           state.chaosSpin += dt * 0.015;
         }
@@ -1124,6 +1166,53 @@ export function SandLab({ hero }: { hero: boolean }) {
           const on = pointer.active && !reduced && !still && loaderClock === null && !waitingForBrief;   // (waits for the loader)
           cursorLean = stepParallax(cursorLean, on ? [(pointer.x / canvas.clientWidth) * 2 - 1, -((pointer.y / canvas.clientHeight) * 2 - 1)] : null, dt);
           field!.setParallax(cursorLean[0], cursorLean[1], chaosC, 0.5 * Math.max(cs.x, cs.z));
+          // the hero's drawing draws itself in once the loader has let go
+          if (lines) {
+            // (the things start while the sand is still being born: LOADER.form)
+            ways.go = !waitingForBrief && (loaderClock === null || (cascadeOn && loaderClock - LOADER.round > LOADER.form));
+            if (ways.on ? ways.go : loaderClock === null && !waitingForBrief) lineGrow = reduced ? 1 : Math.min(lineGrow + dt / 1.8, 1);
+            drawing.grow = lineGrow;
+            drawing.lean = [cursorLean[0] * canvas.clientWidth * 0.5, -cursorLean[1] * canvas.clientHeight * 0.5];
+            aim.step({ angle: reduced ? null : drawing.aim, hover: drawing.hover }, cam, chaosC, dt);
+            aim.write(field!.material.uniforms, 0.5 * Math.max(cs.x, cs.z));
+            // (the sand stays where the thing stands until each grain is on its way into the ball)
+            // (the sand is born where the loader's circle was, never lower, across the words)
+            const inPlace = ways.on ? 1 : lineGrow * lineGrow * (3 - 2 * lineGrow), inFrame = inPlace * (ways.on ? 1 - ways.q * ways.q * (3 - 2 * ways.q) : 1);
+            // the vortex turns about the frame's middle and never slides off it: its heart, where the camera's lean and
+            // the grains' own (their mean) have it now, is what is put there (held once the page scrolls: the shot's own)
+            if (progressRef.current < 0.002 || heart.z === 0) {
+              const mean = parallaxWeight(0.5), was = heart.z;
+              lensHeart.copy(chaosC).project(cam); lensHeart.x += cursorLean[0] * mean; lensHeart.y += cursorLean[1] * mean;
+              if (was === 0) heart.copy(lensHeart); else heart.lerp(lensHeart, 1 - Math.exp(-14 * dt));
+            }
+            const off: [number, number] = [drawing.frame[0] - heart.x, drawing.frame[1] - heart.y];
+            if (readExit() < 1 && lineGrow > 0) {   // (while the loose cloud is what is seen)
+              const u = field!.material.uniforms, packed = field!.points.geometry.getAttribute("aPos");
+              balance ??= new Balance(packed.array, packed.count, u.uChaosLo.value, u.uChaosSize.value);
+              const by = balance.step({ time: state.time, dt, centre: chaosC, home: chaosC0, turn: u.uChaosRot.value, radius: 0.5 * Math.max(cs.x, cs.z), camera: cam, shift: off, frame: drawing.frame, aim: aim.middle });
+              const own = 1 - Math.min(thingsK() * 1.4, 1);   // (placed grains need no balancing)
+              held[0] = by[0] * own; held[1] = by[1] * own;
+            }
+            field!.setFrame(drawing.frame, inFrame, [(off[0] + held[0]) * inPlace, (off[1] + held[1]) * inPlace]);
+            if (emerging) {
+              const [w, h] = [canvas.clientWidth, canvas.clientHeight], R = 0.5 * Math.max(cs.x, cs.z), here = readExit() < 1 && !reduced;
+              drawing.core = here ? [(drawing.frame[0] + held[0] + 1) * 0.5 * w, (1 - drawing.frame[1] - held[1]) * 0.5 * h] : null;
+              drawing.drew = here ? emerging.drew : 0;   // (the frame before this one)
+              emerging.items = here ? drawing.inside : [];
+              emerging.view = [w, h]; emerging.radius = R; emerging.middle = -lensHeart.copy(chaosC).applyMatrix4(cam.matrixWorldInverse).z;
+            }
+            const w = canvas.clientWidth, h = canvas.clientHeight, lens = (cam.projectionMatrix.elements[5] * h) / 2;
+            const ax = lensHeart.copy(aim.axis).transformDirection(cam.matrixWorldInverse), axis = [ax.x, ax.y, ax.z] as const;
+            waysDriver?.update(field!.material.uniforms, cam, chaosC, -lensHeart.copy(chaosC).applyMatrix4(cam.matrixWorldInverse).z / lens, 0.5 * Math.max(cs.x, cs.z));
+            const strokes = lineGrow > 0 && !ways.on ? [
+              ...construction({ centre: [(drawing.frame[0] + 1) * 0.5 * w, (1 - drawing.frame[1]) * 0.5 * h], r: drawing.radius * 0.87, lens, axis, held: aim.held, grow: lineGrow }),
+              ...tunnelLines(drawing.tunnels, drawing.radius),
+            ] : [];
+            const goal = drawing.tunnels.at(-1), dist = -lensHeart.copy(chaosC).applyMatrix4(cam.matrixWorldInverse).z, amount = Math.max(1 - readExit() * 2.2, 0) * loaderLight;
+            lines.update({ strokes, walls: tunnelWalls(drawing.tunnels, drawing.radius), goal: goal ? tunnelEnds({ ...goal, near: goal.own, to: 1 }, 1)[1] : null, keep: drawing.keep, w, h, lens, dist, amount });
+            const um = field!.material.uniforms;
+            pouring?.update({ tunnel: drawing.sand && !reduced ? goal : undefined, radius: drawing.radius, w, h, lens, dist, camera: cam, grainR: (um.uRadMax.value as number) * (um.uCountScale.value as number) * 0.7 * (um.uRadScale.value as THREE.Vector2).x, amount, dt, words: drawing.keep });
+          }
         }
         // the grains leaving the sand: from the chaos's shell, then the ball's; thinning over the desk; none on the index
         {
@@ -1133,6 +1222,7 @@ export function SandLab({ hero }: { hero: boolean }) {
           const pg = progressRef.current;
           // the hero's haze goes with the hero's light: gone as the camera tilts onto the lamp-lit desk
           if (composite) composite.hazeAmount = (hazeOn ? (hero ? 1 - ease(pg, BEATS.tilt) : 1) : 0) * loaderLight;   // (the loader: it comes up with the light)
+          if (composite) composite.nameLight = hero ? loaderLight * (1 - span(screensRef.current, SAY.copyOut)) : 0;   // (it goes as the name does)
           // and its lens: the lit front in focus, the rest softening (?dof=0: sharp throughout)
           {
             // focus as clarity (Liam, 2026-10-11): dreamy in the chaos (f/0.35 on the lit front), stopping down to ~f/2 as
@@ -1166,7 +1256,7 @@ export function SandLab({ hero }: { hero: boolean }) {
           const grainR = (um.uRadMax.value as number) * (um.uCountScale.value as number) * 0.7
             * THREE.MathUtils.lerp((um.uRadScale.value as THREE.Vector2).x, (um.uRadScale.value as THREE.Vector2).y, state.compact);
           // the cursor at full strength on these (Lusion's and Oryzo's loose particles): a warm light, and a push
-          drift.update(state.time, reduced || still ? 0 : dt, focus, r, (reduced ? density * 0.5 : density) * loaderLight, r * 3.5, grainR,
+          drift.update(state.time, reduced || still ? 0 : dt, focus, r, (reduced ? density * 0.5 : density) * loaderLight * (1 - 0.85 * thingsK()), r * 3.5, grainR,
             pointer.active && !reduced ? cursorWorld : null, dir, 0.45,
             new THREE.Vector3(...CURSOR_WARM).multiplyScalar(5.0 * cursorI), cam);
           // (the formed ball no longer sprays its grains under the cursor: Liam, 2026-10-11, "the normal hover reaction is
@@ -1191,11 +1281,19 @@ export function SandLab({ hero }: { hero: boolean }) {
           if (!loaderRunning({ cascadeDone: cascadeFinished, released })) loaderClock = null;
         }
         // the brief returns as the ball locks in and stays until the camera tilts down (spec §2.4; Liam, 2026-10-12)
+        if (hero && loaderClock === null && !waitingForBrief) {
+          // the ball's words (reduced motion: there while the ball is, reducedStory)
+          const words = reduced ? (Math.abs(p - BEATS.hold[0]) < 0.01 ? 1 : 0) : readS;
+          const was = dim; dim = reduced ? words : dimAt(words);
+          if (dim !== was) field!.setLightK(1 - DIM * dim);
+          if (reduced ? words > 0 : words > SAY.words[0] && words < SAY.leave[1]) placeBrief();
+          manifestoRef.current?.update(words, reduced);
+        }
         if (hero && !reduced && loaderClock === null && !waitingForBrief) {
           const a = briefReturn(state.compact, p);
           if (a > 0 || briefReturnA > 0) {
             if (a > 0) placeBrief();
-            briefRef.current?.update({ ...ballScreen, alpha: a * 0.9, dash: 0, squares: Array(9).fill(1) });
+            briefRef.current?.update({ ...ballScreen, alpha: a * 0.9 * (1 - dim), dash: 0, squares: Array(9).fill(1) });   // (never a line through the words)
           }
           briefReturnA = a;
         }
@@ -1229,11 +1327,14 @@ export function SandLab({ hero }: { hero: boolean }) {
       if (playing) {
         waitingForBrief = true;
         placeBrief();
-        field.setCascade(-1, anchorsWorld([ballAt.x, ballAt.y, ballAt.z], meta.ball.radius, [camRight.x, camRight.y, camRight.z], [camUp.x, camUp.y, camUp.z]).map((a) => new THREE.Vector3(...a)));
+        // (the drawing's points in the world: on the plane through the ball, where the loader draws them)
+        const place = loaderPlace(), unit = meta.ball.radius / ballScreen.r;
+        const at = ballAt.clone().addScaledVector(camRight, (place.cx - ballScreen.cx) * unit).addScaledVector(camUp, (ballScreen.cy - place.cy) * unit);
+        field.setCascade(-1, anchorsWorld(at.toArray(), meta.ball.radius * (place.r / ballScreen.r), [camRight.x, camRight.y, camRight.z], [camUp.x, camUp.y, camUp.z]).map((a) => new THREE.Vector3(...a)));
         field.setLightK(LOADER.lightFloor);
         loaderLight = 0;
         if (mode === "reduced") canvas.style.opacity = "0";
-      } else if (hero) {
+      } else if (hero && !passed) {
         fadeClock = 0;
         if (veilRef.current && !reduced) veilRef.current.style.opacity = "1";
         releaseHold();
@@ -1244,6 +1345,7 @@ export function SandLab({ hero }: { hero: boolean }) {
       // up to 0.8 s)
       if (shot) startDesk().catch(() => { deskGaveUp = true; });
       if (!playing) loadDesk().catch(() => { deskGaveUp = true; });
+      afterLoader = () => { loadDesk().catch(() => { deskGaveUp = true; }); };
       if (playing) {
         await new Promise<void>((res) => { if (size >= 0.999) res(); else onFullSize = res; });
         if (disposed || !playing) return;
@@ -1262,10 +1364,10 @@ export function SandLab({ hero }: { hero: boolean }) {
       if (hero && hash === "desk") {
         requestAnimationFrame(() => {
           const end = projectsRef.current ? projectsRef.current.getBoundingClientRect().top + window.scrollY : 0;
-          if (end > 0) window.scrollTo(0, ((BEATS.deskView[0] + BEATS.deskView[1]) / 2) * end / (STORY_SCREENS + SCREEN_HOLD));
+          if (end > 0) window.scrollTo(0, scrollAt((BEATS.deskView[0] + BEATS.deskView[1]) / 2, end));
         });
       }
-      if (hero && ["projects", "about", "contact"].includes(hash)) {
+      if (hero && !passed && ["projects", "about", "contact"].includes(hash)) {
         requestAnimationFrame(() => {
           const el = document.getElementById(hash);
           if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY);
@@ -1290,11 +1392,12 @@ export function SandLab({ hero }: { hero: boolean }) {
       document.documentElement.style.cursor = "";   // (a hand over the laptop, a note or the drive never outlives the page)
       disposeNotes?.();
       disposeSharp?.();
+      disposeLines?.();
       paint?.dispose();
       field?.dispose();
       stage?.dispose();
     };
-  }, [compare, hero, gradeOn, loaderMode]);
+  }, [compare, hero, gradeOn, loaderMode, readExit]);
 
   // the fallback, arriving at #projects (Back from a case study): on the projects
   useEffect(() => {
@@ -1389,13 +1492,15 @@ export function SandLab({ hero }: { hero: boolean }) {
   return (
     <>
     <div ref={pageRef} className="relative bg-black" style={{ height: hero ? `${PAGE_VH}vh` : "400vh" }}>
-      <canvas ref={canvasRef} className="fixed inset-0 h-screen w-screen" data-testid="sand-canvas" />
+      {/* (a finger dragged sideways plays with the sand and the hero's drawing; up and down it scrolls the page) */}
+      <canvas ref={canvasRef} className="fixed inset-0 h-screen w-screen" style={hero ? { touchAction: "pan-y pinch-zoom" } : undefined} data-testid="sand-canvas" />
       <canvas ref={sharpRef} aria-hidden className="pointer-events-none fixed inset-0 h-screen w-screen" data-testid="sketch-canvas" />
       {hero && <div ref={veilRef} aria-hidden className="pointer-events-none fixed inset-0 bg-black opacity-0" style={{ zIndex: 30 }} />}
       {/* the nav's Projects (/#projects) lands where the index has settled (once this page is the home) */}
       {hero && <div ref={projectsRef} id="projects" aria-hidden className="pointer-events-none absolute left-0 w-px" style={{ top: `${PAGE_VH - 100}vh`, height: "100vh" }} />}
       {hero && <WorkIndex bind={bindIndex} end={PAGE_VH - 100} />}
       {hero && <Brief ref={briefRef} />}
+      {hero && <Manifesto ref={manifestoRef} />}
       {/* (the sketches' handwriting, loaded with the story: desk-sketches.ts draws it into the scene) */}
       {hero && <span aria-hidden className={sketchFont.className} style={{ position: "absolute", opacity: 0, pointerEvents: "none" }}>a</span>}
       {hero ? (

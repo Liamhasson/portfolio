@@ -1,25 +1,46 @@
 import { expect, test } from "@playwright/test";
 import { collectConsoleErrors, expectNoHorizontalScroll, expectNoSeriousA11y } from "./cs-helpers";
 
-test("Eventread's middle is the board: problem stat, the Danger Score band, the walkthrough", async ({ page }) => {
+test("Eventread's middle tells its story: the lost night, the Danger Score, the product step by step, its two sources", async ({ page }) => {
   const errors = collectConsoleErrors(page);
   await page.goto("/eventread");
   const problem = page.getByRole("region", { name: "Problem" });
-  await expect(problem).toContainText("Two bands, one lost night.");
-  await expect(problem.getByText("150", { exact: true })).toBeVisible();
-  await expect(problem).toContainText("shows every night");
+  await expect(problem).toContainText("fell on the same night as an arena show.");
+  await expect(problem.getByRole("img", { name: /on stage/ })).toBeVisible();
   const solution = page.getByRole("region", { name: "Solution" });
-  await expect(solution).toContainText("The Danger Score.");
+  await expect(solution).toContainText("The Danger Score marks every competing show Safe, Threat or Critical.");
   for (const name of ["Muse - The Wow! Signal Europa Tour", "Horse Lords", "TAEMIN"]) await expect(solution.getByText(name).first()).toBeVisible();
-  for (const r of ["= 1.00", "= 0.60", "= 0.16"]) await expect(solution.getByText(r).first()).toBeVisible();
-  await expect(solution).toContainText("relevance is.");
+  await expect(solution.locator(".calc.app:visible .row .badge")).toHaveText(["Critical", "Threat", "Safe"]);
   const how = page.getByRole("region", { name: "How it works" });
-  for (const h of ["Search, then save it as an act", "Follow the date you booked", "Plan a tour as one run"]) await expect(how.getByRole("heading", { level: 3, name: h })).toBeVisible();
-  await expect(how.getByText("Under the hood", { exact: true })).toBeVisible();
-  await expect(how.locator("video")).toHaveCount(2);
-  await expect(how.locator("img")).toHaveCount(2);
+  await expect(how.getByRole("tab")).toHaveCount(4);
+  await expect(how.getByRole("img", { name: /436 more were only on JamBase/ })).toBeVisible();
   expect(errors).toEqual([]);
   await expectNoSeriousA11y(page);
+});
+
+test("the step demo: a click or an arrow key picks a step and it stays; only that step can be reached", async ({ page }) => {
+  await page.goto("/eventread");
+  const how = page.getByRole("region", { name: "How it works" });
+  await how.getByRole("tab", { name: /Follow the date/ }).click();
+  await expect(how.getByRole("tab", { selected: true })).toHaveAccessibleName(/Follow the date/);
+  await expect(how.getByRole("tabpanel")).toHaveCount(1);
+  await expect(how.getByRole("tabpanel").getByRole("img")).toHaveAccessibleName(/Followed dates/);
+  await page.keyboard.press("ArrowRight");
+  await expect(how.getByRole("tab", { selected: true })).toHaveAccessibleName(/Plan a tour/);
+  await expect(how.getByRole("tab", { selected: true })).toBeFocused();
+  await expect(how.locator(".flow")).not.toHaveAttribute("data-auto", "true");
+});
+
+test("the step demo moves on by itself while it is on screen, and never under reduced motion", async ({ page }) => {
+  await page.goto("/eventread");
+  const how = page.getByRole("region", { name: "How it works" });
+  await how.locator(".flow-stage").scrollIntoViewIfNeeded();
+  await expect(how.getByRole("tab", { selected: true })).toHaveAccessibleName(/Search again/, { timeout: 12000 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await how.locator(".flow-stage").scrollIntoViewIfNeeded();
+  await expect(how.locator(".flow")).not.toHaveAttribute("data-auto", "true");
+  await expect(how.getByRole("tab", { selected: true })).toHaveAccessibleName(/Save a search/);
 });
 
 test("Eventread's hero plays the search-to-calendar film, one film per layout", async ({ page }) => {
@@ -75,13 +96,6 @@ test("the walkthrough's recordings fill their crops as on the board (the site's 
   for (const c of crops) expect(Math.abs(c.video - c.want)).toBeLessThan(2);
 });
 
-test("followed dates and the tour line up: both screenshots start on the same line", async ({ page }) => {
-  await page.goto("/eventread");
-  const tops = await page.evaluate(() => [...document.querySelectorAll(".w-col .w-tray")].map((t) => t.getBoundingClientRect().top));
-  expect(tops).toHaveLength(2);
-  expect(Math.abs(tops[0] - tops[1])).toBeLessThan(1);
-});
-
 test("on a phone the hero's film fills its tray", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/eventread");
@@ -96,15 +110,13 @@ test("on a phone the hero's film fills its tray", async ({ page }) => {
 test("Eventread's design system is its own section: three references, the core components; challenge 03 folded in", async ({ page }) => {
   await page.goto("/eventread");
   const ds = page.getByRole("region", { name: "Design system" });
-  await expect(ds).toContainText("One product, one language.");
+  await expect(ds).toContainText("Colour only ever means risk.");
   for (const from of ["From Vercel", "From Ramp", "From Cal.com"]) await expect(ds.getByText(from, { exact: true })).toBeVisible();
-  for (const h of ["Type", "Colour", "Month view"]) await expect(ds.getByRole("heading", { level: 3, name: h })).toBeVisible();
+  for (const h of ["Type", "Colour", "Month view"]) await expect(ds.getByRole("heading", { level: 3, name: h, exact: true })).toBeVisible();
   await expect(ds.getByText("Core components", { exact: true })).toBeVisible();
   for (const c of ["Save tour", "Edit inputs", "Follow this date"]) await expect(ds.getByText(c, { exact: true })).toBeVisible();
-  await expect(ds).toContainText("and a CI test that fails if an old style comes back.");
   const challenges = page.getByRole("region", { name: "Challenges" });
   await expect(challenges.getByRole("heading", { level: 3 })).toHaveCount(2);
-  await expect(challenges).not.toContainText("One product, two visual languages");
   const order = await page.evaluate(() => [...document.querySelectorAll("article.cs section h2")].map((h) => h.textContent));
   expect(order.indexOf("Design system")).toBe(order.indexOf("How it works") + 1);
 });

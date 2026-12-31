@@ -12,7 +12,7 @@ export const ORBIT_CLASSES = [
 
 export function OrbitOutcomeVisual() {
   return (
-    <ul className="ov" aria-label="Three of Orbit's classes">
+    <ul className="ov" aria-label="Three of Orbit’s classes">
       {ORBIT_CLASSES.map((c) => (
         <li key={c.label}><AppScreen m={c.m} label={c.label} /></li>
       ))}

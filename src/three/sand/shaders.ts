@@ -1,6 +1,9 @@
 import { CASCADE_GLSL } from "./cascade";
 import { PARALLAX_GLSL } from "./parallax";
+import { AIM_GLSL } from "./aim";
+import { FRAME_GLSL } from "./frame";
 import { SWIRL_GLSL } from "./swirl";
+import { WAYS_GLSL } from "./ways";
 /**
  * The sand's shaders (GLSL 3, three.js ShaderMaterial). Look target: the approved Cycles renders
  * (`blender/lookdev/renders/lookdev-ch1-hero-*.jpg`): solid, crisp, matte grains, no glow, lit by a warm key front left,
@@ -167,6 +170,7 @@ out float vEdgePx;
 out float vGround;   // how much of the desk below this grain sees (surface grains of the formed ball)
 out vec4 vEll;
 out float vBlur;    // how much of its disc is the lens's blur (0 sharp): a blurred grain is its average colour, spread
+out vec4 vWay;      // (the hero's things, ways.ts) its own colour there, and how much of it is that
 out float vBig;     // a pebble (0 sand .. 1): shaded as a true sphere, its form and its highlight      // grain shape: squash x, squash y, cos, sin of its turn (Blender: random squash +-22%, random rotation)
 
 ${SIMPLEX}
@@ -206,6 +210,9 @@ float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 4
 // (neighbours move together: sheets, not static), its domain warped as Blender's distortion warps it
 ${SWIRL_GLSL}
 ${PARALLAX_GLSL}
+${FRAME_GLSL}
+${AIM_GLSL}
+${WAYS_GLSL}
 uniform highp usampler2D uRestWords;   // every grain's packed words, chaos and ball (the cascade reads its ancestors')
 uniform vec3 uCascade;                 // x: seconds since 100% (the loader), y: 1 while it runs, z: 1 to end on the ball
 vec3 cascadeRest(int i) {
@@ -233,10 +240,11 @@ vec3 flowOffset(vec3 p, float t, float time) {
 
 // A grain's straight path from its chaos spot A0 to its place in the ball Bo (both unturned), at a compaction, with
 // the ball's centre, its turn and the chaos's. t: its own progress along it
+float pathLate;   // (its delay: its own, or as a thing wears away)
 vec3 pathAt(vec3 A0, vec3 Bo, float compact, vec3 ballC, mat3 ballRot, mat3 chaosRot, out float t) {
   vec3 A = uChaosC + uChaosShift + chaosRot * (A0 - uChaosC);
   vec3 Bw = ballC + ballRot * Bo;
-  t = clamp((compact - aAttr.w * uDelaySpan) / uRampLen, 0.0, 1.0);
+  t = clamp((compact - pathLate * uDelaySpan) / uRampLen, 0.0, 1.0);
   t = t * t * (3.0 - 2.0 * t);
   return mix(A, Bw, t);
 }
@@ -253,6 +261,8 @@ void main() {
   vec3 aPosA = (A - uLo) / uSize;    // normalised, as seeds for the per-grain randomness
   vec3 aPosB = (B - uLo) / uSize;
   // the chaos turns around itself; the ball spins; between them, the flow
+  bool carried = uWay.x > 0.0;
+  pathLate = carried ? mix(aAttr.w, wayLate(gl_VertexID, hash(aPosA + 71.3)), uWay.x) : aAttr.w;
   float t;
   vec3 p = pathAt(A, B - uBallC, uCompact, uBallC, uBallRot, uChaosRot, t);
   // the loader's cascade (cascade.ts): while it runs the grain is where its lineage has carried it, and the hero's own
@@ -285,6 +295,22 @@ void main() {
     swSize = mix(1.0, sw.w, swK);
   }
   p += swirl;
+  // the vortex facing a skill, and opening toward it (aim.ts); its shadows are looked up where the grain would be without it, as the swirl's
+  vec3 aimed = aimMove(p, uChaosC + uChaosShift, hash(aPosA + 63.1)) * (carried ? 1.0 : 1.0 - t);
+  aimed += wayMove(p + aimed, uChaosC + uChaosShift, gl_VertexID, hash(aPosA + 71.3), hash(aPosA + 74.9));
+  // a thing's grains are carried into the ball by the wind (ways.ts wayCarry), from where the page has the thing (uFrameK)
+  vec3 thingAt = p + aimed;
+  if (carried) {
+    float deep = -(viewMatrix * vec4(thingAt, 1.0)).z;
+    thingAt += uWayX * (uFrameK.y * deep / projectionMatrix[0][0]) + uWayY * (uFrameK.z * deep / projectionMatrix[1][1]);
+    aimed = wayCarry(thingAt, uBallC + uBallRot * (B - uBallC), uBallC, uBallR, t, hash(aPosA + 75.7), hash(aPosA + 77.7), uTime) + (drift + flow) * t - p;
+  }
+  float wayLeft = 1.0 - smoothstep(0.1, 0.9, t);   // (its colour goes on the way)
+  wayOn *= 1.0 - t;
+  vWay = vec4(wayColour.rgb, wayColour.a * wayLeft);
+  swSize = mix(swSize, 1.0, wayOn) * mix(waySize, 1.0, t);
+  swirl += aimed;
+  p += aimed;
   // the same grain a frame ago, for its blur (only on a frame where something moved it: uMotionBlur.x is 0 otherwise);
   // the slow ambient drift barely moves in a frame, so it rides along as it is now
   vec3 pMoved = p, pPrev = p;
@@ -295,6 +321,7 @@ void main() {
     pPrev += flowOffset(pPrev, tPrev, uTimePrev);
     float swKPrev = (1.0 - tPrev) * uSwirl;
     if (swKPrev > 0.001) pPrev += (swirlAt(pPrev, swSeed, uChaosC + uChaosShift, swR, uTimePrev).xyz - pPrev) * swKPrev;
+    pPrev = carried ? wayCarry(thingAt, uBallCPrev + uBallRotPrev * (normalize(dir) * (bDist * uBallPosMaxPrev)), uBallCPrev, uBallR, tPrev, hash(aPosA + 75.7), hash(aPosA + 77.7), uTimePrev) + (drift + flow) * tPrev : pPrev + aimed;
   }
   // 2.2's attempts (Liam, 2026-10-10, sand only): the ball breaks form a little, as if going back to chaos, in a small
   // burst, each attempt a different shape (a patch, a seam, a ring); the ball draws in a touch before and swells a
@@ -392,6 +419,7 @@ void main() {
   float rho = density(pv);
   float occl = mix(exp(-rho * uLocal.x), 1.0, t);
   vBounceW = 1.0 - exp(-rho * uLocal.y);
+  occl *= mix(aimLight, 1.0, t);   // (down the vortex's opening: aim.ts)
   vE0 = E[0] * cavity * occl; vE1 = E[1] * cavity * occl; vE2 = E[2] * cavity * occl;
   // the light the grains hand each other: what the lights would give here unshadowed (Liam, 2026-10-10: the deeper,
   // shadowed grains showed black in every gap, drawing a dark stroke round each grain)
@@ -400,11 +428,11 @@ void main() {
     float d = distance(p, uLightPos[i]);
     vec3 e = uLightCol[i] / (d * d + uLightR2[i]);
     if (i == 0) e *= smoothstep(uSpotCos.x, uSpotCos.y, dot(normalize(p - uLightPos[0]), uSpotDir));
-    vFillE += e;
+    vFillE += e * mix(aimLight, 1.0, t);
   }
   // a little bounce light inside the sand, from how open the grain is to the key
   // the soft fill (from the viewer's side): shadowed by the sand in front, as the cursor's reach is
-  vAmbient = toCam;
+  vAmbient = toCam * mix(aimLight, 1.0, t);
   vCompact = t;
 
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
@@ -426,20 +454,24 @@ void main() {
   gl_Position.xy += push / (uViewport * 0.5) * gl_Position.w;
   // the lean toward the cursor by depth (parallax.ts): the front follows it, the back a little; the loose cloud only
   gl_Position.xy += uParallax.xy * mix(uParallax.z, 1.0, parallaxFront(p)) * (1.0 - t) * gl_Position.w;
+  // the hero's composition (frame.ts): in the middle, thinning toward the edges
+  if (!carried) gl_Position.xy += uFrameK.yz * (1.0 - t) * gl_Position.w;
+  float framed = mix(1.0, frameKeep(gl_Position.xy / gl_Position.w, hash(aPosA + 61.7)), uFrameK.x * (1.0 - t) * (1.0 - wayOn));
   // the cursor only moves the grains, never stretches them (Liam, 2026-10-10: its streak smudged the sand)
   vec2 blur = vec2(0.0);
   float packed = floor(aAttr.z * 255.0 + 0.5);
   float rad = mix(floor(packed / 16.0), mod(packed, 16.0), t) / 15.0;
-  if (hash(aPosA + 9.1) > uChaosShare) rad *= smoothstep(0.05, 0.45, t);
+  if (hash(aPosA + 9.1) > uChaosShare) rad *= max(smoothstep(0.05, 0.45, t), smoothstep(0.4, 0.9, wayOn));
+  rad = mix(rad, 0.62, wayOn);   // (as a thing they are one size, near enough: a surface without holes)
   // the grain's shape: a randomly squashed, randomly turned pebble
   float h1 = hash(aPosB + 1.7), h2 = hash(aPosB + 3.1), h3 = hash(aPosB + 5.3);
   vec2 squash = 1.0 + 0.22 * (vec2(h1, h2) * 2.0 - 1.0);
   float ang = h3 * 6.2831853;
-  rad *= cloudLife;
+  rad *= cloudLife * framed;
   // the size range: a log-normal unevenness on every grain, and pebbles in the loose cloud, more of them toward the lens
   float facing = clamp(dot(p - uChaosC - uChaosShift, normalize(cameraPosition - uChaosC - uChaosShift)) / (0.5 * max(uChaosSize.x, uChaosSize.z)), 0.0, 1.0);
   // (strictly under: the hash is 0.0 for ~0.3% of grains, and step(0, 0) is 1: big pebbles at a share of 0)
-  float pebble = hash(aPosA + 4.4) < uPebble.x + uPebble.y * facing * facing ? 1.0 : 0.0;
+  float pebble = wayOn < 0.3 && hash(aPosA + 4.4) < uPebble.x + uPebble.y * facing * facing ? 1.0 : 0.0;
   rad *= swSize;   // (grown in at its spot, shrunk away at the core)
   rad *= caSize;   // (not yet born in the loader's cascade: not drawn)
   rad *= exp(uSizeJitter * (hash(aPosA + 6.1) + hash(aPosA + 7.3) - 1.0))
@@ -515,6 +547,8 @@ in float vPx;
 in float vEdgePx;
 in float vBlur;
 in float vBig;
+in vec4 vWay;
+uniform vec4 uWay;
 
 uniform float uExposure;
 uniform float uLightK;      // the loader's light coming up (0.35 .. 1): the sand's radiance scaled
@@ -587,6 +621,7 @@ void main() {
   // (Liam, 2026-10-11: in the cloud the light is on the grains from the front, not on the desk)
   vec3 albK = mix(albedo, albedo * albedo * 2.2, uLampSat);
   col += albK * uFrontKey * (0.3 + 0.7 * max(n.z, 0.0)) + uFrontKey * pow(max(n.z, 0.0), uGloss) * glossNorm * uSpec;
+  col = mix(col, vWay.rgb * (0.62 + 0.38 * max(dot(n, normalize(vec3(-0.45, 0.6, 0.65))), 0.0)) * uWay.w / uExposure, vWay.a);
   col *= uExposure * uOutScale;
   col *= uLightK;
   gl_FragColor = vec4(col, vAlpha * edge);

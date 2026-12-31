@@ -14,17 +14,19 @@ import { pinFit } from "@/lib/case-studies/pin-fit";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const SCREENS = 12;
-/** First and last screen (0-based) of each onboarding stage. */
+/** The app's screens the story plays (1-based), in order: goal, activities, workout, time, confirm, booked (storyboard, Liam,
+    31 Dec 2026). All twelve are in the prototype. A "beat" below is a place in this list. */
+export const PLAYED = [2, 3, 5, 7, 8, 9] as const;
+const SCREENS = PLAYED.length;
+/** First and last beat (0-based) of each onboarding stage. */
 export const STAGES = [
-  { from: 0, to: 2 },  // frame the app, learn the goal
-  { from: 3, to: 8 },  // the first booking
-  { from: 9, to: 11 }, // tour, permissions, close
+  { from: 0, to: 1 }, // learn the goal
+  { from: 2, to: 5 }, // the first booking
 ];
 /** Pinned scroll per unit of weight, as a share of the viewport height. */
-const UNIT_VH = 0.55;
-/** Each screen's share of the scroll: a little more where the play runs longer (02 and 03, 07, 08). */
-const WEIGHTS = [1, 1.6, 1.6, 1, 1, 1, 1.4, 1.4, 1, 1, 1, 1];
+const UNIT_VH = 0.45;
+/** Each screen's share of the scroll: a little more where the play runs longer. */
+const WEIGHTS = [1.6, 1.6, 1, 1.4, 1.4, 1];
 const STARTS = WEIGHTS.map((_, i) => WEIGHTS.slice(0, i).reduce((a, b) => a + b, 0));
 const TOTAL = STARTS[SCREENS - 1] + WEIGHTS[SCREENS - 1];
 /** The site's fixed pill nav ends about here (src/components/shell/pill-nav.tsx); a pinned story starts below it. */
@@ -74,11 +76,12 @@ export function mountPulseStory(root: HTMLElement, name: string): () => void {
   let play: gsap.core.Tween | null = null;
   let inView = false;
   const stop = () => { play?.kill(); play = null; };
-  const start = (n: number) => {
+  const start = (b: number) => {
+    const n = PLAYED[b];
     stop();
     clock.t = 0;
     app.step(n, 0);
-    if (!inView) return;
+    if (!inView || b === SCREENS - 1) return; // the last screen is where it ends: nothing to tap towards
     const length = app.length(n);
     if (!length) return;
     play = gsap.to(clock, {
@@ -90,7 +93,7 @@ export function mountPulseStory(root: HTMLElement, name: string): () => void {
         // the last tap was the step forward: the next screen follows it, unless the user has already moved on
         // (and never behind the open prototype, which would leave the page somewhere else on close)
         const protoOpen = document.querySelector<HTMLElement>("[data-proto]")?.hidden === false;
-        if (inView && !protoOpen && beat === n - 1 && n < SCREENS) scrollTo(n, 0.02);
+        if (inView && !protoOpen && beat === b) scrollTo(b + 1, 0.02);
       },
     });
   };
@@ -112,14 +115,14 @@ export function mountPulseStory(root: HTMLElement, name: string): () => void {
   const setCaption = (b: number) => {
     caps.forEach((c, i) => c.classList.toggle("is-on", i === b));
     stages.forEach((s, i) => s.classList.toggle("is-on", i === stageOf(b)));
-    count.textContent = `${String(b + 1).padStart(2, "0")} / ${SCREENS}`;
+    count.textContent = `${b + 1} / ${SCREENS}`;
   };
 
   const goTo = (b: number, dir: number, instant = false) => {
     // A new change takes over from whatever is on screen: nothing snaps to full, nothing stacks.
     if (tl) { tl.kill(); tl = null; }
     setCaption(b);
-    app.chrome(b + 1, !(instant || reduce || beat < 0)); // Back, Skip and the bar hold still; the bar eases to its fill
+    app.chrome(PLAYED[b], !(instant || reduce || beat < 0)); // Back, Skip and the bar hold still; the bar eases to its fill
     const inn = screens[b];
     if (instant || reduce || beat < 0) {
       screens.forEach((s, i) => gsap.set(s, { autoAlpha: i === b ? 1 : 0, xPercent: 0 }));
@@ -150,9 +153,9 @@ export function mountPulseStory(root: HTMLElement, name: string): () => void {
     if (b !== beat) {
       // the screen it leaves rests as the user left it: all done going on, untouched going back
       stop();
-      if (beat >= 0) app.step(beat + 1, b > beat ? Infinity : 0);
+      if (beat >= 0) app.step(PLAYED[beat], b > beat ? Infinity : 0);
       goTo(b, dir || (b > beat ? 1 : -1));
-      start(b + 1);
+      start(b);
     }
     lastFills = stageFills(b, within);
     fills.forEach((f, i) => f.style.setProperty("--fill", lastFills[i].toFixed(3)));
@@ -161,7 +164,7 @@ export function mountPulseStory(root: HTMLElement, name: string): () => void {
   const scrollTo = (b: number, within: number) =>
     window.scrollTo({ top: st.start + ((STARTS[b] + within * WEIGHTS[b]) / TOTAL) * (st.end - st.start), behavior: "instant" });
   // Pinned is "in view": the play starts there, and starts over if the story is left and come back to.
-  const setInView = (on: boolean) => { if (on === inView) return; inView = on; start(beat + 1); };
+  const setInView = (on: boolean) => { if (on === inView) return; inView = on; start(beat); };
 
   const st = ScrollTrigger.create({
     trigger: track,
@@ -182,7 +185,7 @@ export function mountPulseStory(root: HTMLElement, name: string): () => void {
     state: () => ({
       beat, settled, caption: caps.findIndex((c) => c.classList.contains("is-on")), stage: stageOf(beat), fills: lastFills,
       visible: screens.flatMap((s, i) => (opacity(s) > 0.01 ? [i] : [])),
-      step: { ...(app.info(beat + 1) ?? {}), playing: !!play },
+      step: { ...(app.info(PLAYED[beat]) ?? {}), playing: !!play },
     }),
     scrollToBeat: (b, within = 0.5) => scrollTo(b, within),
   };
@@ -199,7 +202,7 @@ export function mountPulseStory(root: HTMLElement, name: string): () => void {
   };
 }
 
-/** Reduced motion: no pin; the twelve screens as a still grid, each with its caption. */
+/** Reduced motion: no pin; the story's screens as a still grid, each with its caption. */
 export function mountPulseStatic(root: HTMLElement, name: string): () => void {
   root.classList.add("is-static");
   const app = mountStoryScreens(q(root, ".phone-screen"), { still: true }); // each screen as it ends

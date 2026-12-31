@@ -74,7 +74,7 @@ export function BuildStrip() {
   useDrawProgress(ref);
   return (
     <div ref={ref} className={`sketch strip-days ${orbitHand.variable}`} style={{ "--p": 1 } as CSSProperties} role="group"
-      aria-label={`The build from ${BUILD_SPAN.from} to ${BUILD_SPAN.to} 2026: commits each day, the AI studio's days and the moments that moved the app on`}>
+      aria-label={`The build from ${BUILD_SPAN.from} to ${BUILD_SPAN.to} 2026: commits each day, the AI studio’s days and the moments that moved the app on`}>
       <Strip o="h" />
       <Strip o="v" />
     </div>

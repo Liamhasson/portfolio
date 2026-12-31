@@ -1,3 +1,4 @@
+import { renderToString } from "react-dom/server";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
@@ -26,7 +27,13 @@ describe("the name in the nav (Liam, 2026-10-12)", () => {
     expect(link).toHaveAttribute("data-next-link");
     expect(pairs().every((p) => p.style.transform === "translateY(-50%)")).toBe(true);   // (rolled: LIAM HASSON)
   });
-  test("on the story it reads PRODUCT DESIGNER until the hero's line leaves, rolling with it", () => {
+  test("away from the story it is only as wide as LIAM HASSON, rolled from the first paint: no empty letters to click, or in the pendant's way (2026-12-31)", () => {
+    pathname.mockReturnValue("/about");
+    render(<NavName />);
+    expect(pairs()).toHaveLength("LIAM HASSON".length);
+    expect(renderToString(<NavName />).match(/translateY\(-50%\)/g)).toHaveLength("LIAM HASSON".length);
+  });
+  test("on the story it reads PRODUCT DESIGNER · BERLIN until the hero's line leaves, rolling with it", () => {
     pathname.mockReturnValue("/");
     render(<NavName />);
     act(() => nameRoll.set(0));

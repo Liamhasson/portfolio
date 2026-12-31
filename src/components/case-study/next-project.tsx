@@ -9,9 +9,10 @@ import { pulse } from "@/content/case-studies/pulse";
 import type { CaseSlug, CaseStudy } from "@/lib/case-studies/types";
 import { nextProject } from "@/lib/projects";
 import { Icon } from "./icons";
+import "./next-project.css";
 
 const STUDIES: Record<CaseSlug, CaseStudy> = { eventread, cyvore, pulse, "nordic-logic": nordicLogic, "marni-came": marniCame, orbit };
-/** Each board styles the next study peeking in under its own prefix: er-, cy-, pu-, nl-, mc-, or-. */
+/** Each study peeking in has its own design, under its own prefix (next-project.css): er-, cy-, pu-, nl-, mc-, or-. */
 const PEEK: Record<CaseSlug, { p: string; frame: string }> = {
   eventread: { p: "er", frame: "er-frame" },
   cyvore: { p: "cy", frame: "cy-frame" },

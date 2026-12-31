@@ -2,7 +2,7 @@ import { LazyVideo } from "../lazy-video";
 import "./eventread.css";
 
 const DIR = "/case-studies/eventread/hero-flow";
-const FLOW = "the search filled in for January 2027 in Berlin, Rock, 500 to 1,500 people; the month's calendar arrives with a red, orange or green dot on every night; 29 January opens as Critical with 4 conflicts, 11 January as a Threat with 1, and 13 January with no conflicts";
+const FLOW = "the search filled in for January 2027 in Berlin, Rock, 500 to 1,500 people; the month’s calendar arrives with a red, orange or green dot on every night; 29 January opens as Critical with 4 conflicts, 11 January as a Threat with 1, and 13 January with no conflicts";
 
 /** Board frame 01, filmed (Liam, 2026-12-13): the main flow on the live app, from the search to the month's calendar and
  *  three of its nights, one of each level (scripts/capture/eventread-hero.mjs, then -cut.mjs). Phones get the app's own

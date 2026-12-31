@@ -7,15 +7,15 @@ import { OrbitStatement, STATEMENT_LIGHT } from "./statement";
 /* The problem statement on a screen of its own (Liam, 8 Dec 2026: "Just the text, no title. no visuals. just premium
    look for the text and give the problem statement the space it deserves"). */
 /** Liam's approved draft (6 Dec 2026), its obstacle and root cause reworded on 11 Dec 2026 (the competitor reframe). */
-const STATEMENT = "People with a test date, like the Life in the UK test or the SAT, are trying to learn the material before that day, but their study apps drill a bank of practice questions, because a bank only covers part of what the test can ask. This leads to learners who know the answers by heart but meet questions they've never seen on test day, which we can measure by how many pass on their first try.";
+const STATEMENT = "People with a test date, like the Life in the UK test or the SAT, are trying to learn the material before that day, but their study apps drill a bank of practice questions, because a bank only covers part of what the test can ask. This leads to learners who know the answers by heart but meet questions they’ve never seen on test day, which we can measure by how many pass on their first try.";
 const KEYS = [
   "People with a test date", "drill a bank of practice questions", "only covers part of what the test can ask",
-  "meet questions they've never seen on test day", "how many pass on their first try",
+  "meet questions they’ve never seen on test day", "how many pass on their first try",
 ];
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-describe("the problem statement's own screen", () => {
+describe("the problem statement’s own screen", () => {
   test("just the statement, word for word: no title, no visual, no link, named for screen readers", () => {
     const { container } = render(<OrbitStatement kind="problem" title="Problem statement" />);
     const section = container.querySelector("section")!;
@@ -28,7 +28,7 @@ describe("the problem statement's own screen", () => {
     expect(section.classList.contains("pst")).toBe(true);
   });
 
-  test("each part's key words, in reading order, light in turn, all lit once the screen is fully in view", () => {
+  test("each part’s key words, in reading order, light in turn, all lit once the screen is fully in view", () => {
     const { container } = render(<OrbitStatement kind="problem" title="Problem statement" />);
     const keys = [...container.querySelectorAll(".pst-text b")] as HTMLElement[];
     expect(keys.map((b) => b.textContent)).toEqual(KEYS);

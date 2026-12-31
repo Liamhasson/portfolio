@@ -1,13 +1,15 @@
 import { render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { HeroOverlay, driftOut } from "./hero-overlay";
+
+beforeEach(() => { window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as never; });
 
 describe("HeroOverlay", () => {
   test("the hero copy is there from the first frame: no delayed rise", () => {
     render(<HeroOverlay exit={() => 0} scrolled={() => 0} />);
     const name = screen.getByText("Hi, I’m Liam.");
     expect(name.closest(".hero-rise")).toBeNull();
-    expect(screen.getByText("I build ambiguous ideas into products").closest(".hero-rise")).toBeNull();
+    expect(screen.getByText("I design digital products and build them in code.").closest(".hero-rise")).toBeNull();
   });
 
   test("no text over the desk (Liam, 2026-10-11: the desk speaks for itself)", () => {

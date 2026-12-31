@@ -62,8 +62,7 @@ export const HOME: readonly Piece[] = [
   { id: "chip", size: [708, 188], x: 60, y: 26, w: 208, d: 60 },
   { id: "disc", size: [430, 427], x: 44, y: 53, w: 176, d: 110 },
   { id: "say", size: [500, 221], x: 82, y: 43, w: 170, d: 84 },
-  { id: "days", size: [480, 188], x: 27, y: 78, w: 160, d: 70 },
-  { id: "dragon-near", size: [505, 564], x: 82, y: 78, w: 280, d: 130, r: 8 },
+  { id: "days", size: [480, 188], x: 72, y: 78, w: 172, d: 70 },
 ];
 
 /** The first screen a learner sees (Liam, 23 Dec 2026: "really cool, and we don't show it at all"), as the answer to the
@@ -71,10 +70,10 @@ export const HOME: readonly Piece[] = [
  *  the live app (bee070b) on a first visit. */
 export const WELCOME_FILM: Media = {
   src: "/case-studies/orbit/shown/welcome.mp4", poster: "/case-studies/orbit/shown/welcome-first.webp", ...JOURNEY_SCREEN,
-  alt: "The app's first screen. Drawings of everything there is to learn pour out of Orbit, go back into him, and his spheres come out joined up. Under him: Understand it. Remember it.",
+  alt: "The app’s first screen. Drawings of everything there is to learn pour out of Orbit, go back into him, and his spheres come out joined up. Under him: Understand it. Remember it.",
 };
 export const OrbitQuiet = () => (
-  <section className="f quiet-first" aria-label="The app's first screen">
+  <section className="f quiet-first" aria-label="The app’s first screen">
     <Drift pieces={QUIET} className="drift-quiet" />
     {/* eslint-disable-next-line @next/next/no-img-element -- a static webp at its own size, lazy; shown only with reduced motion */}
     <AppScreen m={WELCOME_FILM} fit="full" level={AV1_LEVEL.journey} still={<img className="jr-still" src="/case-studies/orbit/shown/welcome.webp" alt="" width={JOURNEY_SCREEN.width} height={JOURNEY_SCREEN.height} loading="lazy" decoding="async" />} />

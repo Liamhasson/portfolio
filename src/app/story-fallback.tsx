@@ -1,3 +1,4 @@
+import { HERO_LINE } from "@/lib/hero-drawing";
 import { WorkList } from "./lab/sand/work-index";
 import "./story-fallback.css";
 
@@ -11,7 +12,7 @@ export function StoryFallback() {
     <div data-story-fallback="" className="story-fallback">
       <section className="sf-hero">
         <h1 className="sf-title">Hi, I&rsquo;m Liam.</h1>
-        <p className="sf-line">I build ambiguous ideas into products where design and user needs meet.</p>
+        <p className="sf-line">I design digital products and build them in code. {HERO_LINE}</p>
       </section>
       <div data-projects="">
         <WorkList />

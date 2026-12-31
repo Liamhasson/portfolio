@@ -1,0 +1,51 @@
+/* What stands round the hero's sand (hero-drawing.tsx; Liam, 2026-12-29). */
+.hd-layer { position: fixed; inset: 0; pointer-events: none; }
+.hd-svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgb(230, 191, 174); stroke-width: 1; }
+.hd-svg path:last-child { fill: none; }
+.hd-quiet { opacity: .8; }
+.hd-dim { opacity: .2; }
+/* anywhere on a skill, its thing or the way there: a click opens it (Liam, 2026-12-29) */
+html[data-hero-link], html[data-hero-link] * { cursor: pointer; }
+
+/* the front layer's own type */
+.hd-count { position: absolute; display: flex; font: 400 clamp(12px, .9vw, 15px)/1 var(--font-mono); letter-spacing: .04em; white-space: pre; color: rgba(244, 239, 233, .86); }
+
+/* the skills: each its own size and distance (lib/hero-drawing.ts) */
+.hd-label { position: absolute; display: flex; flex-direction: column; min-height: 48px; line-height: 1.12; letter-spacing: -.015em; white-space: nowrap;
+  color: rgba(244, 239, 233, .86); pointer-events: auto; transition: color .3s; will-change: transform; }
+.hd-label[data-side="right"] { align-items: flex-end; text-align: right; }
+.hd-sub { margin-top: .45em; font: 400 clamp(12px, .95vw, 16px)/1.3 var(--font-mono); letter-spacing: .01em; opacity: 0; transition: opacity .3s; }
+.hd-label.is-lit { color: #f4efe9; }
+.hd-label.is-lit .hd-sub { opacity: .92; }
+.hd-label:focus-visible, .hd-go:focus-visible { outline: 1px solid #f4efe9; outline-offset: 6px; border-radius: 4px; }
+
+.hd-word { margin-top: .12em; min-height: 1.3em; }
+/* where the labels are, they say it: the word under the line would say it twice (Liam, 2026-12-29) */
+@media (min-width: 900px) and (min-aspect-ratio: 23/20) and (min-height: 600px) { .hd-word { position: absolute; min-height: 0; margin: 0; } .hd-word > :not(.sr-only) { display: none; } }
+.hd-go { display: block; width: fit-content; color: inherit; text-decoration: none; }
+a.hd-go { pointer-events: auto; min-height: 48px; }
+.hd-project { font-size: 15px; opacity: .82; margin-top: 2px; }
+.hd-roll { position: relative; display: block; height: 1.3em; line-height: 1.3em; overflow: hidden; white-space: pre; }
+.hd-roll > span { display: block; width: max-content; }
+.hd-roll > span > span { display: inline-block; white-space: pre; }
+.hd-out { position: absolute; left: 0; top: 0; }
+.hd-out > span { animation: hd-out .48s cubic-bezier(.65, 0, .2, 1) calc(var(--i) * 18ms) both; }
+.hd-in > span { animation: hd-in .48s cubic-bezier(.65, 0, .2, 1) calc(60ms + var(--i) * 18ms) both; }
+@keyframes hd-out { to { transform: translateY(-110%); } }
+@keyframes hd-in { from { transform: translateY(110%); } }
+@media (prefers-reduced-motion: reduce) {
+  .hd-out { display: none; }
+  .hd-in > span { animation: none; }
+  .hd-label, .hd-sub { transition: none; }
+}
+
+/* what comes out of the sand (hero-actors.ts): cut out, never on a box */
+.hd-actor { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; will-change: transform; background-repeat: no-repeat; }
+.hd-cat { image-rendering: pixelated; }
+.hd-orbit canvas { display: block; width: 100%; height: 100%; }
+.hd-film video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hd-record i { position: absolute; inset: 0; background: center / contain no-repeat; }
+/* (the light on the grooves stays put while the record turns under it) */
+.hd-record::after { content: ""; opacity: var(--shine, 1); position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 20deg, transparent 0 6%, rgba(255, 240, 225, .34) 11%, transparent 17% 54%, rgba(255, 240, 225, .22) 61%, transparent 68%);
+  mask: radial-gradient(circle, transparent 0 57%, #000 58% 69%, transparent 70%); box-shadow: inset 0 0 0 1px rgba(244, 239, 233, .4); }

@@ -23,11 +23,11 @@ const loop = (id: LoopId, alt: string): Media & { rects: string } => ({
 });
 
 export const ORBIT_LOOPS: Record<LoopId, Media & { rects: string }> = {
-  swell: loop("swell", "Orbit's Today screen, then the class in one take: their guess, Orbit sketching the board, the first question answered wrong, his explanation, the same question answered right, and back to Today."),
+  swell: loop("swell", "Orbit’s Today screen, then the class in one take: their guess, Orbit sketching the board, the first question answered wrong, his explanation, the same question answered right, and back to Today."),
   board: loop("board", "The AD 43 board draws itself, line by line, as Orbit says Rome took almost all of Britain."),
-  guess: loop("guess", "Before the class, Orbit asks why the Romans left. They pick Boudicca's revolt, a guess, and Orbit says Hold on to that."),
-  ask: loop("ask", "A right answer turns green. Three right in a row, and Orbit's Three in a row cutout plays."),
-  explain: loop("explain", "A wrong answer: Orbit explains why it isn't a corner, then asks again with the answers in a new order, and they get it."),
+  guess: loop("guess", "Before the class, Orbit asks why the Romans left. They pick Boudicca’s revolt, a guess, and Orbit says Hold on to that."),
+  ask: loop("ask", "A right answer turns green. Three right in a row, and Orbit’s Three in a row cutout plays."),
+  explain: loop("explain", "A wrong answer: Orbit explains why it isn’t a corner, then asks again with the answers in a new order, and they get it."),
   teach: loop("teach", "Teach Orbit: Orbit says Rome left because Boudicca beat its army, and they put him right."),
 };
 
@@ -36,7 +36,7 @@ export const ORBIT_LOOPS: Record<LoopId, Media & { rects: string }> = {
  *  1920 x 1080, 60 a second. A new cut takes a new name, so no browser keeps the old one. */
 const HERO = `${BASE}/hero-film/ad-interview`;
 export const ORBIT_HERO_FILM = {
-  alt: "Orbit's film, a job interview. Orbit, a round orange character with small ears and spheres circling him, sits across the desk and wants to be your tutor. What does he do? He draws, and a Viking ship sails across the wall. If you still don't get it, he draws it again, differently, and he brings back the things you get wrong. His weakness is long texts: he pushes a thick study guide off the desk. He asks when your test is, and he's hired. It ends on Orbit beside his name and the app: Stop memorizing answers. Orbit helps you understand.",
+  alt: "Orbit’s film, a job interview. Orbit, a round orange character with small ears and spheres circling him, sits across the desk and wants to be your tutor. What does he do? He draws, and a Viking ship sails across the wall. If you still don’t get it, he draws it again, differently, and he brings back the things you get wrong. His weakness is long texts: he pushes a thick study guide off the desk. He asks when your test is, and he’s hired. It ends on Orbit beside his name and the app: Stop memorizing answers. Orbit helps you understand.",
   mp4: `${HERO}.mp4`, webm: `${HERO}.webm`, type: 'video/webm; codecs="av01.0.09M.08,opus"',
   start: `${HERO}-start.webp`, end: `${HERO}-end.webp`, width: 1920, height: 1080,
 } as const;
@@ -44,7 +44,7 @@ export const ORBIT_HERO_FILM = {
 /** The hero's composed final frame (the phone on Today, Orbit calm in front of its left edge; on phones on its top edge, by the upper-left corner): the reduced-motion and
  *  no-WebGL2 hero, photographed from the live hero's idle (scripts/capture/orbit-hero-still.mjs) on a clear ground. */
 export const ORBIT_HERO_STILL = {
-  alt: "Orbit, calm, in front of a phone showing the app's Today screen: your first class is ready.",
+  alt: "Orbit, calm, in front of a phone showing the app’s Today screen: your first class is ready.",
   desktop: { src: `${BASE}/hero.webp`, width: 2160, height: 2380 },
   phone: { src: `${BASE}/hero-phone.webp`, width: 780, height: 1740 },
 } as const;
@@ -55,7 +55,7 @@ export const av1Type = (level: number) => `video/webm; codecs="av01.0.${String(l
 /** The app loops (780 x 1688): level 4.0 (seq_level_idx 8). Problem's baked phone (1476 x 1668): level 5.0 (12). The mood
  *  loops (462 x 438): 2.1 (1). The journey's films (804 x 1748, 60 a second): 4.1 (9). The
  *  Titanic's phone film after the hero (1170 x 1680, 60 a second): 4.1 (9). */
-export const AV1_LEVEL = { loops: 8, problem: 12, moods: 1, journey: 9, shownPhone: 9 } as const;
+export const AV1_LEVEL = { loops: 8, problem: 12, moods: 1, journey: 9 } as const;
 
 /** Problem's two competitor loops (round 3, merged), re-cut from Liam's own screen recordings of 5 Dec 2026 by
  *  scripts/capture/orbit-competitor-cuts.mjs (the raw files stay on his Mac): fast between moments, slower on each; the
@@ -65,14 +65,14 @@ const clip = (id: "duolingo" | "knowunity", alt: string): Media => ({
 });
 export const ORBIT_PROBLEM_CLIPS: Record<"duolingo" | "knowunity", Media> = {
   duolingo: clip("duolingo", "One Duolingo lesson, sped up between moments: matching word pairs, Lesson complete, a pitch for Super with a free trial, a streak goal with gem prizes, a widget, a chest and a promo, then home."),
-  knowunity: clip("knowunity", "One Knowunity class, sped up between moments: a notice of 1 free whiteboard question every 5 days, the board drawing England's history, a follow-up asking for a test, then a paywall with Upgrade to Pro and a countdown."),
+  knowunity: clip("knowunity", "One Knowunity class, sped up between moments: a notice of 1 free whiteboard question every 5 days, the board drawing England’s history, a follow-up asking for a test, then a paywall with Upgrade to Pro and a countdown."),
 };
 export const ORBIT_PROBLEM_CUES = { duolingo: duolingoCues, knowunity: knowunityCues };
 
 /** Today at rest, nothing tapped (orbit-clip.mjs today): the source of Problem's loop, not shown on its own. */
 export const ORBIT_TODAY_LOOP: Media = {
   src: `${BASE}/loops/today.mp4`, poster: `${BASE}/loops/today.jpg`,
-  alt: "Orbit's Today screen at rest: Orbit idles above Your first class is ready, the class card, the test and its date.",
+  alt: "Orbit’s Today screen at rest: Orbit idles above Your first class is ready, the class card, the test and its date.",
   ...SCREEN,
 };
 
@@ -81,7 +81,7 @@ export const ORBIT_TODAY_LOOP: Media = {
  *  shape; the page frames it and moves closer as the block scrolls by. */
 export const ORBIT_PROBLEM_LOOP: Media = {
   src: `${BASE}/problem-today.mp4`, poster: `${BASE}/problem-today.jpg`,
-  alt: "A phone on Orbit's Today screen: Orbit idles above Your first class is ready, the class card, the Life in the UK Test on Mon 4 Jan, and the path to it, on time.",
+  alt: "A phone on Orbit’s Today screen: Orbit idles above Your first class is ready, the class card, the Life in the UK Test on Mon 4 Jan, and the path to it, on time.",
   width: 1476, height: 1668,
 };
 
@@ -89,7 +89,7 @@ export const ORBIT_PROBLEM_LOOP: Media = {
  *  poster (scripts/capture/orbit-solution-stills.mjs), on a clear ground. */
 export const ORBIT_SOLUTION_STILL: Media = {
   src: `${BASE}/solution/reel.webp`, width: 780, height: 1122,
-  alt: "A phone in Orbit's class: Orbit asks why the Romans left, and their guesses wait as bubbles.",
+  alt: "A phone in Orbit’s class: Orbit asks why the Romans left, and their guesses wait as bubbles.",
 };
 
 /** Orbit's twelve moods: transparent PNGs (the hero's cards, all cut to one shared box so they line up), and each one
@@ -147,9 +147,9 @@ export const ORBIT_MORE: Record<MoreId, Media> = {
 export type PersonalId = "onboard" | "drawn" | "twice" | "practice";
 const personal = (id: PersonalId, alt: string): Media => ({ src: `${BASE}/personal/${id}.mp4`, poster: `${BASE}/personal/${id}.jpg`, alt, ...SCREEN });
 export const ORBIT_PERSONAL: Record<PersonalId, Media> = {
-  onboard: personal("onboard", "The first run: moving to a new country, the Life in the UK Test, English as a second language with a word tapped for its meaning, a level for each of the Guide's four parts, and the first class opens."),
+  onboard: personal("onboard", "The first run: moving to a new country, the Life in the UK Test, English as a second language with a word tapped for its meaning, a level for each of the Guide’s four parts, and the first class opens."),
   drawn: personal("drawn", "A guess before the class, the AD 43 board drawn as Orbit explains, then the guess answered: Boudicca fought, but Rome stayed."),
-  twice: personal("twice", "Wrong once: why it isn't a corner, on the sketch. Wrong twice: Orbit explains it another way. Then the right answer."),
+  twice: personal("twice", "Wrong once: why it isn’t a corner, on the sketch. Wrong twice: Orbit explains it another way. Then the right answer."),
   practice: personal("practice", "Practice for you: five questions from the trickiest skills. A wrong pick makes that skill the next question, then what moved."),
 };
 

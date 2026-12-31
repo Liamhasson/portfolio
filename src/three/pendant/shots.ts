@@ -125,7 +125,7 @@ export const SHOTS: readonly Shot[] = fill([
   { id: "opening", anchor: "start", az: 0, el: 8, roll: 0, fov: 30, h: 0.2, ax: "line1", ay: 0.21, spin: 0.22, layer: "front", dim: 1, aperture: 0.0006 },
   // 02 It lets go: drifts up and right, still turning
   { id: "letgo", anchor: { pendant: "band" }, fx: 1.04, az: -50, el: 14, roll: 7, fov: 38, h: 0.25, ax: 0.64, ay: 0.13, spin: 0.09, aperture: 0.0008 },
-  // 03 Tumble: end over end, sinking behind "eight years managing two rock bands"
+  // 03 Tumble: end over end, sinking behind "my two rock bands"
   { id: "tumble", anchor: { pendant: "band" }, fx: 0.438, az: -70, el: 0, roll: 0, fov: 32, h: 0.5, ax: 0.46, ay: 0.56, spin: 0.05, tumble: 0.32, layer: "back", dim: 0.4, aperture: 0.001 },
   // 04 Worm's eye, cropped by the bottom edge (ay 1.10, not the prototype's 1.08: its head then tops out at 0.83 of the
   // screen as in the storyboard, clear of the work strip's captions above it; at 1.08 it rose to 0.81: the pictures merge, 2026-10-16)
@@ -170,7 +170,7 @@ export const SHOTS_STACK: readonly Shot[] = fill([
   // 01 Small, centred above the text, spinning in place in the gap between Liam's photo and the first line (Liam, 2026-10-17:
   // as on the track). It rides up with the page in that gap (ay "line1") until the first line reaches fy, then lets go.
   { id: "opening", anchor: { pendant: "line1" }, fx: 0.67, az: 0, el: 8, roll: 0, fov: 30, h: 0.2, ax: 0.5, ay: "line1", spin: 0.22, layer: "front", dim: 1, aperture: 0.0006 },
-  // 03 Tumble: end over end behind "eight years managing two rock bands", dimmed
+  // 03 Tumble: end over end behind "my two rock bands", dimmed
   { id: "tumble", anchor: { pendant: "band" }, fx: 0.5, az: -70, el: 0, roll: 0, fov: 32, h: 0.38, ax: 0.6, ay: 0.52, spin: 0.05, tumble: 0.32, layer: "back", dim: 0.4, aperture: 0.001 },
   // 05 From above: the four faces like a compass, in the band between the work strip and the first quote
   { id: "above", anchor: { pendant: "strip", fallback: "e2e" }, fx: 0.3, az: 0, el: 89, roll: 0, fov: 30, h: 0.6, ax: 0.5, ay: 0.6, aim: [0, 0.28, 0], spin: 0.12, tumble: 0, layer: "front", dim: 1, aperture: 0.0012 },

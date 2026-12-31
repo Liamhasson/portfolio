@@ -49,7 +49,7 @@ function Calculator({ phone = false, c }: { phone?: boolean; c: Controls }) {
               <div className="track" /><div className="fill" style={{ width: `${c.pos}%` }} /><div className="thumb" style={{ left: `${c.pos}%` }} />
               <input
                 type="range" min={0} max={100} step={1} value={c.pos} className="slider-input"
-                aria-label="Your room's capacity" aria-valuetext={`${c.capacity.toLocaleString("en-US")} capacity`}
+                aria-label="Your room’s capacity" aria-valuetext={`${c.capacity.toLocaleString("en-US")} capacity`}
                 onChange={(e) => c.setPos(Number(e.target.value))}
               />
             </div>
@@ -92,7 +92,6 @@ function Calculator({ phone = false, c }: { phone?: boolean; c: Controls }) {
                 ))}
                 <div className="prod">
                   <div className="eqn">{f1(r.capacity)}<i>×</i>{f1(r.genre)}<i>×</i>{f1(r.timing)}</div>
-                  <div className="res">= {(r.capacity * r.genre * r.timing).toFixed(2)}</div>
                 </div>
               </div>
             </div>
@@ -103,7 +102,7 @@ function Calculator({ phone = false, c }: { phone?: boolean; c: Controls }) {
   );
 }
 
-/** Board frame 04 · Solution: the Danger Score, the one navy band (eventread-mockups.html:490-577, phone 692-774). */
+/** Solution: the Danger Score, the one navy band, with the live calculator (storyboard, Liam, 31 Dec 2026: fewer words around it). */
 export function EventreadSolution({ kind, title }: { kind: "signature"; title: string }) {
   const id = useId();
   const [pos, setPos] = useState(50);
@@ -114,29 +113,18 @@ export function EventreadSolution({ kind, title }: { kind: "signature"; title: s
   const c: Controls = { pos, genre, start, capacity, rows, setPos, setGenre, step: (h) => setStart((s) => Math.min(23 * 60, Math.max(0, s + h * 60))) };
   return (
     <section aria-labelledby={id} data-block={kind} className="f navy">
-      <div className="g12" style={{ alignItems: "end" }}>
-        <h2 id={id} className="title" style={{ gridColumn: "1/7", marginLeft: "calc(var(--u) * -3)" }}>{title}</h2>
-        <p className="body" style={{ gridColumn: "8/13" }}>
-          <span className="lead">The Danger Score.</span> Every competing event gets three weights: how big its room is next to yours, how close its genre is to yours, and how close its start time is to yours. Multiplied together, they place the night in one of three bands: Safe, Threat or Critical.
-        </p>
+      <div className="g12 open">
+        <h2 id={id} className="title">{title}</h2>
+        <h3 className="big"><b>The Danger Score marks every competing show</b> Safe, Threat or Critical. Change your show below and see.</h3>
+        <p className="q">Room size, genre and start time decide it, each compared with yours. A Champions League final counts too, whatever your genre.</p>
       </div>
       <div className="calc-wrap only-d">
-        <div className="calc-anno" aria-hidden="true"><span>Your show</span><span>Capacity × genre × timing</span><span>Band</span></div>
+        <div className="calc-anno" aria-hidden="true"><span>Your show</span><span>Capacity × genre × timing</span><span>Result</span></div>
         <Calculator c={c} />
       </div>
       <Calculator phone c={c} />
       <p className="sr-only" aria-live="polite">{rows.map((r) => `${r.ev}: ${r.band}`).join(". ")}</p>
-      <div className="g12 navy-foot">
-        <div style={{ gridColumn: "1/6" }}>
-          <p className="body">
-            On the live product&apos;s own example, a 1,000-cap rock show in Berlin on 18 November 2026, Muse at the Uber Arena is Critical, Horse Lords in a 532-cap room is a Threat because it&apos;s the same genre, and TAEMIN at 3,638 is Safe. Change the show above and those three rows re-score with the product&apos;s own weights.
-          </p>
-          <p className="body" style={{ marginTop: "calc(var(--u) * 16)" }}>
-            On top of the three weights sits a city-impact rule, because genre alone can make a stadium look harmless. Today only its capacity rule runs, so an event of 50,000 or more can&apos;t score below Threat. The ranking meant to drive the rest isn&apos;t in the live listings yet.
-          </p>
-        </div>
-        <p className="display" style={{ gridColumn: "7/13" }}>Size isn&apos;t danger; <em>relevance is.</em></p>
-      </div>
+      <p className="big navy-foot"><b>Size isn’t danger.</b> A room for 532 playing your genre can hurt you more than a room for 3,638 that isn’t.</p>
     </section>
   );
 }

@@ -12,7 +12,10 @@ export const LOADER = {
   briefGone: 1.4,
   light: [0.9, 2.4] as const,
   lightFloor: 0.35,
-  copy: [2.8, 3.6] as const,
+  /** the sand starts to become the first thing while it is still being born: one sweep (Liam, 2026-12-30: "how can we
+   *  make the start smoother?"; it stood as a finished vortex first, then fell in on itself) */
+  form: 1.15,
+  copy: [2.3, 3.1] as const,
   unlock: 3.6,
   /** each anchor's moment: centre; the curve's top, right, bottom, left; the box's corners TL, TR, BR, BL */
   starts: [0, 0.32, 0.38, 0.44, 0.5, 0.2, 0.24, 0.28, 0.3],

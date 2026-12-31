@@ -33,13 +33,17 @@ export const MC_ASSETS = {
   burned: [0, 1, 2, 3, 4, 5, 6].map((i) => `${R}/burned/${i}.jpg`),
   /** The burn moving on its own, screened over the band site's hero. */
   burnLoop: `${R}/video/burn-loop.mp4`,
-  /** The crowd during Dopamine at Badehaus, 4:5, for the Problem's half (Liam, 2026-10-21). */
+  /** The crowd during Dopamine at Badehaus, 4:5: the Problem's half until 31 Dec 2026, on no page now. */
   problemLoop: `${R}/video/problem-burn.mp4`,
   problemPoster: `${R}/video/problem-burn.jpg`,
+  /** Nine of the thirteen cameras in the Dopamine live video, black and white (tools/marni-came/angles.sh). */
+  dopamineCameras: `${R}/dopamine-cameras.jpg`,
   fanPhoto: `${R}/fan-lido.jpg`,
   glowAllowed: `${R}/glow-allowed.jpg`,
   /** The four of you in 'b&w clothes 2': Pedro, Sami, Liam, Rikki, left to right. */
   bandGroup: `${R}/band/group.jpg`,
+  /** The same portrait, lighter, for the case study: it loads with the first view (budget: 1 MB of images). */
+  bandGroupStudy: `${R}/band/group-1720.jpg`,
   /** The Strategy section's references: Wikimedia Commons photos, graded (credits in tools/marni-came/sources/refs). */
   refs: { bowie: `${R}/refs/bowie.jpg`, cobain: `${R}/refs/cobain.jpg`, grohl: `${R}/refs/grohl.jpg`, maneskin: `${R}/refs/maneskin.jpg` },
   /** Liam handing a beer to the crowd mid-song, for the USP (Liam, 2026-10-25). */
