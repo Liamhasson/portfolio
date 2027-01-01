@@ -7,7 +7,7 @@ import { HERO_SKILLS, HERO_THINGS, drawing } from "@/lib/hero-drawing";
 import { nextImplosion, type Implosion } from "@/lib/hero-implosion";
 import { FLOW, phone } from "@/lib/hero-scan";
 import { MAKERS, type Thing } from "@/lib/hero-things";
-import { TIMES, apart, turned, ways } from "@/lib/hero-ways";
+import { TIMES, apart, frameOn, turned, ways } from "@/lib/hero-ways";
 import { HeroPop, NEAR, ROOM } from "./hero-pop";
 import "./hero-ways.css";
 
@@ -29,7 +29,7 @@ export function HeroWays({ scrolled }: { scrolled: () => number }) {
   const asked = useRef<{ i: number; held: boolean; word: boolean }>({ i: -1, held: false, word: false });
 
   useEffect(() => {
-    const root = row.current!.closest<HTMLElement>("[data-testid=hero-overlay]")!, link = hit.current!;
+    const root = row.current!.closest<HTMLElement>("[data-testid=hero-overlay]")!, link = hit.current!, sand = document.querySelector<HTMLElement>("[data-testid=sand-canvas]");
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     Object.assign(ways, { on: true, k: 0, m: 1, q: 0, from: null, to: null, clock: 0, look: [0, 0] });
     Object.assign(drawing, { tunnels: [], inside: [], keep: [], aim: null, hover: false, sand: false });
@@ -87,7 +87,7 @@ export function HeroWays({ scrolled }: { scrolled: () => number }) {
       const to: [number, number] = side ? [(right + w) / 2, (top + h) / 2] : [w / 2, (top + floor) / 2];
       const size = (t: Thing) => Math.min((R * 0.95) / t.h, (R * (small ? 1.04 : 1.13)) / t.w);
       const a = smooth(ways.k), at = to, reach = 1.2 + 0.7 * a;
-      drawing.radius = R; drawing.frame = [(at[0] / w) * 2 - 1, 1 - (at[1] / h) * 2, (R * reach * 2) / w, (R * reach * 2) / h];
+      drawing.radius = R; drawing.frame = frameOn(at, [R * reach, R * reach], [w, sand?.clientHeight || h]);
       ways.words = side ? { left: right + 16, below: h } : { left: 0, below: floor };
       if (ways.to) ways.to.size = size(ways.to.thing); if (ways.from) ways.from.size = size(ways.from.thing);
       const c = cursor ? [(cursor[0] - at[0]) / (w / 2), (at[1] - cursor[1]) / (h / 2)] : [0, 0];

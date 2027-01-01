@@ -1,10 +1,16 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { BEATS } from "@/three/sand/story-timeline";
 import { KIND, facesOf } from "./hero-things";
-import { TIMES, apart, formed, lids, turned, ways } from "./hero-ways";
+import { frameOn, placeOn, TIMES, apart, formed, lids, turned, ways } from "./hero-ways";
 
 describe("the hero's sand as the things I build", () => {
   afterEach(() => { Object.assign(ways, { on: false, k: 0, q: 0 }); });
+  it("stands where the page says, whatever the height of the canvas the sand is drawn on (a phone's browser bars)", () => {
+    for (const canvas of [695, 874]) {
+      const f = frameOn([201, 320], [90, 90], [402, canvas]), at = placeOn(f, [402, canvas]);
+      expect(at[0]).toBeCloseTo(201); expect(at[1]).toBeCloseTo(320); expect((f[3] * canvas) / 2).toBeCloseTo(90);
+    }
+  });
   it("is whole at the top and let go before the ball is done", () => {
     expect(apart(0)).toBe(0);
     expect(TIMES.apart[1]).toBeLessThan((BEATS.compact[0] + BEATS.compact[1]) / 2);

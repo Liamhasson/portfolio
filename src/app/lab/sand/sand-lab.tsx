@@ -18,7 +18,7 @@ import { DrawingLines } from "@/three/sand/drawing-lines";
 import { TunnelSand } from "@/three/sand/tunnel-sand";
 import { construction, tunnelEnds, tunnelLines, tunnelWalls } from "@/three/sand/construction";
 import { drawing } from "@/lib/hero-drawing";
-import { formed as thingsK, ways } from "@/lib/hero-ways";
+import { formed as thingsK, placeOn, ways } from "@/lib/hero-ways";
 import { DIM, Manifesto, dimAt, type ManifestoHandle } from "./manifesto";
 import { WaysDriver } from "@/three/sand/ways";
 import { FRAME } from "@/three/sand/frame";
@@ -203,9 +203,11 @@ export function SandLab({ hero }: { hero: boolean }) {
     let ballScreen = { cx: window.innerWidth / 2, cy: window.innerHeight / 2, r: 0 };
     // where the loader draws: where the first thing will stand, clear of the words (Liam, 2026-12-30: they are there from the
     // first second, and the ball's own place, in the middle of the page, runs into them)
-    const loaderPlace = () => (ways.on && drawing.radius > 1
-      ? { cx: ((drawing.frame[0] + 1) / 2) * window.innerWidth, cy: ((1 - drawing.frame[1]) / 2) * window.innerHeight, r: drawing.radius, clear: ways.words }
-      : ballScreen);
+    const loaderPlace = () => {
+      if (!ways.on || drawing.radius <= 1) return ballScreen;
+      const [cx, cy] = placeOn(drawing.frame, [window.innerWidth, canvas.clientHeight || window.innerHeight]);
+      return { cx, cy, r: drawing.radius, clear: ways.words };
+    };
     const briefLoop = (now: number) => {
       const dt = Math.min((now - briefLast) / 1000, 0.1);
       briefLast = now; sinceMount += dt;

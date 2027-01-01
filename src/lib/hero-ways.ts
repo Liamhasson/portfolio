@@ -56,5 +56,14 @@ export const ways: {
   /** This change: another one each time (hero-implosion.ts). */ change: Implosion;
 } = { on: false, go: false, k: 0, m: 1, q: 0, from: null, to: null, clock: 0, look: [0, 0], words: { left: 0, below: Infinity }, change: nextImplosion([]) };
 
+type Two = readonly [number, number];
+/** A place on the page (px from the top left, and its reach) as the sand's canvas has it (-1..1). The canvas is 100vh: on a
+ *  phone that is taller than the page between the browser's bars, and both begin at the top (Liam, 2027-01-01: the
+ *  things stood behind the name). */
+export const frameOn = (at: Two, reach: Two, canvas: Two): [number, number, number, number] =>
+  [(at[0] / canvas[0]) * 2 - 1, 1 - (at[1] / canvas[1]) * 2, (reach[0] * 2) / canvas[0], (reach[1] * 2) / canvas[1]];
+/** Back to the page (px). */
+export const placeOn = (frame: readonly number[], canvas: Two): [number, number] => [((frame[0] + 1) / 2) * canvas[0], ((1 - frame[1]) / 2) * canvas[1]];
+
 /** How much of the sand is the thing's now (0 all vortex). */
 export const formed = () => (ways.on ? ways.k * (1 - ways.q) : 0);
